@@ -1085,6 +1085,22 @@ root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<spa
 <span class="w">  </span>&lt;p&gt;Imagen<span class="w"> </span>propia<span class="w"> </span>de<span class="w"> </span>tunombre<span class="w"> </span>construida<span class="w"> </span>con<span class="w"> </span>Dockerfile&lt;/p&gt;
 </pre></div>
 </div>
+<p>Y la <strong>zona privada</strong>, que es la que demuestra que el Secret del chart ha llegado al contenedor. Sin usuario y contraseña, o con una contraseña equivocada, nginx contesta <strong>401</strong>; con el usuario y la clave del <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>, sale la página:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">&quot;%{http_code}\n&quot;</span><span class="w"> </span>http://web-tunombre.local/privado/
+<span class="m">401</span>
+root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">&quot;%{http_code}\n&quot;</span><span class="w"> </span>-u<span class="w"> </span>tunombre:otracosa<span class="w"> </span>http://web-tunombre.local/privado/
+<span class="m">401</span>
+root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre:MiClaveSecreta<span class="w"> </span>http://web-tunombre.local/privado/
+&lt;!DOCTYPE<span class="w"> </span>html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Zona<span class="w"> </span>privada&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+<span class="w">  </span>&lt;h1&gt;Has<span class="w"> </span>acertado<span class="w"> </span>la<span class="w"> </span>clave&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></div>
+</div>
+<p>Si con la clave buena también sale 401, el Secret no se ha creado con lo que pensabas: <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">values</span> <span class="pre">web-tunombre</span> <span class="pre">--all</span></code> enseña los valores con los que se instaló de verdad.</p>
 <p>Cinco objetos, un comando, y la página de tu imagen propia. Y ahora lo importante: <strong>todo lo que hicimos a mano en el caso anterior, Helm lo hace sobre el paquete entero</strong>, no objeto a objeto.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>upgrade<span class="w"> </span>web-tunombre<span class="w"> </span>./web-tunombre-chart<span class="w"> </span>--set<span class="w"> </span><span class="nv">replicaCount</span><span class="o">=</span><span class="m">8</span>
 Release<span class="w"> </span><span class="s2">&quot;web-tunombre&quot;</span><span class="w"> </span>has<span class="w"> </span>been<span class="w"> </span>upgraded.<span class="w"> </span>Happy<span class="w"> </span>Helming!
@@ -1108,6 +1124,27 @@ REVISION<span class="w">  </span>UPDATED<span class="w">                   </spa
 <span class="m">3</span><span class="w">         </span>Mon<span class="w"> </span>Sep<span class="w"> </span><span class="m">21</span><span class="w"> </span><span class="m">15</span>:43:12<span class="w"> </span><span class="m">2026</span><span class="w">  </span>deployed<span class="w">    </span>web-tunombre-0.1.0<span class="w">  </span>Rollback<span class="w"> </span>to<span class="w"> </span><span class="m">1</span>
 </pre></div>
 </div>
+<p>Ejecuta estos comandos; en el último, con el usuario y la clave que hayas puesto en el <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+<span class="k">for</span><span class="w"> </span>n<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">&quot;compute-0-</span><span class="nv">$n</span><span class="s2">: &quot;</span><span class="p">;</span><span class="w"> </span>ssh<span class="w"> </span><span class="m">172</span>.16.0.1<span class="nv">$n</span><span class="w"> </span><span class="s2">&quot;k3s ctr images ls | grep -c web-tunombre&quot;</span>
+<span class="k">done</span>
+docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>prueba<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>-e<span class="w"> </span><span class="nv">TITULO</span><span class="o">=</span><span class="s2">&quot;Prueba&quot;</span><span class="w"> </span>web-tunombre:1.0
+curl<span class="w"> </span>-s<span class="w"> </span>localhost:8080<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>tunombre
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;mount -t nfs 172.16.0.10:/srv/tunombre /mnt &amp;&amp; touch /mnt/desde-compute-0-1 &amp;&amp; umount /mnt&quot;</span>
+ls<span class="w"> </span>/srv/tunombre
+kubectl<span class="w"> </span>get<span class="w"> </span>pv,pvc
+kubectl<span class="w"> </span>get<span class="w"> </span>deployments,ingress
+helm<span class="w"> </span>list
+helm<span class="w"> </span><span class="nb">history</span><span class="w"> </span>web-tunombre
+curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre:MiClaveSecreta<span class="w"> </span>http://web-tunombre.local/privado/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>clave
+docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>prueba
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong><sup>2</sup> con su salida en el terminal y, al lado, el navegador del anfitrión en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:30080</span></code>, con la página y la zona privada, como este:</p>
+<img alt="../../_images/helm_navegador_privado.png" src="../../_images/helm_navegador_privado.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: los comandos en el terminal y, en el navegador, la dirección con el puerto 30080, la página con tu nombre y <em>Has acertado la clave</em>, que sale al entrar en <em>Zona privada</em> con <strong>el usuario y la clave que hayas puesto en el</strong> <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>.</p>
+<p>Y contesta debajo: después del <code class="docutils literal notranslate"><span class="pre">rollback</span></code> a la revisión 1, ¿por qué <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">history</span></code> dice que estás en la <strong>revisión 3</strong> y no en la 1?</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>A mano (caso anterior)</p></th>
@@ -1166,8 +1203,16 @@ minio/minio<span class="w">  </span><span class="m">5</span>.4.0<span class="w">
 <p class="admonition-title">Advertencia</p>
 <p><strong>16 Gi de memoria y 16 réplicas</strong> por defecto. Si instalas el chart tal cual, el Pod se queda en <code class="docutils literal notranslate"><span class="pre">Pending</span></code> para siempre y <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">describe</span></code> dirá que ningún nodo tiene memoria suficiente. Es el error más habitual al usar un chart ajeno por primera vez: los valores por defecto son los del fabricante, no los tuyos.</p>
 </div>
+<p>Y hay un segundo problema, este más reciente: <strong>MinIO ya no publica sus imágenes</strong>. Desde finales de 2025, las de <code class="docutils literal notranslate"><span class="pre">quay.io/minio</span></code> y <code class="docutils literal notranslate"><span class="pre">docker.io/minio</span></code> piden cuenta, así que el chart tal cual se queda con los Pods en <code class="docutils literal notranslate"><span class="pre">ImagePullBackOff</span></code>. Usamos las de <strong>pgsty</strong>, una versión mantenida por la comunidad que se construye a partir del mismo código y tiene los programas en el mismo sitio: basta con cambiar la imagen en los valores.</p>
 <p>Nuestros valores van en un fichero propio, <code class="docutils literal notranslate"><span class="pre">minio-values.yaml</span></code>, en lugar de encadenar diez <code class="docutils literal notranslate"><span class="pre">--set</span></code>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standalone</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">image</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/pgsty/minio</span>
+<span class="w">  </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RELEASE.2026-08-04T00-00-00Z</span>
+<span class="nt">mcImage</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/pgsty/mc</span>
+<span class="w">  </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RELEASE.2026-11-12T00-00-00Z</span>
+
+<span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standalone</span>
 <span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 
 <span class="nt">rootUser</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;tunombre&quot;</span>
@@ -1185,6 +1230,11 @@ minio/minio<span class="w">  </span><span class="m">5</span>.4.0<span class="w">
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">hosts</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minio-tunombre.local</span>
+
+<span class="c1"># la consola, ademas, por un puerto fijo de los nodos, para verla desde el anfitrion</span>
+<span class="nt">consoleService</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NodePort</span>
+<span class="w">  </span><span class="nt">nodePort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32001</span>
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>minio
@@ -1200,9 +1250,9 @@ root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get
 NAME<span class="w">                         </span>READY<span class="w">   </span>STATUS<span class="w">    </span>RESTARTS<span class="w">   </span>AGE
 pod/minio-5bb5cf69fd-b7cjc<span class="w">   </span><span class="m">1</span>/1<span class="w">     </span>Running<span class="w">   </span><span class="m">0</span><span class="w">          </span>59s
 
-NAME<span class="w">                    </span>TYPE<span class="w">        </span>CLUSTER-IP<span class="w">      </span>PORT<span class="o">(</span>S<span class="o">)</span><span class="w">    </span>AGE
-service/minio<span class="w">           </span>ClusterIP<span class="w">   </span><span class="m">10</span>.43.209.10<span class="w">    </span><span class="m">9000</span>/TCP<span class="w">   </span>59s
-service/minio-console<span class="w">   </span>ClusterIP<span class="w">   </span><span class="m">10</span>.43.141.196<span class="w">   </span><span class="m">9001</span>/TCP<span class="w">   </span>59s
+NAME<span class="w">                    </span>TYPE<span class="w">        </span>CLUSTER-IP<span class="w">      </span>PORT<span class="o">(</span>S<span class="o">)</span><span class="w">          </span>AGE
+service/minio<span class="w">           </span>ClusterIP<span class="w">   </span><span class="m">10</span>.43.209.10<span class="w">    </span><span class="m">9000</span>/TCP<span class="w">         </span>59s
+service/minio-console<span class="w">   </span>NodePort<span class="w">    </span><span class="m">10</span>.43.141.196<span class="w">   </span><span class="m">9001</span>:32001/TCP<span class="w">   </span>59s
 
 NAME<span class="w">                    </span>READY<span class="w">   </span>UP-TO-DATE<span class="w">   </span>AVAILABLE<span class="w">   </span>AGE
 deployment.apps/minio<span class="w">   </span><span class="m">1</span>/1<span class="w">     </span><span class="m">1</span><span class="w">            </span><span class="m">1</span><span class="w">           </span>59s
@@ -1228,7 +1278,8 @@ root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<spa
 </pre></div>
 </div>
 <p>El mismo Traefik reparte ahora dos aplicaciones distintas por el puerto 80 según el nombre que se pida, que es justo lo que decíamos al montar el Ingress.</p>
-<p>Desde la consola web (<code class="docutils literal notranslate"><span class="pre">http://minio-tunombre.local</span></code>, con el usuario y la clave del <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>) se crea un <em>bucket</em> con el ratón, pero también se puede desde la línea de órdenes con <code class="docutils literal notranslate"><span class="pre">mc</span></code>, el cliente de MinIO, que viene dentro de la propia imagen. Como el Pod tiene un nombre que cambia en cada despliegue, lo cómodo es entrar por el Deployment:</p>
+<p>Ese nombre solo lo entienden los nodos. Para ver la consola desde el <strong>navegador del anfitrión</strong> está el <code class="docutils literal notranslate"><span class="pre">consoleService</span></code> de tipo NodePort del <code class="docutils literal notranslate"><span class="pre">minio-values.yaml</span></code>, igual que el 30080 de nuestra web: añade en la tarjeta <strong>NAT</strong> de compute-0-0 un reenvío del <strong>32001 del anfitrión al 32001</strong> del invitado (IP del invitado 10.0.2.10) y entra en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:32001</span></code> con el <code class="docutils literal notranslate"><span class="pre">rootUser</span></code> y el <code class="docutils literal notranslate"><span class="pre">rootPassword</span></code> del <code class="docutils literal notranslate"><span class="pre">minio-values.yaml</span></code>.</p>
+<p>MinIO arranca <strong>vacío</strong>: el <em>bucket</em> donde irá la copia de seguridad, <code class="docutils literal notranslate"><span class="pre">backup-tunombre</span></code>, <strong>lo tienes que crear tú</strong>. Se puede con el ratón desde la consola web (<em>Create Bucket</em>), o desde la línea de órdenes con <code class="docutils literal notranslate"><span class="pre">mc</span></code>, el cliente de MinIO, que viene dentro de la propia imagen. Como el Pod tiene un nombre que cambia en cada despliegue, lo cómodo es entrar por el Deployment:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span>minio<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/minio<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>mc<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>http://localhost:9000<span class="w"> </span>tunombre<span class="w"> </span>MiClaveSecreta
 Added<span class="w"> </span><span class="sb">`</span><span class="nb">local</span><span class="sb">`</span><span class="w"> </span>successfully.
@@ -1240,6 +1291,7 @@ root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<
 <span class="o">[</span><span class="m">2026</span>-09-21<span class="w"> </span><span class="m">15</span>:45:21<span class="w"> </span>UTC<span class="o">]</span><span class="w">     </span>0B<span class="w"> </span>backup-tunombre/
 </pre></div>
 </div>
+<p>Al refrescar la consola aparece en <em>Buckets</em>, de momento sin nada dentro: lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.</p>
 </section>
 <section id="observabilidad-prometheus-y-grafana">
 <h2>Observabilidad: Prometheus y Grafana<a class="headerlink" href="#observabilidad-prometheus-y-grafana" title="Link to this heading">#</a></h2>
@@ -1279,6 +1331,10 @@ root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>repo<s
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">hosts</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grafana-tunombre.local</span>
+<span class="w">  </span><span class="c1"># ademas, por un puerto fijo de los nodos, para verlo desde el anfitrion</span>
+<span class="w">  </span><span class="nt">service</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NodePort</span>
+<span class="w">    </span><span class="nt">nodePort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30300</span>
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>monitoring
@@ -1348,7 +1404,8 @@ up<span class="w"> </span>node-exporter<span class="w"> </span>http://172.16.0.1
 <span class="m">302</span>
 </pre></div>
 </div>
-<p>El 302 es la redirección a la pantalla de entrada: desde el navegador del anfitrión hay que ir a <code class="docutils literal notranslate"><span class="pre">http://grafana-tunombre.local</span></code>. Y no hay que dibujar ningún panel, porque el chart trae <strong>veinticuatro</strong> cuadros de mando ya hechos, cada uno en un ConfigMap:</p>
+<p>El 302 es la redirección a la pantalla de entrada. Ese nombre, igual que el de MinIO, solo lo entienden los nodos; desde el <strong>navegador del anfitrión</strong> se entra por el NodePort del <code class="docutils literal notranslate"><span class="pre">monitor-values.yaml</span></code>: añade en la tarjeta <strong>NAT</strong> de compute-0-0 un reenvío del <strong>30300 del anfitrión al 30300</strong> del invitado (IP del invitado 10.0.2.10) y entra en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:30300</span></code>, con el usuario <code class="docutils literal notranslate"><span class="pre">admin</span></code> y la clave del <code class="docutils literal notranslate"><span class="pre">monitor-values.yaml</span></code>.</p>
+<p>Y no hay que dibujar ningún panel, porque el chart trae <strong>veinticuatro</strong> cuadros de mando ya hechos, cada uno en un ConfigMap:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>configmaps<span class="w"> </span>-n<span class="w"> </span>monitoring<span class="w"> </span>-l<span class="w"> </span><span class="nv">grafana_dashboard</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>--no-headers<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
 <span class="m">24</span>
 </pre></div>
@@ -1423,7 +1480,7 @@ root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<spa
 <span class="w">          </span><span class="nt">restartPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OnFailure</span>
 <span class="w">          </span><span class="nt">containers</span><span class="p">:</span>
 <span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mc</span>
-<span class="w">              </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/minio/mc</span>
+<span class="w">              </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/pgsty/mc:RELEASE.2026-11-12T00-00-00Z</span>
 <span class="w">              </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">                </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USUARIO</span>
 <span class="w">                  </span><span class="nt">valueFrom</span><span class="p">:</span>
@@ -1453,7 +1510,7 @@ root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<spa
 </div>
 <p>Tres detalles que dan más guerra de la que parece:</p>
 <ul class="simple">
-<li><p>La imagen es <code class="docutils literal notranslate"><span class="pre">quay.io/minio/mc</span></code>, <strong>no</strong> <code class="docutils literal notranslate"><span class="pre">minio/mc</span></code>. La de Docker Hub contesta <code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">access</span> <span class="pre">denied</span> <span class="pre">...</span> <span class="pre">insufficient_scope</span></code> y el Pod se queda en <code class="docutils literal notranslate"><span class="pre">ImagePullBackOff</span></code>; <code class="docutils literal notranslate"><span class="pre">quay.io</span></code> es el registro que usa el propio chart de MinIO.</p></li>
+<li><p>La imagen es <code class="docutils literal notranslate"><span class="pre">docker.io/pgsty/mc</span></code>, la misma que pusimos en <code class="docutils literal notranslate"><span class="pre">mcImage</span></code> del <code class="docutils literal notranslate"><span class="pre">minio-values.yaml</span></code>. Las oficiales, <code class="docutils literal notranslate"><span class="pre">quay.io/minio/mc</span></code> y <code class="docutils literal notranslate"><span class="pre">minio/mc</span></code>, contestan <code class="docutils literal notranslate"><span class="pre">unauthorized</span></code> o <code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">access</span> <span class="pre">denied</span></code> y el Pod se queda en <code class="docutils literal notranslate"><span class="pre">ImagePullBackOff</span></code>.</p></li>
 <li><p>Dentro de esa imagen <strong>no existe el mandato ``hostname``</strong> (es una imagen mínima, sin las herramientas de siempre), así que se usa la variable <code class="docutils literal notranslate"><span class="pre">$HOSTNAME</span></code>, que Kubernetes ya deja puesta con el nombre del Pod.</p></li>
 <li><p>La dirección de MinIO es <code class="docutils literal notranslate"><span class="pre">minio.minio.svc.cluster.local</span></code>, es decir <em>servicio.namespace*``.svc.cluster.local``, el nombre que le da **coredns*</em>, el DNS interno que vimos en <code class="docutils literal notranslate"><span class="pre">kube-system</span></code> al montar el clúster. Dentro del clúster nadie usa direcciones IP.</p></li>
 </ul>

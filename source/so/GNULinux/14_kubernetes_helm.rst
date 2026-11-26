@@ -557,6 +557,25 @@ En el clúster no hay nada de la aplicación, solo el PersistentVolume y el PVC 
     <h1>Hola, soy tunombre</h1>
     <p>Imagen propia de tunombre construida con Dockerfile</p>
 
+Y la **zona privada**, que es la que demuestra que el Secret del chart ha llegado al contenedor. Sin usuario y contraseña, o con una contraseña equivocada, nginx contesta **401**; con el usuario y la clave del ``values.yaml``, sale la página:
+
+.. code-block:: bash
+
+  root@compute-0-0:~/09# curl -s -o /dev/null -w "%{http_code}\n" http://web-tunombre.local/privado/
+  401
+  root@compute-0-0:~/09# curl -s -o /dev/null -w "%{http_code}\n" -u tunombre:otracosa http://web-tunombre.local/privado/
+  401
+  root@compute-0-0:~/09# curl -s -u tunombre:MiClaveSecreta http://web-tunombre.local/privado/
+  <!DOCTYPE html>
+  <html>
+  <head><title>Zona privada</title></head>
+  <body>
+    <h1>Has acertado la clave</h1>
+  </body>
+  </html>
+
+Si con la clave buena también sale 401, el Secret no se ha creado con lo que pensabas: ``helm get values web-tunombre --all`` enseña los valores con los que se instaló de verdad.
+
 Cinco objetos, un comando, y la página de tu imagen propia. Y ahora lo importante: **todo lo que hicimos a mano en el caso anterior, Helm lo hace sobre el paquete entero**, no objeto a objeto.
 
 .. code-block:: bash
@@ -581,6 +600,33 @@ Cinco objetos, un comando, y la página de tu imagen propia. Y ahora lo importan
   1         Mon Sep 21 15:42:30 2026  superseded  web-tunombre-0.1.0  Install complete
   2         Mon Sep 21 15:42:53 2026  superseded  web-tunombre-0.1.0  Upgrade complete
   3         Mon Sep 21 15:43:12 2026  deployed    web-tunombre-0.1.0  Rollback to 1
+
+Ejecuta estos comandos; en el último, con el usuario y la clave que hayas puesto en el ``values.yaml``:
+
+.. code-block:: bash
+
+  kubectl get nodes
+  for n in 0 1 2 3; do
+    echo -n "compute-0-$n: "; ssh 172.16.0.1$n "k3s ctr images ls | grep -c web-tunombre"
+  done
+  docker run -d --name prueba -p 8080:80 -e TITULO="Prueba" web-tunombre:1.0
+  curl -s localhost:8080 | grep tunombre
+  ssh compute-0-1 "mount -t nfs 172.16.0.10:/srv/tunombre /mnt && touch /mnt/desde-compute-0-1 && umount /mnt"
+  ls /srv/tunombre
+  kubectl get pv,pvc
+  kubectl get deployments,ingress
+  helm list
+  helm history web-tunombre
+  curl -s -u tunombre:MiClaveSecreta http://web-tunombre.local/privado/ | grep clave
+  docker rm -f prueba
+
+Sube un **pantallazo**\ :sup:`2` con su salida en el terminal y, al lado, el navegador del anfitrión en ``http://<ip-del-anfitrión>:30080``, con la página y la zona privada, como este:
+
+.. image:: imagenes/helm_navegador_privado.png
+
+Tiene que verse lo que está recuadrado en rojo: los comandos en el terminal y, en el navegador, la dirección con el puerto 30080, la página con tu nombre y *Has acertado la clave*, que sale al entrar en *Zona privada* con **el usuario y la clave que hayas puesto en el** ``values.yaml``.
+
+Y contesta debajo: después del ``rollback`` a la revisión 1, ¿por qué ``helm history`` dice que estás en la **revisión 3** y no en la 1?
 
 .. list-table::
   :header-rows: 1
@@ -639,9 +685,18 @@ Ahí se ve, entre otras cosas, que el chart está pensado para un servidor de ve
 
   **16 Gi de memoria y 16 réplicas** por defecto. Si instalas el chart tal cual, el Pod se queda en ``Pending`` para siempre y ``kubectl describe`` dirá que ningún nodo tiene memoria suficiente. Es el error más habitual al usar un chart ajeno por primera vez: los valores por defecto son los del fabricante, no los tuyos.
 
+Y hay un segundo problema, este más reciente: **MinIO ya no publica sus imágenes**. Desde finales de 2025, las de ``quay.io/minio`` y ``docker.io/minio`` piden cuenta, así que el chart tal cual se queda con los Pods en ``ImagePullBackOff``. Usamos las de **pgsty**, una versión mantenida por la comunidad que se construye a partir del mismo código y tiene los programas en el mismo sitio: basta con cambiar la imagen en los valores.
+
 Nuestros valores van en un fichero propio, ``minio-values.yaml``, en lugar de encadenar diez ``--set``:
 
 .. code-block:: yaml
+
+  image:
+    repository: docker.io/pgsty/minio
+    tag: RELEASE.2026-08-04T00-00-00Z
+  mcImage:
+    repository: docker.io/pgsty/mc
+    tag: RELEASE.2026-11-12T00-00-00Z
 
   mode: standalone
   replicas: 1
@@ -662,6 +717,11 @@ Nuestros valores van en un fichero propio, ``minio-values.yaml``, en lugar de en
     hosts:
       - minio-tunombre.local
 
+  # la consola, ademas, por un puerto fijo de los nodos, para verla desde el anfitrion
+  consoleService:
+    type: NodePort
+    nodePort: 32001
+
 .. code-block:: bash
 
   root@compute-0-0:~/09# kubectl create namespace minio
@@ -677,9 +737,9 @@ Nuestros valores van en un fichero propio, ``minio-values.yaml``, en lugar de en
   NAME                         READY   STATUS    RESTARTS   AGE
   pod/minio-5bb5cf69fd-b7cjc   1/1     Running   0          59s
 
-  NAME                    TYPE        CLUSTER-IP      PORT(S)    AGE
-  service/minio           ClusterIP   10.43.209.10    9000/TCP   59s
-  service/minio-console   ClusterIP   10.43.141.196   9001/TCP   59s
+  NAME                    TYPE        CLUSTER-IP      PORT(S)          AGE
+  service/minio           ClusterIP   10.43.209.10    9000/TCP         59s
+  service/minio-console   NodePort    10.43.141.196   9001:32001/TCP   59s
 
   NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
   deployment.apps/minio   1/1     1            1           59s
@@ -708,7 +768,9 @@ El nombre nuevo hay que añadirlo al ``/etc/hosts`` de todos los nodos. Ojo con 
 
 El mismo Traefik reparte ahora dos aplicaciones distintas por el puerto 80 según el nombre que se pida, que es justo lo que decíamos al montar el Ingress.
 
-Desde la consola web (``http://minio-tunombre.local``, con el usuario y la clave del ``values.yaml``) se crea un *bucket* con el ratón, pero también se puede desde la línea de órdenes con ``mc``, el cliente de MinIO, que viene dentro de la propia imagen. Como el Pod tiene un nombre que cambia en cada despliegue, lo cómodo es entrar por el Deployment:
+Ese nombre solo lo entienden los nodos. Para ver la consola desde el **navegador del anfitrión** está el ``consoleService`` de tipo NodePort del ``minio-values.yaml``, igual que el 30080 de nuestra web: añade en la tarjeta **NAT** de compute-0-0 un reenvío del **32001 del anfitrión al 32001** del invitado (IP del invitado 10.0.2.10) y entra en ``http://<ip-del-anfitrión>:32001`` con el ``rootUser`` y el ``rootPassword`` del ``minio-values.yaml``.
+
+MinIO arranca **vacío**: el *bucket* donde irá la copia de seguridad, ``backup-tunombre``, **lo tienes que crear tú**. Se puede con el ratón desde la consola web (*Create Bucket*), o desde la línea de órdenes con ``mc``, el cliente de MinIO, que viene dentro de la propia imagen. Como el Pod tiene un nombre que cambia en cada despliegue, lo cómodo es entrar por el Deployment:
 
 .. code-block:: bash
 
@@ -721,6 +783,8 @@ Desde la consola web (``http://minio-tunombre.local``, con el usuario y la clave
 
   root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- mc ls local
   [2026-09-21 15:45:21 UTC]     0B backup-tunombre/
+
+Al refrescar la consola aparece en *Buckets*, de momento sin nada dentro: lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: ``helm uninstall`` borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.
 
 Observabilidad: Prometheus y Grafana
 ====================================
@@ -767,6 +831,10 @@ Montarlos a mano son decenas de objetos. Aquí es donde Helm deja de ser una com
       enabled: true
       hosts:
         - grafana-tunombre.local
+    # ademas, por un puerto fijo de los nodos, para verlo desde el anfitrion
+    service:
+      type: NodePort
+      nodePort: 30300
 
 .. code-block:: bash
 
@@ -844,7 +912,9 @@ Grafana se entra por su nombre, con el usuario ``admin`` y la clave del ``values
   root@compute-0-0:~/09# curl -s -o /dev/null -w "%{http_code}\n" http://grafana-tunombre.local
   302
 
-El 302 es la redirección a la pantalla de entrada: desde el navegador del anfitrión hay que ir a ``http://grafana-tunombre.local``. Y no hay que dibujar ningún panel, porque el chart trae **veinticuatro** cuadros de mando ya hechos, cada uno en un ConfigMap:
+El 302 es la redirección a la pantalla de entrada. Ese nombre, igual que el de MinIO, solo lo entienden los nodos; desde el **navegador del anfitrión** se entra por el NodePort del ``monitor-values.yaml``: añade en la tarjeta **NAT** de compute-0-0 un reenvío del **30300 del anfitrión al 30300** del invitado (IP del invitado 10.0.2.10) y entra en ``http://<ip-del-anfitrión>:30300``, con el usuario ``admin`` y la clave del ``monitor-values.yaml``.
+
+Y no hay que dibujar ningún panel, porque el chart trae **veinticuatro** cuadros de mando ya hechos, cada uno en un ConfigMap:
 
 .. code-block:: bash
 
@@ -935,7 +1005,7 @@ Lo que copiamos es el NFS ``/srv/tunombre`` del punto de partida, que ya tenemos
             restartPolicy: OnFailure
             containers:
               - name: mc
-                image: quay.io/minio/mc
+                image: docker.io/pgsty/mc:RELEASE.2026-11-12T00-00-00Z
                 env:
                   - name: USUARIO
                     valueFrom:
@@ -964,7 +1034,7 @@ Lo que copiamos es el NFS ``/srv/tunombre`` del punto de partida, que ya tenemos
 
 Tres detalles que dan más guerra de la que parece:
 
-* La imagen es ``quay.io/minio/mc``, **no** ``minio/mc``. La de Docker Hub contesta ``pull access denied ... insufficient_scope`` y el Pod se queda en ``ImagePullBackOff``; ``quay.io`` es el registro que usa el propio chart de MinIO.
+* La imagen es ``docker.io/pgsty/mc``, la misma que pusimos en ``mcImage`` del ``minio-values.yaml``. Las oficiales, ``quay.io/minio/mc`` y ``minio/mc``, contestan ``unauthorized`` o ``pull access denied`` y el Pod se queda en ``ImagePullBackOff``.
 * Dentro de esa imagen **no existe el mandato ``hostname``** (es una imagen mínima, sin las herramientas de siempre), así que se usa la variable ``$HOSTNAME``, que Kubernetes ya deja puesta con el nombre del Pod.
 * La dirección de MinIO es ``minio.minio.svc.cluster.local``, es decir *servicio.namespace*``.svc.cluster.local``, el nombre que le da **coredns**, el DNS interno que vimos en ``kube-system`` al montar el clúster. Dentro del clúster nadie usa direcciones IP.
 
