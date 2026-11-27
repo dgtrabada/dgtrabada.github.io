@@ -1069,20 +1069,34 @@
 <p><strong>Imagen del sistema</strong></p>
 <p>El Historial de archivos solo copia tus archivos. La <strong>imagen del sistema</strong> copia los volúmenes enteros que necesita Windows para arrancar (el sistema, los programas, la configuración y tus archivos), y sirve para dejar el equipo como estaba aunque el disco se estropee.</p>
 <p>Crea la imagen:</p>
-<ul class="simple">
+<ul>
 <li><p>Abre el Panel de control (<strong>Win+R</strong> y escribe <code class="docutils literal notranslate"><span class="pre">control</span></code>) y ve a <strong>Sistema y seguridad / Copia de seguridad y restauración (Windows 7)</strong>.</p></li>
-<li><p>A la izquierda, pulsa <strong>Crear una imagen del sistema</strong>.</p></li>
+<li><p>A la izquierda, pulsa <strong>Crear una imagen de sistema</strong>.</p></li>
 <li><p>En <strong>¿Dónde desea guardar la copia de seguridad?</strong>, elige <strong>En un disco duro</strong> y la unidad E:.</p></li>
 <li><p>Fíjate en qué unidades se incluyen (no se pueden quitar las que hacen falta para arrancar Windows) y pulsa <strong>Iniciar copia de seguridad</strong>. Tarda un rato.</p></li>
+<li><p>Mientras se hace la copia, abre E: en el Explorador: aparece la carpeta <code class="docutils literal notranslate"><span class="pre">WindowsImageBackup</span></code>, donde se guarda la imagen:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_imagen_sistema.png"><img alt="../../_images/conf4_imagen_sistema.png" height="350" src="../../_images/conf4_imagen_sistema.png" width="485" />
+</a>
+</li>
 <li><p>Al terminar pregunta si quieres crear un disco de reparación del sistema: di que <strong>No</strong>.</p></li>
-<li><p>Sube el <strong>pantallazo</strong><sup>4</sup>, donde se vea el contenido de <code class="docutils literal notranslate"><span class="pre">E:\WindowsImageBackup</span></code> y, en sus propiedades, cuánto ocupa.</p></li>
 </ul>
 <p>Restaura la imagen:</p>
-<ul class="simple">
+<ul>
 <li><p>Antes, haz una <strong>instantánea</strong> de la máquina virtual en VirtualBox, por si algo sale mal.</p></li>
 <li><p>Crea en el escritorio una carpeta llamada <code class="docutils literal notranslate"><span class="pre">tunombre_despues</span></code>.</p></li>
 <li><p>Entra en el entorno de recuperación: <strong>Configuración / Sistema / Recuperación / Inicio avanzado / Reiniciar ahora</strong>.</p></li>
-<li><p>Ve a <strong>Solucionar problemas / Opciones avanzadas / Ver más opciones de recuperación / Recuperación de imagen del sistema</strong>, elige la imagen de E: y sigue el asistente sin formatear ningún disco.</p></li>
+<li><p>Ve a <strong>Solucionar problemas / Opciones avanzadas / Ver más opciones de recuperación / Recuperación de imagen del sistema</strong>. Se abre el asistente <strong>Recrear la imagen del equipo</strong>, que busca solo la imagen más reciente. Sube el <strong>pantallazo</strong><sup>4</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_restaurar_imagen.png"><img alt="../../_images/conf4_restaurar_imagen.png" height="260" src="../../_images/conf4_restaurar_imagen.png" width="320" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
+<ul class="simple">
+<li><p>El aviso de que <strong>todo el contenido del equipo se reemplazará</strong> con la imagen: lo que hayas hecho después de crearla se pierde.</p></li>
+<li><p>La <strong>ubicación</strong> de la imagen, con la etiqueta tunombre de tu disco. La letra puede no ser E:, porque el entorno de recuperación es un Windows reducido que reparte las letras a su manera (aquí sale como D:); por eso hay que fijarse en la etiqueta.</p></li>
+<li><p>La <strong>fecha y hora</strong> de la imagen, que tiene que ser la de cuando la creaste.</p></li>
+<li><p>El nombre del <strong>equipo</strong> del que se hizo la imagen.</p></li>
+</ul>
+</li>
+<li><p>Pulsa <strong>Siguiente</strong> y sigue el asistente sin marcar <strong>Formatear y volver a crear particiones de discos</strong>: no hace falta y podría borrar otros volúmenes, como F:. Al final, el equipo se reinicia.</p></li>
 <li><p>Cuando Windows arranque, mira el escritorio.</p></li>
 </ul>
 <p>Responde:</p>
@@ -1091,54 +1105,116 @@
 <li><p><strong>4.4</strong> ¿Qué diferencia hay entre la imagen del sistema, el Historial de archivos y un punto de restauración?</p></li>
 <li><p><strong>4.5</strong> ¿Por qué la imagen no puede guardarse en la unidad C:?</p></li>
 </ul>
-<p><strong>Copia de seguridad de los controladores</strong></p>
-<p>Con la herramienta DISM puedes exportar a una carpeta los controladores instalados. Si reinstalas Windows, puedes volver a instalarlos desde esa carpeta (en otra partición, un USB o un disco externo) sin programas de terceros.</p>
+<p><strong>Guest Additions de VirtualBox</strong></p>
+<p>Las <strong>Guest Additions</strong> son unos controladores y programas de VirtualBox que se instalan dentro de la máquina virtual. Con ellas:</p>
+<ul class="simple">
+<li><p>La pantalla se ajusta al tamaño de la ventana y va más fluida, porque Windows usa el controlador de vídeo de VirtualBox en vez de uno genérico.</p></li>
+<li><p>El ratón entra y sale de la ventana sin quedarse capturado (ya no hace falta la tecla <strong>Ctrl derecha</strong>).</p></li>
+<li><p>Se puede compartir el portapapeles y arrastrar archivos entre el anfitrión y la máquina virtual (<strong>Dispositivos / Portapapeles compartido / Bidireccional</strong>).</p></li>
+<li><p>Se pueden usar carpetas compartidas con el anfitrión.</p></li>
+<li><p>La hora de la máquina virtual se sincroniza con la del anfitrión.</p></li>
+</ul>
+<p>Descárgalas e instálalas:</p>
 <ol class="arabic">
-<li><p>Instala el controlador de una impresora (la que quieras).</p></li>
-<li><p>Abre el Símbolo del sistema como administrador.</p></li>
+<li><p>Mira tu versión de VirtualBox en <strong>Ayuda / Acerca de VirtualBox</strong>. Las Guest Additions tienen que ser de la misma versión.</p></li>
+<li><p>Ve a <code class="docutils literal notranslate"><span class="pre">https://download.virtualbox.org/virtualbox/&lt;versión&gt;/</span></code> (por ejemplo, <a class="reference external" href="https://download.virtualbox.org/virtualbox/7.2.20/">https://download.virtualbox.org/virtualbox/7.2.20/</a>) y descarga <code class="docutils literal notranslate"><span class="pre">VBoxGuestAdditions_&lt;versión&gt;.iso</span></code>.</p></li>
+<li><p>En <strong>Configuración / Almacenamiento</strong> de la máquina virtual, selecciona la unidad óptica (pone <strong>Vacío</strong>) y, con el icono del disco de la derecha, elige el <code class="docutils literal notranslate"><span class="pre">.iso</span></code> que has descargado:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_guest_additions.png"><img alt="../../_images/conf4_guest_additions.png" height="526" src="../../_images/conf4_guest_additions.png" width="650" />
+</a>
+</li>
+<li><p>En Windows, abre la unidad de CD en el Explorador, ejecuta <code class="docutils literal notranslate"><span class="pre">VBoxWindowsAdditions.exe</span></code>, deja las opciones por defecto, acepta instalar los controladores de Oracle y reinicia.</p></li>
+</ol>
+<p>También puedes hacerlo desde la ventana de la máquina virtual, en <strong>Dispositivos / Insertar imagen de CD de las &quot;Guest Additions&quot;…</strong>: VirtualBox mete el <code class="docutils literal notranslate"><span class="pre">.iso</span></code> que trae (o lo descarga) sin pasar por la web.</p>
+<p><strong>Copia de seguridad de los controladores</strong></p>
+<p>Ahora que tienes instaladas las Guest Additions, haz una copia de sus controladores. Con la herramienta DISM puedes exportar a una carpeta los controladores instalados. Si reinstalas Windows, puedes volver a instalarlos desde esa carpeta (en otra partición, un USB o un disco externo) sin programas de terceros.</p>
+<ol class="arabic">
+<li><p>Abre PowerShell como administrador: haz clic con el botón derecho en el botón de Inicio y elige <strong>Terminal (Administrador)</strong>, o busca &quot;PowerShell&quot; en el menú Inicio y pulsa <strong>Ejecutar como administrador</strong>. En el título de la ventana tiene que poner <strong>Administrador</strong>.</p></li>
 <li><p>Ejecuta:</p>
 <div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>dism /online /export-driver /destination:e:\Controladores
 </pre></div>
 </div>
 </li>
-<li><p>Sube el <strong>pantallazo</strong><sup>5</sup>, en el que se vea la carpeta <code class="docutils literal notranslate"><span class="pre">E:\Controladores</span></code>, por ejemplo:</p>
-<img alt="../../_images/conf2_controladores.png" src="../../_images/conf2_controladores.png" />
+<li><p>Abre <code class="docutils literal notranslate"><span class="pre">E:\Controladores</span></code> en el Explorador y sube el <strong>pantallazo</strong><sup>5</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_dism.png"><img alt="../../_images/conf4_dism.png" height="326" src="../../_images/conf4_dism.png" width="577" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
+<ul class="simple">
+<li><p><strong>Administrador</strong> en el título de la ventana: sin permisos de administrador, DISM no funciona.</p></li>
+<li><p>El comando <code class="docutils literal notranslate"><span class="pre">dism</span></code>: <code class="docutils literal notranslate"><span class="pre">/online</span></code> indica que trabaja sobre el Windows que está en marcha (no sobre una imagen guardada), <code class="docutils literal notranslate"><span class="pre">/export-driver</span></code> que exporte los controladores y <code class="docutils literal notranslate"><span class="pre">/destination</span></code> la carpeta donde dejarlos.</p></li>
+<li><p>La salida, con cada paquete exportado. Windows guarda los controladores que no son suyos con un nombre <code class="docutils literal notranslate"><span class="pre">oemN.inf</span></code> (<code class="docutils literal notranslate"><span class="pre">oem0.inf</span></code>, <code class="docutils literal notranslate"><span class="pre">oem1.inf</span></code>…); DISM los exporta con su nombre original.</p></li>
+<li><p>La carpeta <code class="docutils literal notranslate"><span class="pre">E:\Controladores</span></code>, con una subcarpeta por controlador (el nombre del <code class="docutils literal notranslate"><span class="pre">.inf</span></code>, la arquitectura <code class="docutils literal notranslate"><span class="pre">amd64</span></code> y un código). Los recuadrados son los de las Guest Additions: <code class="docutils literal notranslate"><span class="pre">vboxguest</span></code> es el controlador principal de VirtualBox y <code class="docutils literal notranslate"><span class="pre">vboxwddm</span></code> el de la pantalla. Los otros dos (<code class="docutils literal notranslate"><span class="pre">prnms009</span></code>, la impresora <strong>Microsoft Print to PDF</strong>, y <code class="docutils literal notranslate"><span class="pre">voiceclarityep</span></code>, un componente de audio) ya estaban antes de instalarlas.</p></li>
+</ul>
 </li>
 </ol>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>DISM solo exporta los controladores de terceros, no los de Microsoft. VirtualBox usa controladores genéricos de Microsoft, por eso, si usas una máquina virtual, la carpeta puede quedar vacía. Si instalas antes las <strong>Guest Additions</strong> de VirtualBox, aparecerán sus controladores.</p>
+<p>DISM solo exporta los controladores que no vienen dentro de Windows (los <code class="docutils literal notranslate"><span class="pre">oemN.inf</span></code>). Sin las Guest Additions, en una máquina virtual salen muy pocos; con ellas tienen que aparecer también los de VirtualBox (sus nombres empiezan por <code class="docutils literal notranslate"><span class="pre">vbox</span></code>).</p>
 </div>
-<p>Ahora vamos a comprobar que la copia sirve, como si hubieras reinstalado Windows:</p>
-<ol class="arabic">
-<li><p>Quita la impresora en <strong>Configuración / Bluetooth y dispositivos / Impresoras y escáneres</strong>.</p></li>
-<li><p>Quita también su controlador: en esa misma pantalla, <strong>Propiedades del servidor de impresión</strong>, pestaña <strong>Controladores</strong>, selecciónalo y pulsa <strong>Quitar…</strong> (elige <strong>Quitar el controlador y el paquete de controladores</strong>).</p></li>
-<li><p>Vuelve a instalarlo desde la copia, en el Símbolo del sistema como administrador:</p>
-<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>pnputil /add-driver e:\Controladores\*.inf /subdirs /install
+<p>Ahora instala los controladores desde la copia, como harías después de reinstalar Windows. En la misma ventana de PowerShell como administrador, ejecuta:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">pnputil</span> <span class="p">/</span><span class="nb">add-driver</span> <span class="n">E</span><span class="p">:\</span><span class="n">Controladores</span><span class="p">\*.</span><span class="n">inf</span> <span class="p">/</span><span class="n">subdirs</span> <span class="p">/</span><span class="n">install</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">pnputil</span></code> añade al sistema los controladores de los ficheros <code class="docutils literal notranslate"><span class="pre">.inf</span></code>; <code class="docutils literal notranslate"><span class="pre">/subdirs</span></code> busca también en las subcarpetas (DISM guarda cada controlador en una) e <code class="docutils literal notranslate"><span class="pre">/install</span></code> los instala.</p>
-</li>
-<li><p>Sube el <strong>pantallazo</strong><sup>6</sup>, donde se vea la salida de <code class="docutils literal notranslate"><span class="pre">pnputil</span></code> con el número de paquetes agregados.</p></li>
-</ol>
+<p><code class="docutils literal notranslate"><span class="pre">pnputil</span></code> añade al sistema los controladores de los ficheros <code class="docutils literal notranslate"><span class="pre">.inf</span></code>; <code class="docutils literal notranslate"><span class="pre">/subdirs</span></code> busca también en las subcarpetas (DISM guarda cada controlador en una) e <code class="docutils literal notranslate"><span class="pre">/install</span></code> los instala en los dispositivos que los usan.</p>
+<p>Sube el <strong>pantallazo</strong><sup>6</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_pnputil.png"><img alt="../../_images/conf4_pnputil.png" height="221" src="../../_images/conf4_pnputil.png" width="578" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
 <ul class="simple">
-<li><p><strong>4.6</strong> Vuelve a añadir la impresora. ¿Te deja elegir el controlador sin descargarlo de nuevo?</p></li>
+<li><p><strong>Administrador</strong> en el título y el comando <code class="docutils literal notranslate"><span class="pre">pnputil</span></code>.</p></li>
+<li><p>Los dos controladores de las Guest Additions. Como ya estaban instalados, dice <strong>ya existe en el sistema</strong>; en un Windows recién instalado los añadiría. <strong>Nombre publicado</strong> es el nombre <code class="docutils literal notranslate"><span class="pre">oemN.inf</span></code> que Windows le da dentro del sistema, y la última línea dice en qué dispositivo se usa: <code class="docutils literal notranslate"><span class="pre">VEN_80EE</span></code> es el código del fabricante, VirtualBox; <code class="docutils literal notranslate"><span class="pre">DEV_CAFE</span></code> es el dispositivo de servicio de VirtualBox (<code class="docutils literal notranslate"><span class="pre">vboxguest</span></code>) y <code class="docutils literal notranslate"><span class="pre">DEV_BEEF</span></code> su tarjeta gráfica (<code class="docutils literal notranslate"><span class="pre">vboxwddm</span></code>).</p></li>
+<li><p>El resumen final: cuántos paquetes ha encontrado en la carpeta (<strong>totales</strong>) y cuántos ha agregado.</p></li>
 </ul>
 <p><strong>Cifrado con BitLocker</strong></p>
 <p><strong>BitLocker</strong> cifra una unidad entera. Los permisos NTFS solo funcionan dentro de Windows: si alguien saca el disco y lo conecta a otro equipo, puede leerlo todo. Con BitLocker, sin la contraseña o la clave de recuperación solo ve datos cifrados. Lo vamos a usar en F:.</p>
-<ul class="simple">
+<ul>
 <li><p>En el Explorador, haz clic con el botón derecho en F:, <strong>Mostrar más opciones / Activar BitLocker</strong> (también está en Panel de control / Sistema y seguridad / Cifrado de unidad BitLocker).</p></li>
-<li><p>Marca <strong>Usar una contraseña para desbloquear la unidad</strong> y escribe una contraseña.</p></li>
-<li><p>Guarda la <strong>clave de recuperación</strong> en un archivo, en E: (no te deja guardarla en la misma unidad que cifras).</p></li>
-<li><p>Elige <strong>Cifrar solo el espacio en disco utilizado</strong> y el modo <strong>Compatible</strong>, y pulsa <strong>Iniciar cifrado</strong>.</p></li>
-<li><p>Copia un archivo en F: y reinicia Windows.</p></li>
-<li><p>Abre el Explorador: F: aparece con un candado. Haz doble clic y desbloquéala con la contraseña.</p></li>
-<li><p>Sube el <strong>pantallazo</strong><sup>7</sup>, donde se vean F: bloqueada con el candado y la ventana que pide la contraseña.</p></li>
-</ul>
-<p>Responde:</p>
+<li><p>Marca <strong>Usar una contraseña para desbloquear la unidad</strong> y escribe una contraseña de <strong>al menos 8 caracteres</strong> (por ejemplo, <code class="docutils literal notranslate"><span class="pre">&#64;lumn0123</span></code>).</p></li>
+<li><p>Guarda la <strong>clave de recuperación</strong> en un archivo, en una carpeta <code class="docutils literal notranslate"><span class="pre">E:\clave</span></code> (no te deja guardarla en la misma unidad que cifras).</p></li>
+<li><p>Elige <strong>Cifrar solo el espacio en disco utilizado</strong> y el modo <strong>Compatible</strong>, pulsa <strong>Iniciar cifrado</strong> y espera a que termine:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_bitlocker_clave.png"><img alt="../../_images/conf4_bitlocker_clave.png" height="227" src="../../_images/conf4_bitlocker_clave.png" width="308" />
+</a>
+</li>
+<li><p>Crea en F: una carpeta <code class="docutils literal notranslate"><span class="pre">tunombre_apellido</span></code> y reinicia Windows.</p></li>
+<li><p>Abre el Explorador: F: aparece con un candado. Si haces doble clic, pide la contraseña:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_bitlocker_contrasena.png"><img alt="../../_images/conf4_bitlocker_contrasena.png" height="298" src="../../_images/conf4_bitlocker_contrasena.png" width="299" />
+</a>
+</li>
+<li><p>Imagina que la has olvidado: pulsa <strong>Más opciones / Escribir la clave de recuperación</strong>. Abre el archivo de <code class="docutils literal notranslate"><span class="pre">E:\clave</span></code>, comprueba que su <strong>Identificador</strong> empieza igual que el <strong>Id. de clave</strong> que te muestra BitLocker, copia la <strong>clave de recuperación</strong> y pulsa <strong>Desbloquear</strong>.</p></li>
+<li><p>Sube el <strong>pantallazo</strong><sup>7</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_bitlocker_recuperacion.png"><img alt="../../_images/conf4_bitlocker_recuperacion.png" height="407" src="../../_images/conf4_bitlocker_recuperacion.png" width="614" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
 <ul class="simple">
-<li><p><strong>4.7</strong> ¿Qué pasa si olvidas la contraseña? Abre el archivo de la clave de recuperación: ¿cuántos dígitos tiene la clave?</p></li>
-<li><p><strong>4.8</strong> ¿Por qué no hay que guardar la clave de recuperación en la misma unidad que se cifra?</p></li>
+<li><p>BitLocker pidiendo la <strong>clave de recuperación de 48 dígitos</strong>, con su <strong>Id. de clave</strong>.</p></li>
+<li><p>En el archivo de <code class="docutils literal notranslate"><span class="pre">E:\clave</span></code>, el <strong>Identificador</strong>, que coincide con el Id. de clave: así sabes que es la clave de esa unidad y no de otra.</p></li>
+<li><p>La clave de recuperación, copiada del archivo en el cuadro de BitLocker.</p></li>
+</ul>
+</li>
+<li><p>Comprueba que F: queda desbloqueada y ves tu carpeta:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_bitlocker_desbloqueada.png"><img alt="../../_images/conf4_bitlocker_desbloqueada.png" height="252" src="../../_images/conf4_bitlocker_desbloqueada.png" width="196" />
+</a>
+</li>
+</ul>
+<p>Si pierdes la contraseña <strong>y</strong> la clave de recuperación, los datos de F: no se pueden recuperar de ninguna forma: por eso la clave se guarda fuera de la unidad cifrada (en otro disco, impresa o en la cuenta de Microsoft).</p>
+<p>Abre <code class="docutils literal notranslate"><span class="pre">diskmgmt.msc</span></code>: además de F:, también aparece C: como <strong>Cifrado con BitLocker</strong>, aunque no la has cifrado tú:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_bitlocker_discos.png"><img alt="../../_images/conf4_bitlocker_discos.png" height="107" src="../../_images/conf4_bitlocker_discos.png" width="603" />
+</a>
+<p>Lo hace Windows 11 por su cuenta: desde la versión 24H2 activa el <strong>cifrado del dispositivo</strong> (que es BitLocker) al instalarse, si el equipo tiene <strong>TPM 2.0</strong> y <strong>arranque seguro</strong>, como esta máquina virtual. Con una cuenta de Microsoft, guarda la clave de recuperación en esa cuenta y activa la protección. Con una cuenta local, como la tuya, no tiene dónde guardarla: el disco queda cifrado, pero con la protección <strong>desactivada</strong>, esperando a que se active. Puedes verlo en PowerShell como administrador con:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">manage-bde</span> <span class="n">-status</span> <span class="n">C</span><span class="p">:</span>
+</pre></div>
+</div>
+<p>En una máquina virtual no merece la pena tenerlo: cifrar y descifrar gasta CPU, y sin protección no sirve de nada. Busca cómo desactivar el cifrado del dispositivo en Windows 11 y quítalo de C:. El descifrado tarda un rato.</p>
+<p><strong>Ayuda</strong>: está en <strong>Configuración / Privacidad y seguridad / Cifrado del dispositivo</strong>. Mientras descifra, puedes seguir usando Windows:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_cifrado_dispositivo.png"><img alt="../../_images/conf4_cifrado_dispositivo.png" height="111" src="../../_images/conf4_cifrado_dispositivo.png" width="602" />
+</a>
+<p>Cuando termine, ejecuta otra vez <code class="docutils literal notranslate"><span class="pre">manage-bde</span> <span class="pre">-status</span> <span class="pre">C:</span></code> en PowerShell como administrador y sube el <strong>pantallazo</strong><sup>8</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf4_manage_bde.png"><img alt="../../_images/conf4_manage_bde.png" height="211" src="../../_images/conf4_manage_bde.png" width="495" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
+<ul class="simple">
+<li><p>El comando <code class="docutils literal notranslate"><span class="pre">manage-bde</span> <span class="pre">-status</span> <span class="pre">C:</span></code>.</p></li>
+<li><p><strong>Estado de conversión</strong>: <strong>Descifrado completo</strong>, con el <strong>Porcentaje cifrado</strong> al 0 %.</p></li>
+<li><p><strong>Estado de protección</strong>: <strong>Protección desactivada</strong>.</p></li>
 </ul>
 </section>
 <section id="ejercicio-5-recuperacion-y-registro">
