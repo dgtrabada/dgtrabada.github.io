@@ -784,7 +784,20 @@ MinIO arranca **vacío**: el *bucket* donde irá la copia de seguridad, ``backup
   root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- mc ls local
   [2026-09-21 15:45:21 UTC]     0B backup-tunombre/
 
-Al refrescar la consola aparece en *Buckets*, de momento sin nada dentro: lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: ``helm uninstall`` borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.
+Al refrescar la consola aparece en *Buckets*. Para comprobar que se puede guardar algo dentro, entra en ``backup-tunombre`` desde la consola y sube con *Upload* una imagen cualquiera llamada **tunombre.jpeg** (con tu nombre). Después mira desde el terminal que está en el bucket:
+
+.. code-block:: bash
+
+  root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- mc ls local/backup-tunombre
+  [2026-11-26 19:33:22 UTC] 252KiB STANDARD tunombre.jpeg
+
+Sube un **pantallazo**\ :sup:`3` con la consola y, debajo, la salida de ese comando, como este:
+
+.. image:: imagenes/helm_minio_consola.png
+
+Tiene que verse lo que está recuadrado en rojo: la dirección con el puerto 32001, el bucket ``backup-tunombre`` con tu fichero dentro y el ``mc ls`` que lo lista desde el terminal.
+
+El resto del bucket lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: ``helm uninstall`` borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.
 
 Observabilidad: Prometheus y Grafana
 ====================================

@@ -1291,7 +1291,15 @@ root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<
 <span class="o">[</span><span class="m">2026</span>-09-21<span class="w"> </span><span class="m">15</span>:45:21<span class="w"> </span>UTC<span class="o">]</span><span class="w">     </span>0B<span class="w"> </span>backup-tunombre/
 </pre></div>
 </div>
-<p>Al refrescar la consola aparece en <em>Buckets</em>, de momento sin nada dentro: lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.</p>
+<p>Al refrescar la consola aparece en <em>Buckets</em>. Para comprobar que se puede guardar algo dentro, entra en <code class="docutils literal notranslate"><span class="pre">backup-tunombre</span></code> desde la consola y sube con <em>Upload</em> una imagen cualquiera llamada <strong>tunombre.jpeg</strong> (con tu nombre). Después mira desde el terminal que está en el bucket:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span>minio<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/minio<span class="w"> </span>--<span class="w"> </span>mc<span class="w"> </span>ls<span class="w"> </span>local/backup-tunombre
+<span class="o">[</span><span class="m">2026</span>-11-26<span class="w"> </span><span class="m">19</span>:33:22<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>252KiB<span class="w"> </span>STANDARD<span class="w"> </span>tunombre.jpeg
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong><sup>3</sup> con la consola y, debajo, la salida de ese comando, como este:</p>
+<img alt="../../_images/helm_minio_consola.png" src="../../_images/helm_minio_consola.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: la dirección con el puerto 32001, el bucket <code class="docutils literal notranslate"><span class="pre">backup-tunombre</span></code> con tu fichero dentro y el <code class="docutils literal notranslate"><span class="pre">mc</span> <span class="pre">ls</span></code> que lo lista desde el terminal.</p>
+<p>El resto del bucket lo llenará la copia de seguridad del final. Ojo si reinstalas MinIO: <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> borra también su PVC, y con él todos los buckets, así que habría que volver a crearlo.</p>
 </section>
 <section id="observabilidad-prometheus-y-grafana">
 <h2>Observabilidad: Prometheus y Grafana<a class="headerlink" href="#observabilidad-prometheus-y-grafana" title="Link to this heading">#</a></h2>
