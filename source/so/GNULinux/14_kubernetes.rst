@@ -224,6 +224,9 @@ Comando                                       Para qué sirve
 ``kubectl rollout status deployment <d>``     Sigue una actualización (``undo`` la deshace, ``restart``
                                               recrea los Pods)
 ``kubectl get events``                        Lo que ha ido pasando en el clúster
+``kubectl top nodes``                         CPU y memoria que gasta cada nodo **ahora mismo** (los datos
+                                              los da metrics-server, que viene con k3s)
+``kubectl top pods``                          Lo mismo, Pod a Pod (``-A`` para todos los namespaces)
 ============================================  ==================================================================
 
 Los estados más habituales de un Pod son ``Pending`` (aún no tiene nodo o no ha arrancado), ``ContainerCreating`` (descargando la imagen o montando volúmenes), ``Running``, ``Completed`` y los de error: ``ImagePullBackOff`` (no puede descargar la imagen) y ``CrashLoopBackOff`` (el contenedor arranca y se muere una y otra vez).

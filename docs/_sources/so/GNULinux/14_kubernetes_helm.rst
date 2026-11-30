@@ -626,6 +626,10 @@ Sube un **pantallazo**\ :sup:`2` con su salida en el terminal y, al lado, el nav
 
 Tiene que verse lo que está recuadrado en rojo: los comandos en el terminal y, en el navegador, la dirección con el puerto 30080, la página con tu nombre y *Has acertado la clave*, que sale al entrar en *Zona privada* con **el usuario y la clave que hayas puesto en el** ``values.yaml``.
 
+.. important::
+
+   **Llama al profesor** y enséñale en el navegador cómo entras en la zona privada con tu usuario y tu clave antes de subir el pantallazo.
+
 Y contesta debajo: después del ``rollback`` a la revisión 1, ¿por qué ``helm history`` dice que estás en la **revisión 3** y no en la 1?
 
 .. list-table::
@@ -802,7 +806,14 @@ El resto del bucket lo llenará la copia de seguridad del final. Ojo si reinstal
 Observabilidad: Prometheus y Grafana
 ====================================
 
-``kubectl top`` y k9s enseñan lo que pasa **en este instante**. Cuando un nodo se cayó durante la noche, o cuando hay que explicar por qué a las once se quedó todo lento, hace falta **histórico**, y eso son dos programas: **Prometheus**, que va preguntando cada poco a todo el clúster y guarda los números, y **Grafana**, que los pinta.
+Hasta ahora, para ver cuánto gasta el clúster teníamos dos herramientas: ``kubectl top nodes``, que saca la CPU y la memoria de cada nodo, y **k9s**, que con ``:nodes`` enseña lo mismo refrescándose solo:
+
+.. code-block:: bash
+
+  root@compute-0-0:~/09# kubectl top nodes
+  root@compute-0-0:~/09# k9s
+
+Las dos enseñan lo que pasa **en este instante**, y en cuanto cambia el número, el anterior se pierde. Cuando un nodo se cayó durante la noche, o cuando hay que explicar por qué a las once se quedó todo lento, hace falta **histórico**, y eso son dos programas: **Prometheus**, que va preguntando cada poco a todo el clúster y guarda los números, y **Grafana**, que los pinta.
 
 Montarlos a mano son decenas de objetos. Aquí es donde Helm deja de ser una comodidad:
 
@@ -934,20 +945,73 @@ Y no hay que dibujar ningún panel, porque el chart trae **veinticuatro** cuadro
   root@compute-0-0:~/09# kubectl get configmaps -n monitoring -l grafana_dashboard=1 --no-headers | wc -l
   24
 
-Busca **Kubernetes / Compute Resources / Cluster** y **Node Exporter / Nodes**, y repite mirándolos los dos experimentos del caso anterior: escalar a ocho copias y apagar un nodo entero.
+Abre **Kubernetes / Compute Resources / Pod**, elige arriba el namespace ``default`` y uno de los Pods de ``web-tunombre``, y mándale algo de tráfico a la web para que se note en la gráfica de CPU:
+
+.. code-block:: bash
+
+  root@compute-0-0:~/09# for i in $(seq 1 2000); do curl -s http://web-tunombre.local > /dev/null; done
+
+Sube un **pantallazo**\ :sup:`4` con el cuadro, como este:
+
+.. image:: imagenes/helm_grafana_pod.png
+
+Tiene que verse lo que está recuadrado en rojo: la dirección con el puerto 30300, el cuadro *Kubernetes / Compute Resources / Pod*, uno de tus Pods de ``web-tunombre`` y el pico de CPU mientras le llegaba el tráfico. Los números serán otros: nginx sirve una página tan pequeña que gasta muy poco.
+
+Después abre **Node Exporter / Nodes** y elige en *Instance* uno de los nodos: es la CPU, la memoria, el disco y la red de esa máquina, que recoge su ``node-exporter``. Sube un **pantallazo**\ :sup:`5`, como este:
+
+.. image:: imagenes/helm_grafana_nodo.png
+
+Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia y las gráficas de CPU, memoria, disco y red de ese nodo. Si cambias el periodo a *Last 6 hours*, verás que las gráficas **empiezan cuando instalaste Prometheus**: antes no había nadie guardando los datos, así que de esas horas no hay nada.
+
+Ahora, con Grafana delante, repite los dos experimentos del caso anterior. Pon arriba a la derecha el periodo en *Last 15 minutes* y el refresco en *10s*.
+
+**Escalar a ocho copias.** Abre **Kubernetes / Compute Resources / Namespace (Pods)** con el namespace ``default`` y sube el número de copias:
 
 .. code-block:: bash
 
   root@compute-0-0:~/09# helm upgrade web-tunombre ./web-tunombre-chart --set replicaCount=8
 
-  ... PENDIENTE: pantallazo de Grafana con el salto de Pods y de memoria ...
+En uno o dos minutos aparecen las líneas de los cuatro Pods nuevos en las gráficas de CPU y de memoria: cada gráfica tiene **una línea por Pod**, con su nombre en la leyenda de la derecha, y las tablas de abajo pasan a tener ocho filas. Sube un **pantallazo**\ :sup:`6` en el que se vean los ocho, como este:
 
-  ... PENDIENTE: pantallazo del nodo cayendo y volviendo ...
+.. image:: imagenes/helm_grafana_ocho.png
 
-La diferencia con k9s es que esto **queda grabado**: dentro de una hora seguirá ahí el hueco, y esa es justo la información con la que se explica una caída que nadie vio.
+Tiene que verse lo que está recuadrado en rojo: el cuadro, el namespace ``default`` y, en las leyendas de *CPU Usage* y de *Memory Usage*, los **ocho** Pods ``web-tunombre-…``. Los cuatro paneles de arriba salen en *No data* porque nuestro chart no pone ``requests`` ni ``limits`` a los contenedores, y esos paneles calculan el porcentaje sobre ellos.
+
+Después vuelve a cuatro con ``helm upgrade web-tunombre ./web-tunombre-chart``.
+
+**Apagar un nodo entero.** Abre **Node Exporter / Nodes**, elige en *Instance* ``172.16.0.13:9100`` (compute-0-3) y apágalo:
+
+.. code-block:: bash
+
+  root@compute-0-0:~/09# ssh compute-0-3 poweroff
+
+Espera **cuatro o cinco minutos** y vuelve a arrancarlo desde VirtualBox. Cuando sus gráficas vuelvan a tener línea, sube un **pantallazo**\ :sup:`7` en el que se vea el **hueco** del rato que estuvo apagado, como este:
+
+.. image:: imagenes/helm_grafana_caida.png
+
+Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia ``172.16.0.13:9100`` y el **corte** en las gráficas, aquí entre las 18:39 y las 18:45. Fíjate también en que, al volver, la memoria usada es menor que antes: la máquina ha arrancado de cero y todavía no ha llenado las cachés. La gráfica de *CPU Usage* tarda un par de minutos más en reaparecer, porque calcula la media sobre varios puntos seguidos.
+
+.. important::
+
+   **Llama al profesor** y enséñale en Grafana el hueco de compute-0-3 antes de subir el pantallazo.
+
+.. note::
+
+  Antes de apagar el nodo, mira con ``kubectl get pods -n monitoring -o wide`` dónde están Grafana y Prometheus, y elige uno donde no esté ninguno de los dos. Si apagas el de **Grafana**, la página se queda colgada hasta que el nodo vuelve o Kubernetes lo recrea en otro nodo, pasados unos cinco minutos. Si apagas el de **Prometheus**, no se mueve: es un ``StatefulSet``, y Kubernetes no crea su copia en otro nodo mientras no esté seguro de que la vieja ha muerto, así que espera a que el nodo vuelva. Durante ese rato no se guarda nada de **ningún** nodo. El sistema que vigila también puede caerse; por eso en producción Prometheus se monta con varias copias o fuera del clúster que vigila.
+
+La diferencia con ``kubectl top nodes`` y k9s es que esto **queda grabado**: dentro de una hora seguirán ahí el pico de CPU, el escalón de las ocho copias y el hueco del nodo apagado, y esa es justo la información con la que se explica algo que pasó cuando nadie estaba mirando.
 
 Las métricas de MinIO
 ======================
+
+Una **métrica** es un número que se mide cada poco tiempo y se guarda con su hora: "a las 18:40 MinIO gastaba 210 MiB de memoria", "a las 18:41, 212"... Prometheus las va recogiendo de todo el clúster y Grafana las dibuja. Sirven para cuatro cosas:
+
+* **Ver qué pasó cuando nadie miraba**, como el hueco del nodo apagado, que sigue en la gráfica una hora después.
+* **Avisar antes de que algo se rompa**: si la copia de seguridad va llenando el disco de MinIO, la gráfica del espacio libre baja día a día y se ve cuándo se llenará, antes de que las copias empiecen a fallar.
+* **Encontrar la causa de un problema**: si una noche falla la copia, el contador de peticiones rechazadas de MinIO dice si fue él quien dijo que no, por ejemplo por una clave mal puesta.
+* **Decidir con datos**: con las ocho copias de nginx a la vista se sabe cuánto gasta cada una y cuántas caben en un nodo, en lugar de calcularlo a ojo.
+
+Los registros (*logs*) cuentan **qué** ha pasado; las métricas, **cuánto** y **cuándo**.
 
 Un sistema de monitorización sirve de poco si solo mira al propio Kubernetes. MinIO publica sus números él solo, sin ningún programa intermedio; solo hay que decirle a Prometheus que vaya a buscarlos, y eso se hace con un objeto **ServiceMonitor**, que es lo que el chart de MinIO sabe crear:
 
@@ -972,9 +1036,14 @@ Un sistema de monitorización sirve de poco si solo mira al propio Kubernetes. M
   root@compute-0-0:~/09# kubectl get servicemonitors -A | grep minio
   minio   minio   5s
 
-Un minuto después, Prometheus ya lo está recogiendo, y tiene datos:
+Un minuto después, Prometheus ya lo está recogiendo, y tiene datos. ``$IP`` es la dirección interna del Service de Prometheus (una ``10.43.x.x``), **no** la de un nodo: si has abierto otra terminal desde el apartado de observabilidad, vuelve a sacarla:
 
 .. code-block:: bash
+
+  root@compute-0-0:~/09# IP=$(kubectl get svc -n monitoring monitor-kube-prometheus-st-prometheus \
+      -o jsonpath='{.spec.clusterIP}')
+  root@compute-0-0:~/09# echo $IP
+  10.43.152.38
 
   root@compute-0-0:~/09# curl -s "http://$IP:9090/api/v1/targets?state=any" | \
       python3 -c 'import sys,json; d=json.load(sys.stdin)["data"]["activeTargets"]; [print(t["health"], t["labels"].get("job"), t["scrapeUrl"]) for t in d if t["labels"].get("job")=="minio"]'
@@ -985,6 +1054,21 @@ Un minuto después, Prometheus ya lo está recogiendo, y tiene datos:
 
 168 series distintas sobre MinIO, sin tocar la configuración de Prometheus. Así es como crece un sistema de monitorización de verdad: cada cosa nueva que se instala **se apunta sola**.
 
+Para verlas en Grafana no hace falta ningún cuadro de mando; se le pregunta directamente a Prometheus desde **Explore**:
+
+#. En el menú de la izquierda, **Explore**, y arriba, como origen de datos, **Prometheus**.
+#. Cada consulta tiene un recuadro con un interruptor **Builder / Code** en su esquina derecha. Ponlo en **Code**: el recuadro pasa a ser un campo de texto donde se escribe la consulta.
+#. Escribe ``minio_node_drive_used_bytes`` y pulsa **Run query** (arriba a la derecha) o ``Mayús+Intro``. Es el espacio que ocupa MinIO en su disco.
+#. Arriba, el periodo en *Last 15 minutes* o *Last 30 minutes*.
+
+Para que se mueva hay que meterle datos al bucket: sube varios ficheros grandes, de unas decenas de MB, desde la consola de MinIO al bucket ``backup-tunombre``, y bórralos después. Cada subida es un **escalón hacia arriba** y cada borrado, uno **hacia abajo**. Tardan uno o dos minutos en aparecer, porque MinIO no recalcula el espacio usado al instante.
+
+Sube un **pantallazo**\ :sup:`8` con la consulta y sus escalones, como este:
+
+.. image:: imagenes/helm_grafana_minio.png
+
+Tiene que verse lo que está recuadrado en rojo: *Explore* con Prometheus, el modo **Code**, la consulta y los escalones que suben y bajan. Las etiquetas del eje salen todas como ``5.16 Bil`` porque Grafana redondea a miles de millones de bytes y los cambios son de unos pocos megas; si escribes ``minio_node_drive_used_bytes / 1e6``, la gráfica sale en megas y se leen mejor.
+
 Copia de seguridad del NFS contra MinIO
 =======================================
 
@@ -992,7 +1076,7 @@ Cerramos el círculo. En la tarea de **cron y systemd** montamos copias de segur
 
 Lo que copiamos es el NFS ``/srv/tunombre`` del punto de partida, que ya tenemos en el ``pvc-tunombre``, contra el bucket de MinIO. La herramienta es ``mc mirror``, y las credenciales **no van escritas en el YAML**: van en un Secret, como aprendimos con la clave de la página.
 
-``backup-tunombre.yml``:
+``/root/09/backup-tunombre.yml``:
 
 .. code-block:: yaml
 
@@ -1072,10 +1156,11 @@ Esperar cinco minutos a ver si funciona es incómodo. Se puede lanzar una ejecuc
 
   root@compute-0-0:~/09# kubectl logs job/prueba-backup
   Added `destino` successfully.
+  `/datos/desde-compute-0-1` -> `destino/backup-tunombre/desde-compute-0-1`
   `/datos/ultima-copia.txt` -> `destino/backup-tunombre/ultima-copia.txt`
   ┌───────┬─────────────┬──────────┬────────────┐
   │ Total │ Transferred │ Duration │ Speed      │
-  │ 119 B │ 119 B       │ 00m00s   │ 3.65 KiB/s │
+  │ 64 B  │ 64 B        │ 00m00s   │ 1.99 KiB/s │
   └───────┴─────────────┴──────────┴────────────┘
 
 Dejándolo un rato, las ejecuciones aparecen solas cada cinco minutos, cada una con su Job y su Pod:
@@ -1084,24 +1169,69 @@ Dejándolo un rato, las ejecuciones aparecen solas cada cinco minutos, cada una 
 
   root@compute-0-0:~/09# kubectl get jobs
   NAME                       STATUS     COMPLETIONS   DURATION   AGE
-  backup-tunombre-29833430   Complete   1/1           43s        10m
-  backup-tunombre-29833435   Complete   1/1           7s         5m40s
-  backup-tunombre-29833440   Complete   1/1           6s         40s
+  backup-tunombre-29934620   Complete   1/1           4s         6m15s
+  backup-tunombre-29934625   Complete   1/1           4s         75s
+  prueba-backup              Complete   1/1           4s         8m35s
 
   root@compute-0-0:~/09# cat /srv/tunombre/ultima-copia.txt
-  copia desde backup-tunombre-29833440-5rg86 el Mon Sep 21 16:00:02 UTC 2026
+  copia desde backup-tunombre-29934625-kgk2n el Mon Nov 30 22:25:01 UTC 2026
+
+  root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- \
+      mc alias set local http://localhost:9000 tunombre MiClaveSecreta
+  Added `local` successfully.
 
   root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- mc ls local/backup-tunombre
-  [2026-09-21 15:47:49 UTC]    74B STANDARD prueba.txt
-  [2026-09-21 16:00:03 UTC]    75B STANDARD ultima-copia.txt
+  [2026-11-30 22:17:42 UTC]     0B STANDARD desde-compute-0-1
+  [2026-11-26 19:33:22 UTC] 252KiB STANDARD tunombre.jpeg
+  [2026-11-30 22:25:01 UTC]    75B STANDARD ultima-copia.txt
 
-El fichero está en los dos sitios: en el NFS, que es un directorio de compute-0-0, y dentro del bucket, que es un objeto guardado en el disco de otro nodo. Fíjate también en que la primera ejecución tardó **43 segundos** y las siguientes **6**: la primera se tuvo que descargar la imagen.
+``ultima-copia.txt`` está en los dos sitios: en el NFS, que es un directorio de compute-0-0, y dentro del bucket, que es un objeto guardado en el disco de otro nodo; y el nombre del Pod que hay dentro dice qué ejecución lo escribió. Al lado siguen ``tunombre.jpeg``, que subiste a mano, y ``desde-compute-0-1``, el fichero de la prueba del NFS del punto de partida. Cada ejecución tarda unos segundos; solo la primera tarda más, porque el nodo se tiene que descargar la imagen de ``mc``.
 
-Y la prueba que de verdad importa, la que en la tarea de cron no se podía hacer: **apaga el nodo donde se ejecutó la última copia** y espera a la siguiente. Sale igual, en otra máquina, sin que nadie toque nada.
+Y la prueba que de verdad importa, la que en la tarea de cron no se podía hacer: que el nodo donde se ejecutó la última copia **deje de estar disponible** y la siguiente salga igual, en otra máquina, sin que nadie toque nada.
 
-.. code-block:: bash
+#. Mira en qué nodo se ejecutó la última copia (la columna ``NODE`` de la última línea) y dónde está MinIO:
 
-  ... PENDIENTE: salida con el nodo apagado ...
+   .. code-block:: bash
+
+     root@compute-0-0:~/09# kubectl get pods -o wide | grep backup-tunombre
+     root@compute-0-0:~/09# kubectl get pods -A -o wide | grep minio
+
+#. Saca ese nodo del reparto con ``cordon``, como en :ref:`Mantenimiento del clúster`: sigue encendido, pero el planificador ya no le manda ningún Pod nuevo (aquí, compute-0-2):
+
+   .. code-block:: bash
+
+     root@compute-0-0:~/09# kubectl cordon compute-0-2
+
+#. Deja ``kubectl get pods -w`` mirando: el ``-w`` va sacando cada cambio según ocurre. Como mucho en cinco minutos aparece la copia siguiente, y el planificador la manda a **otro** nodo. Cuando termine, sal con ``Ctrl-C`` y mira ``ultima-copia.txt``, que tiene que llevar el nombre de ese Pod nuevo:
+
+   .. code-block:: bash
+
+     root@compute-0-0:~/09# kubectl get pods -o wide -w | grep backup-tunombre
+     backup-tunombre-29934630-rq5rt   0/1   Completed           0   5m43s   10.42.2.26   compute-0-2
+     backup-tunombre-29934635-vdkxr   0/1   Completed           0   43s     10.42.2.27   compute-0-2
+     backup-tunombre-29934640-cbtjv   0/1   Pending             0   0s      <none>       <none>
+     backup-tunombre-29934640-cbtjv   0/1   Pending             0   0s      <none>       compute-0-1
+     backup-tunombre-29934640-cbtjv   0/1   ContainerCreating   0   0s      <none>       compute-0-1
+     backup-tunombre-29934640-cbtjv   1/1   Running             0   1s      10.42.1.22   compute-0-1
+     backup-tunombre-29934640-cbtjv   0/1   Completed           0   2s      10.42.1.22   compute-0-1
+     ^C
+
+     root@compute-0-0:~/09# cat /srv/tunombre/ultima-copia.txt
+     copia desde backup-tunombre-29934640-cbtjv el Mon Nov 30 22:40:01 UTC 2026
+
+   Las copias anteriores se hicieron en compute-0-2; la primera después del ``cordon`` nace sin nodo (``Pending``, ``<none>``) y el planificador la manda a compute-0-1, desde donde escribe en MinIO, que sigue en compute-0-2. Las que ya estaban en compute-0-2 se quedan: ``cordon`` solo afecta a lo nuevo.
+
+   Antes de devolver el nodo, sube un **pantallazo**\ :sup:`9` de ese terminal. Tienen que verse tres cosas: el ``kubectl get nodes`` con el nodo en ``Ready,SchedulingDisabled``; las líneas de la **copia nueva**, desde ``Pending`` hasta ``Completed``, en un nodo **distinto** del que has sacado; y el ``cat`` de ``ultima-copia.txt`` con el nombre de **ese mismo Pod** y la hora. Que coincidan el nombre del Pod y el de la copia es lo que demuestra que la hizo otra máquina.
+
+#. Devuélvelo al reparto:
+
+   .. code-block:: bash
+
+     root@compute-0-0:~/09# kubectl uncordon compute-0-2
+
+.. note::
+
+  ¿Por qué ``cordon`` y no apagarlo? Porque es muy probable que la copia se haya ejecutado en el mismo nodo donde está **MinIO**. Si lo apagas, la copia siguiente arranca en otra máquina, pero **falla**: no tiene adónde escribir. MinIO guarda sus datos en un volumen ``local-path``, en el disco de un solo nodo, y ese nodo se convierte en un **punto único de fallo**, igual que pasaba con Prometheus. En producción, MinIO se monta con varios nodos y varios discos para que la caída de uno no lo deje sin servicio.
 
 Un nodo nuevo en un clúster que ya tiene cosas
 ==============================================
@@ -1137,6 +1267,12 @@ Se ve pidiendo los Pods de ese nodo:
 
   root@compute-0-0:~# kubectl get pods -A -o wide --field-selector spec.nodeName=compute-0-4
 
+Y en Grafana: en **Node Exporter / Nodes**, el desplegable *Instance* tiene ahora un nodo más, ``172.16.0.14:9100``, sin haber tocado Prometheus. Abre dos pestañas, una con un nodo de los de siempre y otra con compute-0-4, y sube un **pantallazo**\ :sup:`10` con las dos, como este:
+
+.. image:: imagenes/helm_grafana_nodo_nuevo.png
+
+Tiene que verse lo que está recuadrado en rojo: las dos instancias y, en la de compute-0-4, el momento en que **nacen** sus gráficas, que es cuando se unió al clúster. Es lo contrario del hueco del pantallazo 7: allí la línea se cortaba; aquí empieza.
+
 **Lo que no** se arregla solo es nuestra aplicación: en compute-0-4 no hay **ningún** Pod de ``web-tunombre``. El planificador solo decide dónde va un Pod **cuando se crea**, y los que ya estaban funcionando en los otros cuatro nodos se quedan donde están. Kubernetes no los mueve para repartir la carga.
 
 Para que la aplicación use el nodo nuevo hay que **recrear los Pods**, pero antes hay que preparar el nodo, porque le faltan justo las dos cosas que tuviste que preparar en el punto de partida:
@@ -1171,6 +1307,10 @@ Esa es la diferencia entre lo que **Kubernetes** mantiene —los Pods, los servi
 Deshacer lo instalado
 ======================
 
+.. warning::
+
+  **No lo ejecutes**: este apartado es para cuando ya no necesites el clúster. ``helm uninstall`` no se puede deshacer, y con MinIO se van también el bucket y las copias. Si quieres probarlo, haz antes una instantánea de las máquinas.
+
 Todo lo que ha entrado por Helm sale por Helm, que es otra de las razones de usarlo: no hay que acordarse de qué objetos creó cada cosa.
 
 .. code-block:: bash
@@ -1191,4 +1331,4 @@ Los dos ``traefik`` de la lista **no se tocan**: son de k3s, y si los quitas te 
 
 .. note::
 
-  ``helm uninstall`` **no borra los PersistentVolumeClaim**: los datos de MinIO y de Prometheus siguen ocupando disco a propósito, para que una reinstalación los recupere. Si quieres el espacio de vuelta hay que borrarlos a mano con ``kubectl delete pvc``, y los *namespaces* con ``kubectl delete namespace``.
+  ``helm uninstall`` borra todo lo que creó el chart, **incluido el PersistentVolumeClaim de MinIO**: con él se van el bucket y las copias de seguridad, y una reinstalación empieza vacía. Prometheus, tal como está en el ``monitor-values.yaml``, ni siquiera tiene PVC: guarda los datos en un directorio del propio Pod, que desaparece con él. Lo que **no** borra ``helm uninstall`` son los *namespaces* que creaste con ``kubectl create namespace``; esos se quitan a mano con ``kubectl delete namespace minio monitoring``. Y ``pvc-tunombre``, el NFS del punto de partida, no es de ningún chart, así que tampoco se toca.

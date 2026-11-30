@@ -1144,6 +1144,10 @@ docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </spa
 <p>Sube un <strong>pantallazo</strong><sup>2</sup> con su salida en el terminal y, al lado, el navegador del anfitrión en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:30080</span></code>, con la página y la zona privada, como este:</p>
 <img alt="../../_images/helm_navegador_privado.png" src="../../_images/helm_navegador_privado.png" />
 <p>Tiene que verse lo que está recuadrado en rojo: los comandos en el terminal y, en el navegador, la dirección con el puerto 30080, la página con tu nombre y <em>Has acertado la clave</em>, que sale al entrar en <em>Zona privada</em> con <strong>el usuario y la clave que hayas puesto en el</strong> <code class="docutils literal notranslate"><span class="pre">values.yaml</span></code>.</p>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p><strong>Llama al profesor</strong> y enséñale en el navegador cómo entras en la zona privada con tu usuario y tu clave antes de subir el pantallazo.</p>
+</div>
 <p>Y contesta debajo: después del <code class="docutils literal notranslate"><span class="pre">rollback</span></code> a la revisión 1, ¿por qué <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">history</span></code> dice que estás en la <strong>revisión 3</strong> y no en la 1?</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -1303,7 +1307,12 @@ root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<
 </section>
 <section id="observabilidad-prometheus-y-grafana">
 <h2>Observabilidad: Prometheus y Grafana<a class="headerlink" href="#observabilidad-prometheus-y-grafana" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">top</span></code> y k9s enseñan lo que pasa <strong>en este instante</strong>. Cuando un nodo se cayó durante la noche, o cuando hay que explicar por qué a las once se quedó todo lento, hace falta <strong>histórico</strong>, y eso son dos programas: <strong>Prometheus</strong>, que va preguntando cada poco a todo el clúster y guarda los números, y <strong>Grafana</strong>, que los pinta.</p>
+<p>Hasta ahora, para ver cuánto gasta el clúster teníamos dos herramientas: <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">top</span> <span class="pre">nodes</span></code>, que saca la CPU y la memoria de cada nodo, y <strong>k9s</strong>, que con <code class="docutils literal notranslate"><span class="pre">:nodes</span></code> enseña lo mismo refrescándose solo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>top<span class="w"> </span>nodes
+root@compute-0-0:~/09#<span class="w"> </span>k9s
+</pre></div>
+</div>
+<p>Las dos enseñan lo que pasa <strong>en este instante</strong>, y en cuanto cambia el número, el anterior se pierde. Cuando un nodo se cayó durante la noche, o cuando hay que explicar por qué a las once se quedó todo lento, hace falta <strong>histórico</strong>, y eso son dos programas: <strong>Prometheus</strong>, que va preguntando cada poco a todo el clúster y guarda los números, y <strong>Grafana</strong>, que los pinta.</p>
 <p>Montarlos a mano son decenas de objetos. Aquí es donde Helm deja de ser una comodidad:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>prometheus-community<span class="w"> </span>https://prometheus-community.github.io/helm-charts
 root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>repo<span class="w"> </span>update
@@ -1418,18 +1427,52 @@ up<span class="w"> </span>node-exporter<span class="w"> </span>http://172.16.0.1
 <span class="m">24</span>
 </pre></div>
 </div>
-<p>Busca <strong>Kubernetes / Compute Resources / Cluster</strong> y <strong>Node Exporter / Nodes</strong>, y repite mirándolos los dos experimentos del caso anterior: escalar a ocho copias y apagar un nodo entero.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>upgrade<span class="w"> </span>web-tunombre<span class="w"> </span>./web-tunombre-chart<span class="w"> </span>--set<span class="w"> </span><span class="nv">replicaCount</span><span class="o">=</span><span class="m">8</span>
-
-...<span class="w"> </span>PENDIENTE:<span class="w"> </span>pantallazo<span class="w"> </span>de<span class="w"> </span>Grafana<span class="w"> </span>con<span class="w"> </span>el<span class="w"> </span>salto<span class="w"> </span>de<span class="w"> </span>Pods<span class="w"> </span>y<span class="w"> </span>de<span class="w"> </span>memoria<span class="w"> </span>...
-
-...<span class="w"> </span>PENDIENTE:<span class="w"> </span>pantallazo<span class="w"> </span>del<span class="w"> </span>nodo<span class="w"> </span>cayendo<span class="w"> </span>y<span class="w"> </span>volviendo<span class="w"> </span>...
+<p>Abre <strong>Kubernetes / Compute Resources / Pod</strong>, elige arriba el namespace <code class="docutils literal notranslate"><span class="pre">default</span></code> y uno de los Pods de <code class="docutils literal notranslate"><span class="pre">web-tunombre</span></code>, y mándale algo de tráfico a la web para que se note en la gráfica de CPU:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2000</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>http://web-tunombre.local<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">done</span>
 </pre></div>
 </div>
-<p>La diferencia con k9s es que esto <strong>queda grabado</strong>: dentro de una hora seguirá ahí el hueco, y esa es justo la información con la que se explica una caída que nadie vio.</p>
+<p>Sube un <strong>pantallazo</strong><sup>4</sup> con el cuadro, como este:</p>
+<img alt="../../_images/helm_grafana_pod.png" src="../../_images/helm_grafana_pod.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: la dirección con el puerto 30300, el cuadro <em>Kubernetes / Compute Resources / Pod</em>, uno de tus Pods de <code class="docutils literal notranslate"><span class="pre">web-tunombre</span></code> y el pico de CPU mientras le llegaba el tráfico. Los números serán otros: nginx sirve una página tan pequeña que gasta muy poco.</p>
+<p>Después abre <strong>Node Exporter / Nodes</strong> y elige en <em>Instance</em> uno de los nodos: es la CPU, la memoria, el disco y la red de esa máquina, que recoge su <code class="docutils literal notranslate"><span class="pre">node-exporter</span></code>. Sube un <strong>pantallazo</strong><sup>5</sup>, como este:</p>
+<img alt="../../_images/helm_grafana_nodo.png" src="../../_images/helm_grafana_nodo.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia y las gráficas de CPU, memoria, disco y red de ese nodo. Si cambias el periodo a <em>Last 6 hours</em>, verás que las gráficas <strong>empiezan cuando instalaste Prometheus</strong>: antes no había nadie guardando los datos, así que de esas horas no hay nada.</p>
+<p>Ahora, con Grafana delante, repite los dos experimentos del caso anterior. Pon arriba a la derecha el periodo en <em>Last 15 minutes</em> y el refresco en <em>10s</em>.</p>
+<p><strong>Escalar a ocho copias.</strong> Abre <strong>Kubernetes / Compute Resources / Namespace (Pods)</strong> con el namespace <code class="docutils literal notranslate"><span class="pre">default</span></code> y sube el número de copias:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>upgrade<span class="w"> </span>web-tunombre<span class="w"> </span>./web-tunombre-chart<span class="w"> </span>--set<span class="w"> </span><span class="nv">replicaCount</span><span class="o">=</span><span class="m">8</span>
+</pre></div>
+</div>
+<p>En uno o dos minutos aparecen las líneas de los cuatro Pods nuevos en las gráficas de CPU y de memoria: cada gráfica tiene <strong>una línea por Pod</strong>, con su nombre en la leyenda de la derecha, y las tablas de abajo pasan a tener ocho filas. Sube un <strong>pantallazo</strong><sup>6</sup> en el que se vean los ocho, como este:</p>
+<img alt="../../_images/helm_grafana_ocho.png" src="../../_images/helm_grafana_ocho.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: el cuadro, el namespace <code class="docutils literal notranslate"><span class="pre">default</span></code> y, en las leyendas de <em>CPU Usage</em> y de <em>Memory Usage</em>, los <strong>ocho</strong> Pods <code class="docutils literal notranslate"><span class="pre">web-tunombre-…</span></code>. Los cuatro paneles de arriba salen en <em>No data</em> porque nuestro chart no pone <code class="docutils literal notranslate"><span class="pre">requests</span></code> ni <code class="docutils literal notranslate"><span class="pre">limits</span></code> a los contenedores, y esos paneles calculan el porcentaje sobre ellos.</p>
+<p>Después vuelve a cuatro con <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span> <span class="pre">web-tunombre</span> <span class="pre">./web-tunombre-chart</span></code>.</p>
+<p><strong>Apagar un nodo entero.</strong> Abre <strong>Node Exporter / Nodes</strong>, elige en <em>Instance</em> <code class="docutils literal notranslate"><span class="pre">172.16.0.13:9100</span></code> (compute-0-3) y apágalo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>ssh<span class="w"> </span>compute-0-3<span class="w"> </span>poweroff
+</pre></div>
+</div>
+<p>Espera <strong>cuatro o cinco minutos</strong> y vuelve a arrancarlo desde VirtualBox. Cuando sus gráficas vuelvan a tener línea, sube un <strong>pantallazo</strong><sup>7</sup> en el que se vea el <strong>hueco</strong> del rato que estuvo apagado, como este:</p>
+<img alt="../../_images/helm_grafana_caida.png" src="../../_images/helm_grafana_caida.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia <code class="docutils literal notranslate"><span class="pre">172.16.0.13:9100</span></code> y el <strong>corte</strong> en las gráficas, aquí entre las 18:39 y las 18:45. Fíjate también en que, al volver, la memoria usada es menor que antes: la máquina ha arrancado de cero y todavía no ha llenado las cachés. La gráfica de <em>CPU Usage</em> tarda un par de minutos más en reaparecer, porque calcula la media sobre varios puntos seguidos.</p>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p><strong>Llama al profesor</strong> y enséñale en Grafana el hueco de compute-0-3 antes de subir el pantallazo.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Antes de apagar el nodo, mira con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span> <span class="pre">-n</span> <span class="pre">monitoring</span> <span class="pre">-o</span> <span class="pre">wide</span></code> dónde están Grafana y Prometheus, y elige uno donde no esté ninguno de los dos. Si apagas el de <strong>Grafana</strong>, la página se queda colgada hasta que el nodo vuelve o Kubernetes lo recrea en otro nodo, pasados unos cinco minutos. Si apagas el de <strong>Prometheus</strong>, no se mueve: es un <code class="docutils literal notranslate"><span class="pre">StatefulSet</span></code>, y Kubernetes no crea su copia en otro nodo mientras no esté seguro de que la vieja ha muerto, así que espera a que el nodo vuelva. Durante ese rato no se guarda nada de <strong>ningún</strong> nodo. El sistema que vigila también puede caerse; por eso en producción Prometheus se monta con varias copias o fuera del clúster que vigila.</p>
+</div>
+<p>La diferencia con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">top</span> <span class="pre">nodes</span></code> y k9s es que esto <strong>queda grabado</strong>: dentro de una hora seguirán ahí el pico de CPU, el escalón de las ocho copias y el hueco del nodo apagado, y esa es justo la información con la que se explica algo que pasó cuando nadie estaba mirando.</p>
 </section>
 <section id="las-metricas-de-minio">
 <h2>Las métricas de MinIO<a class="headerlink" href="#las-metricas-de-minio" title="Link to this heading">#</a></h2>
+<p>Una <strong>métrica</strong> es un número que se mide cada poco tiempo y se guarda con su hora: &quot;a las 18:40 MinIO gastaba 210 MiB de memoria&quot;, &quot;a las 18:41, 212&quot;... Prometheus las va recogiendo de todo el clúster y Grafana las dibuja. Sirven para cuatro cosas:</p>
+<ul class="simple">
+<li><p><strong>Ver qué pasó cuando nadie miraba</strong>, como el hueco del nodo apagado, que sigue en la gráfica una hora después.</p></li>
+<li><p><strong>Avisar antes de que algo se rompa</strong>: si la copia de seguridad va llenando el disco de MinIO, la gráfica del espacio libre baja día a día y se ve cuándo se llenará, antes de que las copias empiecen a fallar.</p></li>
+<li><p><strong>Encontrar la causa de un problema</strong>: si una noche falla la copia, el contador de peticiones rechazadas de MinIO dice si fue él quien dijo que no, por ejemplo por una clave mal puesta.</p></li>
+<li><p><strong>Decidir con datos</strong>: con las ocho copias de nginx a la vista se sabe cuánto gasta cada una y cuántas caben en un nodo, en lugar de calcularlo a ojo.</p></li>
+</ul>
+<p>Los registros (<em>logs</em>) cuentan <strong>qué</strong> ha pasado; las métricas, <strong>cuánto</strong> y <strong>cuándo</strong>.</p>
 <p>Un sistema de monitorización sirve de poco si solo mira al propio Kubernetes. MinIO publica sus números él solo, sin ningún programa intermedio; solo hay que decirle a Prometheus que vaya a buscarlos, y eso se hace con un objeto <strong>ServiceMonitor</strong>, que es lo que el chart de MinIO sabe crear:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># se añade al minio-values.yaml</span>
 <span class="nt">metrics</span><span class="p">:</span>
@@ -1450,8 +1493,13 @@ root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get
 minio<span class="w">   </span>minio<span class="w">   </span>5s
 </pre></div>
 </div>
-<p>Un minuto después, Prometheus ya lo está recogiendo, y tiene datos:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot;http://</span><span class="nv">$IP</span><span class="s2">:9090/api/v1/targets?state=any&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<p>Un minuto después, Prometheus ya lo está recogiendo, y tiene datos. <code class="docutils literal notranslate"><span class="pre">$IP</span></code> es la dirección interna del Service de Prometheus (una <code class="docutils literal notranslate"><span class="pre">10.43.x.x</span></code>), <strong>no</strong> la de un nodo: si has abierto otra terminal desde el apartado de observabilidad, vuelve a sacarla:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span><span class="nv">IP</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>-n<span class="w"> </span>monitoring<span class="w"> </span>monitor-kube-prometheus-st-prometheus<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">&#39;{.spec.clusterIP}&#39;</span><span class="k">)</span>
+root@compute-0-0:~/09#<span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$IP</span>
+<span class="m">10</span>.43.152.38
+
+root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot;http://</span><span class="nv">$IP</span><span class="s2">:9090/api/v1/targets?state=any&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import sys,json; d=json.load(sys.stdin)[&quot;data&quot;][&quot;activeTargets&quot;]; [print(t[&quot;health&quot;], t[&quot;labels&quot;].get(&quot;job&quot;), t[&quot;scrapeUrl&quot;]) for t in d if t[&quot;labels&quot;].get(&quot;job&quot;)==&quot;minio&quot;]&#39;</span>
 up<span class="w"> </span>minio<span class="w"> </span>http://10.42.2.53:9000/minio/v2/metrics/node
 
@@ -1460,12 +1508,23 @@ root@compute-0-0:~/09#<span class="w"> </span>curl<span class="w"> </span>-s<spa
 </pre></div>
 </div>
 <p>168 series distintas sobre MinIO, sin tocar la configuración de Prometheus. Así es como crece un sistema de monitorización de verdad: cada cosa nueva que se instala <strong>se apunta sola</strong>.</p>
+<p>Para verlas en Grafana no hace falta ningún cuadro de mando; se le pregunta directamente a Prometheus desde <strong>Explore</strong>:</p>
+<ol class="arabic simple">
+<li><p>En el menú de la izquierda, <strong>Explore</strong>, y arriba, como origen de datos, <strong>Prometheus</strong>.</p></li>
+<li><p>Cada consulta tiene un recuadro con un interruptor <strong>Builder / Code</strong> en su esquina derecha. Ponlo en <strong>Code</strong>: el recuadro pasa a ser un campo de texto donde se escribe la consulta.</p></li>
+<li><p>Escribe <code class="docutils literal notranslate"><span class="pre">minio_node_drive_used_bytes</span></code> y pulsa <strong>Run query</strong> (arriba a la derecha) o <code class="docutils literal notranslate"><span class="pre">Mayús+Intro</span></code>. Es el espacio que ocupa MinIO en su disco.</p></li>
+<li><p>Arriba, el periodo en <em>Last 15 minutes</em> o <em>Last 30 minutes</em>.</p></li>
+</ol>
+<p>Para que se mueva hay que meterle datos al bucket: sube varios ficheros grandes, de unas decenas de MB, desde la consola de MinIO al bucket <code class="docutils literal notranslate"><span class="pre">backup-tunombre</span></code>, y bórralos después. Cada subida es un <strong>escalón hacia arriba</strong> y cada borrado, uno <strong>hacia abajo</strong>. Tardan uno o dos minutos en aparecer, porque MinIO no recalcula el espacio usado al instante.</p>
+<p>Sube un <strong>pantallazo</strong><sup>8</sup> con la consulta y sus escalones, como este:</p>
+<img alt="../../_images/helm_grafana_minio.png" src="../../_images/helm_grafana_minio.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: <em>Explore</em> con Prometheus, el modo <strong>Code</strong>, la consulta y los escalones que suben y bajan. Las etiquetas del eje salen todas como <code class="docutils literal notranslate"><span class="pre">5.16</span> <span class="pre">Bil</span></code> porque Grafana redondea a miles de millones de bytes y los cambios son de unos pocos megas; si escribes <code class="docutils literal notranslate"><span class="pre">minio_node_drive_used_bytes</span> <span class="pre">/</span> <span class="pre">1e6</span></code>, la gráfica sale en megas y se leen mejor.</p>
 </section>
 <section id="copia-de-seguridad-del-nfs-contra-minio">
 <h2>Copia de seguridad del NFS contra MinIO<a class="headerlink" href="#copia-de-seguridad-del-nfs-contra-minio" title="Link to this heading">#</a></h2>
 <p>Cerramos el círculo. En la tarea de <strong>cron y systemd</strong> montamos copias de seguridad que se ejecutaban en una máquina: si esa máquina estaba apagada a su hora, esa noche no había copia. Aquí la copia la mantiene el clúster: un <strong>CronJob</strong> es un Job que se lanza según un horario, y lo arranca <strong>cualquier nodo que esté vivo</strong>.</p>
 <p>Lo que copiamos es el NFS <code class="docutils literal notranslate"><span class="pre">/srv/tunombre</span></code> del punto de partida, que ya tenemos en el <code class="docutils literal notranslate"><span class="pre">pvc-tunombre</span></code>, contra el bucket de MinIO. La herramienta es <code class="docutils literal notranslate"><span class="pre">mc</span> <span class="pre">mirror</span></code>, y las credenciales <strong>no van escritas en el YAML</strong>: van en un Secret, como aprendimos con la clave de la página.</p>
-<p><code class="docutils literal notranslate"><span class="pre">backup-tunombre.yml</span></code>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">/root/09/backup-tunombre.yml</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Secret</span>
 <span class="nt">metadata</span><span class="p">:</span>
@@ -1538,32 +1597,75 @@ job.batch/prueba-backup<span class="w"> </span>created
 
 root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>logs<span class="w"> </span>job/prueba-backup
 Added<span class="w"> </span><span class="sb">`</span>destino<span class="sb">`</span><span class="w"> </span>successfully.
+<span class="sb">`</span>/datos/desde-compute-0-1<span class="sb">`</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="sb">`</span>destino/backup-tunombre/desde-compute-0-1<span class="sb">`</span>
 <span class="sb">`</span>/datos/ultima-copia.txt<span class="sb">`</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="sb">`</span>destino/backup-tunombre/ultima-copia.txt<span class="sb">`</span>
 ┌───────┬─────────────┬──────────┬────────────┐
 │<span class="w"> </span>Total<span class="w"> </span>│<span class="w"> </span>Transferred<span class="w"> </span>│<span class="w"> </span>Duration<span class="w"> </span>│<span class="w"> </span>Speed<span class="w">      </span>│
-│<span class="w"> </span><span class="m">119</span><span class="w"> </span>B<span class="w"> </span>│<span class="w"> </span><span class="m">119</span><span class="w"> </span>B<span class="w">       </span>│<span class="w"> </span>00m00s<span class="w">   </span>│<span class="w"> </span><span class="m">3</span>.65<span class="w"> </span>KiB/s<span class="w"> </span>│
+│<span class="w"> </span><span class="m">64</span><span class="w"> </span>B<span class="w">  </span>│<span class="w"> </span><span class="m">64</span><span class="w"> </span>B<span class="w">        </span>│<span class="w"> </span>00m00s<span class="w">   </span>│<span class="w"> </span><span class="m">1</span>.99<span class="w"> </span>KiB/s<span class="w"> </span>│
 └───────┴─────────────┴──────────┴────────────┘
 </pre></div>
 </div>
 <p>Dejándolo un rato, las ejecuciones aparecen solas cada cinco minutos, cada una con su Job y su Pod:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span><span class="nb">jobs</span>
 NAME<span class="w">                       </span>STATUS<span class="w">     </span>COMPLETIONS<span class="w">   </span>DURATION<span class="w">   </span>AGE
-backup-tunombre-29833430<span class="w">   </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>43s<span class="w">        </span>10m
-backup-tunombre-29833435<span class="w">   </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>7s<span class="w">         </span>5m40s
-backup-tunombre-29833440<span class="w">   </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>6s<span class="w">         </span>40s
+backup-tunombre-29934620<span class="w">   </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>4s<span class="w">         </span>6m15s
+backup-tunombre-29934625<span class="w">   </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>4s<span class="w">         </span>75s
+prueba-backup<span class="w">              </span>Complete<span class="w">   </span><span class="m">1</span>/1<span class="w">           </span>4s<span class="w">         </span>8m35s
 
 root@compute-0-0:~/09#<span class="w"> </span>cat<span class="w"> </span>/srv/tunombre/ultima-copia.txt
-copia<span class="w"> </span>desde<span class="w"> </span>backup-tunombre-29833440-5rg86<span class="w"> </span>el<span class="w"> </span>Mon<span class="w"> </span>Sep<span class="w"> </span><span class="m">21</span><span class="w"> </span><span class="m">16</span>:00:02<span class="w"> </span>UTC<span class="w"> </span><span class="m">2026</span>
+copia<span class="w"> </span>desde<span class="w"> </span>backup-tunombre-29934625-kgk2n<span class="w"> </span>el<span class="w"> </span>Mon<span class="w"> </span>Nov<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">22</span>:25:01<span class="w"> </span>UTC<span class="w"> </span><span class="m">2026</span>
+
+root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span>minio<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/minio<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>mc<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>http://localhost:9000<span class="w"> </span>tunombre<span class="w"> </span>MiClaveSecreta
+Added<span class="w"> </span><span class="sb">`</span><span class="nb">local</span><span class="sb">`</span><span class="w"> </span>successfully.
 
 root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span>minio<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/minio<span class="w"> </span>--<span class="w"> </span>mc<span class="w"> </span>ls<span class="w"> </span>local/backup-tunombre
-<span class="o">[</span><span class="m">2026</span>-09-21<span class="w"> </span><span class="m">15</span>:47:49<span class="w"> </span>UTC<span class="o">]</span><span class="w">    </span>74B<span class="w"> </span>STANDARD<span class="w"> </span>prueba.txt
-<span class="o">[</span><span class="m">2026</span>-09-21<span class="w"> </span><span class="m">16</span>:00:03<span class="w"> </span>UTC<span class="o">]</span><span class="w">    </span>75B<span class="w"> </span>STANDARD<span class="w"> </span>ultima-copia.txt
+<span class="o">[</span><span class="m">2026</span>-11-30<span class="w"> </span><span class="m">22</span>:17:42<span class="w"> </span>UTC<span class="o">]</span><span class="w">     </span>0B<span class="w"> </span>STANDARD<span class="w"> </span>desde-compute-0-1
+<span class="o">[</span><span class="m">2026</span>-11-26<span class="w"> </span><span class="m">19</span>:33:22<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>252KiB<span class="w"> </span>STANDARD<span class="w"> </span>tunombre.jpeg
+<span class="o">[</span><span class="m">2026</span>-11-30<span class="w"> </span><span class="m">22</span>:25:01<span class="w"> </span>UTC<span class="o">]</span><span class="w">    </span>75B<span class="w"> </span>STANDARD<span class="w"> </span>ultima-copia.txt
 </pre></div>
 </div>
-<p>El fichero está en los dos sitios: en el NFS, que es un directorio de compute-0-0, y dentro del bucket, que es un objeto guardado en el disco de otro nodo. Fíjate también en que la primera ejecución tardó <strong>43 segundos</strong> y las siguientes <strong>6</strong>: la primera se tuvo que descargar la imagen.</p>
-<p>Y la prueba que de verdad importa, la que en la tarea de cron no se podía hacer: <strong>apaga el nodo donde se ejecutó la última copia</strong> y espera a la siguiente. Sale igual, en otra máquina, sin que nadie toque nada.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>...<span class="w"> </span>PENDIENTE:<span class="w"> </span>salida<span class="w"> </span>con<span class="w"> </span>el<span class="w"> </span>nodo<span class="w"> </span>apagado<span class="w"> </span>...
+<p><code class="docutils literal notranslate"><span class="pre">ultima-copia.txt</span></code> está en los dos sitios: en el NFS, que es un directorio de compute-0-0, y dentro del bucket, que es un objeto guardado en el disco de otro nodo; y el nombre del Pod que hay dentro dice qué ejecución lo escribió. Al lado siguen <code class="docutils literal notranslate"><span class="pre">tunombre.jpeg</span></code>, que subiste a mano, y <code class="docutils literal notranslate"><span class="pre">desde-compute-0-1</span></code>, el fichero de la prueba del NFS del punto de partida. Cada ejecución tarda unos segundos; solo la primera tarda más, porque el nodo se tiene que descargar la imagen de <code class="docutils literal notranslate"><span class="pre">mc</span></code>.</p>
+<p>Y la prueba que de verdad importa, la que en la tarea de cron no se podía hacer: que el nodo donde se ejecutó la última copia <strong>deje de estar disponible</strong> y la siguiente salga igual, en otra máquina, sin que nadie toque nada.</p>
+<ol class="arabic">
+<li><p>Mira en qué nodo se ejecutó la última copia (la columna <code class="docutils literal notranslate"><span class="pre">NODE</span></code> de la última línea) y dónde está MinIO:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>backup-tunombre
+root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>minio
 </pre></div>
+</div>
+</li>
+<li><p>Saca ese nodo del reparto con <code class="docutils literal notranslate"><span class="pre">cordon</span></code>, como en <a class="reference internal" href="14_kubernetes_k3s.html#mantenimiento-del-cluster"><span class="std std-ref">Mantenimiento del clúster</span></a>: sigue encendido, pero el planificador ya no le manda ningún Pod nuevo (aquí, compute-0-2):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>cordon<span class="w"> </span>compute-0-2
+</pre></div>
+</div>
+</li>
+<li><p>Deja <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span> <span class="pre">-w</span></code> mirando: el <code class="docutils literal notranslate"><span class="pre">-w</span></code> va sacando cada cambio según ocurre. Como mucho en cinco minutos aparece la copia siguiente, y el planificador la manda a <strong>otro</strong> nodo. Cuando termine, sal con <code class="docutils literal notranslate"><span class="pre">Ctrl-C</span></code> y mira <code class="docutils literal notranslate"><span class="pre">ultima-copia.txt</span></code>, que tiene que llevar el nombre de ese Pod nuevo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>-w<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>backup-tunombre
+backup-tunombre-29934630-rq5rt<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>Completed<span class="w">           </span><span class="m">0</span><span class="w">   </span>5m43s<span class="w">   </span><span class="m">10</span>.42.2.26<span class="w">   </span>compute-0-2
+backup-tunombre-29934635-vdkxr<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>Completed<span class="w">           </span><span class="m">0</span><span class="w">   </span>43s<span class="w">     </span><span class="m">10</span>.42.2.27<span class="w">   </span>compute-0-2
+backup-tunombre-29934640-cbtjv<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>Pending<span class="w">             </span><span class="m">0</span><span class="w">   </span>0s<span class="w">      </span>&lt;none&gt;<span class="w">       </span>&lt;none&gt;
+backup-tunombre-29934640-cbtjv<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>Pending<span class="w">             </span><span class="m">0</span><span class="w">   </span>0s<span class="w">      </span>&lt;none&gt;<span class="w">       </span>compute-0-1
+backup-tunombre-29934640-cbtjv<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>ContainerCreating<span class="w">   </span><span class="m">0</span><span class="w">   </span>0s<span class="w">      </span>&lt;none&gt;<span class="w">       </span>compute-0-1
+backup-tunombre-29934640-cbtjv<span class="w">   </span><span class="m">1</span>/1<span class="w">   </span>Running<span class="w">             </span><span class="m">0</span><span class="w">   </span>1s<span class="w">      </span><span class="m">10</span>.42.1.22<span class="w">   </span>compute-0-1
+backup-tunombre-29934640-cbtjv<span class="w">   </span><span class="m">0</span>/1<span class="w">   </span>Completed<span class="w">           </span><span class="m">0</span><span class="w">   </span>2s<span class="w">      </span><span class="m">10</span>.42.1.22<span class="w">   </span>compute-0-1
+^C
+
+root@compute-0-0:~/09#<span class="w"> </span>cat<span class="w"> </span>/srv/tunombre/ultima-copia.txt
+copia<span class="w"> </span>desde<span class="w"> </span>backup-tunombre-29934640-cbtjv<span class="w"> </span>el<span class="w"> </span>Mon<span class="w"> </span>Nov<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">22</span>:40:01<span class="w"> </span>UTC<span class="w"> </span><span class="m">2026</span>
+</pre></div>
+</div>
+<p>Las copias anteriores se hicieron en compute-0-2; la primera después del <code class="docutils literal notranslate"><span class="pre">cordon</span></code> nace sin nodo (<code class="docutils literal notranslate"><span class="pre">Pending</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;none&gt;</span></code>) y el planificador la manda a compute-0-1, desde donde escribe en MinIO, que sigue en compute-0-2. Las que ya estaban en compute-0-2 se quedan: <code class="docutils literal notranslate"><span class="pre">cordon</span></code> solo afecta a lo nuevo.</p>
+<p>Antes de devolver el nodo, sube un <strong>pantallazo</strong><sup>9</sup> de ese terminal. Tienen que verse tres cosas: el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">nodes</span></code> con el nodo en <code class="docutils literal notranslate"><span class="pre">Ready,SchedulingDisabled</span></code>; las líneas de la <strong>copia nueva</strong>, desde <code class="docutils literal notranslate"><span class="pre">Pending</span></code> hasta <code class="docutils literal notranslate"><span class="pre">Completed</span></code>, en un nodo <strong>distinto</strong> del que has sacado; y el <code class="docutils literal notranslate"><span class="pre">cat</span></code> de <code class="docutils literal notranslate"><span class="pre">ultima-copia.txt</span></code> con el nombre de <strong>ese mismo Pod</strong> y la hora. Que coincidan el nombre del Pod y el de la copia es lo que demuestra que la hizo otra máquina.</p>
+</li>
+<li><p>Devuélvelo al reparto:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>kubectl<span class="w"> </span>uncordon<span class="w"> </span>compute-0-2
+</pre></div>
+</div>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>¿Por qué <code class="docutils literal notranslate"><span class="pre">cordon</span></code> y no apagarlo? Porque es muy probable que la copia se haya ejecutado en el mismo nodo donde está <strong>MinIO</strong>. Si lo apagas, la copia siguiente arranca en otra máquina, pero <strong>falla</strong>: no tiene adónde escribir. MinIO guarda sus datos en un volumen <code class="docutils literal notranslate"><span class="pre">local-path</span></code>, en el disco de un solo nodo, y ese nodo se convierte en un <strong>punto único de fallo</strong>, igual que pasaba con Prometheus. En producción, MinIO se monta con varios nodos y varios discos para que la caída de uno no lo deje sin servicio.</p>
 </div>
 </section>
 <section id="un-nodo-nuevo-en-un-cluster-que-ya-tiene-cosas">
@@ -1595,6 +1697,9 @@ compute-0-4<span class="w">   </span>Ready<span class="w">    </span>&lt;none&gt
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>--field-selector<span class="w"> </span>spec.nodeName<span class="o">=</span>compute-0-4
 </pre></div>
 </div>
+<p>Y en Grafana: en <strong>Node Exporter / Nodes</strong>, el desplegable <em>Instance</em> tiene ahora un nodo más, <code class="docutils literal notranslate"><span class="pre">172.16.0.14:9100</span></code>, sin haber tocado Prometheus. Abre dos pestañas, una con un nodo de los de siempre y otra con compute-0-4, y sube un <strong>pantallazo</strong><sup>10</sup> con las dos, como este:</p>
+<img alt="../../_images/helm_grafana_nodo_nuevo.png" src="../../_images/helm_grafana_nodo_nuevo.png" />
+<p>Tiene que verse lo que está recuadrado en rojo: las dos instancias y, en la de compute-0-4, el momento en que <strong>nacen</strong> sus gráficas, que es cuando se unió al clúster. Es lo contrario del hueco del pantallazo 7: allí la línea se cortaba; aquí empieza.</p>
 <p><strong>Lo que no</strong> se arregla solo es nuestra aplicación: en compute-0-4 no hay <strong>ningún</strong> Pod de <code class="docutils literal notranslate"><span class="pre">web-tunombre</span></code>. El planificador solo decide dónde va un Pod <strong>cuando se crea</strong>, y los que ya estaban funcionando en los otros cuatro nodos se quedan donde están. Kubernetes no los mueve para repartir la carga.</p>
 <p>Para que la aplicación use el nodo nuevo hay que <strong>recrear los Pods</strong>, pero antes hay que preparar el nodo, porque le faltan justo las dos cosas que tuviste que preparar en el punto de partida:</p>
 <ul class="simple">
@@ -1622,6 +1727,10 @@ root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>get<sp
 </section>
 <section id="deshacer-lo-instalado">
 <h2>Deshacer lo instalado<a class="headerlink" href="#deshacer-lo-instalado" title="Link to this heading">#</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p><strong>No lo ejecutes</strong>: este apartado es para cuando ya no necesites el clúster. <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> no se puede deshacer, y con MinIO se van también el bucket y las copias. Si quieres probarlo, haz antes una instantánea de las máquinas.</p>
+</div>
 <p>Todo lo que ha entrado por Helm sale por Helm, que es otra de las razones de usarlo: no hay que acordarse de qué objetos creó cada cosa.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>list<span class="w"> </span>-A
 NAME<span class="w">          </span>NAMESPACE<span class="w">     </span>REVISION<span class="w">  </span>STATUS<span class="w">    </span>CHART<span class="w">                         </span>APP<span class="w"> </span>VERSION
@@ -1639,7 +1748,7 @@ root@compute-0-0:~/09#<span class="w"> </span>helm<span class="w"> </span>uninst
 <p>Los dos <code class="docutils literal notranslate"><span class="pre">traefik</span></code> de la lista <strong>no se tocan</strong>: son de k3s, y si los quitas te quedas sin Ingress.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p><code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> <strong>no borra los PersistentVolumeClaim</strong>: los datos de MinIO y de Prometheus siguen ocupando disco a propósito, para que una reinstalación los recupere. Si quieres el espacio de vuelta hay que borrarlos a mano con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">delete</span> <span class="pre">pvc</span></code>, y los <em>namespaces</em> con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">delete</span> <span class="pre">namespace</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> borra todo lo que creó el chart, <strong>incluido el PersistentVolumeClaim de MinIO</strong>: con él se van el bucket y las copias de seguridad, y una reinstalación empieza vacía. Prometheus, tal como está en el <code class="docutils literal notranslate"><span class="pre">monitor-values.yaml</span></code>, ni siquiera tiene PVC: guarda los datos en un directorio del propio Pod, que desaparece con él. Lo que <strong>no</strong> borra <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">uninstall</span></code> son los <em>namespaces</em> que creaste con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">create</span> <span class="pre">namespace</span></code>; esos se quitan a mano con <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">delete</span> <span class="pre">namespace</span> <span class="pre">minio</span> <span class="pre">monitoring</span></code>. Y <code class="docutils literal notranslate"><span class="pre">pvc-tunombre</span></code>, el NFS del punto de partida, no es de ningún chart, así que tampoco se toca.</p>
 </div>
 </section>
 </section>
