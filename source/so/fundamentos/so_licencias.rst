@@ -119,7 +119,9 @@ El freeware, el shareware y las demos son **software privativo**: gratis o no, e
 Software privativo
 ==================
 
-El software privativo es cualquier software que no es libre. Está prohibido su uso, redistribución o modificación, o requiere que se solicite permiso, o tiene tantas restricciones que de hecho no se puede hacer libremente
+El software privativo es cualquier software que no es libre. Está prohibido su uso, redistribución o modificación, o requiere que se solicite permiso, o tiene tantas restricciones que de hecho no se puede hacer libremente.
+
+Por ejemplo, **Windows es software privativo**: no tenemos acceso a su código fuente y no podemos distribuir legalmente ni el código ni copias del programa, aunque no lo modifiquemos ni saquemos beneficio. Lo único que compramos es una licencia de uso, con las condiciones de su EULA.
 
 **EULA**, son las siglas de **“End-User License Agreement”** o traducido al español, *“Acuerdo de Licencia con el Usuario Final”* que son las condiciones o limitaciones que debes aceptar para poder utilizar ese programa, aplicación, juego, producto, etc.
 

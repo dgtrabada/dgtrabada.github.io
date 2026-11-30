@@ -139,3 +139,77 @@ Cuando se escribe el nombre del programa de procesamiento por lotes en la línea
    vuelta 2
    vuelta 3
    fin
+
+Ejercicios
+==========
+
+Ejercicio 01: firma con type
+----------------------------
+
+* Crea un archivo llamado **signat.dat** con un dibujo parecido al siguiente:
+
+  .. code-block:: text
+
+                         ' ' '
+                        ( 0 0 )
+     -----------oOo-------(_)-------------------------
+    |            Pon tu nombre y apellido             |
+    |                  Administrador                  |
+     --------------------------------oOo--------------
+                       |__| |__|
+                        oOo oOo
+
+* Crea un archivo llamado **Ejercicio_01.bat** que borre la pantalla y muestre el contenido del archivo anterior con el comando ``type``.
+
+* Sube el **pantallazo**\ :sup:`1`, con la salida de:
+
+  .. code-block:: bat
+
+     type Ejercicio_01.bat
+     Ejercicio_01.bat
+
+Ejercicio 02: comparar dos números
+----------------------------------
+
+* Crea un archivo llamado **Ejercicio_02.bat** que reciba dos números como argumentos y diga si son iguales o si el primero es mayor o menor que el segundo.
+
+* Sube el **pantallazo**\ :sup:`2`, con la salida de:
+
+  .. code-block:: bat
+
+     type Ejercicio_02.bat
+     Ejercicio_02.bat 2 1
+     Ejercicio_02.bat 1 2
+     Ejercicio_02.bat 2 2
+
+Ejercicio 03: comprobar si existe un archivo
+--------------------------------------------
+
+* Crea un archivo llamado **Ejercicio_03.bat** que reciba un archivo como argumento y diga si existe. Si tiene extensión **txt**, que además muestre su contenido por pantalla.
+
+* Crea antes el archivo **archivo.txt** con lo que quieras dentro y sube el **pantallazo**\ :sup:`3`, con la salida de:
+
+  .. code-block:: bat
+
+     type Ejercicio_03.bat
+     Ejercicio_03.bat archivo.txt
+
+Ejercicio 04: menú con etiquetas
+--------------------------------
+
+* Crea un archivo llamado **Ejercicio_04.bat** que te dé a elegir entre tres opciones (a/b/c) y que cada opción vaya a una etiqueta diferente:
+
+  * con la opción **a** se muestra: ``opcion1``
+  * con la opción **b** se muestra: ``opcion2``
+  * con la opción **c** se muestra: ``opcion3``
+  * con cualquier otra entrada se muestra: ``opcion incorrecta``
+
+* Sube el **pantallazo**\ :sup:`4`, con la salida de ``type Ejercicio_04.bat`` y de ejecutar ``Ejercicio_04.bat`` tres veces, eligiendo **a**, **b** y **x**.
+
+Ejercicio 05: analizar ScriptMenu.bat
+-------------------------------------
+
+Descárgate :download:`ScriptMenu.bat <12_bat/ScriptMenu.bat>`, míralo, estúdialo y explica con tus palabras qué hace.
+
+.. literalinclude:: 12_bat/ScriptMenu.bat
+   :language: bat

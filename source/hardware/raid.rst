@@ -108,25 +108,43 @@ Niveles RAID anidados
 
 Los niveles anidados combinan dos niveles RAID. El nombre indica el orden: primero se construyen conjuntos con el nivel de la primera cifra y después se unen con el nivel de la segunda.
 
-* **RAID 0+1**: se crean dos RAID 0 y se montan en espejo (RAID 1). Si falla un disco, se pierde toda su banda y el conjunto queda sin redundancia.
+Al calcular cuántos discos se pueden romper hay que distinguir dos casos:
+
+* **Como máximo**: el mejor de los casos, es decir, cuántos discos se pueden romper si tenemos suerte con la posición de los que fallan.
+* **Sin importar la posición**: cuántos discos se pueden romper con la seguridad de no perder datos, fallen los que fallen. Es el número que está garantizado.
+
+En RAID 0, 1, 5 y 6 los dos números coinciden, pero en los anidados no.
+
+Entre esos dos números, que se pierdan o no los datos depende de qué discos fallen: cuantos más discos se rompen, más probable es que coincidan en el mismo conjunto y se pierda todo. Calcular esa probabilidad se sale de este tema, así que solo daremos los dos extremos.
+
+* **RAID 0+1 (RAID 01)**: se crean varios RAID 0 y se montan en espejo (RAID 1).
 
 .. image:: imagenes/RAID/raid01.png
     :width: 420
 
-* **RAID 1+0 (RAID 10)**: se crean espejos RAID 1 y los datos se reparten en bandas entre ellos (RAID 0). Tolera un fallo por cada espejo y es la combinación más utilizada.
+En el dibujo, con 4 discos de 1 TB: capacidad **2 TB**, se pueden romper como máximo **2** discos y sin importar la posición **1**.
+
+* **RAID 1+0 (RAID 10)**: se crean espejos RAID 1 y los datos se reparten en bandas entre ellos (RAID 0). Es la combinación más utilizada.
 
 .. image:: imagenes/RAID/raid10.png
     :width: 420
+
+En el dibujo, con 4 discos de 1 TB: capacidad **2 TB**, se pueden romper como máximo **2** discos y sin importar la posición **1**.
 
 * **RAID 5+0 (RAID 50)**: varios RAID 5 unidos en bandas RAID 0.
 
 .. image:: imagenes/RAID/raid50.png
     :width: 550
 
+En el dibujo, con 6 discos de 1 TB: capacidad **4 TB**, se pueden romper como máximo **2** discos y sin importar la posición **1**.
+
+
 * **RAID 5+1 (RAID 51)**: un RAID 5 replicado en espejo.
 
 .. image:: imagenes/RAID/raid51.png
     :width: 550
+
+En el dibujo, con 6 discos de 1 TB: capacidad **2 TB**, se pueden romper como máximo **4** discos y sin importar la posición **3**.
 
 
 RAID 100
@@ -137,6 +155,8 @@ Un RAID 100 (RAID 10+0) reparte los datos en bandas sobre varios RAID 10:
 .. image:: imagenes/RAID/raid100.png
     :width: 650
 
+En el dibujo, con 8 discos de 1 TB: capacidad **4 TB**, se pueden romper como máximo **4** discos y sin importar la posición **1**.
+
 RAID 50
 =======
 
@@ -144,6 +164,8 @@ Ejemplo del reparto de bloques y paridad en un RAID 50:
 
 .. image:: imagenes/RAID/raid50_3.png
     :width: 750
+
+En el dibujo, con 9 discos de 1 TB: capacidad **6 TB**, se pueden romper como máximo **3** discos y sin importar la posición **1**.
 
 Caso práctico: Crear un RAID 0
 ==============================

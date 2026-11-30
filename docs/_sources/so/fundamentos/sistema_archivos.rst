@@ -73,6 +73,8 @@ NTFS se divide en 4 zonas
 .. image:: imagenes/ntfs.png
   :width: 500
 
+La zona más importante es la **MFT** (*Master File Table*, tabla maestra de archivos): contiene **una entrada por cada archivo o directorio** del volumen, con su nombre, su tamaño, sus fechas, sus permisos y dónde están sus datos en el disco (los archivos muy pequeños se guardan dentro de la propia entrada). La MFT no contiene los datos del usuario ni el código de arranque, que está en el sector de arranque del volumen. NTFS guarda además una copia de las primeras entradas de la MFT para poder recuperarla si se daña.
+
 Journaling (sistemas transaccionales)
 =====================================
 
