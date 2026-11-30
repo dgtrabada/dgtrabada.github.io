@@ -706,39 +706,61 @@ Ejercicio 5: Recuperación y registro
 Los puntos de restauración permiten devolver el sistema a una fecha anterior. Es útil si una actualización o un programa nuevo da problemas.
 
 * En el cuadro de búsqueda de la barra de tareas, escribe **Crear un punto de restauración** y selecciónalo.
-* Crea un punto de restauración con el nombre de la fecha actual + tunombre (la primera vez tendrás que activar la protección del sistema).
-* Instala GIMP con el instalador de https://www.gimp.org (no desde Microsoft Store).
+* La primera vez hay que activar la protección del sistema: selecciona la unidad C:, pulsa **Configurar**, marca **Activar protección del sistema**, reserva algo de espacio en **Uso máximo** (por ejemplo, un 5 %) y pulsa **Aceptar**:
+
+  .. image:: imagenes/conf5_proteccion_sistema.png
+
+* Pulsa **Crear**, escribe como descripción tunombre y la fecha actual, y pulsa **Crear** otra vez. Windows añade también la fecha y la hora automáticamente:
+
+  .. image:: imagenes/conf5_crear_punto.png
+     :scale: 80 %
+
+* Instala 7-Zip (https://www.7-zip.org) y Notepad++ (https://notepad-plus-plus.org) con los instaladores de sus páginas web, no desde Microsoft Store.
 * Crea una carpeta en el escritorio con la fecha y hora actual y tu nombre de usuario.
-* Restaura el punto de restauración que has creado (``rstrui.exe``).
+* Abre **Restaurar sistema** (``rstrui.exe``), elige tu punto de restauración y pulsa **Detectar programas afectados**.
 
-Sube el **pantallazo**\ :sup:`1`, del punto de restauración como este:
+Sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/conf2_punto_restauracion.png
+.. image:: imagenes/conf5_punto_restauracion.png
 
-Responde:
+En el pantallazo se tiene que ver:
 
-* **5.1** ¿Qué ha pasado con GIMP?
-* **5.2** ¿Los puntos de restauración afectan a los archivos personales?
+* La descripción del punto de restauración con tunombre, y su fecha.
+* 7-Zip y Notepad++ en la lista de programas que van a eliminarse.
+* La carpeta del escritorio con la fecha, la hora y tu nombre de usuario.
+
+Termina la restauración. El equipo se reinicia y, al volver a entrar, aparece este mensaje:
+
+.. image:: imagenes/conf5_restauracion_completada.png
+
+7-Zip y Notepad++ desaparecen porque se instalaron después del punto de restauración. En cambio, la carpeta del escritorio sigue ahí: los puntos de restauración guardan los programas, los controladores y el registro, pero no los archivos personales.
+
+Ojo: si un programa se instala solo para tu usuario, va a tu carpeta personal (``C:\Users\tunombre\AppData\Local\Programs``). Como el punto de restauración no toca los archivos personales, no lo detecta como programa afectado y sigue instalado después de restaurar.
 
 **Copia y modificación del registro**
 
 Consulta el apartado :ref:`El registro de Windows` antes de empezar.
 
-Haz una copia de seguridad del registro de forma manual:
+Antes de tocar el registro, haz una copia de la clave que vas a modificar:
 
 #. En el menú Inicio, escribe ``regedit.exe`` y pulsa Intro. Si te pide contraseña de administrador o confirmación, dásela.
-#. En el Editor del Registro, haz clic en la clave o subclave de la que quieras hacer la copia.
+#. Ve a la clave ``HKEY_CLASSES_ROOT\Directory\Background\shell``.
 #. Haz clic en **Archivo / Exportar**.
-#. Elige dónde guardar la copia y escribe un nombre en **Nombre de archivo**.
-#. Haz clic en **Guardar**.
+#. Guarda la copia como ``E:\shell.reg``.
 
-No hace falta que la restaures, pero si lo necesitaras:
+Si algo sale mal, puedes volver atrás con **Archivo / Importar** y el archivo ``E:\shell.reg`` (o con doble clic sobre él).
 
-#. Abre ``regedit.exe``.
-#. Haz clic en **Archivo / Importar**.
-#. Selecciona el archivo de la copia y haz clic en **Abrir**.
+También se puede hacer desde la línea de comandos con ``reg``. Por ejemplo, para exportar e importar la misma clave:
 
-Ahora vamos a añadir un programa al menú contextual (el del botón derecho en el escritorio):
+.. code-block:: none
+
+   reg export "HKCR\Directory\Background\shell" E:\shell.reg
+   reg import E:\shell.reg
+
+Ahora vamos a añadir un programa al **menú contextual**. Es el menú que aparece al pulsar el botón derecho del ratón sobre algo, y se llama así porque sus opciones dependen del contexto, es decir, de dónde se pulse: sobre un archivo salen opciones como **Abrir** o **Copiar**, sobre una carpeta salen otras y sobre una zona vacía del escritorio salen **Ver**, **Ordenar por**, **Nuevo**, etc.
+
+Cada uno de estos menús se guarda en una clave distinta del registro. El del fondo del escritorio y de las carpetas está en ``HKEY_CLASSES_ROOT\Directory\Background\shell``: cada subclave que hay dentro de ``shell`` es una opción del menú, y su subclave ``command`` indica el programa que se ejecuta al elegirla.
+
 
 * Ve a la clave ``HKEY_CLASSES_ROOT\Directory\Background\shell``.
 * Dentro de ``shell``, crea una clave nueva con el nombre del programa (por ejemplo, ``Notepad``) y, dentro de ella, otra clave llamada ``command``.
@@ -748,20 +770,26 @@ Ahora vamos a añadir un programa al menú contextual (el del botón derecho en 
 
 En Windows 11 la entrada nueva no sale en el menú contextual reducido: pulsa **Mostrar más opciones** (o **Mayús + F10**) para ver el menú completo.
 
-Elige una aplicación distinta de Notepad, crea su entrada en el menú contextual y sube el **pantallazo**\ :sup:`2`, como este:
+Elige una aplicación distinta de Notepad que venga con Windows (por ejemplo, ``C:\Windows\System32\mspaint.exe``) o que esté instalada desde su página web, en ``C:\Program Files``. Las aplicaciones de Microsoft Store están en una carpeta protegida (``C:\Program Files\WindowsApps``) y no sirven. Crea su entrada en el menú contextual y sube el **pantallazo**\ :sup:`2`, como este:
 
 .. image:: imagenes/conf3_menu_contextual.png
 
-**Widgets y modo oscuro**
+**Modo oscuro y extensiones**
 
-* Para quitar los widgets de noticias e intereses de Windows 11, entra en ``HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft`` y crea una clave llamada ``Dsh``. Dentro, crea un valor DWORD (32 bits) llamado ``AllowNewsAndInterests`` con el valor ``0``.
-* Activa el modo oscuro: en ``HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize``, haz doble clic en ``AppsUseLightTheme`` y cambia el valor ``1`` por ``0``.
-* Sube el **pantallazo**\ :sup:`3`, donde se vea el cambio y tunombre.
+* Activa el modo oscuro: en ``HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize``, cambia a ``0`` los valores ``AppsUseLightTheme`` (aplicaciones) y ``SystemUsesLightTheme`` (barra de tareas y menú Inicio).
+* Muestra las extensiones de los archivos: en ``HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced``, cambia ``HideFileExt`` a ``0``.
+* Cierra la sesión y vuelve a entrar para que se apliquen los cambios.
+
+Sube el **pantallazo**\ :sup:`3`, donde se vea:
+
+* La barra de tareas en modo oscuro.
+* Un explorador en modo oscuro con algún archivo donde se vea la extensión (por ejemplo, ``desktop.reg`` o ``tunombre.txt``).
+* tunombre.
 
 **Fondo de escritorio**
 
 * Descarga dos imágenes relacionadas con la astronomía.
-* Pon una de ellas como fondo de escritorio. Como Windows no está activado, hazlo desde el explorador:
+* Pon una de ellas como fondo de escritorio. Como Windows no está activado, **Configuración / Personalización** está bloqueado; hazlo desde el explorador:
 
   .. image:: imagenes/conf3_fondo.jpg
 
@@ -770,9 +798,11 @@ Elige una aplicación distinta de Notepad, crea su entrada en el menú contextua
 
   .. image:: imagenes/conf3_wallpaper.png
 
-* Reinicia el ordenador. **5.3** ¿Qué fondo tiene ahora?
+  Para no equivocarte con la ruta, haz clic con el botón derecho sobre la imagen en el explorador y elige **Copiar como ruta de acceso** (o **Ctrl + Mayús + C**), y luego pégala quitando las comillas. Verás que la carpeta **Descargas** es en realidad ``C:\Users\tunombre\Downloads``: el explorador muestra los nombres de las carpetas del usuario traducidos (**Descargas**, **Escritorio**, **Documentos**...), pero en el disco se llaman en inglés (``Downloads``, ``Desktop``, ``Documents``...).
+
+* Cierra la sesión y vuelve a entrar (no hace falta reiniciar). **5.1** ¿Qué fondo tiene ahora?
 * Restaura la copia ``desktop.reg`` que dejaste en el escritorio.
-* Reinicia el ordenador. **5.4** ¿Qué fondo tiene ahora?
+* Cierra la sesión y vuelve a entrar. **5.2** ¿Qué fondo tiene ahora?
 
 Cuestionario de configuración
 =============================

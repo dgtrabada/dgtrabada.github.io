@@ -64,6 +64,19 @@ Cuestionario configuración Windows
         ( ) No conectado
       - 5. ¿Qué comando muestra las sesiones abiertas en el equipo, por ejemplo la del escritorio remoto?
         = query session
+      - 6. ¿Qué comando abre el cortafuegos de Windows con seguridad avanzada?
+        = wf.msc
+      - 7. ¿Qué comando abre la Conexión a Escritorio remoto?
+        = mstsc | mstsc.exe
+      - 8. ¿En qué puerto escucha el escritorio remoto?
+        = 3389
+      - 9. ¿Qué comando vacía la caché DNS del equipo?
+        = ipconfig /flushdns
+      - 10. Con la máquina virtual en NAT, ¿qué hay que configurar en VirtualBox para conectarse a ella desde el anfitrión?
+        ( ) Un adaptador puente
+        (x) Un reenvío de puertos
+        ( ) Una IP estática en el anfitrión
+        ( ) Nada, el anfitrión llega directamente
 
    4. Discos y copias de seguridad:
       - 1. ¿Qué comando abre la Administración de discos?
@@ -80,6 +93,25 @@ Cuestionario configuración Windows
         ( ) Solo los de Microsoft
         (x) Solo los de terceros, no los de Microsoft
         ( ) Solo los de la tarjeta gráfica
+      - 5. ¿Qué diferencia hay entre una imagen del sistema y el Historial de archivos?
+        (x) La imagen copia la unidad entera para recuperarla completa; el Historial guarda versiones de los archivos personales
+        ( ) Ninguna, las dos copian solo los archivos personales
+        ( ) La imagen solo guarda el registro
+        ( ) El Historial copia también los programas instalados
+      - 6. ¿Qué comando instala los controladores que se exportaron con DISM?
+        = pnputil
+      - 7. ¿Cuál de estas cosas NO mejora al instalar las Guest Additions?
+        ( ) La resolución de la pantalla se ajusta al tamaño de la ventana
+        ( ) Se puede compartir el portapapeles con el anfitrión
+        ( ) El ratón pasa entre el anfitrión y la máquina virtual sin capturarlo
+        (x) Windows queda activado
+      - 8. Si olvidas la contraseña de una unidad cifrada con BitLocker, ¿cómo la desbloqueas?
+        ( ) No se puede desbloquear de ninguna forma
+        (x) Con la clave de recuperación de 48 dígitos
+        ( ) Sacando el disco y conectándolo a otro equipo
+        ( ) Con la contraseña del usuario de Windows
+      - 9. ¿Qué comando gestiona BitLocker desde la línea de comandos?
+        = manage-bde | manage-bde.exe
 
    5. Recuperación y registro:
       - 1. ¿Los puntos de restauración afectan a los archivos personales?
@@ -103,5 +135,22 @@ Cuestionario configuración Windows
         (x) Archivo / Exportar
         ( ) Edición / Buscar
         ( ) Ver / Actualizar
-      - 6. ¿Qué valor del registro guarda la imagen de fondo de escritorio?
-        = WallPaper
+      - 6. ¿Qué hay que activar en la unidad C: la primera vez para poder crear puntos de restauración?
+        ( ) BitLocker
+        (x) La protección del sistema
+        ( ) El Historial de archivos
+        ( ) La imagen del sistema
+      - 7. ¿Por qué un programa instalado solo para tu usuario no desaparece al restaurar un punto de restauración?
+        ( ) Porque los programas nunca se ven afectados
+        (x) Porque se instala en tu carpeta personal, y la restauración no toca los archivos personales
+        ( ) Porque se instala en otra unidad
+        ( ) Porque no modifica el registro
+      - 8. En el registro, cada opción del menú contextual tiene una subclave command. ¿Qué indica su valor?
+        ( ) El nombre que aparece en el menú
+        (x) El programa que se ejecuta al elegir esa opción
+        ( ) El icono de la opción
+        ( ) El usuario que puede usarla
+      - 9. ¿Qué comando exporta una clave del registro a un archivo .reg?
+        = reg export
+      - 10. ¿Cómo se llama en el disco la carpeta que el explorador muestra como Descargas?
+        = Downloads

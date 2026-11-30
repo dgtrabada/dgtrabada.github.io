@@ -1221,37 +1221,48 @@
 <h2>Ejercicio 5: Recuperación y registro<a class="headerlink" href="#ejercicio-5-recuperacion-y-registro" title="Link to this heading">#</a></h2>
 <p><strong>Punto de restauración</strong></p>
 <p>Los puntos de restauración permiten devolver el sistema a una fecha anterior. Es útil si una actualización o un programa nuevo da problemas.</p>
-<ul class="simple">
+<ul>
 <li><p>En el cuadro de búsqueda de la barra de tareas, escribe <strong>Crear un punto de restauración</strong> y selecciónalo.</p></li>
-<li><p>Crea un punto de restauración con el nombre de la fecha actual + tunombre (la primera vez tendrás que activar la protección del sistema).</p></li>
-<li><p>Instala GIMP con el instalador de <a class="reference external" href="https://www.gimp.org">https://www.gimp.org</a> (no desde Microsoft Store).</p></li>
+<li><p>La primera vez hay que activar la protección del sistema: selecciona la unidad C:, pulsa <strong>Configurar</strong>, marca <strong>Activar protección del sistema</strong>, reserva algo de espacio en <strong>Uso máximo</strong> (por ejemplo, un 5 %) y pulsa <strong>Aceptar</strong>:</p>
+<img alt="../../_images/conf5_proteccion_sistema.png" src="../../_images/conf5_proteccion_sistema.png" />
+</li>
+<li><p>Pulsa <strong>Crear</strong>, escribe como descripción tunombre y la fecha actual, y pulsa <strong>Crear</strong> otra vez. Windows añade también la fecha y la hora automáticamente:</p>
+<a class="reference internal image-reference" href="../../_images/conf5_crear_punto.png"><img alt="../../_images/conf5_crear_punto.png" height="382" src="../../_images/conf5_crear_punto.png" width="326" />
+</a>
+</li>
+<li><p>Instala 7-Zip (<a class="reference external" href="https://www.7-zip.org">https://www.7-zip.org</a>) y Notepad++ (<a class="reference external" href="https://notepad-plus-plus.org">https://notepad-plus-plus.org</a>) con los instaladores de sus páginas web, no desde Microsoft Store.</p></li>
 <li><p>Crea una carpeta en el escritorio con la fecha y hora actual y tu nombre de usuario.</p></li>
-<li><p>Restaura el punto de restauración que has creado (<code class="docutils literal notranslate"><span class="pre">rstrui.exe</span></code>).</p></li>
+<li><p>Abre <strong>Restaurar sistema</strong> (<code class="docutils literal notranslate"><span class="pre">rstrui.exe</span></code>), elige tu punto de restauración y pulsa <strong>Detectar programas afectados</strong>.</p></li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>1</sup>, del punto de restauración como este:</p>
-<img alt="../../_images/conf2_punto_restauracion.png" src="../../_images/conf2_punto_restauracion.png" />
-<p>Responde:</p>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/conf5_punto_restauracion.png" src="../../_images/conf5_punto_restauracion.png" />
+<p>En el pantallazo se tiene que ver:</p>
 <ul class="simple">
-<li><p><strong>5.1</strong> ¿Qué ha pasado con GIMP?</p></li>
-<li><p><strong>5.2</strong> ¿Los puntos de restauración afectan a los archivos personales?</p></li>
+<li><p>La descripción del punto de restauración con tunombre, y su fecha.</p></li>
+<li><p>7-Zip y Notepad++ en la lista de programas que van a eliminarse.</p></li>
+<li><p>La carpeta del escritorio con la fecha, la hora y tu nombre de usuario.</p></li>
 </ul>
+<p>Termina la restauración. El equipo se reinicia y, al volver a entrar, aparece este mensaje:</p>
+<img alt="../../_images/conf5_restauracion_completada.png" src="../../_images/conf5_restauracion_completada.png" />
+<p>7-Zip y Notepad++ desaparecen porque se instalaron después del punto de restauración. En cambio, la carpeta del escritorio sigue ahí: los puntos de restauración guardan los programas, los controladores y el registro, pero no los archivos personales.</p>
+<p>Ojo: si un programa se instala solo para tu usuario, va a tu carpeta personal (<code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre\AppData\Local\Programs</span></code>). Como el punto de restauración no toca los archivos personales, no lo detecta como programa afectado y sigue instalado después de restaurar.</p>
 <p><strong>Copia y modificación del registro</strong></p>
 <p>Consulta el apartado <a class="reference internal" href="02_configuracion.html#el-registro-de-windows"><span class="std std-ref">El registro de Windows</span></a> antes de empezar.</p>
-<p>Haz una copia de seguridad del registro de forma manual:</p>
+<p>Antes de tocar el registro, haz una copia de la clave que vas a modificar:</p>
 <ol class="arabic simple">
 <li><p>En el menú Inicio, escribe <code class="docutils literal notranslate"><span class="pre">regedit.exe</span></code> y pulsa Intro. Si te pide contraseña de administrador o confirmación, dásela.</p></li>
-<li><p>En el Editor del Registro, haz clic en la clave o subclave de la que quieras hacer la copia.</p></li>
+<li><p>Ve a la clave <code class="docutils literal notranslate"><span class="pre">HKEY_CLASSES_ROOT\Directory\Background\shell</span></code>.</p></li>
 <li><p>Haz clic en <strong>Archivo / Exportar</strong>.</p></li>
-<li><p>Elige dónde guardar la copia y escribe un nombre en <strong>Nombre de archivo</strong>.</p></li>
-<li><p>Haz clic en <strong>Guardar</strong>.</p></li>
+<li><p>Guarda la copia como <code class="docutils literal notranslate"><span class="pre">E:\shell.reg</span></code>.</p></li>
 </ol>
-<p>No hace falta que la restaures, pero si lo necesitaras:</p>
-<ol class="arabic simple">
-<li><p>Abre <code class="docutils literal notranslate"><span class="pre">regedit.exe</span></code>.</p></li>
-<li><p>Haz clic en <strong>Archivo / Importar</strong>.</p></li>
-<li><p>Selecciona el archivo de la copia y haz clic en <strong>Abrir</strong>.</p></li>
-</ol>
-<p>Ahora vamos a añadir un programa al menú contextual (el del botón derecho en el escritorio):</p>
+<p>Si algo sale mal, puedes volver atrás con <strong>Archivo / Importar</strong> y el archivo <code class="docutils literal notranslate"><span class="pre">E:\shell.reg</span></code> (o con doble clic sobre él).</p>
+<p>También se puede hacer desde la línea de comandos con <code class="docutils literal notranslate"><span class="pre">reg</span></code>. Por ejemplo, para exportar e importar la misma clave:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>reg export &quot;HKCR\Directory\Background\shell&quot; E:\shell.reg
+reg import E:\shell.reg
+</pre></div>
+</div>
+<p>Ahora vamos a añadir un programa al <strong>menú contextual</strong>. Es el menú que aparece al pulsar el botón derecho del ratón sobre algo, y se llama así porque sus opciones dependen del contexto, es decir, de dónde se pulse: sobre un archivo salen opciones como <strong>Abrir</strong> o <strong>Copiar</strong>, sobre una carpeta salen otras y sobre una zona vacía del escritorio salen <strong>Ver</strong>, <strong>Ordenar por</strong>, <strong>Nuevo</strong>, etc.</p>
+<p>Cada uno de estos menús se guarda en una clave distinta del registro. El del fondo del escritorio y de las carpetas está en <code class="docutils literal notranslate"><span class="pre">HKEY_CLASSES_ROOT\Directory\Background\shell</span></code>: cada subclave que hay dentro de <code class="docutils literal notranslate"><span class="pre">shell</span></code> es una opción del menú, y su subclave <code class="docutils literal notranslate"><span class="pre">command</span></code> indica el programa que se ejecuta al elegirla.</p>
 <ul>
 <li><p>Ve a la clave <code class="docutils literal notranslate"><span class="pre">HKEY_CLASSES_ROOT\Directory\Background\shell</span></code>.</p></li>
 <li><p>Dentro de <code class="docutils literal notranslate"><span class="pre">shell</span></code>, crea una clave nueva con el nombre del programa (por ejemplo, <code class="docutils literal notranslate"><span class="pre">Notepad</span></code>) y, dentro de ella, otra clave llamada <code class="docutils literal notranslate"><span class="pre">command</span></code>.</p></li>
@@ -1260,27 +1271,34 @@
 </li>
 </ul>
 <p>En Windows 11 la entrada nueva no sale en el menú contextual reducido: pulsa <strong>Mostrar más opciones</strong> (o <strong>Mayús + F10</strong>) para ver el menú completo.</p>
-<p>Elige una aplicación distinta de Notepad, crea su entrada en el menú contextual y sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<p>Elige una aplicación distinta de Notepad que venga con Windows (por ejemplo, <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\mspaint.exe</span></code>) o que esté instalada desde su página web, en <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files</span></code>. Las aplicaciones de Microsoft Store están en una carpeta protegida (<code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\WindowsApps</span></code>) y no sirven. Crea su entrada en el menú contextual y sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
 <img alt="../../_images/conf3_menu_contextual.png" src="../../_images/conf3_menu_contextual.png" />
-<p><strong>Widgets y modo oscuro</strong></p>
+<p><strong>Modo oscuro y extensiones</strong></p>
 <ul class="simple">
-<li><p>Para quitar los widgets de noticias e intereses de Windows 11, entra en <code class="docutils literal notranslate"><span class="pre">HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft</span></code> y crea una clave llamada <code class="docutils literal notranslate"><span class="pre">Dsh</span></code>. Dentro, crea un valor DWORD (32 bits) llamado <code class="docutils literal notranslate"><span class="pre">AllowNewsAndInterests</span></code> con el valor <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
-<li><p>Activa el modo oscuro: en <code class="docutils literal notranslate"><span class="pre">HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize</span></code>, haz doble clic en <code class="docutils literal notranslate"><span class="pre">AppsUseLightTheme</span></code> y cambia el valor <code class="docutils literal notranslate"><span class="pre">1</span></code> por <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
-<li><p>Sube el <strong>pantallazo</strong><sup>3</sup>, donde se vea el cambio y tunombre.</p></li>
+<li><p>Activa el modo oscuro: en <code class="docutils literal notranslate"><span class="pre">HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize</span></code>, cambia a <code class="docutils literal notranslate"><span class="pre">0</span></code> los valores <code class="docutils literal notranslate"><span class="pre">AppsUseLightTheme</span></code> (aplicaciones) y <code class="docutils literal notranslate"><span class="pre">SystemUsesLightTheme</span></code> (barra de tareas y menú Inicio).</p></li>
+<li><p>Muestra las extensiones de los archivos: en <code class="docutils literal notranslate"><span class="pre">HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced</span></code>, cambia <code class="docutils literal notranslate"><span class="pre">HideFileExt</span></code> a <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
+<li><p>Cierra la sesión y vuelve a entrar para que se apliquen los cambios.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, donde se vea:</p>
+<ul class="simple">
+<li><p>La barra de tareas en modo oscuro.</p></li>
+<li><p>Un explorador en modo oscuro con algún archivo donde se vea la extensión (por ejemplo, <code class="docutils literal notranslate"><span class="pre">desktop.reg</span></code> o <code class="docutils literal notranslate"><span class="pre">tunombre.txt</span></code>).</p></li>
+<li><p>tunombre.</p></li>
 </ul>
 <p><strong>Fondo de escritorio</strong></p>
 <ul>
 <li><p>Descarga dos imágenes relacionadas con la astronomía.</p></li>
-<li><p>Pon una de ellas como fondo de escritorio. Como Windows no está activado, hazlo desde el explorador:</p>
+<li><p>Pon una de ellas como fondo de escritorio. Como Windows no está activado, <strong>Configuración / Personalización</strong> está bloqueado; hazlo desde el explorador:</p>
 <img alt="../../_images/conf3_fondo.jpg" src="../../_images/conf3_fondo.jpg" />
 </li>
 <li><p>En el registro, ve a <code class="docutils literal notranslate"><span class="pre">HKEY_CURRENT_USER\Control</span> <span class="pre">Panel\Desktop</span></code>, haz clic con el botón derecho y elige <strong>Exportar</strong>. Guarda la copia en el escritorio con el nombre <code class="docutils literal notranslate"><span class="pre">desktop.reg</span></code>.</p></li>
 <li><p>Cambia el valor <code class="docutils literal notranslate"><span class="pre">WallPaper</span></code> por la ruta de la otra imagen:</p>
 <img alt="../../_images/conf3_wallpaper.png" src="../../_images/conf3_wallpaper.png" />
+<p>Para no equivocarte con la ruta, haz clic con el botón derecho sobre la imagen en el explorador y elige <strong>Copiar como ruta de acceso</strong> (o <strong>Ctrl + Mayús + C</strong>), y luego pégala quitando las comillas. Verás que la carpeta <strong>Descargas</strong> es en realidad <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre\Downloads</span></code>: el explorador muestra los nombres de las carpetas del usuario traducidos (<strong>Descargas</strong>, <strong>Escritorio</strong>, <strong>Documentos</strong>...), pero en el disco se llaman en inglés (<code class="docutils literal notranslate"><span class="pre">Downloads</span></code>, <code class="docutils literal notranslate"><span class="pre">Desktop</span></code>, <code class="docutils literal notranslate"><span class="pre">Documents</span></code>...).</p>
 </li>
-<li><p>Reinicia el ordenador. <strong>5.3</strong> ¿Qué fondo tiene ahora?</p></li>
+<li><p>Cierra la sesión y vuelve a entrar (no hace falta reiniciar). <strong>5.1</strong> ¿Qué fondo tiene ahora?</p></li>
 <li><p>Restaura la copia <code class="docutils literal notranslate"><span class="pre">desktop.reg</span></code> que dejaste en el escritorio.</p></li>
-<li><p>Reinicia el ordenador. <strong>5.4</strong> ¿Qué fondo tiene ahora?</p></li>
+<li><p>Cierra la sesión y vuelve a entrar. <strong>5.2</strong> ¿Qué fondo tiene ahora?</p></li>
 </ul>
 </section>
 <section id="cuestionario-de-configuracion">
