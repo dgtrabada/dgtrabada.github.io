@@ -147,6 +147,8 @@ Ejercicio 3: Equipo y red
 
 * Reinicia el equipo y vuelve a ejecutar ``hostname``. El nombre nuevo tiene que verse en el pantallazo del apartado siguiente.
 
+.. _windows_ip_estatica:
+
 **Dirección IPv4 estática**
 
 Pon la máquina virtual en **adaptador puente** y configura en Windows:
@@ -785,6 +787,14 @@ Sube el **pantallazo**\ :sup:`3`, donde se vea:
 * La barra de tareas en modo oscuro.
 * Un explorador en modo oscuro con algún archivo donde se vea la extensión (por ejemplo, ``desktop.reg`` o ``tunombre.txt``).
 * tunombre.
+
+Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Personalización** esté bloqueado por no tener Windows activado, se puede aplicar un **tema** abriendo su archivo ``.theme``. Pulsa **Win + R** y escribe:
+
+.. code-block:: none
+
+   C:\Windows\Resources\Themes\aero.theme
+
+``aero.theme`` es el tema claro predeterminado de Windows 11; en la misma carpeta está ``dark.theme``, el oscuro. Un archivo ``.theme`` es un archivo de texto con el fondo, los colores, los sonidos y el puntero del ratón del tema (puedes abrirlo con el Bloc de notas para verlo). Al aplicarlo, Windows cambia los mismos valores del registro que has cambiado tú a mano: comprueba en ``regedit`` (**F5**) que ``AppsUseLightTheme`` y ``SystemUsesLightTheme`` vuelven a valer ``1``. El tema también cambia el fondo de escritorio por el suyo.
 
 **Fondo de escritorio**
 

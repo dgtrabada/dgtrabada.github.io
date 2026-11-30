@@ -591,54 +591,123 @@
   <section id="ejercicio-de-usuarios-y-grupos">
 <h1>Ejercicio de usuarios y grupos<a class="headerlink" href="#ejercicio-de-usuarios-y-grupos" title="Link to this heading">#</a></h1>
 <p>Este ejercicio se hace sobre la máquina virtual de Windows 11 Education (<code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code> y <code class="docutils literal notranslate"><span class="pre">secpol.msc</span></code> no existen en Windows 11 Home). Antes de empezar, consulta <a class="reference internal" href="03_usuarios_grupos.html#usuarios-y-grupos-windows"><span class="std std-ref">Usuarios y grupos Windows</span></a> y <a class="reference internal" href="03b_permisos_ntfs.html#permisos-ntfs"><span class="std std-ref">Permisos NTFS</span></a>.</p>
-<p><strong>Primera parte: Grupos y usuarios</strong></p>
-<p>Utiliza <code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code> para:</p>
+<p><strong>Primera parte: Cuenta local de administrador</strong></p>
+<p>Crea una cuenta local con tu apellido:</p>
 <ul class="simple">
-<li><p>Crear los grupos <strong>GA</strong> y <strong>GB</strong>.</p></li>
-<li><p>Crear los usuarios <strong>tunombre_A01</strong>, <strong>tunombre_A02</strong>, <strong>tunombre_B01</strong> y <strong>tunombre_B02</strong>, todos con contraseña: Windows no deja entrar por red a una cuenta sin contraseña.</p></li>
-<li><p>Agregar al grupo GA los usuarios tunombre_A01 y tunombre_A02.</p></li>
-<li><p>Agregar al grupo GB los usuarios tunombre_B01 y tunombre_B02.</p></li>
+<li><p>Inicio / Configuración / Cuentas / Otros usuarios, y pulsa <strong>Agregar cuenta</strong>.</p></li>
+<li><p>&quot;No tengo los datos de inicio de sesión de esta persona&quot;.</p></li>
+<li><p>&quot;Agregar un usuario sin cuenta Microsoft&quot;.</p></li>
+<li><p>Escribe como nombre de usuario <strong>tuapellido</strong> y como contraseña <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>. En las tres preguntas de seguridad, responde a todas <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>, así no tendrás que acordarte de nada más. Pulsa <strong>Siguiente</strong>.</p></li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>1</sup>, con las propiedades del grupo GB, donde se vean los usuarios que pertenecen a él.</p>
-<p><strong>Segunda parte: Permisos de carpetas</strong></p>
-<p>Inicia sesión al menos una vez con tunombre_A01, tunombre_A02, tunombre_B01 y tunombre_B02. Así se crean sus carpetas en <code class="docutils literal notranslate"><span class="pre">C:\Usuarios</span></code>:</p>
+<p>Ahora cambia la cuenta a administrador:</p>
+<ul>
+<li><p>En Configuración / Cuentas / Otros usuarios, selecciona la cuenta y pulsa <strong>Cambiar el tipo de cuenta</strong>.</p></li>
+<li><p>En <strong>Tipo de cuenta</strong>, selecciona <strong>Administrador</strong> y pulsa <strong>Aceptar</strong>.</p>
+<img alt="../../_images/conf1_cuenta_admin.jpg" src="../../_images/conf1_cuenta_admin.jpg" />
+</li>
+<li><p>Inicia sesión con la nueva cuenta y sube el <strong>pantallazo</strong><sup>1</sup>, en el que se vea que es administrador.</p></li>
+</ul>
+<p>Esta es la cuenta de administrador que usarás en el resto del ejercicio.</p>
+<p><strong>Segunda parte: Grupos y usuarios</strong></p>
+<p>Desde Configuración / Cuentas solo se pueden crear usuarios y elegir entre usuario estándar y administrador. Para crear grupos hace falta la consola <strong>Usuarios y grupos locales</strong>: <code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code> (también está dentro de <strong>Administración de equipos</strong>, <code class="docutils literal notranslate"><span class="pre">compmgmt.msc</span></code>).</p>
+<p>Con <code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code>:</p>
+<ul>
+<li><p>Crea los grupos <strong>GA</strong> y <strong>GB</strong>.</p></li>
+<li><p>Crea los usuarios <strong>tunombre_A01</strong>, <strong>tunombre_A02</strong>, <strong>tunombre_B01</strong> y <strong>tunombre_B02</strong>, todos con la contraseña de siempre, <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>: Windows no deja entrar por red a una cuenta sin contraseña. Desmarca <strong>El usuario debe cambiar la contraseña en el siguiente inicio de sesión</strong>, que viene marcada; si no, la primera vez que entren les pedirá cambiarla.</p></li>
+<li><p>Agrega al grupo GA los usuarios tunombre_A01 y tunombre_A02: en <strong>Grupos</strong>, haz doble clic en GA, pulsa <strong>Agregar…</strong>, escribe el nombre del usuario, pulsa <strong>Comprobar nombres</strong> y <strong>Aceptar</strong>. Los usuarios aparecen en <strong>Miembros</strong>:</p>
+<img alt="../../_images/usuarios_agregar_grupo.png" src="../../_images/usuarios_agregar_grupo.png" />
+<p>Como dice la ventana, si el usuario ya tenía la sesión iniciada, el cambio no se aplica hasta que cierre la sesión y vuelva a entrar.</p>
+</li>
+<li><p>Agrega de la misma forma al grupo GB los usuarios tunombre_B01 y tunombre_B02.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, con las propiedades del grupo GB, donde se vean los usuarios que pertenecen a él.</p>
+<p><strong>Tercera parte: Permisos de carpetas</strong></p>
+<p>Inicia sesión al menos una vez con tunombre_A01, tunombre_A02, tunombre_B01 y tunombre_B02. Así se crean sus carpetas personales en <code class="docutils literal notranslate"><span class="pre">C:\Users</span></code>:</p>
 <img alt="../../_images/usuarios_carpetas_users.png" src="../../_images/usuarios_carpetas_users.png" />
+<p>El explorador muestra esta carpeta como <strong>Usuarios</strong>, pero en el disco se llama <code class="docutils literal notranslate"><span class="pre">Users</span></code>, igual que <strong>Descargas</strong> es <code class="docutils literal notranslate"><span class="pre">Downloads</span></code> o <strong>Escritorio</strong> es <code class="docutils literal notranslate"><span class="pre">Desktop</span></code>.</p>
 <ul class="simple">
-<li><p>Inicia sesión como tunombre_A01 y crea en el escritorio una carpeta llamada <strong>tunombre</strong>.</p></li>
-<li><p>Haz clic con el botón derecho sobre ella, <strong>Conceder acceso a / Usuarios específicos…</strong>, agrega a tunombre_A02 con permisos de <strong>Lectura y escritura</strong> y pulsa <strong>Compartir</strong>.</p></li>
-<li><p>Sube el <strong>pantallazo</strong><sup>2</sup>, con las propiedades de la carpeta.</p></li>
+<li><p>Inicia sesión como tunombre_A01 y crea en el escritorio una carpeta llamada <strong>tunombre_A01</strong>.</p></li>
+<li><p>Haz clic con el botón derecho sobre ella, <strong>Mostrar más opciones / Conceder acceso a / Usuarios específicos…</strong>, agrega a tunombre_A02 con permisos de <strong>Lectura y escritura</strong> y pulsa <strong>Compartir</strong>.</p></li>
+<li><p>Abre las propiedades de la carpeta, pestaña <strong>Seguridad</strong>, selecciona tunombre_A02 y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vean sus permisos.</p></li>
 </ul>
-<p>Inicia sesión como tunombre_A02 y responde:</p>
+<p>Inicia sesión como tunombre_A02. Abre PowerShell y ejecuta <code class="docutils literal notranslate"><span class="pre">whoami</span></code> e <code class="docutils literal notranslate"><span class="pre">ipconfig</span> <span class="pre">/all</span></code>. Después, en el explorador, intenta entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_B01</span></code>. Sube el <strong>pantallazo</strong><sup>4</sup>, donde se vean:</p>
 <ul class="simple">
-<li><p><strong>2.1</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_B01</span></code>?</p></li>
-<li><p><strong>2.2</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01</span></code>?</p></li>
-<li><p><strong>2.3</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01\Contacts</span></code>?</p></li>
-<li><p><strong>2.4</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01\Desktop\tunombre</span></code>?</p></li>
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">whoami</span></code> con tunombre_A02.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">ipconfig</span> <span class="pre">/all</span></code>, la <strong>Dirección física</strong> de la tarjeta de red (la MAC): es distinta en cada máquina virtual, así que identifica la tuya.</p></li>
+<li><p>El mensaje que aparece al intentar entrar en la carpeta de tunombre_B01.</p></li>
 </ul>
-<p><strong>Tercera parte: Carpetas compartidas</strong></p>
+<p>Responde:</p>
+<ul class="simple">
+<li><p><strong>3.1</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_B01</span></code>?</p></li>
+<li><p><strong>3.2</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01</span></code>?</p></li>
+<li><p><strong>3.3</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01\Contacts</span></code>?</p></li>
+<li><p><strong>3.4</strong> ¿Puede entrar en <code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre_A01\Desktop\tunombre_A01</span></code>?</p></li>
+</ul>
+<p><strong>Cuarta parte: Carpetas compartidas</strong></p>
 <ul>
 <li><p>Pon la red de la máquina virtual en <strong>adaptador puente</strong> (Configuración / Red / Conectado a: Adaptador puente).</p></li>
+<li><p>En Windows, configura la IP como en <a class="reference internal" href="02b_ejercicios_configuracion.html#windows-ip-estatica"><span class="std std-ref">Dirección IPv4 estática</span></a> (10.4.X.Y/8, o DHCP si usas un portátil).</p></li>
 <li><p>Abre el Símbolo del sistema, ejecuta <code class="docutils literal notranslate"><span class="pre">ipconfig</span></code> y apunta la IP.</p></li>
-<li><p>Inicia sesión como tunombre_A01 y crea una carpeta llamada <strong>tunombre</strong> en la unidad E: (el disco que creaste en <a class="reference internal" href="02b_ejercicios_configuracion.html#ejercicios-de-configuracion"><span class="std std-ref">Ejercicios de configuración</span></a>).</p></li>
+<li><p>Inicia sesión como tunombre_A01 y crea una carpeta llamada <strong>tunombre</strong> en la unidad E:.</p></li>
 <li><p>Haz clic con el botón derecho sobre ella, <strong>Propiedades / Compartir / Compartir…</strong>, y da permisos de <strong>Lectura y escritura</strong> al grupo <strong>GA</strong> y de <strong>Lectura</strong> al grupo <strong>GB</strong>. Así no hay que dar permisos usuario a usuario:</p>
 <img alt="../../_images/usuarios_compartir.png" src="../../_images/usuarios_compartir.png" />
 </li>
 <li><p>Si Windows pregunta si quieres activar la detección de redes y el uso compartido de archivos, acepta. Si después no llegas a la carpeta, pon la red como <strong>privada</strong> en Configuración / Red e Internet / Ethernet.</p></li>
-<li><p>Abre la carpeta compartida desde tu ordenador (en Windows <code class="docutils literal notranslate"><span class="pre">\\IP</span></code>; en Linux <code class="docutils literal notranslate"><span class="pre">smb://IP</span></code>) y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vea cómo has iniciado sesión desde tu ordenador, por ejemplo:</p>
-<img alt="../../_images/usuarios_smb.png" src="../../_images/usuarios_smb.png" />
+<li><p>Abre la carpeta compartida desde tu ordenador (en Windows <code class="docutils literal notranslate"><span class="pre">\\IP</span></code>; en Linux <code class="docutils literal notranslate"><span class="pre">smb://IP</span></code>). Windows te pedirá un usuario y su contraseña. No marques <strong>Recordar mis credenciales</strong>, para que te las vuelva a pedir cuando pruebes con otro usuario:</p>
+<img alt="../../_images/usuarios_smb_credenciales.png" src="../../_images/usuarios_smb_credenciales.png" />
+<p>En la imagen se ven la IP de la máquina virtual, el usuario con el que se conecta y, en la pestaña <strong>Compartir</strong> de la carpeta, su ruta de red (<code class="docutils literal notranslate"><span class="pre">\\nombre_del_equipo\nombre_del_recurso</span></code>).</p>
+</li>
+<li><p>Crea una carpeta desde tu ordenador y comprueba que aparece en <code class="docutils literal notranslate"><span class="pre">E:\tunombre</span></code> de la máquina virtual. Ejecuta <code class="docutils literal notranslate"><span class="pre">ipconfig</span></code> en tu ordenador y en la máquina virtual. Sube el <strong>pantallazo</strong><sup>5</sup>, como este:</p>
+<img alt="../../_images/usuarios_smb_carpeta.png" src="../../_images/usuarios_smb_carpeta.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ipconfig</span></code> en los dos lados: en tu ordenador y en la máquina virtual, cada uno con su IP.</p></li>
+<li><p>En tu ordenador, la ruta de la carpeta compartida (la IP de la máquina virtual y <code class="docutils literal notranslate"><span class="pre">tunombre</span></code>) con la carpeta que has creado.</p></li>
+<li><p>En la máquina virtual, <code class="docutils literal notranslate"><span class="pre">E:\tunombre</span></code> con la misma carpeta.</p></li>
+</ul>
 </li>
 </ul>
 <p>Responde:</p>
 <ul class="simple">
-<li><p><strong>3.1</strong> ¿Puedes leer y escribir en la carpeta con el usuario tunombre?</p></li>
-<li><p><strong>3.2</strong> ¿Y con tunombre_A01?</p></li>
-<li><p><strong>3.3</strong> ¿Y con tunombre_A02?</p></li>
-<li><p><strong>3.4</strong> ¿Y con tunombre_B01?</p></li>
-<li><p><strong>3.5</strong> ¿Y con tunombre_B02?</p></li>
-<li><p><strong>3.6</strong> Si llega un usuario nuevo, tunombre_A03, ¿qué tienes que hacer para que pueda leer y escribir en la carpeta?</p></li>
+<li><p><strong>4.1</strong> ¿Puedes leer y escribir en la carpeta con el usuario tunombre?</p></li>
+<li><p><strong>4.2</strong> ¿Y con tunombre_A01?</p></li>
+<li><p><strong>4.3</strong> ¿Y con tunombre_A02?</p></li>
+<li><p><strong>4.4</strong> ¿Y con tunombre_B01?</p></li>
+<li><p><strong>4.5</strong> ¿Y con tunombre_B02?</p></li>
 </ul>
-<p><strong>Cuarta parte: Directivas de contraseñas</strong></p>
-<p>Consulta el apartado <a class="reference internal" href="03_usuarios_grupos.html#directivas-de-contrasenas-locales"><span class="std std-ref">Directivas de contraseñas locales</span></a>. Inicia sesión con una cuenta de administrador y, con <code class="docutils literal notranslate"><span class="pre">secpol.msc</span></code>, configura:</p>
+<p><strong>Un usuario nuevo desde la línea de comandos</strong></p>
+<p>Llega un usuario nuevo, tunombre_A03, que tiene que poder leer y escribir en la carpeta. Gracias a los grupos, no hace falta tocar los permisos de la carpeta: basta con meterlo en GA. Hazlo desde la línea de comandos (consulta los comandos <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">user</span></code> y <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">localgroup</span></code> en la teoría). En un Símbolo del sistema como administrador:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>net user tunombre_A03 * /add
+net localgroup GA tunombre_A03 /add
+net localgroup GA
+</pre></div>
+</div>
+<p>El <code class="docutils literal notranslate"><span class="pre">*</span></code> hace que pida la contraseña sin que se vea en pantalla; pon también <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>. El último comando muestra los miembros de GA.</p>
+<ul class="simple">
+<li><p>Inicia sesión una vez como tunombre_A03 y ejecuta <code class="docutils literal notranslate"><span class="pre">whoami</span> <span class="pre">/groups</span></code>.</p></li>
+<li><p>Conéctate a la carpeta compartida desde tu ordenador con tunombre_A03 y crea un archivo.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>6</sup>, donde se vean:</p>
+<ul class="simple">
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">localgroup</span> <span class="pre">GA</span></code> con tunombre_A03.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">whoami</span> <span class="pre">/groups</span></code>, el grupo GA.</p></li>
+<li><p>El archivo creado por tunombre_A03 en la carpeta compartida.</p></li>
+</ul>
+<p><strong>Denegar un permiso</strong></p>
+<p>Una carpeta compartida tiene dos tipos de permisos:</p>
+<ul class="simple">
+<li><p>Los del <strong>recurso compartido</strong>, que solo cuentan cuando se entra por red.</p></li>
+<li><p>Los <strong>NTFS</strong>, de la pestaña <strong>Seguridad</strong>, que cuentan siempre, también al entrar por red.</p></li>
+</ul>
+<p>Cuando se entra por red se aplica lo más restrictivo de los dos. Además, si un permiso está <strong>denegado</strong>, el denegar gana a cualquier permitir, aunque venga de un grupo.</p>
+<ul class="simple">
+<li><p>Como administrador, abre las propiedades de <code class="docutils literal notranslate"><span class="pre">E:\tunombre</span></code>, pestaña <strong>Seguridad</strong>, pulsa <strong>Editar…</strong>, agrega a tunombre_A02 y marca <strong>Denegar</strong> en <strong>Escritura</strong>.</p></li>
+<li><p>Conéctate desde tu ordenador como tunombre_A02 e intenta crear un archivo. <strong>4.6</strong> ¿Puede? ¿Y leer? ¿Por qué, si GA tiene lectura y escritura?</p></li>
+<li><p>En la pestaña <strong>Seguridad</strong>, pulsa <strong>Opciones avanzadas</strong>, pestaña <strong>Acceso efectivo</strong>. Pulsa <strong>Seleccionar un usuario</strong>, elige tunombre_A02 y pulsa <strong>Ver acceso efectivo</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>7</sup>, donde se vean los permisos efectivos de tunombre_A02, con la escritura sin marcar.</p>
+<p><strong>Quinta parte: Directivas de contraseñas</strong></p>
+<p>Consulta el apartado <a class="reference internal" href="03_usuarios_grupos.html#directivas-de-contrasenas-locales"><span class="std std-ref">Directivas de contraseñas locales</span></a>. Inicia sesión con tuapellido y, con <code class="docutils literal notranslate"><span class="pre">secpol.msc</span></code>, configura:</p>
 <ul class="simple">
 <li><p>Longitud mínima de la contraseña: <strong>8</strong> caracteres.</p></li>
 <li><p>La contraseña debe cumplir los requisitos de complejidad: <strong>Habilitada</strong>.</p></li>
@@ -646,22 +715,22 @@
 <li><p>Umbral de bloqueo de cuenta: <strong>3</strong> intentos.</p></li>
 <li><p>Duración del bloqueo de cuenta: <strong>5</strong> minutos.</p></li>
 </ul>
-<p>Abre el Símbolo del sistema como administrador, ejecuta <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">accounts</span></code> y sube el <strong>pantallazo</strong><sup>4</sup>, donde se vean los valores nuevos.</p>
+<p>Abre el Símbolo del sistema como administrador, ejecuta <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">accounts</span></code> y sube el <strong>pantallazo</strong><sup>8</sup>, donde se vean los valores nuevos.</p>
 <p>En esa misma ventana, intenta cambiar la contraseña de tunombre_B02 por una que no cumpla la directiva:</p>
 <div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>net user tunombre_B02 1234
 </pre></div>
 </div>
 <p>Responde:</p>
 <ul class="simple">
-<li><p><strong>4.1</strong> ¿Qué mensaje aparece?</p></li>
-<li><p><strong>4.2</strong> Escribe una contraseña que sí acepte y explica por qué cumple la directiva.</p></li>
-<li><p><strong>4.3</strong> Las contraseñas de tunombre_A01 y tunombre_A02 ya existían. ¿Siguen funcionando? ¿Por qué?</p></li>
+<li><p><strong>5.1</strong> ¿Qué mensaje aparece?</p></li>
+<li><p><strong>5.2</strong> Escribe una contraseña que sí acepte y explica por qué cumple la directiva.</p></li>
+<li><p><strong>5.3</strong> Las contraseñas de tunombre_A01 y tunombre_A02 ya existían. ¿Siguen funcionando? ¿Por qué?</p></li>
 </ul>
 <p>Ahora cierra la sesión e intenta entrar como tunombre_B01 con una contraseña equivocada hasta que la cuenta se bloquee.</p>
 <ul class="simple">
-<li><p><strong>4.4</strong> ¿Qué mensaje aparece cuando la cuenta se bloquea?</p></li>
-<li><p>Entra como administrador y abre las propiedades de tunombre_B01 en <code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code>. Sube el <strong>pantallazo</strong><sup>5</sup>, donde se vea marcada la casilla <strong>La cuenta está bloqueada</strong>.</p></li>
-<li><p>Desbloquea la cuenta. <strong>4.5</strong> ¿Cómo lo has hecho?</p></li>
+<li><p><strong>5.4</strong> ¿Qué mensaje aparece cuando la cuenta se bloquea?</p></li>
+<li><p>Entra como tuapellido y abre las propiedades de tunombre_B01 en <code class="docutils literal notranslate"><span class="pre">lusrmgr.msc</span></code>. Sube el <strong>pantallazo</strong><sup>9</sup>, donde se vea marcada la casilla <strong>La cuenta está bloqueada</strong>.</p></li>
+<li><p>Desbloquea la cuenta. <strong>5.5</strong> ¿Cómo lo has hecho?</p></li>
 </ul>
 </section>
 
