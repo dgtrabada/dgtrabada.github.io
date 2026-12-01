@@ -274,7 +274,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -309,6 +313,7 @@
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
@@ -711,6 +716,8 @@
 <li><p><strong>Stop-Service -Name &lt;servicio&gt;</strong> para un servicio</p></li>
 <li><p><strong>Start-Service -Name &lt;servicio&gt;</strong> arranca un servicio</p></li>
 <li><p><strong>Suspend-Service -Name &lt;servicio&gt;</strong> suspende un servicio</p></li>
+<li><p><strong>Restart-Service -Name &lt;servicio&gt;</strong> reinicia un servicio</p></li>
+<li><p><strong>Set-Service -Name &lt;servicio&gt; -StartupType &lt;tipo&gt;</strong> cambia el tipo de inicio (<code class="docutils literal notranslate"><span class="pre">Automatic</span></code>, <code class="docutils literal notranslate"><span class="pre">Manual</span></code> o <code class="docutils literal notranslate"><span class="pre">Disabled</span></code>)</p></li>
 </ul>
 <p>Ejemplo:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">calc</span><span class="p">.</span><span class="n">exe</span>
@@ -718,6 +725,18 @@
 <span class="nb">Stop-Process</span> <span class="n">-ProcessName</span> <span class="n">CalculatorApp</span>
 <span class="n">calc</span><span class="p">.</span><span class="n">exe</span>
 <span class="nb">Stop-Process</span> <span class="n">-Id</span> <span class="n">2828</span>
+</pre></div>
+</div>
+<p>Con los servicios:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">PS </span><span class="n">C</span><span class="p">:\</span><span class="n">Users</span><span class="p">\</span><span class="n">alumno</span><span class="p">&gt;</span> <span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">Spooler</span>
+
+<span class="n">Status</span>   <span class="n">Name</span>               <span class="n">DisplayName</span>
+<span class="p">------</span>   <span class="p">----</span>               <span class="p">-----------</span>
+<span class="n">Running</span>  <span class="n">Spooler</span>            <span class="n">Cola</span> <span class="n">de</span> <span class="n">impresión</span>
+
+<span class="nb">PS </span><span class="n">C</span><span class="p">:\</span><span class="n">Users</span><span class="p">\</span><span class="n">alumno</span><span class="p">&gt;</span> <span class="nb">Restart-Service</span> <span class="n">-Name</span> <span class="n">Spooler</span>
+<span class="n">ADVERTENCIA</span><span class="p">:</span> <span class="n">Esperando</span> <span class="n">a</span> <span class="n">que</span> <span class="n">se</span> <span class="n">inicie</span> <span class="n">el</span> <span class="n">servicio</span> <span class="s1">&#39;Cola de</span>
+<span class="s1">impresión (Spooler)&#39;</span><span class="p">...</span>
 </pre></div>
 </div>
 </section>

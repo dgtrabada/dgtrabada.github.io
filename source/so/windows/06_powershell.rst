@@ -118,6 +118,8 @@ Control de procesos y servicios
 * **Stop-Service -Name <servicio>** para un servicio
 * **Start-Service -Name <servicio>** arranca un servicio
 * **Suspend-Service -Name <servicio>** suspende un servicio
+* **Restart-Service -Name <servicio>** reinicia un servicio
+* **Set-Service -Name <servicio> -StartupType <tipo>** cambia el tipo de inicio (``Automatic``, ``Manual`` o ``Disabled``)
 
 Ejemplo:
 
@@ -128,6 +130,20 @@ Ejemplo:
  Stop-Process -ProcessName CalculatorApp
  calc.exe
  Stop-Process -Id 2828   
+
+Con los servicios:
+
+.. code-block:: powershell
+
+  PS C:\Users\alumno> Get-Service -Name Spooler
+
+  Status   Name               DisplayName
+  ------   ----               -----------
+  Running  Spooler            Cola de impresión
+
+  PS C:\Users\alumno> Restart-Service -Name Spooler
+  ADVERTENCIA: Esperando a que se inicie el servicio 'Cola de
+  impresión (Spooler)'...
  
  
 

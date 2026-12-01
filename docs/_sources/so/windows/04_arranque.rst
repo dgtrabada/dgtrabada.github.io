@@ -105,32 +105,10 @@ La configuración del administrador de arranque (los sistemas del menú, el pred
  bcdedit /timeout 10                  # cambia el tiempo de espera del menú a 10 segundos
  bcdedit /default {identificador}     # cambia el sistema que arranca por defecto
 
-Gestión de servicios (PowerShell)
-=================================
+Servicios
+=========
 
-* Get-Service
-* New-Service
-* Restart-Service
-* Resume-Service
-* Set-Service
-* Start-Service
-* Stop-Service
-* Suspend-Service
-
-Ejemplo de uso:
-
-.. code-block:: powershell
-
-  PS C:\Users\alumno> Get-Service -Name Spooler
-  
-  Status   Name               DisplayName
-  ------   ----               -----------
-  Running  Spooler            Cola de impresión  
-
-  
-  PS C:\Users\alumno> Restart-Service -Name Spooler
-  ADVERTENCIA: Esperando a que se inicie el servicio 'Cola de 
-  impresión (Spooler)'...
+Los servicios se gestionan de forma gráfica con ``services.msc``: en las propiedades de cada servicio se ve su nombre, su estado, su tipo de inicio (automático, manual o deshabilitado), la cuenta con la que se ejecuta y sus dependencias. Desde la línea de comandos se gestionan con PowerShell: consulta :ref:`Control de procesos y servicios`.
 
 .. toctree::
    :hidden:

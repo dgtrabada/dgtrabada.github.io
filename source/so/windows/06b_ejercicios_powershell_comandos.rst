@@ -4,15 +4,31 @@ Ejercicios PowerShell comandos
 
 Lee la teoría de :doc:`06_powershell` y realiza los siguientes ejercicios.
 
-Ejercicio 1: procesos y listados
-================================
+Ejercicio 1: procesos, servicios y listados
+===========================================
 
 * Desde PowerShell inicia **notepad**, encuentra cuál es el Id del proceso y páralo.
+* Abre PowerShell como administrador y ejecuta:
+
+  .. code-block:: powershell
+
+     Get-Service
+     Get-Service Spooler
+     Get-Service Spooler | Select-Object Name, Status, StartType
+     Get-Service | Where-Object Status -eq Running
+     Stop-Service Spooler
+     Get-Service Spooler
+     Start-Service Spooler
+
 * Ejecuta el comando ``echo tunombre $(date)``.
-* Sube un **pantallazo**\ :sup:`1`.
+* Sube un **pantallazo**\ :sup:`1`, donde se vean el proceso de notepad parado, la Cola de impresión detenida y otra vez en marcha, y tu nombre con la fecha.
 
 Responde a las siguientes preguntas:
 
+#. ¿Qué información muestra el comando ``Get-Service``?
+#. ¿Qué muestra ``Get-Service Spooler | Select-Object Name, Status, StartType`` que no muestra ``Get-Service Spooler``?
+#. ¿Qué hace ``Get-Service | Where-Object Status -eq Running``?
+#. ¿Qué comando usarías para que la Cola de impresión no arranque al iniciar Windows?
 #. ¿Cómo listarías todos los archivos que empiezan por **l** del directorio ``C:\Windows\System32\``?
 #. ¿Cómo listarías todos los archivos que empiezan por **l** del directorio ``C:\Windows\System32\`` y solo tienen 5 caracteres?
 #. ¿Cómo listarías todos los archivos que terminan en **exe**?

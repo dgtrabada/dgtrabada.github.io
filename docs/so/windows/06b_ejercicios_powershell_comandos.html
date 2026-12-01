@@ -274,7 +274,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -309,6 +313,7 @@
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
@@ -581,7 +586,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-procesos-y-listados">Ejercicio 1: procesos y listados</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-procesos-servicios-y-listados">Ejercicio 1: procesos, servicios y listados</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-arbol-de-directorios">Ejercicio 2: árbol de directorios</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-servidor-ssh">Ejercicio 3: servidor SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-ayuda-de-comandos">Ejercicio 4: ayuda de comandos</a></li>
@@ -602,15 +607,30 @@
   <section id="ejercicios-powershell-comandos">
 <h1>Ejercicios PowerShell comandos<a class="headerlink" href="#ejercicios-powershell-comandos" title="Link to this heading">#</a></h1>
 <p>Lee la teoría de <a class="reference internal" href="06_powershell.html"><span class="doc">PowerShell</span></a> y realiza los siguientes ejercicios.</p>
-<section id="ejercicio-1-procesos-y-listados">
-<h2>Ejercicio 1: procesos y listados<a class="headerlink" href="#ejercicio-1-procesos-y-listados" title="Link to this heading">#</a></h2>
-<ul class="simple">
+<section id="ejercicio-1-procesos-servicios-y-listados">
+<h2>Ejercicio 1: procesos, servicios y listados<a class="headerlink" href="#ejercicio-1-procesos-servicios-y-listados" title="Link to this heading">#</a></h2>
+<ul>
 <li><p>Desde PowerShell inicia <strong>notepad</strong>, encuentra cuál es el Id del proceso y páralo.</p></li>
+<li><p>Abre PowerShell como administrador y ejecuta:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Service</span>
+<span class="nb">Get-Service</span> <span class="n">Spooler</span>
+<span class="nb">Get-Service</span> <span class="n">Spooler</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
+<span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Status</span> <span class="o">-eq</span> <span class="n">Running</span>
+<span class="nb">Stop-Service</span> <span class="n">Spooler</span>
+<span class="nb">Get-Service</span> <span class="n">Spooler</span>
+<span class="nb">Start-Service</span> <span class="n">Spooler</span>
+</pre></div>
+</div>
+</li>
 <li><p>Ejecuta el comando <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">tunombre</span> <span class="pre">$(date)</span></code>.</p></li>
-<li><p>Sube un <strong>pantallazo</strong><sup>1</sup>.</p></li>
+<li><p>Sube un <strong>pantallazo</strong><sup>1</sup>, donde se vean el proceso de notepad parado, la Cola de impresión detenida y otra vez en marcha, y tu nombre con la fecha.</p></li>
 </ul>
 <p>Responde a las siguientes preguntas:</p>
 <ol class="arabic simple">
+<li><p>¿Qué información muestra el comando <code class="docutils literal notranslate"><span class="pre">Get-Service</span></code>?</p></li>
+<li><p>¿Qué muestra <code class="docutils literal notranslate"><span class="pre">Get-Service</span> <span class="pre">Spooler</span> <span class="pre">|</span> <span class="pre">Select-Object</span> <span class="pre">Name,</span> <span class="pre">Status,</span> <span class="pre">StartType</span></code> que no muestra <code class="docutils literal notranslate"><span class="pre">Get-Service</span> <span class="pre">Spooler</span></code>?</p></li>
+<li><p>¿Qué hace <code class="docutils literal notranslate"><span class="pre">Get-Service</span> <span class="pre">|</span> <span class="pre">Where-Object</span> <span class="pre">Status</span> <span class="pre">-eq</span> <span class="pre">Running</span></code>?</p></li>
+<li><p>¿Qué comando usarías para que la Cola de impresión no arranque al iniciar Windows?</p></li>
 <li><p>¿Cómo listarías todos los archivos que empiezan por <strong>l</strong> del directorio <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\</span></code>?</p></li>
 <li><p>¿Cómo listarías todos los archivos que empiezan por <strong>l</strong> del directorio <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\</span></code> y solo tienen 5 caracteres?</p></li>
 <li><p>¿Cómo listarías todos los archivos que terminan en <strong>exe</strong>?</p></li>
@@ -739,7 +759,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-procesos-y-listados">Ejercicio 1: procesos y listados</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-procesos-servicios-y-listados">Ejercicio 1: procesos, servicios y listados</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-arbol-de-directorios">Ejercicio 2: árbol de directorios</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-servidor-ssh">Ejercicio 3: servidor SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-ayuda-de-comandos">Ejercicio 4: ayuda de comandos</a></li>

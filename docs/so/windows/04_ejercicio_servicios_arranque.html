@@ -592,46 +592,99 @@
 <h1>Ejercicio de servicios y arranque<a class="headerlink" href="#ejercicio-de-servicios-y-arranque" title="Link to this heading">#</a></h1>
 <p>Este ejercicio se hace sobre la máquina virtual de Windows 11. Antes de empezar, consulta <a class="reference internal" href="04_arranque.html#arranque-de-windows"><span class="std std-ref">Arranque de Windows</span></a>.</p>
 <p><strong>Primera parte: Consulta de servicios</strong></p>
-<p>Abre la consola de servicios (<strong>Win+R</strong> y escribe <code class="docutils literal notranslate"><span class="pre">services.msc</span></code>) y responde:</p>
+<p>Un <strong>servicio</strong> es un programa que se ejecuta en segundo plano, sin ventana, normalmente desde que arranca Windows y antes de que nadie inicie sesión: la cola de impresión, Windows Update, el cliente DHCP, el escritorio remoto...</p>
+<p>Abre la consola de servicios (<strong>Win+R</strong> y escribe <code class="docutils literal notranslate"><span class="pre">services.msc</span></code>), busca el servicio que se encarga de las actualizaciones, <strong>Windows Update</strong>, y haz doble clic sobre él. Sube el <strong>pantallazo</strong><sup>1</sup>, con sus propiedades, donde se vean:</p>
 <ul class="simple">
-<li><p><strong>1.1</strong> ¿Qué servicio se encarga de las actualizaciones de Windows?</p></li>
-<li><p><strong>1.2</strong> ¿En qué estado está (en ejecución, detenido…)?</p></li>
-<li><p><strong>1.3</strong> ¿Qué tipo de inicio tiene configurado (automático, manual, deshabilitado)?</p></li>
+<li><p>El <strong>nombre de servicio</strong> (<code class="docutils literal notranslate"><span class="pre">wuauserv</span></code>), que es el que se usa en los comandos.</p></li>
+<li><p>El <strong>tipo de inicio</strong> (automático, manual, deshabilitado…).</p></li>
+<li><p>El <strong>estado</strong> (en ejecución, detenido…).</p></li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>1</sup>, donde se vean la lista de servicios y el estado de alguno de ellos.</p>
-<p><strong>Segunda parte: Servicios desde la línea de comandos</strong></p>
-<p>Abre PowerShell como administrador y ejecuta:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Service</span>
-<span class="nb">Get-Service</span> <span class="n">Spooler</span>
-</pre></div>
-</div>
+<p>En la misma consola <code class="docutils literal notranslate"><span class="pre">services.msc</span></code>, busca en la lista el servicio <strong>Cola de impresión</strong> (<code class="docutils literal notranslate"><span class="pre">Spooler</span></code>), haz doble clic sobre él y mira sus pestañas. No lo confundas con la ventana <strong>Abrir cola de impresión</strong> de una impresora (Configuración / Bluetooth y dispositivos / Impresoras y escáneres): esa ventana muestra los documentos que esperan a imprimirse, y es este servicio el que los gestiona.</p>
+<ul class="simple">
+<li><p><strong>General</strong>: el <strong>nombre de servicio</strong> (<code class="docutils literal notranslate"><span class="pre">Spooler</span></code>, el que se usa en los comandos), el <strong>tipo de inicio</strong> y el <strong>estado</strong>.</p></li>
+<li><p><strong>Iniciar sesión</strong>: la cuenta con la que se ejecuta el servicio.</p></li>
+<li><p><strong>Dependencias</strong>: los servicios que necesita para funcionar y los que lo necesitan a él.</p></li>
+</ul>
 <p>Responde:</p>
 <ul class="simple">
-<li><p><strong>2.1</strong> ¿Qué información muestra el comando <code class="docutils literal notranslate"><span class="pre">Get-Service</span></code>?</p></li>
-<li><p><strong>2.2</strong> ¿Qué estado indica <code class="docutils literal notranslate"><span class="pre">Get-Service</span> <span class="pre">Spooler</span></code>?</p></li>
+<li><p><strong>1.1</strong> ¿Con qué cuenta se ejecuta la Cola de impresión?</p></li>
+<li><p><strong>1.2</strong> ¿De qué servicio depende? ¿Qué pasaría con la Cola de impresión si ese servicio se detuviera?</p></li>
 </ul>
-<p><strong>Tercera parte: Modificación de un servicio</strong></p>
-<p>Busca el servicio <strong>Cola de impresión</strong> (<em>Print Spooler</em>) y detenlo desde PowerShell como administrador con <code class="docutils literal notranslate"><span class="pre">Stop-Service</span></code>.</p>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup>, donde se vea que el servicio está detenido.</p>
-<p><strong>Cuarta parte: Programas de inicio</strong></p>
-<p>Abre el Administrador de tareas (<strong>Ctrl+Mayús+Esc</strong>), ve a la pestaña <strong>Aplicaciones de arranque</strong> y responde:</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, con la pestaña <strong>Dependencias</strong> de la Cola de impresión.</p>
+<p><strong>Segunda parte: Estado y tipo de inicio</strong></p>
+<p>Un servicio tiene un <strong>estado</strong> (en ejecución o detenido) y un <strong>tipo de inicio</strong> (lo que hace Windows con él al arrancar). Son cosas distintas: vamos a verlo con la Cola de impresión, desde sus propiedades en <code class="docutils literal notranslate"><span class="pre">services.msc</span></code>.</p>
 <ul class="simple">
-<li><p><strong>4.1</strong> ¿Qué programas se inician automáticamente?</p></li>
-<li><p><strong>4.2</strong> ¿Cuál tiene mayor impacto en el inicio?</p></li>
+<li><p>En la pestaña <strong>General</strong>, pulsa <strong>Detener</strong>.</p></li>
+<li><p>Abre el Bloc de notas y pulsa <strong>Archivo / Imprimir</strong>. Sin la cola de impresión, Windows no encuentra ninguna impresora, ni siquiera <strong>Microsoft Print to PDF</strong>.</p></li>
+<li><p>Reinicia el equipo y vuelve a mirar el estado del servicio. <strong>2.1</strong> ¿Está detenido? ¿Por qué?</p></li>
+<li><p>Ahora cambia el <strong>Tipo de inicio</strong> a <strong>Deshabilitado</strong>, pulsa <strong>Aplicar</strong>, pulsa <strong>Detener</strong> y reinicia.</p></li>
+<li><p>Después de reiniciar, abre otra vez las propiedades de la Cola de impresión y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vean el tipo de inicio <strong>Deshabilitado</strong> y el estado <strong>Detenido</strong> después del reinicio.</p></li>
+<li><p>Deja el servicio como estaba: tipo de inicio <strong>Automático</strong>, <strong>Aplicar</strong> e <strong>Iniciar</strong>.</p></li>
+<li><p><strong>2.2</strong> ¿Qué diferencia hay entre detener un servicio y deshabilitarlo?</p></li>
 </ul>
-<p>Deshabilita uno que no sea crítico y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vean la lista de programas de inicio y el cambio realizado.</p>
-<p><strong>Quinta parte: Arranque del sistema</strong></p>
+<p>Desde PowerShell, todo esto se hace con <code class="docutils literal notranslate"><span class="pre">Stop-Service</span></code>, <code class="docutils literal notranslate"><span class="pre">Start-Service</span></code> y <code class="docutils literal notranslate"><span class="pre">Set-Service</span> <span class="pre">-StartupType</span></code>; lo verás en <a class="reference internal" href="06_powershell.html#control-de-procesos-y-servicios"><span class="std std-ref">Control de procesos y servicios</span></a>.</p>
+<p><strong>Tercera parte: Programas de inicio</strong></p>
+<p>Los programas de inicio se ejecutan cuando el usuario inicia sesión (no al arrancar el equipo, como los servicios). Hay dos sitios habituales donde se configuran:</p>
 <ul class="simple">
-<li><p>Crea un clon enlazado de la máquina virtual de Windows 11 y haz el resto del ejercicio en el clon.</p></li>
-<li><p>Con <code class="docutils literal notranslate"><span class="pre">msconfig</span></code> (consulta <a class="reference internal" href="04_arranque.html#msconfig"><span class="std std-ref">msconfig</span></a>), haz que el siguiente arranque sea en <strong>Arranque a prueba de errores</strong> con la opción <strong>Shell alterno</strong>.</p></li>
-<li><p>Reinicia, ve a tu escritorio, ejecuta <code class="docutils literal notranslate"><span class="pre">dir</span></code> y sube el <strong>pantallazo</strong><sup>4</sup>, donde se vea la salida del comando. Si el arranque con shell alterno no funciona, sube un pantallazo del modo seguro.</p></li>
-<li><p>Para salir, escribe <code class="docutils literal notranslate"><span class="pre">shutdown</span> <span class="pre">-r</span></code>.</p></li>
+<li><p>La <strong>carpeta de inicio</strong> del usuario: pulsa <strong>Win+R</strong> y escribe <code class="docutils literal notranslate"><span class="pre">shell:startup</span></code>. Dentro, haz clic con el botón derecho, <strong>Nuevo / Acceso directo</strong>, escribe <code class="docutils literal notranslate"><span class="pre">calc.exe</span></code> y llámalo <strong>tunombre_calculadora</strong>.</p></li>
+<li><p>La clave <strong>Run</strong> del registro: en <code class="docutils literal notranslate"><span class="pre">regedit</span></code>, ve a <code class="docutils literal notranslate"><span class="pre">HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</span></code> y crea un <strong>Valor de cadena</strong> llamado <code class="docutils literal notranslate"><span class="pre">tunombre_bloc</span></code> con el dato <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\notepad.exe</span></code>.</p></li>
 </ul>
-<p>Responde y hazlo:</p>
+<p>Sube el <strong>pantallazo</strong><sup>4</sup>, como este:</p>
+<img alt="../../_images/arranque_programas_inicio.png" src="../../_images/arranque_programas_inicio.png" />
+<p>Tiene que verse:</p>
 <ul class="simple">
-<li><p><strong>5.1</strong> ¿Qué hay que hacer para que Windows vuelva a iniciarse de forma normal?</p></li>
+<li><p>La carpeta de inicio (<code class="docutils literal notranslate"><span class="pre">shell:startup</span></code> abre <strong>Menú Inicio / Programas / Inicio</strong>) con el acceso directo tunombre_calculadora.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">regedit</span></code>, la clave <code class="docutils literal notranslate"><span class="pre">Run</span></code> con el valor <code class="docutils literal notranslate"><span class="pre">tunombre_bloc</span></code> y la ruta del Bloc de notas.</p></li>
 </ul>
-<p>Cuando Windows arranque de forma normal, sube el <strong>pantallazo</strong><sup>5</sup>.</p>
+<p>Cierra la sesión y vuelve a entrar: se tienen que abrir solos la calculadora y el Bloc de notas. Abre el Administrador de tareas (<strong>Ctrl+Mayús+Esc</strong>), ve a <strong>Aplicaciones de arranque</strong> y comprueba que aparecen los dos.</p>
+<ul class="simple">
+<li><p>Deshabilita uno de los dos con el botón derecho, cierra la sesión y vuelve a entrar. <strong>3.1</strong> ¿Se abre? ¿Ha desaparecido el acceso directo de la carpeta o el valor del registro?</p></li>
+<li><p>Para terminar, borra el acceso directo de <code class="docutils literal notranslate"><span class="pre">shell:startup</span></code> y el valor <code class="docutils literal notranslate"><span class="pre">tunombre_bloc</span></code> del registro.</p></li>
+</ul>
+<p><strong>Cuarta parte: El arranque del sistema</strong></p>
+<ul class="simple">
+<li><p>Abre <code class="docutils literal notranslate"><span class="pre">msinfo32</span></code> y busca <strong>Modo de BIOS</strong> y <strong>Estado de arranque seguro</strong>. <strong>4.1</strong> ¿Tu máquina virtual arranca con BIOS o con UEFI? ¿Tiene activado el arranque seguro?</p></li>
+<li><p>En PowerShell, ejecuta <code class="docutils literal notranslate"><span class="pre">systeminfo</span></code> y busca la línea <strong>Tiempo de arranque del sistema</strong>. <strong>4.2</strong> ¿Cuándo arrancó el equipo por última vez?</p></li>
+<li><p>En PowerShell como administrador, ejecuta <code class="docutils literal notranslate"><span class="pre">bcdedit</span> <span class="pre">/enum</span></code>. Muestra las dos partes del BCD: el <strong>Administrador de arranque de Windows</strong> (bootmgr) y el <strong>Cargador de arranque de Windows</strong> del sistema que arranca.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>5</sup>, donde se vean:</p>
+<ul class="simple">
+<li><p>En <code class="docutils literal notranslate"><span class="pre">msinfo32</span></code>, el modo de BIOS y el estado del arranque seguro.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">bcdedit</span> <span class="pre">/enum</span></code>, la línea <code class="docutils literal notranslate"><span class="pre">path</span></code> del cargador, con <code class="docutils literal notranslate"><span class="pre">winload.efi</span></code>: es el cargador de la fase 3 del arranque, el que carga el núcleo de Windows.</p></li>
+</ul>
+<p><strong>Quinta parte: Modo seguro</strong></p>
+<p>Crea un clon enlazado de la máquina virtual de Windows 11 y haz esta parte en el clon. Vamos a arrancar en modo seguro de tres formas distintas.</p>
+<p><em>Con msconfig</em></p>
+<ul class="simple">
+<li><p>Con <code class="docutils literal notranslate"><span class="pre">msconfig</span></code> (consulta <a class="reference internal" href="04_arranque.html#msconfig"><span class="std std-ref">msconfig</span></a>), en la pestaña <strong>Arranque</strong>, marca <strong>Arranque a prueba de errores</strong> con la opción <strong>Shell alterno</strong> y reinicia.</p></li>
+<li><p>Arranca con una consola en lugar del escritorio. Ejecuta <code class="docutils literal notranslate"><span class="pre">whoami</span></code>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code> y <code class="docutils literal notranslate"><span class="pre">dir</span></code> y sube el <strong>pantallazo</strong><sup>6</sup>, donde se vea la salida de los tres comandos.</p></li>
+<li><p>Escribe <code class="docutils literal notranslate"><span class="pre">shutdown</span> <span class="pre">-r</span></code> para reiniciar. <strong>5.1</strong> ¿Vuelve a arrancar en modo normal? ¿Por qué?</p></li>
+<li><p>Desde la consola, abre <code class="docutils literal notranslate"><span class="pre">msconfig</span></code>, desmarca <strong>Arranque a prueba de errores</strong> y reinicia.</p></li>
+</ul>
+<p><em>Con bcdedit</em></p>
+<p><code class="docutils literal notranslate"><span class="pre">msconfig</span></code> en realidad cambia el BCD. Lo mismo se puede hacer con <code class="docutils literal notranslate"><span class="pre">bcdedit</span></code>, en PowerShell como administrador (en PowerShell <code class="docutils literal notranslate"><span class="pre">{current}</span></code> tiene que ir entre comillas):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">bcdedit</span> <span class="p">/</span><span class="nb">set </span><span class="s2">&quot;{current}&quot;</span> <span class="n">safeboot</span> <span class="n">minimal</span>
+</pre></div>
+</div>
+<ul>
+<li><p>Reinicia: Windows arranca en modo seguro, con el texto <strong>Modo seguro</strong> en las esquinas de la pantalla.</p></li>
+<li><p>Para volver al arranque normal, quita ese valor y reinicia:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">bcdedit</span> <span class="p">/</span><span class="n">deletevalue</span> <span class="s2">&quot;{current}&quot;</span> <span class="n">safeboot</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p><em>Con el inicio avanzado</em></p>
+<p>Las dos formas anteriores necesitan que Windows funcione. Si Windows no arranca, se entra en modo seguro desde el <strong>entorno de recuperación</strong> (WinRE):</p>
+<ul class="simple">
+<li><p>Mantén pulsada la tecla <strong>Mayús</strong> mientras pulsas <strong>Inicio / Iniciar/apagar / Reiniciar</strong>.</p></li>
+<li><p>Ve a <strong>Solucionar problemas / Opciones avanzadas / Configuración de inicio</strong> y pulsa <strong>Reiniciar</strong>.</p></li>
+<li><p>En la lista de opciones, pulsa <strong>4</strong> (o <strong>F4</strong>) para <strong>Habilitar el modo seguro</strong>.</p></li>
+<li><p>Inicia sesión, abre PowerShell, ejecuta <code class="docutils literal notranslate"><span class="pre">whoami</span></code> y sube el <strong>pantallazo</strong><sup>7</sup>, donde se vean el texto <strong>Modo seguro</strong> y la salida del comando.</p></li>
+<li><p>Reinicia. <strong>5.2</strong> ¿Arranca en modo normal o en modo seguro? ¿Por qué esta vez no has tenido que deshacer nada?</p></li>
+</ul>
+<p><strong>Para saber más (opcional)</strong></p>
+<p>En <code class="docutils literal notranslate"><span class="pre">msconfig</span></code>, pestaña <strong>Arranque</strong>, marca <strong>Registro de arranque</strong> y reinicia. Windows guarda en <code class="docutils literal notranslate"><span class="pre">C:\Windows\ntbtlog.txt</span></code> la lista de controladores que ha cargado (y los que no) durante el arranque. Ábrelo con el Bloc de notas y busca algún controlador de VirtualBox (<code class="docutils literal notranslate"><span class="pre">vbox</span></code>). Cuando termines, desmarca la opción.</p>
 </section>
 
 
