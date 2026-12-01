@@ -115,13 +115,17 @@ Llega un usuario nuevo, tunombre_A03, que tiene que poder leer y escribir en la 
 El ``*`` hace que pida la contraseña sin que se vea en pantalla; pon también ``@lumn0``. El último comando muestra los miembros de GA.
 
 * Inicia sesión una vez como tunombre_A03 y ejecuta ``whoami /groups``.
-* Conéctate a la carpeta compartida desde tu ordenador con tunombre_A03 y crea un archivo.
+* Conéctate a la carpeta compartida con tunombre_A03 y crea una carpeta llamada tunombre_A03.
 
-Sube el **pantallazo**\ :sup:`6`, donde se vean:
+Sube el **pantallazo**\ :sup:`6`, como este:
 
-* La salida de ``net localgroup GA`` con tunombre_A03.
-* En ``whoami /groups``, el grupo GA.
-* El archivo creado por tunombre_A03 en la carpeta compartida.
+.. image:: imagenes/usuarios_net_localgroup.png
+
+Tiene que verse:
+
+* En ``whoami /groups``, el grupo GA (``NOMBRE-EQUIPO\GA``).
+* La salida de ``net localgroup GA`` con tunombre_A03 entre los miembros.
+* La carpeta compartida abierta por red (**Red / IP / tunombre**) con la carpeta tunombre_A03 creada.
 
 **Denegar un permiso**
 
