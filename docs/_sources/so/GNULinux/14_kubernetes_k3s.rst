@@ -322,7 +322,7 @@ Eso entra por el **NodePort**, no por el Ingress: es la misma aplicación, pero 
 
 .. note::
 
-   El Ingress sigue siendo totalmente válido, pero Kubernetes ya no le añade funciones nuevas. Su sucesor es la **Gateway API**, que separa la entrada al clúster (**Gateway**) de las reglas de cada aplicación (**HTTPRoute**). Por eso verás un ``httproute.yaml`` en el chart que genera Helm.
+   El Ingress sigue siendo totalmente válido, pero Kubernetes ya no le añade funciones nuevas. Su sucesor es la **Gateway API**, que separa la entrada al clúster (**Gateway**) de las reglas de cada aplicación (**HTTPRoute**). Por eso verás un ``httproute.yaml`` en el chart que genera Helm. Al final del caso tienes un ejercicio voluntario para probarla.
 
 Cambiar la página sin entrar en ninguna máquina
 ===============================================
@@ -1299,3 +1299,21 @@ Cuando termina el mantenimiento, ``uncordon`` vuelve a admitir trabajo en el nod
   root@compute-0-1:~# /usr/local/bin/k3s-agent-uninstall.sh    # en los agentes
 
 Y para **apagar las máquinas**, nada especial: k3s arranca solo al encender, porque es un servicio de systemd habilitado. Al volver, los Pods se recrean y el clúster se reconstruye solo; dale un par de minutos antes de dar nada por roto.
+
+Ejercicio voluntario: de Ingress a Gateway API
+==============================================
+
+Sustituye el Ingress de ``web-tunombre`` por la **Gateway API** (un **Gateway** y un **HTTPRoute**), de forma que ``http://web-tunombre.local`` y la zona privada sigan funcionando igual y ``kubectl get ingress`` no devuelva nada.
+
+El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo activarla. Ingress y Gateway API pueden convivir en el mismo Traefik, así que no hace falta desinstalar nada.
+
+.. important::
+
+   **Llama al profesor** y enséñale la salida de estos comandos:
+
+   .. code-block:: bash
+
+     kubectl get ingress
+     kubectl get gatewayclass,gateway,httproute
+     curl -s http://web-tunombre.local | grep tunombre
+     curl -s -u tunombre:MiClaveSecreta http://web-tunombre.local/privado/ | grep clave

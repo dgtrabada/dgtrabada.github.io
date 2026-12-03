@@ -287,7 +287,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../windows/01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../windows/02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../windows/02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../windows/02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../windows/03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -299,6 +298,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../windows/04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../windows/05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../windows/05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -596,6 +596,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#una-imagen-propia-dockerfile-configmap-y-secret">Una imagen propia: Dockerfile, ConfigMap y Secret</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#almacenamiento-persistente">Almacenamiento persistente</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mantenimiento-del-cluster">Mantenimiento del clúster</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-voluntario-de-ingress-a-gateway-api">Ejercicio voluntario: de Ingress a Gateway API</a></li>
 </ul>
             </nav>
         </div>
@@ -881,7 +882,7 @@ root@compute-0-0:~#<span class="w"> </span>curl<span class="w"> </span>-s<span c
 <p>Eso entra por el <strong>NodePort</strong>, no por el Ingress: es la misma aplicación, pero pedida por IP y puerto en lugar de por nombre. El nombre <code class="docutils literal notranslate"><span class="pre">web-tunombre.local</span></code> solo lo entienden los nodos, que son los que lo tienen en su <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>El Ingress sigue siendo totalmente válido, pero Kubernetes ya no le añade funciones nuevas. Su sucesor es la <strong>Gateway API</strong>, que separa la entrada al clúster (<strong>Gateway</strong>) de las reglas de cada aplicación (<strong>HTTPRoute</strong>). Por eso verás un <code class="docutils literal notranslate"><span class="pre">httproute.yaml</span></code> en el chart que genera Helm.</p>
+<p>El Ingress sigue siendo totalmente válido, pero Kubernetes ya no le añade funciones nuevas. Su sucesor es la <strong>Gateway API</strong>, que separa la entrada al clúster (<strong>Gateway</strong>) de las reglas de cada aplicación (<strong>HTTPRoute</strong>). Por eso verás un <code class="docutils literal notranslate"><span class="pre">httproute.yaml</span></code> en el chart que genera Helm. Al final del caso tienes un ejercicio voluntario para probarla.</p>
 </div>
 </section>
 <section id="cambiar-la-pagina-sin-entrar-en-ninguna-maquina">
@@ -1719,6 +1720,21 @@ root@compute-0-1:~#<span class="w"> </span>/usr/local/bin/k3s-agent-uninstall.sh
 </div>
 <p>Y para <strong>apagar las máquinas</strong>, nada especial: k3s arranca solo al encender, porque es un servicio de systemd habilitado. Al volver, los Pods se recrean y el clúster se reconstruye solo; dale un par de minutos antes de dar nada por roto.</p>
 </section>
+<section id="ejercicio-voluntario-de-ingress-a-gateway-api">
+<h2>Ejercicio voluntario: de Ingress a Gateway API<a class="headerlink" href="#ejercicio-voluntario-de-ingress-a-gateway-api" title="Link to this heading">#</a></h2>
+<p>Sustituye el Ingress de <code class="docutils literal notranslate"><span class="pre">web-tunombre</span></code> por la <strong>Gateway API</strong> (un <strong>Gateway</strong> y un <strong>HTTPRoute</strong>), de forma que <code class="docutils literal notranslate"><span class="pre">http://web-tunombre.local</span></code> y la zona privada sigan funcionando igual y <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">ingress</span></code> no devuelva nada.</p>
+<p>El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo activarla. Ingress y Gateway API pueden convivir en el mismo Traefik, así que no hace falta desinstalar nada.</p>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p><strong>Llama al profesor</strong> y enséñale la salida de estos comandos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>ingress
+kubectl<span class="w"> </span>get<span class="w"> </span>gatewayclass,gateway,httproute
+curl<span class="w"> </span>-s<span class="w"> </span>http://web-tunombre.local<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>tunombre
+curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre:MiClaveSecreta<span class="w"> </span>http://web-tunombre.local/privado/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>clave
+</pre></div>
+</div>
+</div>
+</section>
 </section>
 
 
@@ -1778,6 +1794,7 @@ root@compute-0-1:~#<span class="w"> </span>/usr/local/bin/k3s-agent-uninstall.sh
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#una-imagen-propia-dockerfile-configmap-y-secret">Una imagen propia: Dockerfile, ConfigMap y Secret</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#almacenamiento-persistente">Almacenamiento persistente</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mantenimiento-del-cluster">Mantenimiento del clúster</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-voluntario-de-ingress-a-gateway-api">Ejercicio voluntario: de Ingress a Gateway API</a></li>
 </ul>
   </nav></div>
 
