@@ -4,6 +4,8 @@ Caso práctico: un clúster Kubernetes con k3s
 
 Montamos ahora un clúster de verdad con **k3s**, la distribución ligera de Kubernetes de Rancher: un único binario de unos 70 MB que trae dentro el servidor de la API, el planificador, containerd, flannel y un Ingress (Traefik) ya instalados. Es Kubernetes certificado —los comandos y los ficheros YAML son exactamente los mismos que con la instalación completa de **kubeadm**— pero cabe en una máquina virtual modesta y se instala con una orden.
 
+Vídeo de ayuda: `clúster Kubernetes con k3s <https://mediateca.educa.madrid.org/video/ba9zvh7aiadoogrl>`__.
+
 Haz de nuevo las cuatro máquinas del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con dos cambios:
 
 * En la tarjeta **NAT** de compute-0-0, además del reenvío del puerto 2222 del anfitrión al 22, añade otro del **30080 del anfitrión al 30080** (con la IP del invitado 10.0.2.10). Por ahí veremos la aplicación desde el navegador del anfitrión.
