@@ -4,6 +4,8 @@ Caso práctico: Helm, observabilidad y almacenamiento de objetos
 
 Este caso **no continúa** el clúster del :doc:`caso anterior <14_kubernetes_k3s>`: se empieza con las máquinas limpias y se vuelve a montar lo necesario. Ya lo has hecho una vez; ahora se trata de hacerlo sabiendo para qué sirve cada pieza. Lo que cambia es la forma de trabajar. Hasta ahora hemos escrito los YAML a mano y hemos mirado el clúster con ``kubectl`` y ``k9s``, que enseña lo que pasa **ahora mismo**. Un administrador de verdad hace otras dos cosas: **instala software empaquetado** en lugar de escribirlo, y **guarda el histórico** de lo que ha pasado para poder mirarlo después.
 
+Vídeo de ayuda: `Helm, observabilidad y almacenamiento de objetos <https://mediateca.educa.madrid.org/video/c8ij3fri8ika4nk1>`__.
+
 Punto de partida
 ================
 
