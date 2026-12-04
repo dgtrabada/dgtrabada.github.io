@@ -86,6 +86,28 @@ Cuestionario PowerShell
         (x) Redirige la salida de un comando a un archivo sobrescribiéndolo si existe
         ( ) Añade la salida al archivo sin borrar su contenido anterior
         ( ) Muestra la salida en pantalla sin crear ningún archivo
+      - 11. ¿Qué lista ls *e en C:\Windows\System32?
+        ( ) Los archivos que empiezan por e
+        (x) Los archivos que terminan en e, entre ellos todos los .exe
+        ( ) Los archivos que contienen una e
+      - 12. ¿Qué comando lista los archivos que empiezan por c o por d y terminan en .exe?
+        (x) Get-ChildItem [cd]*.exe
+        ( ) Get-ChildItem c*d*.exe
+        ( ) Get-ChildItem ?cd.exe
+      - 13. ¿Qué comando crea un enlace simbólico llamado sys32 que apunta a C:\Windows\System32?
+        (x) New-Item -ItemType SymbolicLink -Path sys32 -Target C:\Windows\System32
+        ( ) New-Item -ItemType Directory -Path sys32 -Target C:\Windows\System32
+        ( ) Copy-Item C:\Windows\System32 sys32 -Link
+      - 14. En la salida de ls, ¿con qué letra empieza la columna Mode de un enlace?
+        (x) l
+        ( ) d
+        ( ) a
+        ( ) s
+      - 15. ¿Qué cmdlet comprime una carpeta en un archivo zip?
+        (x) Compress-Archive
+        ( ) Expand-Archive
+        ( ) New-Zip
+        ( ) Out-Zip
 
    3. Procesos:
       - 1. ¿Qué comando muestra los procesos en ejecución en PowerShell?
@@ -104,6 +126,19 @@ Cuestionario PowerShell
         (x) Selecciona los procesos que usan más de 100 MB de memoria
         ( ) Muestra todos los procesos sin filtrar por memoria
         ( ) Ordena los procesos por nombre
+      - 5. ¿Qué línea hace lo mismo que Get-Service | Where-Object { $_.Status -eq "Running" }?
+        (x) Get-Service | Where-Object Status -eq Running
+        ( ) Get-Service | Select-Object Status Running
+        ( ) Get-Service -Status Running | Sort-Object
+      - 6. ¿Qué operador de Where-Object compara con comodines, por ejemplo para los servicios que empiezan por Win?
+        (x) -like
+        ( ) -eq
+        ( ) -gt
+      - 7. ¿Qué parámetro de Get-Process muestra el usuario que ejecuta cada proceso?
+        (x) -IncludeUserName
+        ( ) -User
+        ( ) -Owner
+        ( ) -ShowUser
 
    4. Contenido de archivos. Tenemos el archivo.dat:
       fichero: archivo.dat
@@ -162,6 +197,28 @@ Cuestionario PowerShell
         (x) Add-WindowsCapability
         ( ) Add-WindowsPackage
         ( ) Install-WindowsFeature
+      - 11. ¿Qué cmdlet es el ping de PowerShell?
+        (x) Test-Connection
+        ( ) Test-NetConnection -Port
+        ( ) Resolve-DnsName
+        ( ) Get-NetAdapter
+      - 12. El ping a un servidor no responde. ¿Qué comando comprueba si su puerto 22 está abierto?
+        (x) Test-NetConnection IP -Port 22
+        ( ) Test-Connection IP -Count 22
+        ( ) Get-NetAdapter -Port 22
+      - 13. ¿Qué cmdlet hace una consulta DNS, como nslookup?
+        (x) Resolve-DnsName
+        ( ) Test-Connection
+        ( ) Get-DnsServer
+        ( ) Get-NetIPAddress
+      - 14. ¿Qué comando vuelve a poner la tarjeta Ethernet en DHCP?
+        (x) netsh interface ip set address name="Ethernet" source=dhcp
+        ( ) netsh interface ip set dhcp "Ethernet"
+        ( ) ipconfig /dhcp Ethernet
+      - 15. En Get-NetIPAddress, una IP con PrefixLength 8, ¿qué máscara tiene?
+        (x) 255.0.0.0
+        ( ) 255.255.255.0
+        ( ) 255.255.0.0
       - 9. ¿Qué variable automática muestra la ruta del archivo de perfil del usuario actual?
         (x) $PROFILE
         ( ) $PSHOME
@@ -169,7 +226,7 @@ Cuestionario PowerShell
       - 10. ¿Qué comando de PowerShell agrega un usuario a un grupo local del equipo?
         (x) Add-LocalGroupMember -Group "X" -Member "A"
         ( ) Add-GroupMember -GroupName "X" -UserName "A"
-        ( ) Net localgroup "X" "A" /add
+        ( ) Set-LocalGroup -Name "X" -Member "A"
 
    6. Objetos y tuberías:
       - 1. Con $date = Get-Date, ¿qué es AddDays en $date.AddDays(5)?
@@ -185,42 +242,143 @@ Cuestionario PowerShell
         ( ) El último comando ejecutado
         ( ) El directorio actual
       - 4. ¿Qué operador añade la salida al final de un archivo sin sobrescribirlo?
-        [>>]
+        (x) >>
+        ( ) >
+        ( ) |
+        ( ) <
       - 5. Get-Process | ______ { $_.Name.ToUpper() } pasa a mayúsculas el nombre de cada proceso, ¿qué cmdlet falta?
         (x) ForEach-Object
         ( ) Select-Object
         ( ) Group-Object
       - 6. ¿Qué cmdlet suma la CPU de todos los procesos en Get-Process | ______ CPU -Sum?
-        [Measure-Object]
+        (x) Measure-Object
+        ( ) Sort-Object
+        ( ) Group-Object
+        ( ) Select-Object
       - 7. ¿Qué cmdlet agrupa los procesos por su nombre?
-        [Group-Object]
+        (x) Group-Object
+        ( ) Sort-Object
+        ( ) Measure-Object
+        ( ) Select-Object
       - 8. ¿Cómo vemos las últimas 10 líneas de un archivo en tiempo real (como tail -f en GNU/Linux)?
         (x) Get-Content archivo.dat -tail 10 -wait
         ( ) Get-Content archivo.dat -last 10
         ( ) sls -tail 10 archivo.dat
       - 9. ¿Qué cmdlet da a la salida formato de tabla?
-        [Format-Table|ft]
+        (x) Format-Table
+        ( ) Select-Object
+        ( ) Out-Table
+        ( ) Sort-Object
       - 10. ¿Qué cmdlet lista todos los cmdlets, funciones y scripts disponibles?
-        [Get-Command]
+        (x) Get-Command
+        ( ) Get-Help
+        ( ) Get-Member
+        ( ) Get-Alias
+      - 11. ¿Qué cmdlet guarda una lista de objetos en un archivo que se puede abrir con una hoja de cálculo?
+        (x) Export-Csv
+        ( ) Import-Csv
+        ( ) Out-Csv
+        ( ) ConvertTo-Html
+      - 12. ¿Qué cmdlet lee un archivo CSV y lo convierte otra vez en objetos?
+        (x) Import-Csv
+        ( ) Export-Csv
+        ( ) Get-Content -Csv
+        ( ) Read-Csv
 
    7. Servicios y usuarios locales:
       - 1. ¿Cómo consultamos el estado del servicio Spooler?
-        = Get-Service -Name Spooler | Get-Service Spooler
+        (x) Get-Service -Name Spooler
+        ( ) Get-Process -Name Spooler
+        ( ) Start-Service -Name Spooler
+        ( ) Show-Service Spooler
       - 2. ¿Qué cmdlet reinicia un servicio?
-        [Restart-Service]
+        (x) Restart-Service
+        ( ) Reset-Service
+        ( ) Stop-Service
+        ( ) Reload-Service
       - 3. ¿Cómo hacemos que el servicio sshd arranque automáticamente con el sistema?
         (x) Set-Service -Name sshd -StartupType Automatic
         ( ) Start-Service sshd -Forever
         ( ) Enable-Service sshd
       - 4. ¿Cómo abrimos una PowerShell como administrador desde otra sesión de PowerShell?
-        = start-process powershell -verb runas
+        (x) start-process powershell -verb runas
+        ( ) powershell -admin
+        ( ) sudo powershell
+        ( ) Start-Process powershell -User Administrador
       - 5. ¿Qué cmdlet lista los usuarios locales?
-        [Get-LocalUser]
+        (x) Get-LocalUser
+        ( ) Get-LocalGroup
+        ( ) Get-User
+        ( ) net localgroup
       - 6. Para guardar la contraseña en una variable sin que la pida por teclado usamos:
         (x) $Password = ConvertTo-SecureString "alumno" -AsPlainText -Force
         ( ) $Password = "alumno"
         ( ) $Password = Read-Host "alumno"
       - 7. ¿Qué cmdlet crea un usuario local?
-        [New-LocalUser]
+        (x) New-LocalUser
+        ( ) Add-LocalUser
+        ( ) New-LocalGroup
+        ( ) Set-LocalUser
       - 8. ¿Qué cmdlet muestra información de las interfaces de red?
-        [Get-NetAdapter]
+        (x) Get-NetAdapter
+        ( ) Get-PSDrive
+        ( ) Get-NetTCPConnection
+        ( ) Get-Process
+
+   8. Ayuda, variables, perfil y gestores de paquetes:
+      - 1. ¿Qué comando lista los comandos que contienen la palabra service?
+        (x) Get-Command *service*
+        ( ) Get-Help *service*
+        ( ) Get-Service *
+        ( ) Get-Member *service*
+      - 2. ¿Cómo ves solo los ejemplos de uso de Get-Process?
+        (x) Get-Help Get-Process -Examples
+        ( ) Get-Process -Help
+        ( ) Get-Command Get-Process -Examples
+      - 3. ¿Qué tecla completa los nombres de comandos, parámetros y archivos?
+        (x) Tab
+        ( ) Ctrl+C
+        ( ) Flecha arriba
+      - 4. ¿Qué variable guarda el nombre del equipo?
+        (x) $env:COMPUTERNAME
+        ( ) $home
+        ( ) $profile
+        ( ) $env:USERNAME
+      - 5. ¿Para qué sirve la variable de entorno Path?
+        (x) Es la lista de carpetas donde Windows busca los programas cuando escribes su nombre
+        ( ) Guarda la carpeta en la que estás
+        ( ) Guarda la ruta del perfil de PowerShell
+      - 6. Con $fin = Get-Date "2027-06-30", ¿qué devuelve ($fin - (Get-Date)).Days?
+        (x) Los días que faltan para el 30 de junio de 2027
+        ( ) Un error, porque las fechas no se pueden restar
+        ( ) El día de la semana del 30 de junio
+      - 7. Creas tu $profile en Windows 11 y al abrir PowerShell sale que la ejecución de scripts está deshabilitada. ¿Por qué?
+        (x) Porque la directiva de ejecución viene en Restricted
+        ( ) Porque el perfil tiene que estar en C:\Windows
+        ( ) Porque no has abierto PowerShell como administrador
+      - 8. ¿Qué permite la directiva de ejecución RemoteSigned?
+        (x) Ejecutar los scripts creados en el equipo; los descargados de Internet tienen que estar firmados
+        ( ) Ejecutar solo los scripts firmados, también los creados en el equipo
+        ( ) Ejecutar todos los scripts sin avisar
+      - 9. ¿Qué comando permite los scripts para tu usuario sin ser administrador?
+        (x) Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+        ( ) Set-ExecutionPolicy Restricted -Scope CurrentUser
+        ( ) Get-ExecutionPolicy -Scope CurrentUser
+        ( ) Set-ExecutionPolicy Unrestricted -Scope LocalMachine
+      - 10. ¿Qué gestor de paquetes viene ya instalado en Windows 11?
+        (x) winget
+        ( ) Chocolatey
+        ( ) apt
+      - 11. ¿Qué comando instala vim con winget?
+        (x) winget install vim.vim
+        ( ) winget get vim
+        ( ) choco winget vim
+        ( ) apt install vim
+      - 12. En clase, muchos instaláis a la vez con Chocolatey y sale el error 429 Too Many Requests. ¿Por qué?
+        (x) Porque su repositorio limita las descargas por IP y en clase todos salís a Internet con la misma IP pública
+        ( ) Porque Chocolatey no funciona en máquinas virtuales
+        ( ) Porque el paquete no existe
+      - 13. Instalas vim con winget y al escribir vim sale que no se reconoce el comando. ¿Por qué?
+        (x) Porque winget no ha añadido su carpeta al Path: hay que usar la ruta completa o crear un alias
+        ( ) Porque winget no instala programas de línea de comandos
+        ( ) Porque hay que reiniciar el equipo

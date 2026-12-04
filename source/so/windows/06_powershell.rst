@@ -109,6 +109,61 @@ También los métodos:
  ToUniversalTime      Method     datetime ToUniversalTime()
  
 
+Ayuda y descubrir comandos
+==========================
+
+Nadie se sabe todos los cmdlets: lo importante es saber encontrarlos. Sus nombres siempre son **verbo-nombre** (``Get-Process``, ``Stop-Service``, ``New-Item``...), así que se pueden buscar por cualquiera de las dos partes:
+
+.. code-block:: powershell
+
+ Get-Command *service*            # comandos que contienen service
+ Get-Command -Verb Stop           # comandos que paran algo
+ Get-Command -Noun Process        # comandos que trabajan con procesos
+ Get-Help Get-Process             # ayuda resumida
+ Get-Help Get-Process -Examples   # solo los ejemplos
+ Get-Help Get-Process -Full       # ayuda completa, con todos los parámetros
+ Get-Help Get-Process -Online     # abre la ayuda en el navegador
+ Update-Help                      # descarga la ayuda completa (como administrador)
+ Get-Date | Get-Member            # propiedades y métodos del objeto que devuelve un comando
+
+Windows trae solo una ayuda resumida: si ``Get-Help`` dice que faltan los archivos de ayuda, ejecuta ``Update-Help`` o usa ``-Online``.
+
+Trucos de la consola
+====================
+
+* **Tab** completa los nombres de comandos, parámetros, archivos y carpetas; pulsándolo varias veces se pasa por todas las opciones.
+* **Flecha arriba y abajo** recuperan los comandos anteriores, y ``Get-History`` (alias ``h``) los lista todos.
+* **Ctrl+C** interrumpe el comando que se está ejecutando.
+* ``cls`` (``Clear-Host``) limpia la pantalla.
+* Los nombres de los comandos y de los parámetros no distinguen mayúsculas de minúsculas, y los parámetros se pueden abreviar mientras no haya dudas (``-Desc`` por ``-Descending``).
+
+Variables
+=========
+
+Las variables empiezan por ``$`` y pueden guardar cualquier objeto: un número, un texto, una fecha, la salida de un comando...
+
+.. code-block:: powershell
+
+ $nombre = "Ana"
+ $hoy = Get-Date
+ $fin = Get-Date "2027-06-30"
+ ($fin - $hoy).Days                # dos fechas se pueden restar: días que faltan
+ $procesos = Get-Process
+ $procesos.Count                   # número de procesos
+
+Hay variables que ya existen:
+
+* ``$home``: tu carpeta personal (``C:\Users\tunombre``).
+* ``$profile``: el archivo de perfil de PowerShell.
+* ``$_``: el objeto actual que llega por una tubería.
+* ``$env:...``: las **variables de entorno** de Windows, como ``$env:USERNAME`` (el usuario), ``$env:COMPUTERNAME`` (el nombre del equipo) o ``$env:Path``. ``ls env:`` las muestra todas.
+
+La variable ``Path`` es la lista de carpetas, separadas por ``;``, en las que Windows busca los programas cuando escribes su nombre. Si un programa no está en ninguna de ellas, hay que escribir su ruta completa o crear un alias:
+
+.. code-block:: powershell
+
+ $env:Path -split ";"              # una carpeta por línea
+
 Control de procesos y servicios
 ===============================
 
@@ -154,6 +209,21 @@ Alias [#alias]_
 * **Get-Alias** ver los alias que hay en el sistema
 
 
+Directiva de ejecución
+======================
+
+Un **script** de PowerShell es un archivo ``.ps1`` con comandos; el perfil (``$profile``) también lo es. Para evitar que se ejecuten scripts maliciosos, Windows tiene una **directiva de ejecución**:
+
+* **Restricted**: no se ejecuta ningún script. Es la que viene en Windows 11.
+* **RemoteSigned**: se ejecutan los scripts creados en el equipo; los descargados de Internet tienen que estar firmados. Es la que viene en Windows Server.
+* **Unrestricted** y **Bypass**: se ejecuta todo (Unrestricted avisa con los descargados, Bypass no).
+
+.. code-block:: powershell
+
+ Get-ExecutionPolicy
+ Set-ExecutionPolicy RemoteSigned -Scope CurrentUser      # solo para tu usuario, sin ser administrador
+ Set-ExecutionPolicy Bypass -Scope Process                # solo para esta ventana de PowerShell
+
 Ficheros y directorios
 ======================
 
@@ -175,6 +245,8 @@ Ficheros y directorios
 
 * **echo -> Write-Output** repetir salida estándar
 * **Test-Path -Path <archivo>** nos dice si exite el archivo o carpeta
+* **Compress-Archive -Path <carpeta> -DestinationPath <archivo.zip>** comprime en zip
+* **Expand-Archive -Path <archivo.zip> -DestinationPath <carpeta>** descomprime un zip
 * **Get-Help -Name Get-ChildItem** obtener ayuda
 
 Ejemplo:
@@ -253,6 +325,32 @@ Ejemplo:
   -a----        29/03/2024      9:28              8 archivo.dat 
 
 
+Enlaces
+=======
+
+Un **enlace simbólico** es una entrada que apunta a otro archivo o carpeta, como los ``ln -s`` de GNU/Linux. Se crea con ``New-Item`` como administrador (o con el **Modo de desarrollador** activado en Configuración / Sistema / Para programadores):
+
+.. code-block:: powershell
+
+ New-Item -ItemType SymbolicLink -Path sys32 -Target C:\Windows\System32   # enlace simbólico a una carpeta
+ New-Item -ItemType SymbolicLink -Path nota.txt -Target C:\A\archivo.dat   # enlace simbólico a un archivo
+ New-Item -ItemType HardLink -Path copia.dat -Target archivo.dat            # enlace duro (solo archivos de la misma unidad)
+ New-Item -ItemType Junction -Path datos -Target C:\A                       # unión de carpetas (no hace falta ser administrador)
+
+En ``ls`` la columna ``Mode`` de un enlace empieza por ``l``. Para ver a dónde apunta:
+
+.. code-block:: powershell
+
+ Get-Item sys32 | Select-Object Name, LinkType, Target
+
+Al entrar con ``cd`` en un enlace a una carpeta se ve el contenido del destino. Para borrar el enlace sin tocar el destino, en Windows PowerShell 5.1 es más seguro ``cmd /c rmdir sys32`` (si es un enlace a carpeta) que ``Remove-Item``, que puede preguntar si quieres borrar también su contenido.
+
+Desde cmd los enlaces se crean con ``mklink`` (``/D`` para carpetas, ``/H`` enlace duro, ``/J`` unión):
+
+.. code-block:: bat
+
+ mklink /D sys32 C:\Windows\System32
+
 Caracteres especiales
 =====================
   
@@ -272,6 +370,14 @@ Caracteres especiales
 
    Get-ChildItem C:\Directorio\???.*
 
+
+* **[ ]** (Corchetes):
+
+  Se utilizan como comodín para hacer coincidir un único carácter de los que hay dentro, por ejemplo, para listar los archivos que empiezan por c o por n y terminan en .exe:
+
+  .. code-block:: powershell
+
+   Get-ChildItem C:\Windows\System32\[cn]*.exe
 
 * **\\** (Barra invertida):
 
@@ -373,7 +479,14 @@ Hemos visto algunos ejemplos como **Get-Command**, **Get-Member**, encontramos m
    # .
    # .
 
-* **Where-Object** Filtra objetos en una colección basándose en una condición lógica.
+* **Where-Object** Filtra objetos en una colección basándose en una condición lógica. Cuando la condición es sobre una sola propiedad, se puede escribir sin llaves ni ``$_``: estas dos líneas hacen lo mismo:
+
+  .. code-block:: powershell
+
+   Get-Service | Where-Object { $_.Status -eq "Running" }
+   Get-Service | Where-Object Status -eq Running
+
+  Los operadores de comparación son ``-eq`` (igual), ``-ne`` (distinto), ``-gt`` (mayor), ``-lt`` (menor), ``-ge`` (mayor o igual), ``-le`` (menor o igual), ``-like`` (se parece, con comodines, por ejemplo ``Where-Object Name -like "Win*"``) y ``-match`` (expresión regular).
 
 
   .. code-block:: powershell
@@ -403,8 +516,8 @@ Hemos visto algunos ejemplos como **Get-Command**, **Get-Member**, encontramos m
    # Filtrar los procesos que están utilizando más de 100 MB de memoria
    Get-Process | Where-Object { $_.WorkingSet -gt 100MB }
    
-   # Filtrar procesos ejecutados por un usuario específico
-   Get-Process | Where-Object { $_.StartInfo.UserName -eq "Usuario1" }
+   # Filtrar procesos ejecutados por un usuario específico (como administrador)
+   Get-Process -IncludeUserName | Where-Object { $_.UserName -like "*Usuario1" }
    
    # Filtrar procesos que no responden
    Get-Process | Where-Object { $_.Responding -eq $false }
@@ -464,6 +577,13 @@ Hemos visto algunos ejemplos como **Get-Command**, **Get-Member**, encontramos m
   .. code-block:: powershell
   
    Get-Process | Group-Object Name
+
+* **Export-Csv** guarda los objetos en un archivo CSV, que se abre con una hoja de cálculo, e **Import-Csv** los vuelve a leer como objetos. Es como se pasan datos de PowerShell a otros programas, por ejemplo para crear muchos usuarios a partir de una lista.
+
+  .. code-block:: powershell
+
+   Get-Service | Select-Object Name, Status, StartType | Export-Csv servicios.csv -NoTypeInformation
+   Import-Csv servicios.csv | Where-Object Status -eq Stopped
    
    
 Visualizadores de archivos, filtros y búsqueda de información
@@ -781,6 +901,17 @@ Configuración de Windows (PowerShell)
    # Ver el proceso asociado a un puerto
    Get-Process -Id (Get-NetTCPConnection -LocalPort 80).OwningProcess
 
+* **Comprobar la red con cmdlets**
+
+  .. code-block:: PowerShell
+
+   Get-NetIPAddress -AddressFamily IPv4             # direcciones IPv4 de cada interfaz
+   Test-Connection 8.8.8.8 -Count 2                 # el ping de PowerShell
+   Test-NetConnection 10.4.104.100 -Port 22         # comprueba si un puerto está abierto (TcpTestSucceeded)
+   Resolve-DnsName www.google.com                   # consulta DNS, como nslookup
+
+  ``Test-NetConnection`` es muy útil para saber si un servicio responde: el ping puede estar bloqueado por el cortafuegos y el puerto estar abierto, o al revés.
+
 Instalar el servidor ssh
 ========================
 
@@ -823,6 +954,52 @@ En el caso que que quieras conectarte a una sesión de powershell, abre el archi
     RemoteCommand powershell -NoLogo -NoProfile
 
 
+Gestores de paquetes: winget y Chocolatey
+=========================================
+
+Un **gestor de paquetes** instala, actualiza y desinstala programas desde la línea de comandos, como ``apt`` en GNU/Linux. En Windows los más usados son **winget** y **Chocolatey**, y se manejan casi igual:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 39 39
+
+   * -
+     - winget
+     - Chocolatey
+   * - Quién lo hace
+     - Microsoft
+     - Chocolatey Software, con un repositorio de la comunidad
+   * - Viene con Windows
+     - Sí, en Windows 10 y 11
+     - No, hay que instalarlo con un script
+   * - Buscar
+     - ``winget search vim``
+     - ``choco search vim``
+   * - Instalar
+     - ``winget install vim.vim``
+     - ``choco install vim``
+   * - Ver lo instalado
+     - ``winget list``
+     - ``choco list``
+   * - Actualizar todo
+     - ``winget upgrade --all``
+     - ``choco upgrade all``
+   * - Desinstalar
+     - ``winget uninstall vim.vim``
+     - ``choco uninstall vim``
+   * - Cómo instala
+     - Descarga el instalador oficial del programa y lo ejecuta sin preguntar; a veces no lo añade al PATH
+     - Usa sus propios paquetes y deja los programas en el PATH
+   * - Límite de descargas
+     - No suele dar problemas, porque descarga de la web de cada programa
+     - El repositorio de la comunidad limita las descargas por IP
+
+En winget cada programa tiene un identificador (``vim.vim``, ``Mozilla.Firefox``...), que es el que sale en la columna **Id** de ``winget search``. La primera vez que se usa pregunta si aceptas los términos del origen: hay que responder ``Y``.
+
+.. warning::
+
+   En un aula todos los equipos salen a Internet con la misma IP pública. Si muchos usan Chocolatey a la vez, su repositorio puede bloquear las descargas con un error **429 Too Many Requests**. winget no tiene ese problema.
+
 Instalar editor vi
 ==================
 
@@ -835,7 +1012,15 @@ Instalar editor vi
   
     choco install vim
   
-* Sin Chocolatey [#alias]_:
+* Con winget (no añade vim al PATH, así que hay que crear un alias; cambia ``vim91`` por la carpeta que salga en el ``ls``):
+
+  .. code-block:: powershell
+
+    winget install vim.vim
+    ls "C:\Program Files\Vim"
+    Set-Alias -Name vi -Value "C:\Program Files\Vim\vim91\vim.exe"
+
+* Descargando el instalador [#alias]_:
 
   .. code-block:: powershell
   
@@ -922,7 +1107,12 @@ Para ser administrador
   
   Los perfiles pueden ser específicos del usuario o del sistema. Aquí te muestro cómo crear un alias en tu perfil de usuario:
 
-  Abre PowerShell como administrador (esto es necesario para modificar archivos en la ubicación del perfil).
+  No hace falta ser administrador para el perfil de tu usuario. Lo que sí hace falta es permitir que se ejecuten scripts, porque en Windows 11 la directiva de ejecución viene en ``Restricted`` y el perfil no se ejecutaría:
+
+  .. code-block:: powershell
+
+    Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+
 
   Verifica la existencia del archivo de perfil. Puedes hacerlo ejecutando el siguiente comando:
   

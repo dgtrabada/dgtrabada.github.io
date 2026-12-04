@@ -113,3 +113,8 @@ Las dos formas anteriores necesitan que Windows funcione. Si Windows no arranca,
 **Para saber más (opcional)**
 
 En ``msconfig``, pestaña **Arranque**, marca **Registro de arranque** y reinicia. Windows guarda en ``C:\Windows\ntbtlog.txt`` la lista de controladores que ha cargado (y los que no) durante el arranque. Ábrelo con el Bloc de notas y busca algún controlador de VirtualBox (``vbox``). Cuando termines, desmarca la opción.
+
+Cuestionario de Windows
+=======================
+
+Para repasar la configuración, los usuarios y grupos, los permisos y carpetas compartidas y el arranque, haz el :doc:`04c_cuestionario_windows`.

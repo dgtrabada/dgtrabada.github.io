@@ -10,6 +10,7 @@ Windows
    03_usuarios_grupos.rst
    03b_permisos_ntfs.rst
    04_arranque.rst
+   04c_cuestionario_windows.rst
    05_comandos_dos.rst
    06_powershell.rst
    07_AD_DS.rst
@@ -25,7 +26,6 @@ Windows
 * :doc:`02_configuracion`
 
   * :doc:`02b_ejercicios_configuracion`
-  * :doc:`02c_cuestionario_configuracion`
 
 * :doc:`03_usuarios_grupos`
 
@@ -35,6 +35,8 @@ Windows
 * :doc:`04_arranque`
 
   * :doc:`04_ejercicio_servicios_arranque`
+
+* :doc:`04c_cuestionario_windows`
 
 * :doc:`05_comandos_dos`
 

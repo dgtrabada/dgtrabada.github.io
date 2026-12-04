@@ -813,8 +813,3 @@ Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Pers
 * Cierra la sesión y vuelve a entrar (no hace falta reiniciar). **5.1** ¿Qué fondo tiene ahora?
 * Restaura la copia ``desktop.reg`` que dejaste en el escritorio.
 * Cierra la sesión y vuelve a entrar. **5.2** ¿Qué fondo tiene ahora?
-
-Cuestionario de configuración
-=============================
-
-Para repasar, haz el :doc:`02c_cuestionario_configuracion`.

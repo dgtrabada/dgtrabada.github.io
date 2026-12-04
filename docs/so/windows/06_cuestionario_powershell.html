@@ -274,7 +274,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -283,7 +287,6 @@
 <li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -295,6 +298,7 @@
 <li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -309,6 +313,7 @@
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
@@ -778,6 +783,48 @@ ls</pre>
          <label class="qp-opt"><input type="radio" name="q0_17" value="2">Muestra la salida en pantalla sin crear ningún archivo</label>
        </div>
      </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">11. ¿Qué lista ls *e en C:\Windows\System32?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_18" value="0">Los archivos que empiezan por e</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="1">Los archivos que terminan en e, entre ellos todos los .exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="2">Los archivos que contienen una e</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">12. ¿Qué comando lista los archivos que empiezan por c o por d y terminan en .exe?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_19" value="0">Get-ChildItem [cd]*.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="1">Get-ChildItem c*d*.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="2">Get-ChildItem ?cd.exe</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">13. ¿Qué comando crea un enlace simbólico llamado sys32 que apunta a C:\Windows\System32?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_20" value="0">New-Item -ItemType SymbolicLink -Path sys32 -Target C:\Windows\System32</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="1">New-Item -ItemType Directory -Path sys32 -Target C:\Windows\System32</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="2">Copy-Item C:\Windows\System32 sys32 -Link</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">14. En la salida de ls, ¿con qué letra empieza la columna Mode de un enlace?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_21" value="0">l</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="1">d</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="2">a</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="3">s</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">15. ¿Qué cmdlet comprime una carpeta en un archivo zip?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_22" value="0">Compress-Archive</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="1">Expand-Archive</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="2">New-Zip</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="3">Out-Zip</label>
+       </div>
+     </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
      <button onclick="qpLimpiar(this)">Reintentar</button>
@@ -789,33 +836,58 @@ ls</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Qué comando muestra los procesos en ejecución en PowerShell?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_18" value="0">Get-Process</label>
-         <label class="qp-opt"><input type="radio" name="q0_18" value="1">Show-Process</label>
-         <label class="qp-opt"><input type="radio" name="q0_18" value="2">List-Process</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="0">Get-Process</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="1">Show-Process</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="2">List-Process</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Qué tipo de información devuelve Get-Process?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_19" value="0">Procesos activos del sistema</label>
-         <label class="qp-opt"><input type="radio" name="q0_19" value="1">Usuarios conectados</label>
-         <label class="qp-opt"><input type="radio" name="q0_19" value="2">Variables de entorno</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="0">Procesos activos del sistema</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="1">Usuarios conectados</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="2">Variables de entorno</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. Para mostrar los procesos ordenados por el uso de memoria de mayor a menor:</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_20" value="0">Get-Process | Sort-Object WorkingSet -Descending</label>
-         <label class="qp-opt"><input type="radio" name="q0_20" value="1">Get-Process | Where-Object {$_.WorkingSet -gt 100MB}</label>
-         <label class="qp-opt"><input type="radio" name="q0_20" value="2">Get-Process | Select-Object WorkingSet | Sort-Object Name</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="0">Get-Process | Sort-Object WorkingSet -Descending</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="1">Get-Process | Where-Object {$_.WorkingSet -gt 100MB}</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="2">Get-Process | Select-Object WorkingSet | Sort-Object Name</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué hace Get-Process | Where-Object { $_.WorkingSet -gt 100MB }?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_21" value="0">Selecciona los procesos que usan más de 100 MB de memoria</label>
-         <label class="qp-opt"><input type="radio" name="q0_21" value="1">Muestra todos los procesos sin filtrar por memoria</label>
-         <label class="qp-opt"><input type="radio" name="q0_21" value="2">Ordena los procesos por nombre</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="0">Selecciona los procesos que usan más de 100 MB de memoria</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="1">Muestra todos los procesos sin filtrar por memoria</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="2">Ordena los procesos por nombre</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Qué línea hace lo mismo que Get-Service | Where-Object { $_.Status -eq "Running" }?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_27" value="0">Get-Service | Where-Object Status -eq Running</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="1">Get-Service | Select-Object Status Running</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="2">Get-Service -Status Running | Sort-Object</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">6. ¿Qué operador de Where-Object compara con comodines, por ejemplo para los servicios que empiezan por Win?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_28" value="0">-like</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="1">-eq</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="2">-gt</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">7. ¿Qué parámetro de Get-Process muestra el usuario que ejecuta cada proceso?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_29" value="0">-IncludeUserName</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="1">-User</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="2">-Owner</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="3">-ShowUser</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
@@ -835,33 +907,33 @@ ls</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. Para obtener la tercera línea (3 linea) ejecutamos:</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_22" value="0">(Get-Content archivo.dat)[2]</label>
-         <label class="qp-opt"><input type="radio" name="q0_22" value="1">Get-Content archivo.dat | Select-Object -First 3</label>
-         <label class="qp-opt"><input type="radio" name="q0_22" value="2">Get-Content archivo.dat | Select-Object -Index 3</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="0">(Get-Content archivo.dat)[2]</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="1">Get-Content archivo.dat | Select-Object -First 3</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="2">Get-Content archivo.dat | Select-Object -Index 3</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Con qué otra forma obtendríamos también la tercera línea?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_23" value="0">Get-Content -head 3 archivo.dat | select -last 1</label>
-         <label class="qp-opt"><input type="radio" name="q0_23" value="1">(Get-Content archivo.dat)[3]</label>
-         <label class="qp-opt"><input type="radio" name="q0_23" value="2">Get-Content archivo.dat | Select-Object -Last 3</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="0">Get-Content -head 3 archivo.dat | select -last 1</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="1">(Get-Content archivo.dat)[3]</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="2">Get-Content archivo.dat | Select-Object -Last 3</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. Queremos obtener 1 linea, 3 linea, 4 linea, 5 linea, B linea (en ese orden), ¿qué ejecutamos?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_24" value="0">Get-Content archivo.dat | %{ $_ -replace '2', 'B' } | sort</label>
-         <label class="qp-opt"><input type="radio" name="q0_24" value="1">Get-Content archivo.dat | %{ $_ -replace '2', 'B' }</label>
-         <label class="qp-opt"><input type="radio" name="q0_24" value="2">Get-Content archivo.dat | sort | %{ $_ -replace '2', 'B' }</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="0">Get-Content archivo.dat | %{ $_ -replace '2', 'B' } | sort</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="1">Get-Content archivo.dat | %{ $_ -replace '2', 'B' }</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="2">Get-Content archivo.dat | sort | %{ $_ -replace '2', 'B' }</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué muestra sls J archivo.dat -Quiet?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_25" value="0">False</label>
-         <label class="qp-opt"><input type="radio" name="q0_25" value="1">True</label>
-         <label class="qp-opt"><input type="radio" name="q0_25" value="2">archivo.dat:3:3 J</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="0">False</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="1">True</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="2">archivo.dat:3:3 J</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
@@ -875,81 +947,123 @@ ls</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. Para ver el espacio que hay en el disco:</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_26" value="0">Get-PSDrive</label>
-         <label class="qp-opt"><input type="radio" name="q0_26" value="1">Get-Process</label>
-         <label class="qp-opt"><input type="radio" name="q0_26" value="2">Get-Content C:\DiskInfo.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="0">Get-PSDrive</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="1">Get-Process</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="2">Get-Content C:\DiskInfo.txt</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Cómo se mostraría el nombre del procesador?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_27" value="0">(Get-WmiObject Win32_Processor).name</label>
-         <label class="qp-opt"><input type="radio" name="q0_27" value="1">wmic cpu get name</label>
-         <label class="qp-opt"><input type="radio" name="q0_27" value="2">Get-ProcessorName</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="0">(Get-WmiObject Win32_Processor).name</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="1">wmic cpu get name</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="2">Get-ProcessorName</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué comando de PowerShell muestra únicamente el número de núcleos físicos del procesador?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_28" value="0">Get-WmiObject -Class Win32_Processor | Select-Object NumberOfCores</label>
-         <label class="qp-opt"><input type="radio" name="q0_28" value="1">Get-Process | Where-Object { $_.Name -eq "System" } | Select-Object CPU</label>
-         <label class="qp-opt"><input type="radio" name="q0_28" value="2">Get-CimInstance -Class Win32_ComputerSystem | Select-Object Manufacturer</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="0">Get-WmiObject -Class Win32_Processor | Select-Object NumberOfCores</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="1">Get-Process | Where-Object { $_.Name -eq "System" } | Select-Object CPU</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="2">Get-CimInstance -Class Win32_ComputerSystem | Select-Object Manufacturer</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué comando se utiliza para apagar el sistema local?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_29" value="0">shutdown /s</label>
-         <label class="qp-opt"><input type="radio" name="q0_29" value="1">shutdown /h</label>
-         <label class="qp-opt"><input type="radio" name="q0_29" value="2">shutdown /r</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="0">shutdown /s</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="1">shutdown /h</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="2">shutdown /r</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. Para cambiar la dirección IP del equipo desde la línea de comandos, ¿qué herramienta debemos utilizar?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_30" value="0">netsh</label>
-         <label class="qp-opt"><input type="radio" name="q0_30" value="1">set ip</label>
-         <label class="qp-opt"><input type="radio" name="q0_30" value="2">nbtstat</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="0">netsh</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="1">set ip</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="2">nbtstat</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Qué comando de PowerShell cambia el nombre del equipo a "WS22tunombre"?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_31" value="0">Rename-Computer -NewName "WS22tunombre"</label>
-         <label class="qp-opt"><input type="radio" name="q0_31" value="1">Set-ComputerName -Name "WS22tunombre"</label>
-         <label class="qp-opt"><input type="radio" name="q0_31" value="2">Change-ComputerName -ComputerName "WS22tunombre"</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="0">Rename-Computer -NewName "WS22tunombre"</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="1">Set-ComputerName -Name "WS22tunombre"</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="2">Change-ComputerName -ComputerName "WS22tunombre"</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Qué comando habilita la respuesta al ping (ICMP echo request) entrante a través del firewall?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_32" value="0">netsh advfirewall firewall add rule name="Habilitar respuesta ICMP IPv4" protocol=icmpv4:8,any dir=in action=allow</label>
-         <label class="qp-opt"><input type="radio" name="q0_32" value="1">netsh firewall add icmp rule name="Permitir ping" dir=in action=allow</label>
-         <label class="qp-opt"><input type="radio" name="q0_32" value="2">netsh advfirewall set global icmp=enable</label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="0">netsh advfirewall firewall add rule name="Habilitar respuesta ICMP IPv4" protocol=icmpv4:8,any dir=in action=allow</label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="1">netsh firewall add icmp rule name="Permitir ping" dir=in action=allow</label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="2">netsh advfirewall set global icmp=enable</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Qué cmdlet se utiliza para agregar una capacidad opcional de Windows (como el servidor OpenSSH)?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_33" value="0">Add-WindowsCapability</label>
-         <label class="qp-opt"><input type="radio" name="q0_33" value="1">Add-WindowsPackage</label>
-         <label class="qp-opt"><input type="radio" name="q0_33" value="2">Install-WindowsFeature</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="0">Add-WindowsCapability</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="1">Add-WindowsPackage</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="2">Install-WindowsFeature</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">11. ¿Qué cmdlet es el ping de PowerShell?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_42" value="0">Test-Connection</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="1">Test-NetConnection -Port</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="2">Resolve-DnsName</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="3">Get-NetAdapter</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">12. El ping a un servidor no responde. ¿Qué comando comprueba si su puerto 22 está abierto?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_43" value="0">Test-NetConnection IP -Port 22</label>
+         <label class="qp-opt"><input type="radio" name="q0_43" value="1">Test-Connection IP -Count 22</label>
+         <label class="qp-opt"><input type="radio" name="q0_43" value="2">Get-NetAdapter -Port 22</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">13. ¿Qué cmdlet hace una consulta DNS, como nslookup?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_44" value="0">Resolve-DnsName</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="1">Test-Connection</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="2">Get-DnsServer</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="3">Get-NetIPAddress</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">14. ¿Qué comando vuelve a poner la tarjeta Ethernet en DHCP?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_45" value="0">netsh interface ip set address name="Ethernet" source=dhcp</label>
+         <label class="qp-opt"><input type="radio" name="q0_45" value="1">netsh interface ip set dhcp "Ethernet"</label>
+         <label class="qp-opt"><input type="radio" name="q0_45" value="2">ipconfig /dhcp Ethernet</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">15. En Get-NetIPAddress, una IP con PrefixLength 8, ¿qué máscara tiene?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_46" value="0">255.0.0.0</label>
+         <label class="qp-opt"><input type="radio" name="q0_46" value="1">255.255.255.0</label>
+         <label class="qp-opt"><input type="radio" name="q0_46" value="2">255.255.0.0</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">9. ¿Qué variable automática muestra la ruta del archivo de perfil del usuario actual?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_34" value="0">$PROFILE</label>
-         <label class="qp-opt"><input type="radio" name="q0_34" value="1">$PSHOME</label>
-         <label class="qp-opt"><input type="radio" name="q0_34" value="2">$MyInvocation</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="0">$PROFILE</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="1">$PSHOME</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="2">$MyInvocation</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">10. ¿Qué comando de PowerShell agrega un usuario a un grupo local del equipo?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_35" value="0">Add-LocalGroupMember -Group "X" -Member "A"</label>
-         <label class="qp-opt"><input type="radio" name="q0_35" value="1">Add-GroupMember -GroupName "X" -UserName "A"</label>
-         <label class="qp-opt"><input type="radio" name="q0_35" value="2">Net localgroup "X" "A" /add</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="0">Add-LocalGroupMember -Group "X" -Member "A"</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="1">Add-GroupMember -GroupName "X" -UserName "A"</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="2">Set-LocalGroup -Name "X" -Member "A"</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
@@ -963,62 +1077,105 @@ ls</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. Con $date = Get-Date, ¿qué es AddDays en $date.AddDays(5)?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_36" value="0">Un método</label>
-         <label class="qp-opt"><input type="radio" name="q0_36" value="1">Una propiedad</label>
-         <label class="qp-opt"><input type="radio" name="q0_36" value="2">Un alias</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="0">Un método</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="1">Una propiedad</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="2">Un alias</label>
        </div>
      </div>
      <div class="qp-item" data-a="1">
        <p class="qp-q">2. ¿Y Day en $date.Day?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_37" value="0">Un método</label>
-         <label class="qp-opt"><input type="radio" name="q0_37" value="1">Una propiedad</label>
-         <label class="qp-opt"><input type="radio" name="q0_37" value="2">Un cmdlet</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="0">Un método</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="1">Una propiedad</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="2">Un cmdlet</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué representa $_ dentro de un bloque como Where-Object { $_.CPU -gt 100 }?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_38" value="0">El objeto actual que llega por la tubería</label>
-         <label class="qp-opt"><input type="radio" name="q0_38" value="1">El último comando ejecutado</label>
-         <label class="qp-opt"><input type="radio" name="q0_38" value="2">El directorio actual</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="0">El objeto actual que llega por la tubería</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="1">El último comando ejecutado</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="2">El directorio actual</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué operador añade la salida al final de un archivo sin sobrescribirlo?</p>
-     <p><input type="text" class="qp-corto" data-a="&gt;&gt;"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_52" value="0">&gt;&gt;</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="1">&gt;</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="2">|</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="3">&lt;</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. Get-Process | ______ { $_.Name.ToUpper() } pasa a mayúsculas el nombre de cada proceso, ¿qué cmdlet falta?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_39" value="0">ForEach-Object</label>
-         <label class="qp-opt"><input type="radio" name="q0_39" value="1">Select-Object</label>
-         <label class="qp-opt"><input type="radio" name="q0_39" value="2">Group-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="0">ForEach-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="1">Select-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="2">Group-Object</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Qué cmdlet suma la CPU de todos los procesos en Get-Process | ______ CPU -Sum?</p>
-     <p><input type="text" data-a="Measure-Object"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_54" value="0">Measure-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="1">Sort-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="2">Group-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="3">Select-Object</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Qué cmdlet agrupa los procesos por su nombre?</p>
-     <p><input type="text" data-a="Group-Object"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_55" value="0">Group-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="1">Sort-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="2">Measure-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="3">Select-Object</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Cómo vemos las últimas 10 líneas de un archivo en tiempo real (como tail -f en GNU/Linux)?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_40" value="0">Get-Content archivo.dat -tail 10 -wait</label>
-         <label class="qp-opt"><input type="radio" name="q0_40" value="1">Get-Content archivo.dat -last 10</label>
-         <label class="qp-opt"><input type="radio" name="q0_40" value="2">sls -tail 10 archivo.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="0">Get-Content archivo.dat -tail 10 -wait</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="1">Get-Content archivo.dat -last 10</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="2">sls -tail 10 archivo.dat</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">9. ¿Qué cmdlet da a la salida formato de tabla?</p>
-     <p><input type="text" data-a="Format-Table|ft"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_57" value="0">Format-Table</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="1">Select-Object</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="2">Out-Table</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="3">Sort-Object</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">10. ¿Qué cmdlet lista todos los cmdlets, funciones y scripts disponibles?</p>
-     <p><input type="text" data-a="Get-Command"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_58" value="0">Get-Command</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="1">Get-Help</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="2">Get-Member</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="3">Get-Alias</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">11. ¿Qué cmdlet guarda una lista de objetos en un archivo que se puede abrir con una hoja de cálculo?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_59" value="0">Export-Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="1">Import-Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="2">Out-Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="3">ConvertTo-Html</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">12. ¿Qué cmdlet lee un archivo CSV y lo convierte otra vez en objetos?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_60" value="0">Import-Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="1">Export-Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="2">Get-Content -Csv</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="3">Read-Csv</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
@@ -1028,45 +1185,191 @@ ls</pre>
 
    <div class="qp-card">
      <p class="qp-enunciado">7. Servicios y usuarios locales:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Cómo consultamos el estado del servicio Spooler?</p>
-       <input type="text" class="qp-l" data-a="Get-Service -Name Spooler|Get-Service Spooler">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_61" value="0">Get-Service -Name Spooler</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="1">Get-Process -Name Spooler</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="2">Start-Service -Name Spooler</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="3">Show-Service Spooler</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Qué cmdlet reinicia un servicio?</p>
-     <p><input type="text" data-a="Restart-Service"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_62" value="0">Restart-Service</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="1">Reset-Service</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="2">Stop-Service</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="3">Reload-Service</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Cómo hacemos que el servicio sshd arranque automáticamente con el sistema?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_41" value="0">Set-Service -Name sshd -StartupType Automatic</label>
-         <label class="qp-opt"><input type="radio" name="q0_41" value="1">Start-Service sshd -Forever</label>
-         <label class="qp-opt"><input type="radio" name="q0_41" value="2">Enable-Service sshd</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="0">Set-Service -Name sshd -StartupType Automatic</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="1">Start-Service sshd -Forever</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="2">Enable-Service sshd</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Cómo abrimos una PowerShell como administrador desde otra sesión de PowerShell?</p>
-       <input type="text" class="qp-l" data-a="start-process powershell -verb runas">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_64" value="0">start-process powershell -verb runas</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="1">powershell -admin</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="2">sudo powershell</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="3">Start-Process powershell -User Administrador</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Qué cmdlet lista los usuarios locales?</p>
-     <p><input type="text" data-a="Get-LocalUser"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_65" value="0">Get-LocalUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="1">Get-LocalGroup</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="2">Get-User</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="3">net localgroup</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">6. Para guardar la contraseña en una variable sin que la pida por teclado usamos:</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_42" value="0">$Password = ConvertTo-SecureString "alumno" -AsPlainText -Force</label>
-         <label class="qp-opt"><input type="radio" name="q0_42" value="1">$Password = "alumno"</label>
-         <label class="qp-opt"><input type="radio" name="q0_42" value="2">$Password = Read-Host "alumno"</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="0">$Password = ConvertTo-SecureString "alumno" -AsPlainText -Force</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="1">$Password = "alumno"</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="2">$Password = Read-Host "alumno"</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Qué cmdlet crea un usuario local?</p>
-     <p><input type="text" data-a="New-LocalUser"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_67" value="0">New-LocalUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="1">Add-LocalUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="2">New-LocalGroup</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="3">Set-LocalUser</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Qué cmdlet muestra información de las interfaces de red?</p>
-     <p><input type="text" data-a="Get-NetAdapter"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_68" value="0">Get-NetAdapter</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="1">Get-PSDrive</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="2">Get-NetTCPConnection</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="3">Get-Process</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">8. Ayuda, variables, perfil y gestores de paquetes:</p>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">1. ¿Qué comando lista los comandos que contienen la palabra service?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_69" value="0">Get-Command *service*</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="1">Get-Help *service*</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="2">Get-Service *</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="3">Get-Member *service*</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">2. ¿Cómo ves solo los ejemplos de uso de Get-Process?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_70" value="0">Get-Help Get-Process -Examples</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="1">Get-Process -Help</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="2">Get-Command Get-Process -Examples</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">3. ¿Qué tecla completa los nombres de comandos, parámetros y archivos?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_71" value="0">Tab</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="1">Ctrl+C</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="2">Flecha arriba</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">4. ¿Qué variable guarda el nombre del equipo?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_72" value="0">$env:COMPUTERNAME</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="1">$home</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="2">$profile</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="3">$env:USERNAME</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Para qué sirve la variable de entorno Path?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_73" value="0">Es la lista de carpetas donde Windows busca los programas cuando escribes su nombre</label>
+         <label class="qp-opt"><input type="radio" name="q0_73" value="1">Guarda la carpeta en la que estás</label>
+         <label class="qp-opt"><input type="radio" name="q0_73" value="2">Guarda la ruta del perfil de PowerShell</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">6. Con $fin = Get-Date "2027-06-30", ¿qué devuelve ($fin - (Get-Date)).Days?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_74" value="0">Los días que faltan para el 30 de junio de 2027</label>
+         <label class="qp-opt"><input type="radio" name="q0_74" value="1">Un error, porque las fechas no se pueden restar</label>
+         <label class="qp-opt"><input type="radio" name="q0_74" value="2">El día de la semana del 30 de junio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">7. Creas tu $profile en Windows 11 y al abrir PowerShell sale que la ejecución de scripts está deshabilitada. ¿Por qué?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_75" value="0">Porque la directiva de ejecución viene en Restricted</label>
+         <label class="qp-opt"><input type="radio" name="q0_75" value="1">Porque el perfil tiene que estar en C:\Windows</label>
+         <label class="qp-opt"><input type="radio" name="q0_75" value="2">Porque no has abierto PowerShell como administrador</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">8. ¿Qué permite la directiva de ejecución RemoteSigned?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_76" value="0">Ejecutar los scripts creados en el equipo; los descargados de Internet tienen que estar firmados</label>
+         <label class="qp-opt"><input type="radio" name="q0_76" value="1">Ejecutar solo los scripts firmados, también los creados en el equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_76" value="2">Ejecutar todos los scripts sin avisar</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">9. ¿Qué comando permite los scripts para tu usuario sin ser administrador?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_77" value="0">Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="1">Set-ExecutionPolicy Restricted -Scope CurrentUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="2">Get-ExecutionPolicy -Scope CurrentUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="3">Set-ExecutionPolicy Unrestricted -Scope LocalMachine</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">10. ¿Qué gestor de paquetes viene ya instalado en Windows 11?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_78" value="0">winget</label>
+         <label class="qp-opt"><input type="radio" name="q0_78" value="1">Chocolatey</label>
+         <label class="qp-opt"><input type="radio" name="q0_78" value="2">apt</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">11. ¿Qué comando instala vim con winget?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_79" value="0">winget install vim.vim</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="1">winget get vim</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="2">choco winget vim</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="3">apt install vim</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">12. En clase, muchos instaláis a la vez con Chocolatey y sale el error 429 Too Many Requests. ¿Por qué?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_80" value="0">Porque su repositorio limita las descargas por IP y en clase todos salís a Internet con la misma IP pública</label>
+         <label class="qp-opt"><input type="radio" name="q0_80" value="1">Porque Chocolatey no funciona en máquinas virtuales</label>
+         <label class="qp-opt"><input type="radio" name="q0_80" value="2">Porque el paquete no existe</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">13. Instalas vim con winget y al escribir vim sale que no se reconoce el comando. ¿Por qué?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_81" value="0">Porque winget no ha añadido su carpeta al Path: hay que usar la ruta completa o crear un alias</label>
+         <label class="qp-opt"><input type="radio" name="q0_81" value="1">Porque winget no instala programas de línea de comandos</label>
+         <label class="qp-opt"><input type="radio" name="q0_81" value="2">Porque hay que reiniciar el equipo</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>

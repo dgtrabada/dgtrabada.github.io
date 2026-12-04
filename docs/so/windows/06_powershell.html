@@ -287,7 +287,6 @@
 <li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -299,6 +298,7 @@
 <li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -586,9 +586,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ayuda-y-descubrir-comandos">Ayuda y descubrir comandos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trucos-de-la-consola">Trucos de la consola</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variables">Variables</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control-de-procesos-y-servicios">Control de procesos y servicios</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias </a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-ejecucion">Directiva de ejecución</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ficheros-y-directorios">Ficheros y directorios</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enlaces">Enlaces</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caracteres-especiales">Caracteres especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#busqueda-de-archivos-y-carpetas">Búsqueda de archivos y carpetas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trabajando-con-objetos">Trabajando con objetos</a></li>
@@ -596,6 +601,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#informacion-de-hardware">Información de hardware</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-windows-powershell">Configuración de Windows (PowerShell)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-el-servidor-ssh">Instalar el servidor ssh</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestores-de-paquetes-winget-y-chocolatey">Gestores de paquetes: winget y Chocolatey</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-editor-vi">Instalar editor vi</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestion-de-usuarios">Gestión de usuarios</a></li>
 </ul>
@@ -707,6 +713,55 @@
 <span class="n">ToUniversalTime</span>      <span class="n">Method</span>     <span class="n">datetime</span> <span class="n">ToUniversalTime</span><span class="p">()</span>
 </pre></div>
 </div>
+<section id="ayuda-y-descubrir-comandos">
+<h2>Ayuda y descubrir comandos<a class="headerlink" href="#ayuda-y-descubrir-comandos" title="Link to this heading">#</a></h2>
+<p>Nadie se sabe todos los cmdlets: lo importante es saber encontrarlos. Sus nombres siempre son <strong>verbo-nombre</strong> (<code class="docutils literal notranslate"><span class="pre">Get-Process</span></code>, <code class="docutils literal notranslate"><span class="pre">Stop-Service</span></code>, <code class="docutils literal notranslate"><span class="pre">New-Item</span></code>...), así que se pueden buscar por cualquiera de las dos partes:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Command</span> <span class="p">*</span><span class="n">service</span><span class="p">*</span>            <span class="c"># comandos que contienen service</span>
+<span class="nb">Get-Command</span> <span class="n">-Verb</span> <span class="n">Stop</span>           <span class="c"># comandos que paran algo</span>
+<span class="nb">Get-Command</span> <span class="n">-Noun</span> <span class="k">Process</span>        <span class="c"># comandos que trabajan con procesos</span>
+<span class="nb">Get-Help</span> <span class="nb">Get-Process</span>             <span class="c"># ayuda resumida</span>
+<span class="nb">Get-Help</span> <span class="nb">Get-Process</span> <span class="n">-Examples</span>   <span class="c"># solo los ejemplos</span>
+<span class="nb">Get-Help</span> <span class="nb">Get-Process</span> <span class="n">-Full</span>       <span class="c"># ayuda completa, con todos los parámetros</span>
+<span class="nb">Get-Help</span> <span class="nb">Get-Process</span> <span class="n">-Online</span>     <span class="c"># abre la ayuda en el navegador</span>
+<span class="nb">Update-Help</span>                      <span class="c"># descarga la ayuda completa (como administrador)</span>
+<span class="nb">Get-Date</span> <span class="p">|</span> <span class="nb">Get-Member</span>            <span class="c"># propiedades y métodos del objeto que devuelve un comando</span>
+</pre></div>
+</div>
+<p>Windows trae solo una ayuda resumida: si <code class="docutils literal notranslate"><span class="pre">Get-Help</span></code> dice que faltan los archivos de ayuda, ejecuta <code class="docutils literal notranslate"><span class="pre">Update-Help</span></code> o usa <code class="docutils literal notranslate"><span class="pre">-Online</span></code>.</p>
+</section>
+<section id="trucos-de-la-consola">
+<h2>Trucos de la consola<a class="headerlink" href="#trucos-de-la-consola" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Tab</strong> completa los nombres de comandos, parámetros, archivos y carpetas; pulsándolo varias veces se pasa por todas las opciones.</p></li>
+<li><p><strong>Flecha arriba y abajo</strong> recuperan los comandos anteriores, y <code class="docutils literal notranslate"><span class="pre">Get-History</span></code> (alias <code class="docutils literal notranslate"><span class="pre">h</span></code>) los lista todos.</p></li>
+<li><p><strong>Ctrl+C</strong> interrumpe el comando que se está ejecutando.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cls</span></code> (<code class="docutils literal notranslate"><span class="pre">Clear-Host</span></code>) limpia la pantalla.</p></li>
+<li><p>Los nombres de los comandos y de los parámetros no distinguen mayúsculas de minúsculas, y los parámetros se pueden abreviar mientras no haya dudas (<code class="docutils literal notranslate"><span class="pre">-Desc</span></code> por <code class="docutils literal notranslate"><span class="pre">-Descending</span></code>).</p></li>
+</ul>
+</section>
+<section id="variables">
+<h2>Variables<a class="headerlink" href="#variables" title="Link to this heading">#</a></h2>
+<p>Las variables empiezan por <code class="docutils literal notranslate"><span class="pre">$</span></code> y pueden guardar cualquier objeto: un número, un texto, una fecha, la salida de un comando...</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nv">$nombre</span> <span class="p">=</span> <span class="s2">&quot;Ana&quot;</span>
+<span class="nv">$hoy</span> <span class="p">=</span> <span class="nb">Get-Date</span>
+<span class="nv">$fin</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="s2">&quot;2027-06-30&quot;</span>
+<span class="p">(</span><span class="nv">$fin</span> <span class="p">-</span> <span class="nv">$hoy</span><span class="p">).</span><span class="n">Days</span>                <span class="c"># dos fechas se pueden restar: días que faltan</span>
+<span class="nv">$procesos</span> <span class="p">=</span> <span class="nb">Get-Process</span>
+<span class="nv">$procesos</span><span class="p">.</span><span class="n">Count</span>                   <span class="c"># número de procesos</span>
+</pre></div>
+</div>
+<p>Hay variables que ya existen:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">$home</span></code>: tu carpeta personal (<code class="docutils literal notranslate"><span class="pre">C:\Users\tunombre</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$profile</span></code>: el archivo de perfil de PowerShell.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$_</span></code>: el objeto actual que llega por una tubería.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$env:...</span></code>: las <strong>variables de entorno</strong> de Windows, como <code class="docutils literal notranslate"><span class="pre">$env:USERNAME</span></code> (el usuario), <code class="docutils literal notranslate"><span class="pre">$env:COMPUTERNAME</span></code> (el nombre del equipo) o <code class="docutils literal notranslate"><span class="pre">$env:Path</span></code>. <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">env:</span></code> las muestra todas.</p></li>
+</ul>
+<p>La variable <code class="docutils literal notranslate"><span class="pre">Path</span></code> es la lista de carpetas, separadas por <code class="docutils literal notranslate"><span class="pre">;</span></code>, en las que Windows busca los programas cuando escribes su nombre. Si un programa no está en ninguna de ellas, hay que escribir su ruta completa o crear un alias:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nv">$env:Path</span> <span class="n">-split</span> <span class="s2">&quot;;&quot;</span>              <span class="c"># una carpeta por línea</span>
+</pre></div>
+</div>
+</section>
 <section id="control-de-procesos-y-servicios">
 <h2>Control de procesos y servicios<a class="headerlink" href="#control-de-procesos-y-servicios" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -747,6 +802,20 @@
 <li><p><strong>Get-Alias</strong> ver los alias que hay en el sistema</p></li>
 </ul>
 </section>
+<section id="directiva-de-ejecucion">
+<h2>Directiva de ejecución<a class="headerlink" href="#directiva-de-ejecucion" title="Link to this heading">#</a></h2>
+<p>Un <strong>script</strong> de PowerShell es un archivo <code class="docutils literal notranslate"><span class="pre">.ps1</span></code> con comandos; el perfil (<code class="docutils literal notranslate"><span class="pre">$profile</span></code>) también lo es. Para evitar que se ejecuten scripts maliciosos, Windows tiene una <strong>directiva de ejecución</strong>:</p>
+<ul class="simple">
+<li><p><strong>Restricted</strong>: no se ejecuta ningún script. Es la que viene en Windows 11.</p></li>
+<li><p><strong>RemoteSigned</strong>: se ejecutan los scripts creados en el equipo; los descargados de Internet tienen que estar firmados. Es la que viene en Windows Server.</p></li>
+<li><p><strong>Unrestricted</strong> y <strong>Bypass</strong>: se ejecuta todo (Unrestricted avisa con los descargados, Bypass no).</p></li>
+</ul>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-ExecutionPolicy</span>
+<span class="nb">Set-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>      <span class="c"># solo para tu usuario, sin ser administrador</span>
+<span class="nb">Set-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="n">-Scope</span> <span class="k">Process</span>                <span class="c"># solo para esta ventana de PowerShell</span>
+</pre></div>
+</div>
+</section>
 <section id="ficheros-y-directorios">
 <h2>Ficheros y directorios<a class="headerlink" href="#ficheros-y-directorios" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -768,6 +837,8 @@
 </li>
 <li><p><strong>echo -&gt; Write-Output</strong> repetir salida estándar</p></li>
 <li><p><strong>Test-Path -Path &lt;archivo&gt;</strong> nos dice si exite el archivo o carpeta</p></li>
+<li><p><strong>Compress-Archive -Path &lt;carpeta&gt; -DestinationPath &lt;archivo.zip&gt;</strong> comprime en zip</p></li>
+<li><p><strong>Expand-Archive -Path &lt;archivo.zip&gt; -DestinationPath &lt;carpeta&gt;</strong> descomprime un zip</p></li>
 <li><p><strong>Get-Help -Name Get-ChildItem</strong> obtener ayuda</p></li>
 </ul>
 <p>Ejemplo:</p>
@@ -844,6 +915,25 @@
 </pre></div>
 </div>
 </section>
+<section id="enlaces">
+<h2>Enlaces<a class="headerlink" href="#enlaces" title="Link to this heading">#</a></h2>
+<p>Un <strong>enlace simbólico</strong> es una entrada que apunta a otro archivo o carpeta, como los <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">-s</span></code> de GNU/Linux. Se crea con <code class="docutils literal notranslate"><span class="pre">New-Item</span></code> como administrador (o con el <strong>Modo de desarrollador</strong> activado en Configuración / Sistema / Para programadores):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">SymbolicLink</span> <span class="n">-Path</span> <span class="n">sys32</span> <span class="n">-Target</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span>   <span class="c"># enlace simbólico a una carpeta</span>
+<span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">SymbolicLink</span> <span class="n">-Path</span> <span class="n">nota</span><span class="p">.</span><span class="n">txt</span> <span class="n">-Target</span> <span class="n">C</span><span class="p">:\</span><span class="n">A</span><span class="p">\</span><span class="n">archivo</span><span class="p">.</span><span class="n">dat</span>   <span class="c"># enlace simbólico a un archivo</span>
+<span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">HardLink</span> <span class="n">-Path</span> <span class="n">copia</span><span class="p">.</span><span class="n">dat</span> <span class="n">-Target</span> <span class="n">archivo</span><span class="p">.</span><span class="n">dat</span>            <span class="c"># enlace duro (solo archivos de la misma unidad)</span>
+<span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Junction</span> <span class="n">-Path</span> <span class="n">datos</span> <span class="n">-Target</span> <span class="n">C</span><span class="p">:\</span><span class="n">A</span>                       <span class="c"># unión de carpetas (no hace falta ser administrador)</span>
+</pre></div>
+</div>
+<p>En <code class="docutils literal notranslate"><span class="pre">ls</span></code> la columna <code class="docutils literal notranslate"><span class="pre">Mode</span></code> de un enlace empieza por <code class="docutils literal notranslate"><span class="pre">l</span></code>. Para ver a dónde apunta:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Item</span> <span class="n">sys32</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LinkType</span><span class="p">,</span> <span class="n">Target</span>
+</pre></div>
+</div>
+<p>Al entrar con <code class="docutils literal notranslate"><span class="pre">cd</span></code> en un enlace a una carpeta se ve el contenido del destino. Para borrar el enlace sin tocar el destino, en Windows PowerShell 5.1 es más seguro <code class="docutils literal notranslate"><span class="pre">cmd</span> <span class="pre">/c</span> <span class="pre">rmdir</span> <span class="pre">sys32</span></code> (si es un enlace a carpeta) que <code class="docutils literal notranslate"><span class="pre">Remove-Item</span></code>, que puede preguntar si quieres borrar también su contenido.</p>
+<p>Desde cmd los enlaces se crean con <code class="docutils literal notranslate"><span class="pre">mklink</span></code> (<code class="docutils literal notranslate"><span class="pre">/D</span></code> para carpetas, <code class="docutils literal notranslate"><span class="pre">/H</span></code> enlace duro, <code class="docutils literal notranslate"><span class="pre">/J</span></code> unión):</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="k">mklink</span> /D sys32 C:\Windows\System32
+</pre></div>
+</div>
+</section>
 <section id="caracteres-especiales">
 <h2>Caracteres especiales<a class="headerlink" href="#caracteres-especiales" title="Link to this heading">#</a></h2>
 <ul>
@@ -856,6 +946,12 @@
 <li><p><strong>?</strong> (Signo de interrogación):</p>
 <p>Se utiliza como comodín para hacer coincidir un único carácter en una ruta o nombre de archivo, por ejemplo, para listar todos los archivos que tengan una extensión de tres caracteres en un directorio, puedes usar:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-ChildItem</span> <span class="n">C</span><span class="p">:\</span><span class="n">Directorio</span><span class="p">\???.*</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>[ ]</strong> (Corchetes):</p>
+<p>Se utilizan como comodín para hacer coincidir un único carácter de los que hay dentro, por ejemplo, para listar los archivos que empiezan por c o por n y terminan en .exe:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-ChildItem</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="no">[cn]</span><span class="p">*.</span><span class="n">exe</span>
 </pre></div>
 </div>
 </li>
@@ -935,7 +1031,12 @@
 </pre></div>
 </div>
 </li>
-<li><p><strong>Where-Object</strong> Filtra objetos en una colección basándose en una condición lógica.</p>
+<li><p><strong>Where-Object</strong> Filtra objetos en una colección basándose en una condición lógica. Cuando la condición es sobre una sola propiedad, se puede escribir sin llaves ni <code class="docutils literal notranslate"><span class="pre">$_</span></code>: estas dos líneas hacen lo mismo:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-eq</span> <span class="s2">&quot;Running&quot;</span> <span class="p">}</span>
+<span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Status</span> <span class="o">-eq</span> <span class="n">Running</span>
+</pre></div>
+</div>
+<p>Los operadores de comparación son <code class="docutils literal notranslate"><span class="pre">-eq</span></code> (igual), <code class="docutils literal notranslate"><span class="pre">-ne</span></code> (distinto), <code class="docutils literal notranslate"><span class="pre">-gt</span></code> (mayor), <code class="docutils literal notranslate"><span class="pre">-lt</span></code> (menor), <code class="docutils literal notranslate"><span class="pre">-ge</span></code> (mayor o igual), <code class="docutils literal notranslate"><span class="pre">-le</span></code> (menor o igual), <code class="docutils literal notranslate"><span class="pre">-like</span></code> (se parece, con comodines, por ejemplo <code class="docutils literal notranslate"><span class="pre">Where-Object</span> <span class="pre">Name</span> <span class="pre">-like</span> <span class="pre">&quot;Win*&quot;</span></code>) y <code class="docutils literal notranslate"><span class="pre">-match</span></code> (expresión regular).</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># Filtrar los procesos que están usando más de 100 segundos de tiempo de CPU</span>
 <span class="nb">PS </span><span class="n">C</span><span class="p">:\</span><span class="n">A</span><span class="p">&gt;</span> <span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CPU</span> <span class="o">-gt</span> <span class="n">100</span> <span class="p">}</span>
 
@@ -961,8 +1062,8 @@
 <span class="c"># Filtrar los procesos que están utilizando más de 100 MB de memoria</span>
 <span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">WorkingSet</span> <span class="o">-gt</span> <span class="n">100MB</span> <span class="p">}</span>
 
-<span class="c"># Filtrar procesos ejecutados por un usuario específico</span>
-<span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartInfo</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-eq</span> <span class="s2">&quot;Usuario1&quot;</span> <span class="p">}</span>
+<span class="c"># Filtrar procesos ejecutados por un usuario específico (como administrador)</span>
+<span class="nb">Get-Process</span> <span class="n">-IncludeUserName</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-like</span> <span class="s2">&quot;*Usuario1&quot;</span> <span class="p">}</span>
 
 <span class="c"># Filtrar procesos que no responden</span>
 <span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Responding</span> <span class="o">-eq</span> <span class="nv">$false</span> <span class="p">}</span>
@@ -1014,6 +1115,12 @@
 </li>
 <li><p><strong>Group-Object</strong> Agrupa los procesos por su nombre.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">Name</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Export-Csv</strong> guarda los objetos en un archivo CSV, que se abre con una hoja de cálculo, e <strong>Import-Csv</strong> los vuelve a leer como objetos. Es como se pasan datos de PowerShell a otros programas, por ejemplo para crear muchos usuarios a partir de una lista.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">servicios</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+<span class="nb">Import-Csv</span> <span class="n">servicios</span><span class="p">.</span><span class="n">csv</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Status</span> <span class="o">-eq</span> <span class="n">Stopped</span>
 </pre></div>
 </div>
 </li>
@@ -1309,6 +1416,15 @@
 </pre></div>
 </div>
 </li>
+<li><p><strong>Comprobar la red con cmdlets</strong></p>
+<div class="highlight-PowerShell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-NetIPAddress</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span>             <span class="c"># direcciones IPv4 de cada interfaz</span>
+<span class="nb">Test-Connection</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span> <span class="n">-Count</span> <span class="n">2</span>                 <span class="c"># el ping de PowerShell</span>
+<span class="nb">Test-NetConnection</span> <span class="n">10</span><span class="p">.</span><span class="n">4</span><span class="p">.</span><span class="n">104</span><span class="p">.</span><span class="n">100</span> <span class="n">-Port</span> <span class="n">22</span>         <span class="c"># comprueba si un puerto está abierto (TcpTestSucceeded)</span>
+<span class="nb">Resolve-DnsName</span> <span class="n">www</span><span class="p">.</span><span class="n">google</span><span class="p">.</span><span class="n">com</span>                   <span class="c"># consulta DNS, como nslookup</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Test-NetConnection</span></code> es muy útil para saber si un servicio responde: el ping puede estar bloqueado por el cortafuegos y el puerto estar abierto, o al revés.</p>
+</li>
 </ul>
 </section>
 <section id="instalar-el-servidor-ssh">
@@ -1346,6 +1462,67 @@
 </pre></div>
 </div>
 </section>
+<section id="gestores-de-paquetes-winget-y-chocolatey">
+<h2>Gestores de paquetes: winget y Chocolatey<a class="headerlink" href="#gestores-de-paquetes-winget-y-chocolatey" title="Link to this heading">#</a></h2>
+<p>Un <strong>gestor de paquetes</strong> instala, actualiza y desinstala programas desde la línea de comandos, como <code class="docutils literal notranslate"><span class="pre">apt</span></code> en GNU/Linux. En Windows los más usados son <strong>winget</strong> y <strong>Chocolatey</strong>, y se manejan casi igual:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 39.0%" />
+<col style="width: 39.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>winget</p></th>
+<th class="head"><p>Chocolatey</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Quién lo hace</p></td>
+<td><p>Microsoft</p></td>
+<td><p>Chocolatey Software, con un repositorio de la comunidad</p></td>
+</tr>
+<tr class="row-odd"><td><p>Viene con Windows</p></td>
+<td><p>Sí, en Windows 10 y 11</p></td>
+<td><p>No, hay que instalarlo con un script</p></td>
+</tr>
+<tr class="row-even"><td><p>Buscar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">search</span> <span class="pre">vim</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">choco</span> <span class="pre">search</span> <span class="pre">vim</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Instalar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">install</span> <span class="pre">vim.vim</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">choco</span> <span class="pre">install</span> <span class="pre">vim</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Ver lo instalado</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">choco</span> <span class="pre">list</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Actualizar todo</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">upgrade</span> <span class="pre">--all</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">choco</span> <span class="pre">upgrade</span> <span class="pre">all</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Desinstalar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">uninstall</span> <span class="pre">vim.vim</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">choco</span> <span class="pre">uninstall</span> <span class="pre">vim</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cómo instala</p></td>
+<td><p>Descarga el instalador oficial del programa y lo ejecuta sin preguntar; a veces no lo añade al PATH</p></td>
+<td><p>Usa sus propios paquetes y deja los programas en el PATH</p></td>
+</tr>
+<tr class="row-even"><td><p>Límite de descargas</p></td>
+<td><p>No suele dar problemas, porque descarga de la web de cada programa</p></td>
+<td><p>El repositorio de la comunidad limita las descargas por IP</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>En winget cada programa tiene un identificador (<code class="docutils literal notranslate"><span class="pre">vim.vim</span></code>, <code class="docutils literal notranslate"><span class="pre">Mozilla.Firefox</span></code>...), que es el que sale en la columna <strong>Id</strong> de <code class="docutils literal notranslate"><span class="pre">winget</span> <span class="pre">search</span></code>. La primera vez que se usa pregunta si aceptas los términos del origen: hay que responder <code class="docutils literal notranslate"><span class="pre">Y</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p>En un aula todos los equipos salen a Internet con la misma IP pública. Si muchos usan Chocolatey a la vez, su repositorio puede bloquear las descargas con un error <strong>429 Too Many Requests</strong>. winget no tiene ese problema.</p>
+</div>
+</section>
 <section id="instalar-editor-vi">
 <h2>Instalar editor vi<a class="headerlink" href="#instalar-editor-vi" title="Link to this heading">#</a></h2>
 <ul>
@@ -1357,7 +1534,14 @@
 </pre></div>
 </div>
 </li>
-<li><p>Sin Chocolatey <a class="footnote-reference brackets" href="#id3" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>:</p>
+<li><p>Con winget (no añade vim al PATH, así que hay que crear un alias; cambia <code class="docutils literal notranslate"><span class="pre">vim91</span></code> por la carpeta que salga en el <code class="docutils literal notranslate"><span class="pre">ls</span></code>):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">winget</span> <span class="n">install</span> <span class="n">vim</span><span class="p">.</span><span class="n">vim</span>
+<span class="nb">ls </span><span class="s2">&quot;C:\Program Files\Vim&quot;</span>
+<span class="nb">Set-Alias</span> <span class="n">-Name</span> <span class="n">vi</span> <span class="n">-Value</span> <span class="s2">&quot;C:\Program Files\Vim\vim91\vim.exe&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Descargando el instalador <a class="footnote-reference brackets" href="#id3" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># Visita el sitio oficial de Vim para Windows en https://www.vim.org/download.php</span>
 <span class="c"># Descarga el instalador adecuado para tu sistema, en mi caso:</span>
  <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">https</span><span class="p">://</span><span class="n">www</span><span class="p">.</span><span class="n">vim</span><span class="p">.</span><span class="n">org</span><span class="p">/</span><span class="n">downloads</span><span class="p">/</span><span class="n">gvim_9</span><span class="p">.</span><span class="n">1</span><span class="p">.</span><span class="n">1825_x64</span><span class="p">.</span><span class="n">exe</span> <span class="n">-o</span> <span class="p">.\</span><span class="n">gvim</span><span class="p">.</span><span class="n">exe</span>
@@ -1433,7 +1617,10 @@
 <span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
 <p>Para crear un alias que esté disponible al principio de cada sesión de PowerShell, debes agregar el comando Set-Alias al archivo de perfil de PowerShell. El archivo de perfil es un script que se ejecuta automáticamente cada vez que inicias una nueva sesión de PowerShell.</p>
 <p>Los perfiles pueden ser específicos del usuario o del sistema. Aquí te muestro cómo crear un alias en tu perfil de usuario:</p>
-<p>Abre PowerShell como administrador (esto es necesario para modificar archivos en la ubicación del perfil).</p>
+<p>No hace falta ser administrador para el perfil de tu usuario. Lo que sí hace falta es permitir que se ejecuten scripts, porque en Windows 11 la directiva de ejecución viene en <code class="docutils literal notranslate"><span class="pre">Restricted</span></code> y el perfil no se ejecutaría:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Set-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
+</pre></div>
+</div>
 <p>Verifica la existencia del archivo de perfil. Puedes hacerlo ejecutando el siguiente comando:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Test-Path</span> <span class="nv">$PROFILE</span>
 </pre></div>
@@ -1517,9 +1704,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ayuda-y-descubrir-comandos">Ayuda y descubrir comandos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trucos-de-la-consola">Trucos de la consola</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variables">Variables</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control-de-procesos-y-servicios">Control de procesos y servicios</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias </a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-ejecucion">Directiva de ejecución</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ficheros-y-directorios">Ficheros y directorios</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enlaces">Enlaces</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caracteres-especiales">Caracteres especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#busqueda-de-archivos-y-carpetas">Búsqueda de archivos y carpetas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trabajando-con-objetos">Trabajando con objetos</a></li>
@@ -1527,6 +1719,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#informacion-de-hardware">Información de hardware</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-windows-powershell">Configuración de Windows (PowerShell)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-el-servidor-ssh">Instalar el servidor ssh</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestores-de-paquetes-winget-y-chocolatey">Gestores de paquetes: winget y Chocolatey</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-editor-vi">Instalar editor vi</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestion-de-usuarios">Gestión de usuarios</a></li>
 </ul>

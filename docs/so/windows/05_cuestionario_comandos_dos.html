@@ -274,7 +274,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -283,7 +287,6 @@
 <li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -295,6 +298,7 @@
 <li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -309,6 +313,7 @@
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
@@ -620,29 +625,49 @@
 
    <div class="qp-card">
      <p class="qp-enunciado">1. Navegación:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Qué comando muestra la ruta en la que te encuentras?</p>
-       <input type="text" data-a="cd">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_0" value="0">cd</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="1">pwd</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="2">dir</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="3">path</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Cómo subes al directorio padre?</p>
-       <input type="text" data-a="cd ..">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_1" value="0">cd ..</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="1">cd /</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="2">cd -</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="3">cd ~</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué comando limpia la pantalla?</p>
-     <p><input type="text" class="qp-corto" data-a="cls"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_2" value="0">cls</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="1">clear</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="2">del</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="3">reset</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Cómo cambias a la unidad E:?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_0" value="0">Escribiendo E: (o cd /d E:)</label>
-         <label class="qp-opt"><input type="radio" name="q0_0" value="1">cd E:</label>
-         <label class="qp-opt"><input type="radio" name="q0_0" value="2">unidad E:</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="0">Escribiendo E: (o cd /d E:)</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="1">cd E:</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="2">unidad E:</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Cuál es el equivalente en Windows del ls de GNU/Linux?</p>
-     <p><input type="text" class="qp-corto" data-a="dir"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_4" value="0">dir</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="1">list</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="2">type</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="3">tree</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
@@ -652,33 +677,58 @@
 
    <div class="qp-card">
      <p class="qp-enunciado">2. dir y atributos:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Cómo listas los archivos ocultos?</p>
-       <input type="text" data-a="dir /ah">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_5" value="0">dir /ah</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="1">dir /h</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="2">dir /a</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="3">dir /s</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Cómo listas los archivos ordenados por tamaño, el más pequeño primero?</p>
-       <input type="text" data-a="dir /os">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_6" value="0">dir /os</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="1">dir /o-s</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="2">dir /s</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="3">dir /od</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Y ordenados por fecha, el más antiguo primero?</p>
-       <input type="text" data-a="dir /od">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_7" value="0">dir /od</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="1">dir /o-d</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="2">dir /d</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="3">dir /os</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué comando hace oculta la carpeta A?</p>
-       <input type="text" data-a="attrib +h A">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_8" value="0">attrib +h A</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="1">attrib -h A</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="2">attrib +r A</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="3">hide A</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Qué atributo activa attrib +r sobre un archivo?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_1" value="0">Solo lectura</label>
-         <label class="qp-opt"><input type="radio" name="q0_1" value="1">Archivo listo para copia de seguridad</label>
-         <label class="qp-opt"><input type="radio" name="q0_1" value="2">Archivo de sistema</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="0">Solo lectura</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="1">Archivo listo para copia de seguridad</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="2">Archivo de sistema</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Cómo le quitas el atributo de oculto a la carpeta A?</p>
-       <input type="text" data-a="attrib -h A">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_10" value="0">attrib -h A</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="1">attrib +h A</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="2">attrib -r A</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="3">unhide A</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
@@ -688,45 +738,75 @@
 
    <div class="qp-card">
      <p class="qp-enunciado">3. Carpetas y archivos:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Qué comando crea un directorio?</p>
-     <p><input type="text" class="qp-corto" data-a="md|mkdir"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_11" value="0">md</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="1">rd</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="2">cd</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="3">new</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Qué hace mkdir A B C?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_2" value="0">Crea tres directorios: A, B y C</label>
-         <label class="qp-opt"><input type="radio" name="q0_2" value="1">Crea el directorio C dentro de B, dentro de A</label>
-         <label class="qp-opt"><input type="radio" name="q0_2" value="2">Da un error</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="0">Crea tres directorios: A, B y C</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="1">Crea el directorio C dentro de B, dentro de A</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="2">Da un error</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Cómo borras el directorio A con todos sus subdirectorios y sin que pregunte?</p>
-       <input type="text" data-a="rd /Q /S A|rd /S /Q A|rmdir /Q /S A|rmdir /S /Q A">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_13" value="0">rd /S /Q A</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="1">rd A</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="2">del /S A</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="3">rd /Q A</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué comando cambia el nombre de un archivo o directorio?</p>
-     <p><input type="text" class="qp-corto" data-a="ren|rename"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_14" value="0">ren</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="1">move</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="2">copy</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="3">mv</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Cómo copias el directorio A al directorio B con todas sus subcarpetas (incluso vacías) y archivos ocultos?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_3" value="0">xcopy A B /E /H /C /K</label>
-         <label class="qp-opt"><input type="radio" name="q0_3" value="1">copy A B</label>
-         <label class="qp-opt"><input type="radio" name="q0_3" value="2">move A B /E</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="0">xcopy A B /E /H /C /K</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="1">copy A B</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="2">move A B /E</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Qué comando muestra el árbol de directorios?</p>
-     <p><input type="text" class="qp-corto" data-a="tree"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_16" value="0">tree</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="1">dir /s</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="2">ls -R</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="3">path</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Qué comando muestra el contenido de un fichero de texto?</p>
-     <p><input type="text" class="qp-corto" data-a="type"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_17" value="0">type</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="1">cat</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="2">more</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="3">echo</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Qué comando compara dos archivos?</p>
-     <p><input type="text" class="qp-corto" data-a="fc"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_18" value="0">fc</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="1">diff</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="2">comp</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="3">find</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
@@ -736,41 +816,76 @@
 
    <div class="qp-card">
      <p class="qp-enunciado">4. Redirección y variables:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Cómo añades la palabra adios al final de salida.txt sin borrar su contenido?</p>
-       <input type="text" class="qp-l" data-a="echo adios &gt;&gt; salida.txt">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_19" value="0">echo adios &gt;&gt; salida.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="1">echo adios &gt; salida.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="2">type adios &gt;&gt; salida.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="3">echo adios &lt; salida.txt</label>
+       </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Qué muestra echo %COMPUTERNAME%?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_4" value="0">El nombre del equipo</label>
-         <label class="qp-opt"><input type="radio" name="q0_4" value="1">El nombre del usuario</label>
-         <label class="qp-opt"><input type="radio" name="q0_4" value="2">El dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="0">El nombre del equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="1">El nombre del usuario</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="2">El dominio</label>
        </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué variable contiene el nombre del usuario actual?</p>
-     <p><input type="text" data-a="%USERNAME%|USERNAME"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_21" value="0">%USERNAME%</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="1">%USER%</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="2">%HOMEPATH%</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="3">%COMPUTERNAME%</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. Con a=1 y b=3, ¿qué muestra set /a sum=a+b seguido de echo %sum%?</p>
-     <p><input type="text" class="qp-corto" data-a="4"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_22" value="0">4</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="1">a+b</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="2">13</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="3">1+3</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Y set str=%a%+%b% seguido de echo %str%?</p>
-     <p><input type="text" class="qp-corto" data-a="1+3"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_23" value="0">1+3</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="1">4</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="2">a+b</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="3">13</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Qué opción de find muestra solo el número de líneas que contienen la cadena?</p>
-     <p><input type="text" class="qp-corto" data-a="/C|C"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_24" value="0">/C</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="1">/N</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="2">/V</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="3">/I</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Y cuál ignora mayúsculas y minúsculas?</p>
-     <p><input type="text" class="qp-corto" data-a="/I|I"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_25" value="0">/I</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="1">/C</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="2">/V</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="3">/N</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Qué comando ordena el contenido de un archivo?</p>
-     <p><input type="text" class="qp-corto" data-a="sort"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_26" value="0">sort</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="1">find</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="2">order</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="3">fc</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
@@ -780,37 +895,77 @@
 
    <div class="qp-card">
      <p class="qp-enunciado">5. Red y sistema:</p>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Cómo compruebas la conectividad con 8.8.8.8?</p>
-       <input type="text" data-a="ping 8.8.8.8">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_27" value="0">ping 8.8.8.8</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="1">tracert 8.8.8.8</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="2">ipconfig 8.8.8.8</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="3">netstat 8.8.8.8</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Qué comando muestra la configuración de red TCP/IP?</p>
-     <p><input type="text" data-a="ipconfig"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_28" value="0">ipconfig</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="1">ifconfig</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="2">netstat</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="3">ver</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué comando muestra la versión del sistema operativo?</p>
-     <p><input type="text" class="qp-corto" data-a="ver"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_29" value="0">ver</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="1">winver /c</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="2">systeminfo /ver</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="3">version</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué comando lista los procesos en ejecución?</p>
-     <p><input type="text" data-a="tasklist"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_30" value="0">tasklist</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="1">ps</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="2">taskkill</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="3">top</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Cómo matas el proceso bloc.exe por su nombre?</p>
-       <input type="text" data-a="taskkill /IM bloc.exe|taskkill /im bloc.exe">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_31" value="0">taskkill /IM bloc.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="1">taskkill /PID bloc.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="2">kill bloc.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="3">tasklist /IM bloc.exe</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Qué comando comprueba y repara los archivos del sistema?</p>
-       <input type="text" data-a="sfc /scannow">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_32" value="0">sfc /scannow</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="1">chkdsk /f</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="2">dism /scan</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="3">defrag C:</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">7. ¿Cómo reinicias el equipo inmediatamente desde la terminal?</p>
-       <input type="text" data-a="shutdown /r /t 0|shutdown -r -t 0">
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_33" value="0">shutdown /r /t 0</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="1">shutdown /s /t 0</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="2">shutdown /r /t 60</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="3">restart now</label>
+       </div>
      </div>
-     <div class="qp-bloq">
+     <div class="qp-item" data-a="0">
        <p class="qp-q">8. ¿Qué comando muestra la ruta que siguen los paquetes hasta un destino?</p>
-     <p><input type="text" data-a="tracert"></p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_34" value="0">tracert</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="1">ping</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="2">netstat</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="3">route</label>
+       </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>

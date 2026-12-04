@@ -336,4 +336,3 @@ Todas estas herramientas pueden abrirse escribiendo su comando en Ejecutar (**Wi
    :hidden:
 
    02b_ejercicios_configuracion.rst
-   02c_cuestionario_configuracion.rst
