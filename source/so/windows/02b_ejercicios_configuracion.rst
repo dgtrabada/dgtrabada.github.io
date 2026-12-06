@@ -4,8 +4,10 @@ Ejercicios de configuración
 
 Estos ejercicios se hacen sobre la máquina virtual de Windows 11 Education del :ref:`Caso práctico: Windows 11`. En cada pantallazo tiene que aparecer **tunombre**.
 
-Ejercicio 1: Información del sistema
-====================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-informacion-del-sistema"><summary>Ejercicio 1: Información del sistema</summary>
+
 
 **Información del sistema**
 
@@ -90,8 +92,14 @@ Responde:
 * **1.3** ¿Bajo qué licencia está publicado?
 * **1.4** ¿Existe una versión para Linux y macOS?
 
-Ejercicio 2: Escritorio y explorador
-====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-escritorio-y-explorador"><summary>Ejercicio 2: Escritorio y explorador</summary>
+
 
 **Acceso directo en el escritorio**
 
@@ -134,8 +142,14 @@ Consulta el apartado :ref:`Explorador de Windows` y responde:
 * Restáurala. **2.8** ¿Cuánto espacio disponible tiene la papelera?
 * Vuelve a seleccionar la carpeta con tunombre en el escritorio y pulsa **Mayús + Supr**. **2.9** ¿Puedes volver a restaurarla?
 
-Ejercicio 3: Equipo y red
-=========================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-equipo-y-red"><summary>Ejercicio 3: Equipo y red</summary>
+
 
 **Cambiar el nombre del equipo**
 
@@ -421,8 +435,14 @@ Responde:
 * **3.10** En el ``netstat`` de la máquina virtual, ¿desde qué IP y a qué puerto llega la conexión de ``ssh``? ¿Por qué es el 22 y no el 2222?
 * **3.11** ¿Qué diferencia hay entre conectarte por escritorio remoto y por ``ssh``?
 
-Ejercicio 4: Discos y copias de seguridad
-=========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-discos-y-copias-de-seguridad"><summary>Ejercicio 4: Discos y copias de seguridad</summary>
+
 
 **Disco duro nuevo**
 
@@ -700,8 +720,14 @@ Tiene que verse lo que está recuadrado en rojo:
 * **Estado de conversión**: **Descifrado completo**, con el **Porcentaje cifrado** al 0 %.
 * **Estado de protección**: **Protección desactivada**.
 
-Ejercicio 5: Recuperación y registro
-====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-recuperacion-y-registro"><summary>Ejercicio 5: Recuperación y registro</summary>
+
 
 **Punto de restauración**
 
@@ -813,3 +839,15 @@ Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Pers
 * Cierra la sesión y vuelve a entrar (no hace falta reiniciar). **5.1** ¿Qué fondo tiene ahora?
 * Restaura la copia ``desktop.reg`` que dejaste en el escritorio.
 * Cierra la sesión y vuelve a entrar. **5.2** ¿Qué fondo tiene ahora?
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary{font-size:1.4em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
+   </style>
