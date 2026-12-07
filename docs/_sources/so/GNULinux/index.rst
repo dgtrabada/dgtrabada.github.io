@@ -13,6 +13,7 @@ GNU/Linux
    04_ssh.rst
    05_samba.rst
    05_apache.rst
+   05_cups.rst
    06_automatizacion_tareas.rst
    07_comandos_avanzados.rst
    08_NIS.rst
@@ -57,6 +58,8 @@ GNU/Linux
 * :doc:`05_apache`
 
   * :doc:`05_ejercicio_apache`
+
+* :doc:`05_cups`
 
 * :doc:`06_automatizacion_tareas`
 

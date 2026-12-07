@@ -350,9 +350,7 @@ Y ahora recarga el navegador. **No habrá cambiado todavía**, y eso no es un fa
 
 .. image:: imagenes/k3s_navegador_configmap.png
 
-.. important::
-
-   **Llama al profesor** y enséñaselo funcionando. Sube un **pantallazo**\ :sup:`1` del navegador en el que se vea la página con tu cambio y, a la vez, el día y la hora del equipo, como en la imagen.
+Sube un **pantallazo**\ :sup:`1` del navegador en el que se vea la página con tu cambio y, a la vez, el día y la hora del equipo, como en la imagen.
 
 Lo importante es lo que ha pasado mientras tanto: han cambiado **las cuatro copias a la vez**, sin reiniciar nada, sin entrar en ninguna máquina y sin que importe en qué nodo esté cada una. Has cambiado un objeto, no unos servidores.
 
@@ -455,9 +453,7 @@ A los **seis minutos** toma la decisión, y a partir de aquí hay que mirar la s
 
 .. image:: imagenes/k3s_nodo_caido_terminating.png
 
-.. important::
-
-   **Llama al profesor** y enséñaselo. Sube un **pantallazo**\ :sup:`2` como este, con la salida de ``kubectl get pods -o wide``, el recuento por nodos y k9s con compute-0-2 en ``NotReady``. Fíjate en que en el recuento **compute-0-2 sigue apareciendo con 2**: son los dos Pods en ``Terminating``.
+Sube un **pantallazo**\ :sup:`2` como este, con la salida de ``kubectl get pods -o wide``, el recuento por nodos y k9s con compute-0-2 en ``NotReady``. Fíjate en que en el recuento **compute-0-2 sigue apareciendo con 2**: son los dos Pods en ``Terminating``.
 
 Aparecen **diez** Pods donde pediste ocho: ha recreado las dos copias perdidas en las máquinas que quedan —vuelven a estar las ocho pedidas— y ha marcado las viejas como ``Terminating``. Se quedarán así mientras el nodo no vuelva, porque nadie puede confirmar que se hayan parado.
 
@@ -542,7 +538,8 @@ Y aquí está la diferencia. El mismo bucle de antes, lanzado en otra terminal m
 
 Los ``502`` son peticiones que Traefik mandó a una copia que ya se estaba apagando, y los ``000`` conexiones cortadas a medias.
 
-.. important::
+.. admonition:: Importante: mostrar al profesor
+   :class: important
 
    **Llama al profesor** y enséñale las peticiones perdidas. Sube un **pantallazo**\ :sup:`3` en el que se vea el resultado del bucle durante el cambio, con los ``502`` y los ``000``.
 
@@ -1042,10 +1039,6 @@ Sigue entrando con la contraseña **vieja**, aunque el Secret ya tenga la nueva,
 
 No hace falta reconstruir la imagen ni tocar ``web-tunombre.yml``: eso es justo lo que se gana separando la configuración de la imagen.
 
-.. important::
-
-   **Llama al profesor** y enséñale el ``echo -n ... | base64`` con el que has sacado la clave y los ``curl``: ``200`` con **tuapellido** y ``401`` con otra contraseña.
-
 Y desde el navegador del anfitrión, en ``http://<ip-del-anfitrión>:30080/privado/``, entra con el usuario **tunombre** y la contraseña **tuapellido**. Sube un **pantallazo**\ :sup:`4` de la ventana de inicio de sesión y otro de la página que sale después, como estos:
 
 .. image:: imagenes/k3s_privado_login.png
@@ -1202,9 +1195,7 @@ Y la prueba de que el dato sobrevive al Pod: escribimos desde una copia, la borr
 
 El fichero lo escribió un Pod que ya no existe y lo lee otro que ha nacido después. Los datos viven en el NFS, no en el contenedor.
 
-.. important::
-
-   **Llama al profesor** y enséñaselo antes de subirlo. Sube un **pantallazo**\ :sup:`5` en el que se vean el final de tu ``web-tunombre.yml`` (el ``volumeMounts`` y el ``volumes``), el ``kubectl exec`` con el que uno de tus Pods escribe en ``/datos/prueba.txt`` y, desde compute-0-0, el ``cat /srv/tunombre/prueba.txt`` con el nombre de ese Pod y la fecha.
+Sube un **pantallazo**\ :sup:`5` en el que se vean el final de tu ``web-tunombre.yml`` (el ``volumeMounts`` y el ``volumes``), el ``kubectl exec`` con el que uno de tus Pods escribe en ``/datos/prueba.txt`` y, desde compute-0-0, el ``cat /srv/tunombre/prueba.txt`` con el nombre de ese Pod y la fecha.
 
 .. note::
 
@@ -1274,7 +1265,8 @@ Las réplicas quedan repartidas entre los cinco nodos. Por defecto el planificad
 
 El nodo sigue encendido y ``Ready``, pero marcado con ``SchedulingDisabled``: el planificador no le manda nada. En el recuento compute-0-2 ya no aparece, porque sus Pods se han recreado en los demás nodos, y la página ha seguido respondiendo todo el rato.
 
-.. important::
+.. admonition:: Importante: mostrar al profesor
+   :class: important
 
    **Llama al profesor** y enséñaselo antes de devolver el nodo al clúster. Sube un **pantallazo**\ :sup:`6` en el que se vean el ``kubectl get nodes`` con los cinco nodos, compute-0-4 en ``Ready`` y compute-0-2 en ``Ready,SchedulingDisabled``, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.
 
@@ -1309,7 +1301,8 @@ Sustituye el Ingress de ``web-tunombre`` por la **Gateway API** (un **Gateway** 
 
 El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo activarla. Ingress y Gateway API pueden convivir en el mismo Traefik, así que no hace falta desinstalar nada.
 
-.. important::
+.. admonition:: Importante: mostrar al profesor
+   :class: important
 
    **Llama al profesor** y enséñale la salida de estos comandos:
 

@@ -263,7 +263,8 @@ Vídeo: `Instalación de Windows 11 en VirtualBox <https://mediateca.educa.madri
 
 * De igual manera rechazamos la ayuda del asistente digital y no usamos el reconocimiento de voz en línea
 
-.. important::
+.. admonition:: Importante: mostrar al profesor
+   :class: important
 
    Cuando termines la instalación, apaga la máquina y expórtala a un archivo **OVA** (Archivo / Exportar servicio virtualizado). Cuando el profesor te la haya corregido, guarda el OVA en un **USB externo** y borra de VirtualBox la máquina virtual (con todos sus archivos) y el OVA del ordenador, para no llenar el disco duro de los ordenadores de clase. Si más adelante necesitas la máquina, la importas desde el USB.
 

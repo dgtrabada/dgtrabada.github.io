@@ -628,10 +628,6 @@ Sube un **pantallazo**\ :sup:`2` con su salida en el terminal y, al lado, el nav
 
 Tiene que verse lo que está recuadrado en rojo: los comandos en el terminal y, en el navegador, la dirección con el puerto 30080, la página con tu nombre y *Has acertado la clave*, que sale al entrar en *Zona privada* con **el usuario y la clave que hayas puesto en el** ``values.yaml``.
 
-.. important::
-
-   **Llama al profesor** y enséñale en el navegador cómo entras en la zona privada con tu usuario y tu clave antes de subir el pantallazo.
-
 Y contesta debajo: después del ``rollback`` a la revisión 1, ¿por qué ``helm history`` dice que estás en la **revisión 3** y no en la 1?
 
 .. list-table::
@@ -993,7 +989,8 @@ Espera **cuatro o cinco minutos** y vuelve a arrancarlo desde VirtualBox. Cuando
 
 Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia ``172.16.0.13:9100`` y el **corte** en las gráficas, aquí entre las 18:39 y las 18:45. Fíjate también en que, al volver, la memoria usada es menor que antes: la máquina ha arrancado de cero y todavía no ha llenado las cachés. La gráfica de *CPU Usage* tarda un par de minutos más en reaparecer, porque calcula la media sobre varios puntos seguidos.
 
-.. important::
+.. admonition:: Importante: mostrar al profesor
+   :class: important
 
    **Llama al profesor** y enséñale en Grafana el hueco de compute-0-3 antes de subir el pantallazo.
 
