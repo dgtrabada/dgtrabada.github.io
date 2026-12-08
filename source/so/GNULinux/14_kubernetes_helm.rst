@@ -204,7 +204,7 @@ Y el **PersistentVolume** y el **PersistentVolumeClaim** que lo ofrecen al clús
 
 Lo que **no** tienes que crear es la aplicación: ni el Deployment, ni el Service, ni el Ingress, ni el ConfigMap, ni el Secret. Esos cinco objetos los va a instalar Helm de una vez, y esa es la comparación que buscamos.
 
-Antes de seguir, comprueba que el punto de partida está completo: los cuatro nodos, la imagen en los cuatro containerd, que la imagen **funciona** (se prueba con Docker, sin Kubernetes de por medio), que un agente puede escribir en el NFS, el PV y el PVC enlazados, y que todavía no hay aplicación. Sube un **pantallazo**\ :sup:`1` con la salida de estos comandos, que tiene que ser como esta:
+**(0,5 puntos)** Antes de seguir, comprueba que el punto de partida está completo: los cuatro nodos, la imagen en los cuatro containerd, que la imagen **funciona** (se prueba con Docker, sin Kubernetes de por medio), que un agente puede escribir en el NFS, el PV y el PVC enlazados, y que todavía no hay aplicación. Sube un **pantallazo**\ :sup:`1` con la salida de estos comandos, que tiene que ser como esta:
 
 .. code-block:: bash
 
@@ -622,7 +622,7 @@ Ejecuta estos comandos; en el último, con el usuario y la clave que hayas puest
   curl -s -u tunombre:MiClaveSecreta http://web-tunombre.local/privado/ | grep clave
   docker rm -f prueba
 
-Sube un **pantallazo**\ :sup:`2` con su salida en el terminal y, al lado, el navegador del anfitrión en ``http://<ip-del-anfitrión>:30080``, con la página y la zona privada, como este:
+**(1 punto)** Sube un **pantallazo**\ :sup:`2` con su salida en el terminal y, al lado, el navegador del anfitrión en ``http://<ip-del-anfitrión>:30080``, con la página y la zona privada, como este:
 
 .. image:: imagenes/helm_navegador_privado.png
 
@@ -793,7 +793,7 @@ Al refrescar la consola aparece en *Buckets*. Para comprobar que se puede guarda
   root@compute-0-0:~/09# kubectl -n minio exec deploy/minio -- mc ls local/backup-tunombre
   [2026-11-26 19:33:22 UTC] 252KiB STANDARD tunombre.jpeg
 
-Sube un **pantallazo**\ :sup:`3` con la consola y, debajo, la salida de ese comando, como este:
+**(0,5 puntos)** Sube un **pantallazo**\ :sup:`3` con la consola y, debajo, la salida de ese comando, como este:
 
 .. image:: imagenes/helm_minio_consola.png
 
@@ -949,13 +949,13 @@ Abre **Kubernetes / Compute Resources / Pod**, elige arriba el namespace ``defau
 
   root@compute-0-0:~/09# for i in $(seq 1 2000); do curl -s http://web-tunombre.local > /dev/null; done
 
-Sube un **pantallazo**\ :sup:`4` con el cuadro, como este:
+**(0,5 puntos)** Sube un **pantallazo**\ :sup:`4` con el cuadro, como este:
 
 .. image:: imagenes/helm_grafana_pod.png
 
 Tiene que verse lo que está recuadrado en rojo: la dirección con el puerto 30300, el cuadro *Kubernetes / Compute Resources / Pod*, uno de tus Pods de ``web-tunombre`` y el pico de CPU mientras le llegaba el tráfico. Los números serán otros: nginx sirve una página tan pequeña que gasta muy poco.
 
-Después abre **Node Exporter / Nodes** y elige en *Instance* uno de los nodos: es la CPU, la memoria, el disco y la red de esa máquina, que recoge su ``node-exporter``. Sube un **pantallazo**\ :sup:`5`, como este:
+**(0,5 puntos)** Después abre **Node Exporter / Nodes** y elige en *Instance* uno de los nodos: es la CPU, la memoria, el disco y la red de esa máquina, que recoge su ``node-exporter``. Sube un **pantallazo**\ :sup:`5`, como este:
 
 .. image:: imagenes/helm_grafana_nodo.png
 
@@ -969,7 +969,7 @@ Ahora, con Grafana delante, repite los dos experimentos del caso anterior. Pon a
 
   root@compute-0-0:~/09# helm upgrade web-tunombre ./web-tunombre-chart --set replicaCount=8
 
-En uno o dos minutos aparecen las líneas de los cuatro Pods nuevos en las gráficas de CPU y de memoria: cada gráfica tiene **una línea por Pod**, con su nombre en la leyenda de la derecha, y las tablas de abajo pasan a tener ocho filas. Sube un **pantallazo**\ :sup:`6` en el que se vean los ocho, como este:
+**(0,5 puntos)** En uno o dos minutos aparecen las líneas de los cuatro Pods nuevos en las gráficas de CPU y de memoria: cada gráfica tiene **una línea por Pod**, con su nombre en la leyenda de la derecha, y las tablas de abajo pasan a tener ocho filas. Sube un **pantallazo**\ :sup:`6` en el que se vean los ocho, como este:
 
 .. image:: imagenes/helm_grafana_ocho.png
 
@@ -983,7 +983,7 @@ Después vuelve a cuatro con ``helm upgrade web-tunombre ./web-tunombre-chart``.
 
   root@compute-0-0:~/09# ssh compute-0-3 poweroff
 
-Espera **cuatro o cinco minutos** y vuelve a arrancarlo desde VirtualBox. Cuando sus gráficas vuelvan a tener línea, sube un **pantallazo**\ :sup:`7` en el que se vea el **hueco** del rato que estuvo apagado, como este:
+**(0,5 puntos)** Espera **cuatro o cinco minutos** y vuelve a arrancarlo desde VirtualBox. Cuando sus gráficas vuelvan a tener línea, sube un **pantallazo**\ :sup:`7` en el que se vea el **hueco** del rato que estuvo apagado, como este:
 
 .. image:: imagenes/helm_grafana_caida.png
 
@@ -993,6 +993,8 @@ Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia ``172.1
    :class: important
 
    **Llama al profesor** y enséñale en Grafana el hueco de compute-0-3 antes de subir el pantallazo.
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. note::
 
@@ -1062,7 +1064,7 @@ Para verlas en Grafana no hace falta ningún cuadro de mando; se le pregunta dir
 
 Para que se mueva hay que meterle datos al bucket: sube varios ficheros grandes, de unas decenas de MB, desde la consola de MinIO al bucket ``backup-tunombre``, y bórralos después. Cada subida es un **escalón hacia arriba** y cada borrado, uno **hacia abajo**. Tardan uno o dos minutos en aparecer, porque MinIO no recalcula el espacio usado al instante.
 
-Sube un **pantallazo**\ :sup:`8` con la consulta y sus escalones, como este:
+**(0,5 puntos)** Sube un **pantallazo**\ :sup:`8` con la consulta y sus escalones, como este:
 
 .. image:: imagenes/helm_grafana_minio.png
 
@@ -1220,7 +1222,7 @@ Y la prueba que de verdad importa, la que en la tarea de cron no se podía hacer
 
    Las copias anteriores se hicieron en compute-0-2; la primera después del ``cordon`` nace sin nodo (``Pending``, ``<none>``) y el planificador la manda a compute-0-1, desde donde escribe en MinIO, que sigue en compute-0-2. Las que ya estaban en compute-0-2 se quedan: ``cordon`` solo afecta a lo nuevo.
 
-   Antes de devolver el nodo, sube un **pantallazo**\ :sup:`9` de ese terminal. Tienen que verse tres cosas: el ``kubectl get nodes`` con el nodo en ``Ready,SchedulingDisabled``; las líneas de la **copia nueva**, desde ``Pending`` hasta ``Completed``, en un nodo **distinto** del que has sacado; y el ``cat`` de ``ultima-copia.txt`` con el nombre de **ese mismo Pod** y la hora. Que coincidan el nombre del Pod y el de la copia es lo que demuestra que la hizo otra máquina.
+   **(1 punto)** Antes de devolver el nodo, sube un **pantallazo**\ :sup:`9` de ese terminal. Tienen que verse tres cosas: el ``kubectl get nodes`` con el nodo en ``Ready,SchedulingDisabled``; las líneas de la **copia nueva**, desde ``Pending`` hasta ``Completed``, en un nodo **distinto** del que has sacado; y el ``cat`` de ``ultima-copia.txt`` con el nombre de **ese mismo Pod** y la hora. Que coincidan el nombre del Pod y el de la copia es lo que demuestra que la hizo otra máquina.
 
 #. Devuélvelo al reparto:
 
@@ -1266,7 +1268,7 @@ Se ve pidiendo los Pods de ese nodo:
 
   root@compute-0-0:~# kubectl get pods -A -o wide --field-selector spec.nodeName=compute-0-4
 
-Y en Grafana: en **Node Exporter / Nodes**, el desplegable *Instance* tiene ahora un nodo más, ``172.16.0.14:9100``, sin haber tocado Prometheus. Abre dos pestañas, una con un nodo de los de siempre y otra con compute-0-4, y sube un **pantallazo**\ :sup:`10` con las dos, como este:
+**(0,5 puntos)** Y en Grafana: en **Node Exporter / Nodes**, el desplegable *Instance* tiene ahora un nodo más, ``172.16.0.14:9100``, sin haber tocado Prometheus. Abre dos pestañas, una con un nodo de los de siempre y otra con compute-0-4, y sube un **pantallazo**\ :sup:`10` con las dos, como este:
 
 .. image:: imagenes/helm_grafana_nodo_nuevo.png
 

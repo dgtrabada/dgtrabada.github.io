@@ -902,7 +902,7 @@ configmap/web-tunombre-html<span class="w"> </span>configured
 </div>
 <p>Y ahora recarga el navegador. <strong>No habrá cambiado todavía</strong>, y eso no es un fallo. El kubelet de cada nodo va refrescando cada poco los ficheros que vienen de un ConfigMap, así que el cambio tarda <strong>hasta un minuto</strong> en aparecer. Comparando la hora que escribiste con la hora en la que sale, se mide exactamente lo que ha tardado. Si recargas a los dos segundos y ves lo de antes, es que has ido más rápido que el clúster.</p>
 <img alt="../../_images/k3s_navegador_configmap.png" src="../../_images/k3s_navegador_configmap.png" />
-<p>Sube un <strong>pantallazo</strong><sup>1</sup> del navegador en el que se vea la página con tu cambio y, a la vez, el día y la hora del equipo, como en la imagen.</p>
+<p><strong>(1 punto)</strong> Sube un <strong>pantallazo</strong><sup>1</sup> del navegador en el que se vea la página con tu cambio y, a la vez, el día y la hora del equipo, como en la imagen.</p>
 <p>Lo importante es lo que ha pasado mientras tanto: han cambiado <strong>las cuatro copias a la vez</strong>, sin reiniciar nada, sin entrar en ninguna máquina y sin que importe en qué nodo esté cada una. Has cambiado un objeto, no unos servidores.</p>
 </section>
 <section id="escalabilidad-y-autorreparacion">
@@ -982,7 +982,7 @@ root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>get<sp
 <p>No es un error: el clúster ha dejado de recibir noticias de ese nodo, pero <strong>no sabe si la máquina está apagada o es la red la que falla</strong>, y arrancar copias nuevas de algo que quizá sigue vivo puede ser peor. Así que espera cinco minutos antes de tocar nada.</p>
 <p>A los <strong>seis minutos</strong> toma la decisión, y a partir de aquí hay que mirar la salida entera, no un recuento:</p>
 <img alt="../../_images/k3s_nodo_caido_terminating.png" src="../../_images/k3s_nodo_caido_terminating.png" />
-<p>Sube un <strong>pantallazo</strong><sup>2</sup> como este, con la salida de <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span> <span class="pre">-o</span> <span class="pre">wide</span></code>, el recuento por nodos y k9s con compute-0-2 en <code class="docutils literal notranslate"><span class="pre">NotReady</span></code>. Fíjate en que en el recuento <strong>compute-0-2 sigue apareciendo con 2</strong>: son los dos Pods en <code class="docutils literal notranslate"><span class="pre">Terminating</span></code>.</p>
+<p><strong>(1 punto)</strong> Sube un <strong>pantallazo</strong><sup>2</sup> como este, con la salida de <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span> <span class="pre">-o</span> <span class="pre">wide</span></code>, el recuento por nodos y k9s con compute-0-2 en <code class="docutils literal notranslate"><span class="pre">NotReady</span></code>. Fíjate en que en el recuento <strong>compute-0-2 sigue apareciendo con 2</strong>: son los dos Pods en <code class="docutils literal notranslate"><span class="pre">Terminating</span></code>.</p>
 <p>Aparecen <strong>diez</strong> Pods donde pediste ocho: ha recreado las dos copias perdidas en las máquinas que quedan —vuelven a estar las ocho pedidas— y ha marcado las viejas como <code class="docutils literal notranslate"><span class="pre">Terminating</span></code>. Se quedarán así mientras el nodo no vuelva, porque nadie puede confirmar que se hayan parado.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
@@ -1051,7 +1051,8 @@ deployment.apps/web-tunombre<span class="w"> </span>rolled<span class="w"> </spa
 <p>Los <code class="docutils literal notranslate"><span class="pre">502</span></code> son peticiones que Traefik mandó a una copia que ya se estaba apagando, y los <code class="docutils literal notranslate"><span class="pre">000</span></code> conexiones cortadas a medias.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Llama al profesor</strong> y enséñale las peticiones perdidas. Sube un <strong>pantallazo</strong><sup>3</sup> en el que se vea el resultado del bucle durante el cambio, con los <code class="docutils literal notranslate"><span class="pre">502</span></code> y los <code class="docutils literal notranslate"><span class="pre">000</span></code>.</p>
+<p><strong>(1 punto)</strong> <strong>Llama al profesor</strong> y enséñale las peticiones perdidas. Sube un <strong>pantallazo</strong><sup>3</sup> en el que se vea el resultado del bucle durante el cambio, con los <code class="docutils literal notranslate"><span class="pre">502</span></code> y los <code class="docutils literal notranslate"><span class="pre">000</span></code>.</p>
+<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p>Kubernetes no sabe cuándo un contenedor <strong>está listo</strong> ni cuándo <strong>ha terminado de atender</strong> lo que tenía entre manos, y hay que decírselo con tres cosas:</p>
 <ul class="simple">
@@ -1492,7 +1493,7 @@ root@compute-0-0:~#<span class="w"> </span>curl<span class="w"> </span>-s<span c
 </pre></div>
 </div>
 <p>No hace falta reconstruir la imagen ni tocar <code class="docutils literal notranslate"><span class="pre">web-tunombre.yml</span></code>: eso es justo lo que se gana separando la configuración de la imagen.</p>
-<p>Y desde el navegador del anfitrión, en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:30080/privado/</span></code>, entra con el usuario <strong>tunombre</strong> y la contraseña <strong>tuapellido</strong>. Sube un <strong>pantallazo</strong><sup>4</sup> de la ventana de inicio de sesión y otro de la página que sale después, como estos:</p>
+<p><strong>(1 punto)</strong> Y desde el navegador del anfitrión, en <code class="docutils literal notranslate"><span class="pre">http://&lt;ip-del-anfitrión&gt;:30080/privado/</span></code>, entra con el usuario <strong>tunombre</strong> y la contraseña <strong>tuapellido</strong>. Sube un <strong>pantallazo</strong><sup>4</sup> de la ventana de inicio de sesión y otro de la página que sale después, como estos:</p>
 <img alt="../../_images/k3s_privado_login.png" src="../../_images/k3s_privado_login.png" />
 <img alt="../../_images/k3s_privado_acertado.png" src="../../_images/k3s_privado_acertado.png" />
 </section>
@@ -1629,7 +1630,7 @@ escrito<span class="w"> </span>por<span class="w"> </span>web-tunombre-7f7bdd879
 </pre></div>
 </div>
 <p>El fichero lo escribió un Pod que ya no existe y lo lee otro que ha nacido después. Los datos viven en el NFS, no en el contenedor.</p>
-<p>Sube un <strong>pantallazo</strong><sup>5</sup> en el que se vean el final de tu <code class="docutils literal notranslate"><span class="pre">web-tunombre.yml</span></code> (el <code class="docutils literal notranslate"><span class="pre">volumeMounts</span></code> y el <code class="docutils literal notranslate"><span class="pre">volumes</span></code>), el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">exec</span></code> con el que uno de tus Pods escribe en <code class="docutils literal notranslate"><span class="pre">/datos/prueba.txt</span></code> y, desde compute-0-0, el <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/srv/tunombre/prueba.txt</span></code> con el nombre de ese Pod y la fecha.</p>
+<p><strong>(1 punto)</strong> Sube un <strong>pantallazo</strong><sup>5</sup> en el que se vean el final de tu <code class="docutils literal notranslate"><span class="pre">web-tunombre.yml</span></code> (el <code class="docutils literal notranslate"><span class="pre">volumeMounts</span></code> y el <code class="docutils literal notranslate"><span class="pre">volumes</span></code>), el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">exec</span></code> con el que uno de tus Pods escribe en <code class="docutils literal notranslate"><span class="pre">/datos/prueba.txt</span></code> y, desde compute-0-0, el <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/srv/tunombre/prueba.txt</span></code> con el nombre de ese Pod y la fecha.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
 <p>k3s trae además una clase de almacenamiento por defecto, <strong>local-path</strong>, que no necesita NFS: crea el directorio en el disco del nodo donde arranca el Pod. Repite la prueba con ella (quita <code class="docutils literal notranslate"><span class="pre">storageClassName</span></code> del PVC) y verás que funciona <strong>mientras el Pod renazca en la misma máquina</strong>; si el planificador lo manda a otra, el fichero no está. Esa es la diferencia entre almacenamiento local y almacenamiento de red, y es la razón de montar el NFS.</p>
@@ -1689,7 +1690,8 @@ root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>get<sp
 <p>El nodo sigue encendido y <code class="docutils literal notranslate"><span class="pre">Ready</span></code>, pero marcado con <code class="docutils literal notranslate"><span class="pre">SchedulingDisabled</span></code>: el planificador no le manda nada. En el recuento compute-0-2 ya no aparece, porque sus Pods se han recreado en los demás nodos, y la página ha seguido respondiendo todo el rato.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Llama al profesor</strong> y enséñaselo antes de devolver el nodo al clúster. Sube un <strong>pantallazo</strong><sup>6</sup> en el que se vean el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">nodes</span></code> con los cinco nodos, compute-0-4 en <code class="docutils literal notranslate"><span class="pre">Ready</span></code> y compute-0-2 en <code class="docutils literal notranslate"><span class="pre">Ready,SchedulingDisabled</span></code>, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.</p>
+<p><strong>(1 punto)</strong> <strong>Llama al profesor</strong> y enséñaselo antes de devolver el nodo al clúster. Sube un <strong>pantallazo</strong><sup>6</sup> en el que se vean el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">nodes</span></code> con los cinco nodos, compute-0-4 en <code class="docutils literal notranslate"><span class="pre">Ready</span></code> y compute-0-2 en <code class="docutils literal notranslate"><span class="pre">Ready,SchedulingDisabled</span></code>, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.</p>
+<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p>Cuando termina el mantenimiento, <code class="docutils literal notranslate"><span class="pre">uncordon</span></code> vuelve a admitir trabajo en el nodo. Igual que al añadir compute-0-4, los Pods que ya están funcionando no vuelven solos a él:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>uncordon<span class="w"> </span>compute-0-2
@@ -1722,6 +1724,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>http://web-tunombre.local<
 curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre:MiClaveSecreta<span class="w"> </span>http://web-tunombre.local/privado/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>clave
 </pre></div>
 </div>
+<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </section>
 </section>

@@ -1836,6 +1836,8 @@ En todos estos casos se mostrará un mensaje de error apropiado y el script term
      # Listamos los usuarios por grupo
      ./usuarios_ldap.sh -lista
 
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+
 **(1 punto) Pantallazo**\ :sup:`3`\ **: add_quota.sh**
 
 Habilita las cuotas de disco en el sistema y crea un script en bash llamado **add_quota.sh** que asigne las cuotas a los usuarios generados antes, usando el atributo **quotaMB** del LDAP como cuota máxima (cuota dura) en MB:
@@ -1935,6 +1937,8 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
      ./test_quota.sh -test 20 | grep $U
      # Su línea en el sistema de cuotas tiene que cuadrar con lo que dice tu script
      repquota --human-readable=m,k /home | grep $U
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador ``+-`` de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB; para ver el dato exacto en KB usa ``repquota -s /home``. El informe con el formato de más arriba es el que tiene que generar tu **test_quota.sh**.
 
@@ -2038,6 +2042,8 @@ Control de errores, como mínimo: ejecutarlo sin ser root, sin argumentos, con u
      sha256sum /dev/zero &
      ./monitor.sh sha256sum 40
      cat /var/log/monitor.log
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2182,6 +2188,8 @@ Ojo con dos cosas al hacer el pantallazo:
         cat salida
 
    #. La ejecución de ``carga.sh -slurm`` con ocho trabajos y su ``squeue``.
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2446,6 +2454,8 @@ En la salida del ``ldapsearch`` tienen que salir las cuentas que ha bloqueado **
    #. El temporizador de **vigila.sh**: los comandos del pantallazo\ :sup:`3` y el aviso que ve root al iniciar sesión con el umbral bajado.
    #. **caduca.sh**: la demostración con los comandos del pantallazo\ :sup:`4`.
 
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+
 .. raw:: html
 
    </details>
@@ -2562,6 +2572,8 @@ Sube el script.
      tail /var/log/instala/compute-0-1.log
      # Apaga compute-0-3: tiene que anotar el error y seguir con los demás
      ./instala_en_todos.sh tree
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2681,6 +2693,8 @@ Sube **gestiona_cola.sh** e **informe_impresion.sh**.
 
    Sube el **pantallazo**\ :sup:`2` de la gestión de la cola (la cola con todo esperando, el trabajo cancelado y la cola después de reanudar) y el **pantallazo**\ :sup:`3` del informe.
 
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+
 .. raw:: html
 
    </details>
@@ -2726,6 +2740,8 @@ Environment Modules instalado en el clúster.
    :class: important
 
    **Enséñale al profesor** el despliegue completo sobre cuatro máquinas limpias, sin LDAP, NFS, autofs, Slurm ni Environment Modules, instalando el rol desde Ansible Galaxy.
+
+   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
