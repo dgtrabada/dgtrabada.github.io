@@ -1929,6 +1929,8 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
 
    .. code-block:: bash
 
+     # /home tiene que ser su propia partición, no estar dentro de /
+     df -h /home
      # Cuotas de todos los usuarios
      repquota --human-readable=m,k /home
      # Elige un usuario que todavía no haya llegado a su cuota dura
