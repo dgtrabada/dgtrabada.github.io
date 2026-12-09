@@ -307,8 +307,6 @@ Si no dispones de una licencia de Windows Server 2022, puedes obtener, de forma 
 Caso práctico: Windows Server 2025
 ----------------------------------
 
-Vídeo: `Instalación de Windows Server 2025 en VirtualBox <https://mediateca.educa.madrid.org/video/4qwngfemnpusxcjj>`__
-
 Windows Server es la plataforma para crear una infraestructura de aplicaciones conectadas, redes y servicios web. Como administrador de Windows Server, probablemente haya usado muchas de las consolas nativas de Administración de Microsoft (MMC) de Windows Server para mantener la infraestructura segura y disponible.
 
 
