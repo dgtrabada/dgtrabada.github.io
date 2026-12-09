@@ -1067,6 +1067,86 @@ ip.sh
         .. literalinclude:: scripts/uso_ip.sh
            :language: shell
 
+ssh.sh
+""""""
+
+.. tabs::
+
+    .. tab:: ssh.sh
+
+        Crea un script en Bash llamado **ssh.sh** que simule el registro de conexiones SSH de un servidor, como el de ``/var/log/auth.log``. Cada línea es un intento de conexión, por ejemplo:
+
+        .. code-block:: text
+
+           sshd[4821]: Accepted password for alumno from 192.168.10.7 port 2222 ssh2
+           sshd[1464]: Failed password for root from 192.168.10.3 port 22 ssh2
+
+        ``sshd[4821]`` es el proceso de ``sshd`` que atendió la conexión, con su PID.
+
+        Sin argumentos o con una opción que no exista muestra la ayuda (usa una función):
+
+        .. code-block:: text
+
+           Uso:
+             ./ssh.sh -file <archivo> <N>  crea <archivo> con N intentos de conexión SSH
+             ./ssh.sh -puerto <archivo>    muestra los intentos aceptados y fallidos por puerto
+             ./ssh.sh -read <archivo>      muestra los intentos fallidos por usuario y el total
+
+        * Si ejecutas ``./ssh.sh -file <archivo> <N>`` creará el archivo con N líneas con ese formato, donde:
+
+          * el PID es aleatorio entre 1000 y 9999,
+          * el resultado es ``Accepted`` o ``Failed`` al azar,
+          * el usuario se escoge al azar entre ``root admin alumno tunombre ubuntu invitado`` (en lugar de ``tunombre`` pon tu nombre),
+          * la IP es aleatoria entre 192.168.10.1 y 192.168.10.14 (rango 192.168.10.0/28),
+          * el puerto se escoge al azar entre ``22 2222 2022 8022 22022``.
+
+          Usa arrays para los resultados, los usuarios y los puertos. Si falta el archivo o N, muestra la ayuda y no hace nada más.
+
+        * Si ejecutas ``./ssh.sh -puerto <archivo>`` mostrará, en dos bloques, cuántos intentos **aceptados** y cuántos **fallidos** ha recibido cada puerto, cada bloque de mayor a menor (si dos puertos empatan, da igual el orden entre ellos). Con el archivo de ejemplo :download:`ssh.dat <scripts/ssh.dat>`:
+
+          .. code-block:: text
+
+             $ ./ssh.sh -puerto ssh.dat
+             Accepted:
+                   7 2222
+                   6 22
+                   5 8022
+                   4 22022
+                   1 2022
+             Failed:
+                   7 22022
+                   7 22
+                   6 2022
+                   4 8022
+                   3 2222
+
+        * Si ejecutas ``./ssh.sh -read <archivo>`` mostrará cuántos intentos **fallidos** hay con cada usuario, de mayor a menor, y al final el total de conexiones aceptadas y fallidas. Con el mismo :download:`ssh.dat <scripts/ssh.dat>`:
+
+          .. code-block:: text
+
+             $ ./ssh.sh -read ssh.dat
+                   8 root
+                   6 admin
+                   5 alumno
+                   4 invitado
+                   3 ubuntu
+                   1 tunombre
+             Accepted: 23  Failed: 27
+
+        * En ``-puerto`` y ``-read``, si el archivo no existe mostrará ``Error: el archivo no existe``.
+
+    .. tab:: Solución
+
+        .. literalinclude:: scripts/ssh.sh
+           :language: shell
+
+    .. tab:: Uso
+
+        Puedes probar todas las opciones con el script **uso_ssh.sh**, la función ``run`` imprime el comando antes de ejecutarlo (fíjate en el uso de ``"$@"``):
+
+        .. literalinclude:: scripts/uso_ssh.sh
+           :language: shell
+
 inventario.sh
 """""""""""""
 
@@ -1929,12 +2009,12 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
 
    .. code-block:: bash
 
+     # Elige un usuario que todavía no haya llegado a su cuota dura
+     U=tunombre_XX
      # /home tiene que ser su propia partición, no estar dentro de /
      df -h /home
      # Cuotas de todos los usuarios
      repquota --human-readable=m,k /home
-     # Elige un usuario que todavía no haya llegado a su cuota dura
-     U=tunombre_XX
      # Repite este comando hasta que le toque a ese usuario y aumente su ocupación
      ./test_quota.sh -test 20 | grep $U
      # Su línea en el sistema de cuotas tiene que cuadrar con lo que dice tu script

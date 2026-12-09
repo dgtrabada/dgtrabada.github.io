@@ -304,6 +304,42 @@ Si no dispones de una licencia de Windows Server 2022, puedes obtener, de forma 
 
 * Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las **reglas de entrada**, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla **“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”** y, con el botón derecho, la habilitamos
 
+Caso práctico: Windows Server 2025
+----------------------------------
+
+Vídeo: `Instalación de Windows Server 2025 en VirtualBox <https://mediateca.educa.madrid.org/video/4qwngfemnpusxcjj>`__
+
+Windows Server es la plataforma para crear una infraestructura de aplicaciones conectadas, redes y servicios web. Como administrador de Windows Server, probablemente haya usado muchas de las consolas nativas de Administración de Microsoft (MMC) de Windows Server para mantener la infraestructura segura y disponible.
+
+
+* **Windows Server Standard:** la licencia da derecho a ejecutar como máximo dos máquinas virtuales. Es ideal para un entorno no virtualizado o poco virtualizado.
+
+* **Windows Server Datacenter:** permite ejecutar un número ilimitado de máquinas virtuales. Se recomienda para un entorno altamente virtualizado que requiera características de alta disponibilidad, incluida la agrupación en clústeres.
+
+* Respecto a la interfaz de usuario, durante la instalación se ofrecen dos posibilidades (desde Windows Server 2016 la elección es definitiva: ya no se puede pasar de una a otra después de instalar, como sí permitía Windows Server 2012):
+
+  * **Server Core:** reduce el espacio requerido en el disco, la posible superficie expuesta a ataques y especialmente los requisitos de servicio y reinicio del servidor.
+
+  * **Servidor con experiencia de escritorio (GUI):** ofrece los elementos de la interfaz de usuario y las herramientas de administración gráficas.
+
+Si no dispones de una licencia de Windows Server 2025, puedes obtener, de forma totalmente gratuita, una versión de evaluación plenamente funcional durante un periodo de 180 días en la siguiente dirección https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025
+
+Las fechas de soporte de esta versión están en su página de ciclo de vida: https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025
+
+* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo **NAT** y una memoria de vídeo de 128MB
+
+* Para la instalación seleccionamos: Windows Server 2025 Standard Evaluation (experiencia de escritorio)
+
+* Contraseña del Administrador: @lumn0
+
+* Utiliza la red en modo **NAT** con **IP** 10.0.2.10/24 (255.255.255.0), **Gateway** 10.0.2.2 y **DNS** 8.8.8.8, igual que en :ref:`Caso práctico: MV Ubuntu Server 26.04`
+
+* Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre
+
+* Comprobar que la zona horaria sea la correcta : Servidor local / Ajustar zona horaria
+
+* Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las **reglas de entrada**, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla **“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”** y, con el botón derecho, la habilitamos
+
 Caso práctico: Windows Server 2022 sin GUI
 ------------------------------------------
 

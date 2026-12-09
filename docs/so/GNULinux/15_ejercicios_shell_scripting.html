@@ -618,6 +618,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#duplicados-sh">duplicados.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monedas-sh">monedas.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ip-sh">ip.sh</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ssh-sh">ssh.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inventario-sh">inventario.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backup-sh">backup.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backup-incremental-sh">backup_incremental.sh</a></li>
@@ -2613,10 +2614,141 @@ run<span class="w"> </span>./ip.sh
 </div>
 </div></div>
 </section>
+<section id="ssh-sh">
+<h2>ssh.sh<a class="headerlink" href="#ssh-sh" title="Link to this heading">#</a></h2>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-29-29-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-29-29-0" name="29-0" role="tab" tabindex="0">ssh.sh</button><button aria-controls="panel-29-29-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-29-29-1" name="29-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-29-29-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-29-29-2" name="29-2" role="tab" tabindex="-1">Uso</button></div><div aria-labelledby="tab-29-29-0" class="sphinx-tabs-panel" id="panel-29-29-0" name="29-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>ssh.sh</strong> que simule el registro de conexiones SSH de un servidor, como el de <code class="docutils literal notranslate"><span class="pre">/var/log/auth.log</span></code>. Cada línea es un intento de conexión, por ejemplo:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sshd[4821]: Accepted password for alumno from 192.168.10.7 port 2222 ssh2
+sshd[1464]: Failed password for root from 192.168.10.3 port 22 ssh2
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sshd[4821]</span></code> es el proceso de <code class="docutils literal notranslate"><span class="pre">sshd</span></code> que atendió la conexión, con su PID.</p>
+<p>Sin argumentos o con una opción que no exista muestra la ayuda (usa una función):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Uso:
+  ./ssh.sh -file &lt;archivo&gt; &lt;N&gt;  crea &lt;archivo&gt; con N intentos de conexión SSH
+  ./ssh.sh -puerto &lt;archivo&gt;    muestra los intentos aceptados y fallidos por puerto
+  ./ssh.sh -read &lt;archivo&gt;      muestra los intentos fallidos por usuario y el total
+</pre></div>
+</div>
+<ul>
+<li><p>Si ejecutas <code class="docutils literal notranslate"><span class="pre">./ssh.sh</span> <span class="pre">-file</span> <span class="pre">&lt;archivo&gt;</span> <span class="pre">&lt;N&gt;</span></code> creará el archivo con N líneas con ese formato, donde:</p>
+<ul class="simple">
+<li><p>el PID es aleatorio entre 1000 y 9999,</p></li>
+<li><p>el resultado es <code class="docutils literal notranslate"><span class="pre">Accepted</span></code> o <code class="docutils literal notranslate"><span class="pre">Failed</span></code> al azar,</p></li>
+<li><p>el usuario se escoge al azar entre <code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">admin</span> <span class="pre">alumno</span> <span class="pre">tunombre</span> <span class="pre">ubuntu</span> <span class="pre">invitado</span></code> (en lugar de <code class="docutils literal notranslate"><span class="pre">tunombre</span></code> pon tu nombre),</p></li>
+<li><p>la IP es aleatoria entre 192.168.10.1 y 192.168.10.14 (rango 192.168.10.0/28),</p></li>
+<li><p>el puerto se escoge al azar entre <code class="docutils literal notranslate"><span class="pre">22</span> <span class="pre">2222</span> <span class="pre">2022</span> <span class="pre">8022</span> <span class="pre">22022</span></code>.</p></li>
+</ul>
+<p>Usa arrays para los resultados, los usuarios y los puertos. Si falta el archivo o N, muestra la ayuda y no hace nada más.</p>
+</li>
+<li><p>Si ejecutas <code class="docutils literal notranslate"><span class="pre">./ssh.sh</span> <span class="pre">-puerto</span> <span class="pre">&lt;archivo&gt;</span></code> mostrará, en dos bloques, cuántos intentos <strong>aceptados</strong> y cuántos <strong>fallidos</strong> ha recibido cada puerto, cada bloque de mayor a menor (si dos puertos empatan, da igual el orden entre ellos). Con el archivo de ejemplo <a class="reference download internal" download="" href="../../_downloads/7515148b19868a1db2389aae0389681d/ssh.dat"><code class="xref download docutils literal notranslate"><span class="pre">ssh.dat</span></code></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>$ ./ssh.sh -puerto ssh.dat
+Accepted:
+      7 2222
+      6 22
+      5 8022
+      4 22022
+      1 2022
+Failed:
+      7 22022
+      7 22
+      6 2022
+      4 8022
+      3 2222
+</pre></div>
+</div>
+</li>
+<li><p>Si ejecutas <code class="docutils literal notranslate"><span class="pre">./ssh.sh</span> <span class="pre">-read</span> <span class="pre">&lt;archivo&gt;</span></code> mostrará cuántos intentos <strong>fallidos</strong> hay con cada usuario, de mayor a menor, y al final el total de conexiones aceptadas y fallidas. Con el mismo <a class="reference download internal" download="" href="../../_downloads/7515148b19868a1db2389aae0389681d/ssh.dat"><code class="xref download docutils literal notranslate"><span class="pre">ssh.dat</span></code></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>$ ./ssh.sh -read ssh.dat
+      8 root
+      6 admin
+      5 alumno
+      4 invitado
+      3 ubuntu
+      1 tunombre
+Accepted: 23  Failed: 27
+</pre></div>
+</div>
+</li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">-puerto</span></code> y <code class="docutils literal notranslate"><span class="pre">-read</span></code>, si el archivo no existe mostrará <code class="docutils literal notranslate"><span class="pre">Error:</span> <span class="pre">el</span> <span class="pre">archivo</span> <span class="pre">no</span> <span class="pre">existe</span></code>.</p></li>
+</ul>
+</div><div aria-labelledby="tab-29-29-1" class="sphinx-tabs-panel" hidden="true" id="panel-29-29-1" name="29-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+ayuda<span class="o">(){</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Uso:&quot;</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;  ./ssh.sh -file &lt;archivo&gt; &lt;N&gt;  crea &lt;archivo&gt; con N intentos de conexión SSH&quot;</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;  ./ssh.sh -puerto &lt;archivo&gt;    muestra los intentos aceptados y fallidos por puerto&quot;</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;  ./ssh.sh -read &lt;archivo&gt;      muestra los intentos fallidos por usuario y el total&quot;</span>
+<span class="o">}</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">&quot;-file&quot;</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="nv">$#</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="o">]</span>
+<span class="k">then</span>
+<span class="w">  </span><span class="nv">archivo</span><span class="o">=</span><span class="nv">$2</span>
+<span class="w">  </span><span class="nv">n</span><span class="o">=</span><span class="nv">$3</span>
+<span class="w">  </span><span class="nv">usuarios</span><span class="o">=(</span>root<span class="w"> </span>admin<span class="w"> </span>alumno<span class="w"> </span>tunombre<span class="w"> </span>ubuntu<span class="w"> </span>invitado<span class="o">)</span>
+<span class="w">  </span><span class="nv">puertos</span><span class="o">=(</span><span class="m">22</span><span class="w"> </span><span class="m">2222</span><span class="w"> </span><span class="m">2022</span><span class="w"> </span><span class="m">8022</span><span class="w"> </span><span class="m">22022</span><span class="o">)</span>
+<span class="w">  </span><span class="nv">resultados</span><span class="o">=(</span>Accepted<span class="w"> </span>Failed<span class="o">)</span>
+<span class="w">  </span><span class="k">for</span><span class="o">((</span><span class="nv">i</span><span class="o">=</span><span class="m">0</span><span class="p">;</span>i&lt;<span class="nv">$n</span><span class="p">;</span>i++<span class="o">))</span>
+<span class="w">  </span><span class="k">do</span>
+<span class="w">    </span><span class="nv">pid</span><span class="o">=</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">9000</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1000</span><span class="k">))</span>
+<span class="w">    </span><span class="nv">resultado</span><span class="o">=</span><span class="si">${</span><span class="nv">resultados</span><span class="p">[</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">2</span><span class="k">))</span><span class="p">]</span><span class="si">}</span>
+<span class="w">    </span><span class="nv">usuario</span><span class="o">=</span><span class="si">${</span><span class="nv">usuarios</span><span class="p">[</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">6</span><span class="k">))</span><span class="p">]</span><span class="si">}</span>
+<span class="w">    </span><span class="nv">ip</span><span class="o">=</span><span class="m">192</span>.168.10.<span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="k">))</span>
+<span class="w">    </span><span class="nv">puerto</span><span class="o">=</span><span class="si">${</span><span class="nv">puertos</span><span class="p">[</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">5</span><span class="k">))</span><span class="p">]</span><span class="si">}</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;sshd[</span><span class="nv">$pid</span><span class="s2">]: </span><span class="nv">$resultado</span><span class="s2"> password for </span><span class="nv">$usuario</span><span class="s2"> from </span><span class="nv">$ip</span><span class="s2"> port </span><span class="nv">$puerto</span><span class="s2"> ssh2&quot;</span>
+<span class="w">  </span><span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$archivo</span>
+<span class="k">elif</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">&quot;-puerto&quot;</span><span class="w"> </span><span class="o">]</span>
+<span class="k">then</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-f<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$2</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span>
+<span class="w">  </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Error: el archivo no existe&quot;</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span>resultado<span class="w"> </span><span class="k">in</span><span class="w"> </span>Accepted<span class="w"> </span>Failed
+<span class="w">    </span><span class="k">do</span>
+<span class="w">      </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$resultado</span><span class="s2">:&quot;</span>
+<span class="w">      </span>grep<span class="w"> </span><span class="nv">$resultado</span><span class="w"> </span><span class="nv">$2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">&#39; &#39;</span><span class="w"> </span>-f9<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr
+<span class="w">    </span><span class="k">done</span>
+<span class="w">  </span><span class="k">fi</span>
+<span class="k">elif</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">&quot;-read&quot;</span><span class="w"> </span><span class="o">]</span>
+<span class="k">then</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-f<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$2</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span>
+<span class="w">  </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Error: el archivo no existe&quot;</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span>grep<span class="w"> </span>Failed<span class="w"> </span><span class="nv">$2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">&#39; &#39;</span><span class="w"> </span>-f5<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Accepted: </span><span class="k">$(</span>grep<span class="w"> </span>-c<span class="w"> </span>Accepted<span class="w"> </span><span class="nv">$2</span><span class="k">)</span><span class="s2">  Failed: </span><span class="k">$(</span>grep<span class="w"> </span>-c<span class="w"> </span>Failed<span class="w"> </span><span class="nv">$2</span><span class="k">)</span><span class="s2">&quot;</span>
+<span class="w">  </span><span class="k">fi</span>
+<span class="k">else</span>
+<span class="w">  </span>ayuda
+<span class="k">fi</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-29-29-2" class="sphinx-tabs-panel" hidden="true" id="panel-29-29-2" name="29-2" role="tabpanel" tabindex="0"><p>Puedes probar todas las opciones con el script <strong>uso_ssh.sh</strong>, la función <code class="docutils literal notranslate"><span class="pre">run</span></code> imprime el comando antes de ejecutarlo (fíjate en el uso de <code class="docutils literal notranslate"><span class="pre">&quot;$&#64;&quot;</span></code>):</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+
+<span class="c1"># Prueba todas las opciones de ssh.sh</span>
+
+<span class="k">function</span><span class="w"> </span>run<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;\033[33m### </span><span class="nv">$*</span><span class="s2"> \033[0m&quot;</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$@</span><span class="s2">&quot;</span>
+<span class="o">}</span>
+
+run<span class="w"> </span>./ssh.sh
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-help
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-file<span class="w"> </span>conexiones.dat<span class="w"> </span><span class="m">30</span>
+run<span class="w"> </span>head<span class="w"> </span>-5<span class="w"> </span>conexiones.dat
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-file<span class="w"> </span>conexiones.dat
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-puerto<span class="w"> </span>ssh.dat
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-read<span class="w"> </span>ssh.dat
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-puerto<span class="w"> </span>noexiste.dat
+run<span class="w"> </span>./ssh.sh<span class="w"> </span>-read<span class="w"> </span>noexiste.dat
+</pre></div>
+</div>
+</div></div>
+</section>
 <section id="inventario-sh">
 <h2>inventario.sh<a class="headerlink" href="#inventario-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-29-29-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-29-29-0" name="29-0" role="tab" tabindex="0">inventario.sh</button><button aria-controls="panel-29-29-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-29-29-1" name="29-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-29-29-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-29-29-2" name="29-2" role="tab" tabindex="-1">Uso</button></div><div aria-labelledby="tab-29-29-0" class="sphinx-tabs-panel" id="panel-29-29-0" name="29-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>inventario.sh</strong> que gestione un inventario de equipos en formato CSV. Cada línea del archivo tendrá los campos <code class="docutils literal notranslate"><span class="pre">hostname,ip,ram_gb,estado</span></code>, y la primera línea será la cabecera:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-30-30-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-30-30-0" name="30-0" role="tab" tabindex="0">inventario.sh</button><button aria-controls="panel-30-30-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-30-30-1" name="30-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-30-30-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-30-30-2" name="30-2" role="tab" tabindex="-1">Uso</button></div><div aria-labelledby="tab-30-30-0" class="sphinx-tabs-panel" id="panel-30-30-0" name="30-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>inventario.sh</strong> que gestione un inventario de equipos en formato CSV. Cada línea del archivo tendrá los campos <code class="docutils literal notranslate"><span class="pre">hostname,ip,ram_gb,estado</span></code>, y la primera línea será la cabecera:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>hostname,ip,ram_gb,estado
 pc-01,192.168.1.54,4,mantenimiento
 pc-02,192.168.1.95,4,activo
@@ -2660,7 +2792,7 @@ activo<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>
 </li>
 <li><p>En todas las opciones que leen el archivo, si este no existe mostrará &quot;El archivo no existe&quot;.</p></li>
 </ul>
-</div><div aria-labelledby="tab-29-29-1" class="sphinx-tabs-panel" hidden="true" id="panel-29-29-1" name="29-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-30-30-1" class="sphinx-tabs-panel" hidden="true" id="panel-30-30-1" name="30-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="k">function</span><span class="w"> </span>show_help<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;\033[32m-help                                        : muestra la ayuda\033[0m&quot;</span>
@@ -2796,7 +2928,7 @@ activo<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>
 <span class="k">fi</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-29-29-2" class="sphinx-tabs-panel" hidden="true" id="panel-29-29-2" name="29-2" role="tabpanel" tabindex="0"><p>Puedes probar todas las opciones con el script <strong>uso_inventario.sh</strong>, la función <code class="docutils literal notranslate"><span class="pre">run</span></code> imprime el comando antes de ejecutarlo (fíjate en el uso de <code class="docutils literal notranslate"><span class="pre">&quot;$&#64;&quot;</span></code>):</p>
+</div><div aria-labelledby="tab-30-30-2" class="sphinx-tabs-panel" hidden="true" id="panel-30-30-2" name="30-2" role="tabpanel" tabindex="0"><p>Puedes probar todas las opciones con el script <strong>uso_inventario.sh</strong>, la función <code class="docutils literal notranslate"><span class="pre">run</span></code> imprime el comando antes de ejecutarlo (fíjate en el uso de <code class="docutils literal notranslate"><span class="pre">&quot;$&#64;&quot;</span></code>):</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1"># Prueba todas las opciones de inventario.sh</span>
@@ -2826,7 +2958,7 @@ run<span class="w"> </span>./inventario.sh
 <section id="backup-sh">
 <h2>backup.sh<a class="headerlink" href="#backup-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-30-30-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-30-30-0" name="30-0" role="tab" tabindex="0">backup.sh</button><button aria-controls="panel-30-30-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-30-30-1" name="30-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-30-30-0" class="sphinx-tabs-panel" id="panel-30-30-0" name="30-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>backup.sh</strong> que gestione copias de seguridad comprimidas. Si ejecutas el script con <code class="docutils literal notranslate"><span class="pre">./backup.sh</span> <span class="pre">-help</span></code>, debe mostrar la siguiente ayuda:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-31-31-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-31-31-0" name="31-0" role="tab" tabindex="0">backup.sh</button><button aria-controls="panel-31-31-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-31-31-1" name="31-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-31-31-0" class="sphinx-tabs-panel" id="panel-31-31-0" name="31-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>backup.sh</strong> que gestione copias de seguridad comprimidas. Si ejecutas el script con <code class="docutils literal notranslate"><span class="pre">./backup.sh</span> <span class="pre">-help</span></code>, debe mostrar la siguiente ayuda:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>-help<span class="w">                </span>:<span class="w"> </span>muestra<span class="w"> </span>la<span class="w"> </span>ayuda
 &lt;directorio&gt;<span class="w">         </span>:<span class="w"> </span>Crea<span class="w"> </span>backups/backup_&lt;directorio&gt;_&lt;fecha&gt;.tar.gz
 -lista<span class="w">               </span>:<span class="w"> </span>Muestra<span class="w"> </span>los<span class="w"> </span>backups<span class="w"> </span>con<span class="w"> </span>su<span class="w"> </span>tamaño
@@ -2851,7 +2983,7 @@ Creado<span class="w"> </span>backups/backup_ficheros_2026-07-07_1030.tar.gz
 <li><p><code class="docutils literal notranslate"><span class="pre">date</span> <span class="pre">+%F_%H%M</span></code> da la fecha con el formato <code class="docutils literal notranslate"><span class="pre">2026-07-07_1030</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">basename</span> <span class="pre">&lt;ruta&gt;</span></code> se queda con el último componente de la ruta, para construir el nombre del backup.</p></li>
 </ul>
-</div><div aria-labelledby="tab-30-30-1" class="sphinx-tabs-panel" hidden="true" id="panel-30-30-1" name="30-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-31-31-1" class="sphinx-tabs-panel" hidden="true" id="panel-31-31-1" name="31-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">backup_dir</span><span class="o">=</span><span class="s2">&quot;backups&quot;</span>
 
@@ -2923,7 +3055,7 @@ Creado<span class="w"> </span>backups/backup_ficheros_2026-07-07_1030.tar.gz
 <section id="backup-incremental-sh">
 <h2>backup_incremental.sh<a class="headerlink" href="#backup-incremental-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-31-31-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-31-31-0" name="31-0" role="tab" tabindex="0">backup_incremental.sh</button><button aria-controls="panel-31-31-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-31-31-1" name="31-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-31-31-0" class="sphinx-tabs-panel" id="panel-31-31-0" name="31-0" role="tabpanel" tabindex="0"><p>Mejora <strong>backup.sh</strong> creando <strong>backup_incremental.sh</strong>, que haga copias incrementales al estilo de rsnapshot: cada copia (<em>snapshot</em>) parece una copia completa, pero los ficheros que no han cambiado respecto al snapshot anterior no se copian de nuevo, sino que se enlazan con un <strong>hardlink</strong>, así que ocupan espacio en disco una sola vez.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-32-32-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-32-32-0" name="32-0" role="tab" tabindex="0">backup_incremental.sh</button><button aria-controls="panel-32-32-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-32-32-1" name="32-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-32-32-0" class="sphinx-tabs-panel" id="panel-32-32-0" name="32-0" role="tabpanel" tabindex="0"><p>Mejora <strong>backup.sh</strong> creando <strong>backup_incremental.sh</strong>, que haga copias incrementales al estilo de rsnapshot: cada copia (<em>snapshot</em>) parece una copia completa, pero los ficheros que no han cambiado respecto al snapshot anterior no se copian de nuevo, sino que se enlazan con un <strong>hardlink</strong>, así que ocupan espacio en disco una sola vez.</p>
 <p>Recibirá como argumentos el directorio origen (por defecto <code class="docutils literal notranslate"><span class="pre">/home</span></code>), el destino (por defecto <code class="docutils literal notranslate"><span class="pre">/backups</span></code>) y el número de snapshots a conservar (por defecto 7).</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./backup_incremental.sh<span class="w"> </span>/home<span class="w"> </span>/backups<span class="w"> </span><span class="m">7</span>
 Primer<span class="w"> </span>backup<span class="w"> </span><span class="o">(</span>completo<span class="o">)</span>
@@ -2942,7 +3074,7 @@ Creado<span class="w"> </span>/backups/snapshot_2026-07-07_210533
 <li><p>Usa <code class="docutils literal notranslate"><span class="pre">date</span> <span class="pre">+%F_%H%M%S</span></code> con segundos en el nombre, si no dos backups en el mismo minuto colisionarían.</p></li>
 <li><p>Para la rotación, <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-1d</span> <span class="pre">...</span> <span class="pre">|</span> <span class="pre">head</span> <span class="pre">-n</span> <span class="pre">-N</span></code> lista todos menos los N últimos.</p></li>
 </ul>
-</div><div aria-labelledby="tab-31-31-1" class="sphinx-tabs-panel" hidden="true" id="panel-31-31-1" name="31-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-32-32-1" class="sphinx-tabs-panel" hidden="true" id="panel-32-32-1" name="32-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1"># backup_incremental.sh - copias incrementales con hardlinks (estilo rsnapshot)</span>
 <span class="c1"># Cada snapshot parece completo, pero los ficheros sin cambios son hardlinks</span>
@@ -2989,13 +3121,13 @@ du<span class="w"> </span>-sh<span class="w"> </span><span class="s2">&quot;</sp
 <section id="dados-sh">
 <h2>dados.sh<a class="headerlink" href="#dados-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-32-32-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-32-32-0" name="32-0" role="tab" tabindex="0">dados.sh</button><button aria-controls="panel-32-32-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-32-32-1" name="32-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-32-32-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-32-32-2" name="32-2" role="tab" tabindex="-1">Solución (general)</button></div><div aria-labelledby="tab-32-32-0" class="sphinx-tabs-panel" id="panel-32-32-0" name="32-0" role="tabpanel" tabindex="0"><p>Sube al curso un script llamado  <strong>dados.sh</strong> que obtenga dos números aleatorios entre el 1 y el 6, obtén la suma de los dos dados, Haz que salga por pantalla el numero de tiradas y el porcentaje de veces que sale cada una.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-33-33-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-33-33-0" name="33-0" role="tab" tabindex="0">dados.sh</button><button aria-controls="panel-33-33-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-33-33-1" name="33-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-33-33-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-33-33-2" name="33-2" role="tab" tabindex="-1">Solución (general)</button></div><div aria-labelledby="tab-33-33-0" class="sphinx-tabs-panel" id="panel-33-33-0" name="33-0" role="tabpanel" tabindex="0"><p>Sube al curso un script llamado  <strong>dados.sh</strong> que obtenga dos números aleatorios entre el 1 y el 6, obtén la suma de los dos dados, Haz que salga por pantalla el numero de tiradas y el porcentaje de veces que sale cada una.</p>
 <p>Haz que el número de tiradas lo reciba como un argumento,  el caso de que no reciba ningún argumento haz que haga 1000 tiradas</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./dados.sh
 De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tiradas<span class="w"> </span>:<span class="w"> </span><span class="m">2</span><span class="o">(</span><span class="m">1</span>%<span class="o">)</span><span class="w"> </span><span class="m">3</span><span class="o">(</span><span class="m">7</span>%<span class="o">)</span><span class="w"> </span><span class="m">4</span><span class="o">(</span><span class="m">10</span>%<span class="o">)</span><span class="w"> </span><span class="m">5</span><span class="o">(</span><span class="m">12</span>%<span class="o">)</span><span class="w"> </span><span class="m">6</span><span class="o">(</span><span class="m">14</span>%<span class="o">)</span><span class="w"> </span><span class="m">7</span><span class="o">(</span><span class="m">17</span>%<span class="o">)</span><span class="w"> </span><span class="m">8</span><span class="o">(</span><span class="m">14</span>%<span class="o">)</span><span class="w"> </span><span class="m">9</span><span class="o">(</span><span class="m">12</span>%<span class="o">)</span><span class="w"> </span><span class="m">10</span><span class="o">(</span><span class="m">10</span>%<span class="o">)</span><span class="w"> </span><span class="m">11</span><span class="o">(</span><span class="m">7</span>%<span class="o">)</span><span class="w"> </span><span class="m">12</span><span class="o">(</span><span class="m">1</span>%<span class="o">)</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-32-32-1" class="sphinx-tabs-panel" hidden="true" id="panel-32-32-1" name="32-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-33-33-1" class="sphinx-tabs-panel" hidden="true" id="panel-33-33-1" name="33-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">tiradas</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="k">:-</span><span class="nv">1000</span><span class="si">}</span>
 
@@ -3020,7 +3152,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$output</span><span class="s2">&quot;</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-32-32-2" class="sphinx-tabs-panel" hidden="true" id="panel-32-32-2" name="32-2" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-33-33-2" class="sphinx-tabs-panel" hidden="true" id="panel-33-33-2" name="33-2" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="k">function</span><span class="w"> </span>mostrar_ayuda<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;\033[32m -help\033[0m&quot;</span>
@@ -3083,7 +3215,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <section id="adivina-cpu-sh">
 <h2>adivina_cpu.sh<a class="headerlink" href="#adivina-cpu-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-33-33-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-33-33-0" name="33-0" role="tab" tabindex="0">adivina_cpu.sh</button><button aria-controls="panel-33-33-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-33-33-1" name="33-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-33-33-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-33-33-2" name="33-2" role="tab" tabindex="-1">Test</button></div><div aria-labelledby="tab-33-33-0" class="sphinx-tabs-panel" id="panel-33-33-0" name="33-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>adivina_cpu.sh</strong> que simule un juego automático de adivinanza en el que la CPU intenta adivinar un número secreto aleatorio, generado al inicio del programa. El número estará comprendido entre 1 y un valor máximo definido por la variable n_max_adivinar. En cada intento, la CPU elige otro número al azar dentro del rango posible, ajustando los límites mínimo y máximo según si el número es menor o mayor al número secreto.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-34-34-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-34-34-0" name="34-0" role="tab" tabindex="0">adivina_cpu.sh</button><button aria-controls="panel-34-34-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-34-34-1" name="34-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-34-34-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-34-34-2" name="34-2" role="tab" tabindex="-1">Test</button></div><div aria-labelledby="tab-34-34-0" class="sphinx-tabs-panel" id="panel-34-34-0" name="34-0" role="tabpanel" tabindex="0"><p>Crea un script en Bash llamado <strong>adivina_cpu.sh</strong> que simule un juego automático de adivinanza en el que la CPU intenta adivinar un número secreto aleatorio, generado al inicio del programa. El número estará comprendido entre 1 y un valor máximo definido por la variable n_max_adivinar. En cada intento, la CPU elige otro número al azar dentro del rango posible, ajustando los límites mínimo y máximo según si el número es menor o mayor al número secreto.</p>
 <p>El script debe cumplir con los siguientes requisitos:</p>
 <ul class="simple">
 <li><p>No se deben repetir los números ya probados.</p></li>
@@ -3093,7 +3225,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <li><p>Al final, se muestra el número total de intentos que necesitó la CPU para adivinar el número.</p></li>
 </ul>
 <p>Cuando el usuario acierte haz que muestre el número de intentos.</p>
-</div><div aria-labelledby="tab-33-33-1" class="sphinx-tabs-panel" hidden="true" id="panel-33-33-1" name="33-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-34-34-1" class="sphinx-tabs-panel" hidden="true" id="panel-34-34-1" name="34-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">n_max_adivinar</span><span class="o">=</span><span class="m">20</span>
 <span class="nv">numero_secreto</span><span class="o">=</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nv">$n_max_adivinar</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="k">))</span>
@@ -3147,7 +3279,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$intento</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-33-33-2" class="sphinx-tabs-panel" hidden="true" id="panel-33-33-2" name="33-2" role="tabpanel" tabindex="0"><p>Para testearlo puedes usar:</p>
+</div><div aria-labelledby="tab-34-34-2" class="sphinx-tabs-panel" hidden="true" id="panel-34-34-2" name="34-2" role="tabpanel" tabindex="0"><p>Para testearlo puedes usar:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">ntot</span><span class="o">=</span><span class="m">100</span>
 <span class="nv">sum</span><span class="o">=</span><span class="m">0</span>
 <span class="k">for</span><span class="o">((</span><span class="nv">i</span><span class="o">=</span><span class="m">0</span><span class="p">;</span>i&lt;<span class="nv">$ntot</span><span class="p">;</span>i++<span class="o">))</span>
@@ -3167,7 +3299,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <section id="tragaperras-sh">
 <h2>tragaperras.sh<a class="headerlink" href="#tragaperras-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-34-34-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-34-34-0" name="34-0" role="tab" tabindex="0">tragaperras.sh</button><button aria-controls="panel-34-34-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-34-34-1" name="34-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-34-34-0" class="sphinx-tabs-panel" id="panel-34-34-0" name="34-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>tragaperras.sh</strong> que simule una máquina tragaperras con tres rodillos. Cada rodillo muestra un número aleatorio del 0 al 9. Las reglas del juego son las siguientes:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-35-35-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-35-35-0" name="35-0" role="tab" tabindex="0">tragaperras.sh</button><button aria-controls="panel-35-35-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-35-35-1" name="35-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-35-35-0" class="sphinx-tabs-panel" id="panel-35-35-0" name="35-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>tragaperras.sh</strong> que simule una máquina tragaperras con tres rodillos. Cada rodillo muestra un número aleatorio del 0 al 9. Las reglas del juego son las siguientes:</p>
 <p>Cada partida cuesta 1 moneda.</p>
 <ul class="simple">
 <li><p>Si aparecen dos números iguales, el jugador gana 2 monedas.</p></li>
@@ -3182,7 +3314,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 </ul>
 <p>Y, finalmente, responder a la pregunta: ¿Es rentable esta tragaperras para el jugador?</p>
 <p>Haz que el número de tiradas lo reciba como un argumento,  el caso de que no reciba ningún argumento haz que haga 1000 tiradas</p>
-</div><div aria-labelledby="tab-34-34-1" class="sphinx-tabs-panel" hidden="true" id="panel-34-34-1" name="34-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-35-35-1" class="sphinx-tabs-panel" hidden="true" id="panel-35-35-1" name="35-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">tiradas</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="k">:-</span><span class="nv">10000</span><span class="si">}</span>
 <span class="nv">ganadas</span><span class="o">=</span><span class="m">0</span>
@@ -3226,7 +3358,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <section id="flor-sh">
 <h2>flor.sh<a class="headerlink" href="#flor-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-35-35-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-35-35-0" name="35-0" role="tab" tabindex="0">flor.sh</button><button aria-controls="panel-35-35-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-35-35-1" name="35-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-35-35-0" class="sphinx-tabs-panel" id="panel-35-35-0" name="35-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>flor.sh</strong> que juegue a adivinar una palabra letra a letra: con cada fallo la flor pierde un pétalo y al sexto fallo la flor se marchita y se pierde la partida. El script debe utilizar las siguientes palabras como ejemplo:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-36-36-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-36-36-0" name="36-0" role="tab" tabindex="0">flor.sh</button><button aria-controls="panel-36-36-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-36-36-1" name="36-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-36-36-0" class="sphinx-tabs-panel" id="panel-36-36-0" name="36-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>flor.sh</strong> que juegue a adivinar una palabra letra a letra: con cada fallo la flor pierde un pétalo y al sexto fallo la flor se marchita y se pierde la partida. El script debe utilizar las siguientes palabras como ejemplo:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">palabra</span><span class="o">=(</span><span class="s2">&quot;PYTHON&quot;</span><span class="w"> </span><span class="s2">&quot;LINUX&quot;</span><span class="w"> </span><span class="s2">&quot;BASH&quot;</span><span class="w"> </span><span class="s2">&quot;GITHUB&quot;</span><span class="w"> </span><span class="s2">&quot;DOCKER&quot;</span><span class="o">)</span>
 
 <span class="c1"># La flor completa:</span>
@@ -3245,7 +3377,7 @@ De<span class="w"> </span><span class="m">1000</span><span class="w"> </span>tir
 <span class="o">=========</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-35-35-1" class="sphinx-tabs-panel" hidden="true" id="panel-35-35-1" name="35-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-36-36-1" class="sphinx-tabs-panel" hidden="true" id="panel-36-36-1" name="36-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">palabra</span><span class="o">=(</span><span class="s2">&quot;PYTHON&quot;</span><span class="w"> </span><span class="s2">&quot;LINUX&quot;</span><span class="w"> </span><span class="s2">&quot;BASH&quot;</span><span class="w"> </span><span class="s2">&quot;GITHUB&quot;</span><span class="w"> </span><span class="s2">&quot;DOCKER&quot;</span><span class="o">)</span>
 <span class="nv">indice</span><span class="o">=</span><span class="k">$((</span><span class="nv">RANDOM</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="si">${#</span><span class="nv">palabra</span><span class="p">[@]</span><span class="si">}</span><span class="k">))</span>
@@ -3361,7 +3493,7 @@ dibujar
 <section id="auditoria-sh">
 <h2>auditoria.sh<a class="headerlink" href="#auditoria-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-36-36-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-36-36-0" name="36-0" role="tab" tabindex="0">auditoria.sh</button><button aria-controls="panel-36-36-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-36-36-1" name="36-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-36-36-0" class="sphinx-tabs-panel" id="panel-36-36-0" name="36-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>auditoria.sh</strong> que haga un chequeo de seguridad básico del sistema, imprimiendo por cada comprobación si está bien (<code class="docutils literal notranslate"><span class="pre">[</span> <span class="pre">OK</span> <span class="pre">]</span></code> en verde) o mal (<code class="docutils literal notranslate"><span class="pre">[FALLO]</span></code> en rojo), y al final cuántos problemas ha encontrado. Ejecútalo como root para poder leer <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code>.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-37-37-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-37-37-0" name="37-0" role="tab" tabindex="0">auditoria.sh</button><button aria-controls="panel-37-37-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-37-37-1" name="37-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-37-37-0" class="sphinx-tabs-panel" id="panel-37-37-0" name="37-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>auditoria.sh</strong> que haga un chequeo de seguridad básico del sistema, imprimiendo por cada comprobación si está bien (<code class="docutils literal notranslate"><span class="pre">[</span> <span class="pre">OK</span> <span class="pre">]</span></code> en verde) o mal (<code class="docutils literal notranslate"><span class="pre">[FALLO]</span></code> en rojo), y al final cuántos problemas ha encontrado. Ejecútalo como root para poder leer <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code>.</p>
 <p>Comprobaciones:</p>
 <ol class="arabic simple">
 <li><p>Que solo <strong>root</strong> tenga UID 0 (campo 3 de <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code>).</p></li>
@@ -3379,7 +3511,7 @@ dibujar
 </pre></div>
 </div>
 <p>Consejo: haz que el script termine con <code class="docutils literal notranslate"><span class="pre">exit</span> <span class="pre">$problemas</span></code>, así el número de fallos queda como código de salida y se puede usar desde otro script o herramienta de monitorización.</p>
-</div><div aria-labelledby="tab-36-36-1" class="sphinx-tabs-panel" hidden="true" id="panel-36-36-1" name="36-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-37-37-1" class="sphinx-tabs-panel" hidden="true" id="panel-37-37-1" name="37-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1"># auditoria.sh - chequeo de seguridad básico del sistema</span>
 <span class="c1"># Ejecutar como root para poder leer /etc/shadow</span>
@@ -3436,7 +3568,7 @@ ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="m">2</span>&
 <section id="cuentas-inactivas-sh">
 <h2>cuentas_inactivas.sh<a class="headerlink" href="#cuentas-inactivas-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-37-37-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-37-37-0" name="37-0" role="tab" tabindex="0">cuentas_inactivas.sh</button><button aria-controls="panel-37-37-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-37-37-1" name="37-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-37-37-0" class="sphinx-tabs-panel" id="panel-37-37-0" name="37-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>cuentas_inactivas.sh</strong> que detecte los usuarios reales (UID &gt;= 1000) que no acceden al sistema desde hace más de N días (por defecto 90), y que con la opción <code class="docutils literal notranslate"><span class="pre">-bloquear</span></code> además los bloquee. Ejecútalo como root.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-38-38-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-38-38-0" name="38-0" role="tab" tabindex="0">cuentas_inactivas.sh</button><button aria-controls="panel-38-38-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-38-38-1" name="38-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-38-38-0" class="sphinx-tabs-panel" id="panel-38-38-0" name="38-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>cuentas_inactivas.sh</strong> que detecte los usuarios reales (UID &gt;= 1000) que no acceden al sistema desde hace más de N días (por defecto 90), y que con la opción <code class="docutils literal notranslate"><span class="pre">-bloquear</span></code> además los bloquee. Ejecútalo como root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>./cuentas_inactivas.sh<span class="w"> </span><span class="nv">90</span>
 <span class="o">===</span><span class="w"> </span>Usuarios<span class="w"> </span>sin<span class="w"> </span>acceso<span class="w"> </span>en<span class="w"> </span>los<span class="w"> </span>últimos<span class="w"> </span><span class="m">90</span><span class="w"> </span><span class="nv">días</span><span class="w"> </span><span class="o">===</span>
 antiguo1<span class="w"> </span><span class="o">(</span>inactivo,<span class="w"> </span>usa<span class="w"> </span>-bloquear<span class="w"> </span>para<span class="w"> </span>bloquearlo<span class="o">)</span>
@@ -3446,7 +3578,7 @@ antiguo1<span class="w"> </span>bloqueado
 </pre></div>
 </div>
 <p>Es la versión &quot;de administrador&quot; de <strong>lastlog.sh</strong>: <code class="docutils literal notranslate"><span class="pre">lastlog</span> <span class="pre">-b</span> <span class="pre">N</span></code> lista quién no entra desde hace más de N días, y <code class="docutils literal notranslate"><span class="pre">usermod</span> <span class="pre">-L</span></code> bloquea una cuenta. Ten cuidado de no bloquear cuentas del sistema (por eso filtramos por UID &gt;= 1000).</p>
-</div><div aria-labelledby="tab-37-37-1" class="sphinx-tabs-panel" hidden="true" id="panel-37-37-1" name="37-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-38-38-1" class="sphinx-tabs-panel" hidden="true" id="panel-38-38-1" name="38-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1"># cuentas_inactivas.sh - detecta (y opcionalmente bloquea) cuentas sin uso</span>
 <span class="c1"># Ejecutar como root</span>
@@ -3482,7 +3614,7 @@ lastlog<span class="w"> </span>-b<span class="w"> </span><span class="nv">$dias<
 <section id="usuarios-wsl-sh">
 <h2>usuarios_WSL.sh<a class="headerlink" href="#usuarios-wsl-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-38-38-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-38-38-0" name="38-0" role="tab" tabindex="0">usuarios_WSL.sh</button><button aria-controls="panel-38-38-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-38-38-1" name="38-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-38-38-0" class="sphinx-tabs-panel" id="panel-38-38-0" name="38-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_WSL.sh</strong>, que cumpla las siguientes condiciones:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-39-39-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-39-39-0" name="39-0" role="tab" tabindex="0">usuarios_WSL.sh</button><button aria-controls="panel-39-39-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-39-39-1" name="39-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-39-39-0" class="sphinx-tabs-panel" id="panel-39-39-0" name="39-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_WSL.sh</strong>, que cumpla las siguientes condiciones:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./usuarios_WSL.sh<span class="w"> </span>-help
 <span class="w">  </span>-help<span class="w">               </span>Mostrar<span class="w"> </span>esta<span class="w"> </span>ayuda.
 <span class="w">  </span>-crear<span class="w"> </span>&lt;N&gt;<span class="w">          </span>Crear<span class="w"> </span>N<span class="w"> </span>usuarios<span class="w"> </span>de<span class="w"> </span>forma<span class="w"> </span>aleatoria<span class="w"> </span>dentro<span class="w"> </span>de<span class="w"> </span>los<span class="w"> </span>grupos<span class="w"> </span>X,<span class="w"> </span>Y<span class="w"> </span>o<span class="w"> </span>Z.
@@ -3496,7 +3628,7 @@ lastlog<span class="w"> </span>-b<span class="w"> </span><span class="nv">$dias<
 <li><p>El número es un sufijo aleatorio de dos cifras (01 a 99).</p></li>
 <li><p>Si no tenemos &lt;N&gt; creará por defecto 10 usuarios</p></li>
 </ul>
-</div><div aria-labelledby="tab-38-38-1" class="sphinx-tabs-panel" hidden="true" id="panel-38-38-1" name="38-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-39-39-1" class="sphinx-tabs-panel" hidden="true" id="panel-39-39-1" name="39-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="k">function</span><span class="w"> </span>show_help<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;</span>
@@ -3559,7 +3691,7 @@ lastlog<span class="w"> </span>-b<span class="w"> </span><span class="nv">$dias<
 <section id="usuarios-sh">
 <h2>usuarios.sh<a class="headerlink" href="#usuarios-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-39-39-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-39-39-0" name="39-0" role="tab" tabindex="0">usuarios.sh</button><button aria-controls="panel-39-39-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-39-39-1" name="39-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-39-39-0" class="sphinx-tabs-panel" id="panel-39-39-0" name="39-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios.sh</strong>, utiliza para ello un clon enlazado de la &quot;MV Ubuntu Server 24.04&quot;</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-40-40-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-40-40-0" name="40-0" role="tab" tabindex="0">usuarios.sh</button><button aria-controls="panel-40-40-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-40-40-1" name="40-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-40-40-0" class="sphinx-tabs-panel" id="panel-40-40-0" name="40-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios.sh</strong>, utiliza para ello un clon enlazado de la &quot;MV Ubuntu Server 24.04&quot;</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./usuarios.sh<span class="w"> </span>-help
 <span class="w">  </span>usuarios.sh<span class="w"> </span>-addgroup<span class="w"> </span>&lt;grupo&gt;<span class="w">         </span>:<span class="w"> </span>Crea<span class="w"> </span>un<span class="w"> </span>grupo<span class="w"> </span>si<span class="w"> </span>no<span class="w"> </span>existe
 <span class="w">  </span>usuarios.sh<span class="w"> </span>-delgroup<span class="w"> </span>&lt;grupo&gt;<span class="w">         </span>:<span class="w"> </span>Elimina<span class="w"> </span>un<span class="w"> </span>grupo<span class="w"> </span>si<span class="w"> </span>existe
@@ -3589,7 +3721,7 @@ En<span class="w"> </span>el<span class="w"> </span>caso<span class="w"> </span>
 El<span class="w"> </span>script<span class="w"> </span>muestra<span class="w"> </span>una<span class="w"> </span>ayuda<span class="w"> </span>con<span class="w"> </span>las<span class="w"> </span>opciones<span class="w"> </span>que<span class="w"> </span>puede<span class="w"> </span>tiene
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-39-39-1" class="sphinx-tabs-panel" hidden="true" id="panel-39-39-1" name="39-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-40-40-1" class="sphinx-tabs-panel" hidden="true" id="panel-40-40-1" name="40-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="k">function</span><span class="w"> </span>show_help<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Uso del script:&quot;</span>
@@ -3668,7 +3800,7 @@ El<span class="w"> </span>script<span class="w"> </span>muestra<span class="w"> 
 <section id="rsync-usuarios-sh">
 <h2>rsync_usuarios.sh<a class="headerlink" href="#rsync-usuarios-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-40-40-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-40-40-0" name="40-0" role="tab" tabindex="0">rsync_usuarios.sh</button><button aria-controls="panel-40-40-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-40-40-1" name="40-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-40-40-0" class="sphinx-tabs-panel" id="panel-40-40-0" name="40-0" role="tabpanel" tabindex="0"><p>Crea tres máquinas virtuales con Ubuntu Server:</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-41-41-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-41-41-0" name="41-0" role="tab" tabindex="0">rsync_usuarios.sh</button><button aria-controls="panel-41-41-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-41-41-1" name="41-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-41-41-0" class="sphinx-tabs-panel" id="panel-41-41-0" name="41-0" role="tabpanel" tabindex="0"><p>Crea tres máquinas virtuales con Ubuntu Server:</p>
 <ul class="simple">
 <li><p>Servidor principal llamado compute-0-0</p></li>
 <li><p>Clientes compute-0-1 y compute-0-2.</p></li>
@@ -3682,7 +3814,7 @@ El<span class="w"> </span>script<span class="w"> </span>muestra<span class="w"> 
 </ul>
 <p>El script debe comprobar que los directorios /home/usuario existen en los clientes. Si no existen, deberá crearlos y configurar el acceso SSH de los usuarios.</p>
 <p>En los clientes, el script creará el directorio /home/usuario/.ssh para cada usuario (si no existe) y copiará su clave pública desde el servidor compute-0-0, de modo que los usuarios puedan iniciar sesión por SSH sin contraseña.&quot;</p>
-</div><div aria-labelledby="tab-40-40-1" class="sphinx-tabs-panel" hidden="true" id="panel-40-40-1" name="40-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">clientes</span><span class="o">=</span><span class="s1">&#39;compute-0-1 compute-0-2&#39;</span>
+</div><div aria-labelledby="tab-41-41-1" class="sphinx-tabs-panel" hidden="true" id="panel-41-41-1" name="41-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">clientes</span><span class="o">=</span><span class="s1">&#39;compute-0-1 compute-0-2&#39;</span>
 
 <span class="k">for</span><span class="w"> </span>cpu<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$clientes</span>
 <span class="k">do</span>
@@ -3746,7 +3878,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <section id="crear-usuarios-lista-sh">
 <h2>crear_usuarios_lista.sh<a class="headerlink" href="#crear-usuarios-lista-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-41-41-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-41-41-0" name="41-0" role="tab" tabindex="0">crear_usuarios_lista.sh</button><button aria-controls="panel-41-41-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-41-41-1" name="41-1" role="tab" tabindex="-1">crear_usuarios_lista.sh</button><button aria-controls="panel-41-41-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-41-41-2" name="41-2" role="tab" tabindex="-1">borrar_usuarios_lista.sh</button><button aria-controls="panel-41-41-3" aria-selected="false" class="sphinx-tabs-tab" id="tab-41-41-3" name="41-3" role="tab" tabindex="-1">crear_usuarios_grupo_lista.sh</button><button aria-controls="panel-41-41-4" aria-selected="false" class="sphinx-tabs-tab" id="tab-41-41-4" name="41-4" role="tab" tabindex="-1">borrar_usuarios_grupo_lista.sh</button></div><div aria-labelledby="tab-41-41-0" class="sphinx-tabs-panel" id="panel-41-41-0" name="41-0" role="tabpanel" tabindex="0"><p>Genera la siguiente lista de usuarios en el archivo <strong>lista.dat</strong></p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-42-42-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-42-42-0" name="42-0" role="tab" tabindex="0">crear_usuarios_lista.sh</button><button aria-controls="panel-42-42-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-1" name="42-1" role="tab" tabindex="-1">crear_usuarios_lista.sh</button><button aria-controls="panel-42-42-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-2" name="42-2" role="tab" tabindex="-1">borrar_usuarios_lista.sh</button><button aria-controls="panel-42-42-3" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-3" name="42-3" role="tab" tabindex="-1">crear_usuarios_grupo_lista.sh</button><button aria-controls="panel-42-42-4" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-4" name="42-4" role="tab" tabindex="-1">borrar_usuarios_grupo_lista.sh</button></div><div aria-labelledby="tab-42-42-0" class="sphinx-tabs-panel" id="panel-42-42-0" name="42-0" role="tabpanel" tabindex="0"><p>Genera la siguiente lista de usuarios en el archivo <strong>lista.dat</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="o">((</span><span class="nv">i</span><span class="o">=</span><span class="m">0</span><span class="p">;</span>i&lt;<span class="m">40</span><span class="p">;</span>i++<span class="o">))</span>
 <span class="k">do</span>
 <span class="w">  </span><span class="nv">R</span><span class="o">=</span><span class="nv">$RANDOM</span>
@@ -3760,7 +3892,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <li><p>Crea otro script llamado <strong>crear_usuarios_grupo_lista.sh</strong> que lea solo la primera columna de un archivo llamado <strong>nombre_grupo.dat</strong>, creará todos los usuarios dentro del grupo llamado <strong>nombre_grupo</strong>, en el caso de que no exista creara primero el grupo.</p></li>
 <li><p>Crea otro script llamdo <strong>borrar_usuarios_grupo_lista.sh</strong> que lea solo la primera columna de un archivo llamado <strong>nombre_grupo.dat</strong>, borrará todos los usuarios que encuentre en la lista, al final y sólo en el caso de que el grupo se haya quedado vacío se borrará tambien el grupo.</p></li>
 </ol>
-</div><div aria-labelledby="tab-41-41-1" class="sphinx-tabs-panel" hidden="true" id="panel-41-41-1" name="41-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-42-42-1" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-1" name="42-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1">#Vamos a crear los usuarios que aparecen en la lista.dat</span>
 <span class="c1">#$cat listda.dat</span>
@@ -3788,7 +3920,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <span class="k">done</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-41-41-2" class="sphinx-tabs-panel" hidden="true" id="panel-41-41-2" name="41-2" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-42-42-2" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-2" name="42-2" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1">#Vamos a crear los usuarios que aparecen en la lista.dat</span>
 
@@ -3807,7 +3939,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <span class="k">done</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-41-41-3" class="sphinx-tabs-panel" hidden="true" id="panel-41-41-3" name="41-3" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-42-42-3" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-3" name="42-3" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="c1">#Vamos a crear los usuarios que aparecen en el archvio grupo.dat</span>
 
@@ -3842,7 +3974,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <span class="k">fi</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-41-41-4" class="sphinx-tabs-panel" hidden="true" id="panel-41-41-4" name="41-4" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-42-42-4" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-4" name="42-4" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$#</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]]</span>
 <span class="k">then</span>
@@ -3886,7 +4018,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 <section id="usuarios-ldap-sh">
 <h2>usuarios_ldap.sh<a class="headerlink" href="#usuarios-ldap-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-42-42-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-42-42-0" name="42-0" role="tab" tabindex="0">usuarios_ldap.sh</button><button aria-controls="panel-42-42-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-1" name="42-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-42-42-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-42-42-2" name="42-2" role="tab" tabindex="-1">lista.dat</button></div><div aria-labelledby="tab-42-42-0" class="sphinx-tabs-panel" id="panel-42-42-0" name="42-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_ldap.sh</strong>, utiliza para ello un clon enlazado de la 'MV Ubuntu Server 24.04' con un ldap configurado <a class="reference external" href="https://dgtrabada.github.io/so/GNULinux/13_ldap.html#instalacion-del-servidor-ldap">aqui</a></p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-43-43-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-43-43-0" name="43-0" role="tab" tabindex="0">usuarios_ldap.sh</button><button aria-controls="panel-43-43-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-43-43-1" name="43-1" role="tab" tabindex="-1">Solución</button><button aria-controls="panel-43-43-2" aria-selected="false" class="sphinx-tabs-tab" id="tab-43-43-2" name="43-2" role="tab" tabindex="-1">lista.dat</button></div><div aria-labelledby="tab-43-43-0" class="sphinx-tabs-panel" id="panel-43-43-0" name="43-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_ldap.sh</strong>, utiliza para ello un clon enlazado de la 'MV Ubuntu Server 24.04' con un ldap configurado <a class="reference external" href="https://dgtrabada.github.io/so/GNULinux/13_ldap.html#instalacion-del-servidor-ldap">aqui</a></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>Uso<span class="w"> </span>del<span class="w"> </span>script:
 ./usuarios_ldap.sh<span class="w"> </span>-addgroup<span class="w"> </span>&lt;grupo&gt;<span class="w">         </span>:<span class="w"> </span>Crea<span class="w"> </span>un<span class="w"> </span>grupo<span class="w"> </span>si<span class="w"> </span>no<span class="w"> </span>existe
 ./usuarios_ldap.sh<span class="w"> </span>-delgroup<span class="w"> </span>&lt;grupo&gt;<span class="w">         </span>:<span class="w"> </span>Elimina<span class="w"> </span>un<span class="w"> </span>grupo<span class="w"> </span>si<span class="w"> </span>existe
@@ -3897,7 +4029,7 @@ drwx------<span class="w"> </span><span class="m">2</span><span class="w"> </spa
 ./usuarios_ldap.sh<span class="w"> </span>-lsuser<span class="w">                   </span>:<span class="w"> </span>Elimina<span class="w"> </span>un<span class="w"> </span>grupo<span class="w"> </span>si<span class="w"> </span>existe
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-42-42-1" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-1" name="42-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-43-43-1" class="sphinx-tabs-panel" hidden="true" id="panel-43-43-1" name="43-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="nv">LDAP</span><span class="o">=</span><span class="s2">&quot;dc=ldap,dc=tunombre,dc=local&quot;</span>
 <span class="nv">LDAPadmin</span><span class="o">=</span><span class="s2">&quot;cn=admin,</span><span class="nv">$LDAP</span><span class="s2">&quot;</span>
 <span class="nv">password</span><span class="o">=</span>alumno
@@ -4038,7 +4170,7 @@ ldapadd<span class="w"> </span>-x<span class="w"> </span>-D<span class="w"> </sp
 <span class="k">fi</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-42-42-2" class="sphinx-tabs-panel" hidden="true" id="panel-42-42-2" name="42-2" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>head<span class="w"> </span>-4<span class="w"> </span>lista.dat
+</div><div aria-labelledby="tab-43-43-2" class="sphinx-tabs-panel" hidden="true" id="panel-43-43-2" name="43-2" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>head<span class="w"> </span>-4<span class="w"> </span>lista.dat
 tunombre_73<span class="w"> </span>GA
 tunombre_36<span class="w"> </span>GC
 tunombre_82<span class="w"> </span>GC
@@ -4055,7 +4187,7 @@ tunombre_07<span class="w"> </span>GC
 <section id="usuarios-lista-ldap-sh">
 <h2>usuarios_lista_ldap.sh<a class="headerlink" href="#usuarios-lista-ldap-sh" title="Link to this heading">#</a></h2>
 <div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-43-43-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-43-43-0" name="43-0" role="tab" tabindex="0">usuarios_lista_ldap.sh</button><button aria-controls="panel-43-43-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-43-43-1" name="43-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-43-43-0" class="sphinx-tabs-panel" id="panel-43-43-0" name="43-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_lista_ldap.sh</strong>, haz que todos los usuarios se lean de un archivo llamado grupo.dat. Haz que todos los usuarios pertenezcan al grupo con el mismo nombre que el archivo sin la extensión .dat. En el caso de que no exista el grupo haz que se cree.</p>
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-44-44-0" aria-selected="true" class="sphinx-tabs-tab" id="tab-44-44-0" name="44-0" role="tab" tabindex="0">usuarios_lista_ldap.sh</button><button aria-controls="panel-44-44-1" aria-selected="false" class="sphinx-tabs-tab" id="tab-44-44-1" name="44-1" role="tab" tabindex="-1">Solución</button></div><div aria-labelledby="tab-44-44-0" class="sphinx-tabs-panel" id="panel-44-44-0" name="44-0" role="tabpanel" tabindex="0"><p>Crea un script llamado <strong>usuarios_lista_ldap.sh</strong>, haz que todos los usuarios se lean de un archivo llamado grupo.dat. Haz que todos los usuarios pertenezcan al grupo con el mismo nombre que el archivo sin la extensión .dat. En el caso de que no exista el grupo haz que se cree.</p>
 <p>En el archivo grupo.dat, hay una lista de emails, haz que se cree el usuario correspondiente al email, es decir <a class="reference external" href="mailto:usuario1&#37;&#52;&#48;gmail&#46;com">usuario1<span>&#64;</span>gmail<span>&#46;</span>com</a> creara el usuario usuario1. En el caso de -borrar borrara todos los usuarios del archivo, finalmente si no quedan usuarios en el grupo borra el grupo</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./usuarios_lista_ldap.sh<span class="w"> </span>-help
 ./usuarios_lista_ldap.sh<span class="w"> </span>-crear<span class="w"> </span>&lt;archivo.dat&gt;
@@ -4066,7 +4198,7 @@ usuario1@gmail.com
 usuario2@gmail.com
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-43-43-1" class="sphinx-tabs-panel" hidden="true" id="panel-43-43-1" name="43-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+</div><div aria-labelledby="tab-44-44-1" class="sphinx-tabs-panel" hidden="true" id="panel-44-44-1" name="44-1" role="tabpanel" tabindex="0"><div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 
 <span class="nv">LDAP</span><span class="o">=</span><span class="s2">&quot;dc=ldap,dc=tunombre,dc=local&quot;</span>
 <span class="nv">LDAPadmin</span><span class="o">=</span><span class="s2">&quot;cn=admin,</span><span class="nv">$LDAP</span><span class="s2">&quot;</span>
@@ -4458,12 +4590,12 @@ Usuarios que han alcanzado algun limite:
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
 <p><strong>Enséñale al profesor</strong> estos comandos y sube el <strong>pantallazo</strong><sup>3</sup> cuando se lo hayas enseñado. Se trata de comprobar que lo que dice tu <strong>test_quota.sh</strong> es lo mismo que dice el sistema de cuotas:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># /home tiene que ser su propia partición, no estar dentro de /</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Elige un usuario que todavía no haya llegado a su cuota dura</span>
+<span class="nv">U</span><span class="o">=</span>tunombre_XX
+<span class="c1"># /home tiene que ser su propia partición, no estar dentro de /</span>
 df<span class="w"> </span>-h<span class="w"> </span>/home
 <span class="c1"># Cuotas de todos los usuarios</span>
 repquota<span class="w"> </span>--human-readable<span class="o">=</span>m,k<span class="w"> </span>/home
-<span class="c1"># Elige un usuario que todavía no haya llegado a su cuota dura</span>
-<span class="nv">U</span><span class="o">=</span>tunombre_XX
 <span class="c1"># Repite este comando hasta que le toque a ese usuario y aumente su ocupación</span>
 ./test_quota.sh<span class="w"> </span>-test<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="nv">$U</span>
 <span class="c1"># Su línea en el sistema de cuotas tiene que cuadrar con lo que dice tu script</span>
@@ -5168,6 +5300,7 @@ details.enunciado[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#duplicados-sh">duplicados.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monedas-sh">monedas.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ip-sh">ip.sh</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ssh-sh">ssh.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inventario-sh">inventario.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backup-sh">backup.sh</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backup-incremental-sh">backup_incremental.sh</a></li>

@@ -592,6 +592,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-cluster-ubuntu-server-con-nat-y-red-interna">Caso práctico: clúster Ubuntu Server con NAT y red interna</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-11">Caso práctico: Windows 11</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2022">Caso práctico: Windows Server 2022</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2025">Caso práctico: Windows Server 2025</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2022-sin-gui">Caso práctico: Windows Server 2022 sin GUI</a></li>
 </ul>
             </nav>
@@ -894,6 +895,32 @@ systemctl<span class="w"> </span>start<span class="w"> </span>nftables
 <li><p>Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las <strong>reglas de entrada</strong>, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla <strong>“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”</strong> y, con el botón derecho, la habilitamos</p></li>
 </ul>
 </section>
+<section id="caso-practico-windows-server-2025">
+<h2>Caso práctico: Windows Server 2025<a class="headerlink" href="#caso-practico-windows-server-2025" title="Link to this heading">#</a></h2>
+<p>Vídeo: <a class="reference external" href="https://mediateca.educa.madrid.org/video/4qwngfemnpusxcjj">Instalación de Windows Server 2025 en VirtualBox</a></p>
+<p>Windows Server es la plataforma para crear una infraestructura de aplicaciones conectadas, redes y servicios web. Como administrador de Windows Server, probablemente haya usado muchas de las consolas nativas de Administración de Microsoft (MMC) de Windows Server para mantener la infraestructura segura y disponible.</p>
+<ul class="simple">
+<li><p><strong>Windows Server Standard:</strong> la licencia da derecho a ejecutar como máximo dos máquinas virtuales. Es ideal para un entorno no virtualizado o poco virtualizado.</p></li>
+<li><p><strong>Windows Server Datacenter:</strong> permite ejecutar un número ilimitado de máquinas virtuales. Se recomienda para un entorno altamente virtualizado que requiera características de alta disponibilidad, incluida la agrupación en clústeres.</p></li>
+<li><p>Respecto a la interfaz de usuario, durante la instalación se ofrecen dos posibilidades (desde Windows Server 2016 la elección es definitiva: ya no se puede pasar de una a otra después de instalar, como sí permitía Windows Server 2012):</p>
+<ul>
+<li><p><strong>Server Core:</strong> reduce el espacio requerido en el disco, la posible superficie expuesta a ataques y especialmente los requisitos de servicio y reinicio del servidor.</p></li>
+<li><p><strong>Servidor con experiencia de escritorio (GUI):</strong> ofrece los elementos de la interfaz de usuario y las herramientas de administración gráficas.</p></li>
+</ul>
+</li>
+</ul>
+<p>Si no dispones de una licencia de Windows Server 2025, puedes obtener, de forma totalmente gratuita, una versión de evaluación plenamente funcional durante un periodo de 180 días en la siguiente dirección <a class="reference external" href="https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025">https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025</a></p>
+<p>Las fechas de soporte de esta versión están en su página de ciclo de vida: <a class="reference external" href="https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025">https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025</a></p>
+<ul class="simple">
+<li><p>Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo <strong>NAT</strong> y una memoria de vídeo de 128MB</p></li>
+<li><p>Para la instalación seleccionamos: Windows Server 2025 Standard Evaluation (experiencia de escritorio)</p></li>
+<li><p>Contraseña del Administrador: &#64;lumn0</p></li>
+<li><p>Utiliza la red en modo <strong>NAT</strong> con <strong>IP</strong> 10.0.2.10/24 (255.255.255.0), <strong>Gateway</strong> 10.0.2.2 y <strong>DNS</strong> 8.8.8.8, igual que en <a class="reference internal" href="#caso-practico-mv-ubuntu-server-26-04"><span class="std std-ref">Caso práctico: MV Ubuntu Server 26.04</span></a></p></li>
+<li><p>Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre</p></li>
+<li><p>Comprobar que la zona horaria sea la correcta : Servidor local / Ajustar zona horaria</p></li>
+<li><p>Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las <strong>reglas de entrada</strong>, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla <strong>“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”</strong> y, con el botón derecho, la habilitamos</p></li>
+</ul>
+</section>
 <section id="caso-practico-windows-server-2022-sin-gui">
 <h2>Caso práctico: Windows Server 2022 sin GUI<a class="headerlink" href="#caso-practico-windows-server-2022-sin-gui" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -963,6 +990,7 @@ systemctl<span class="w"> </span>start<span class="w"> </span>nftables
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-cluster-ubuntu-server-con-nat-y-red-interna">Caso práctico: clúster Ubuntu Server con NAT y red interna</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-11">Caso práctico: Windows 11</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2022">Caso práctico: Windows Server 2022</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2025">Caso práctico: Windows Server 2025</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-windows-server-2022-sin-gui">Caso práctico: Windows Server 2022 sin GUI</a></li>
 </ul>
   </nav></div>
