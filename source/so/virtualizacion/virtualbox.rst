@@ -324,13 +324,13 @@ Si no dispones de una licencia de Windows Server 2025, puedes obtener, de forma 
 
 Las fechas de soporte de esta versión están en su página de ciclo de vida: https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025
 
-* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo **NAT** y una memoria de vídeo de 128MB
+* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo **Red NAT** y una memoria de vídeo de 128MB
 
 * Para la instalación seleccionamos: Windows Server 2025 Standard Evaluation (experiencia de escritorio)
 
 * Contraseña del Administrador: @lumn0
 
-* Utiliza la red en modo **NAT** con **IP** 10.0.2.10/24 (255.255.255.0), **Gateway** 10.0.2.2 y **DNS** 8.8.8.8, igual que en :ref:`Caso práctico: MV Ubuntu Server 26.04`
+* Conecta el adaptador a la **Red NAT** de VirtualBox (``NatNetwork``, 10.0.2.0/24, en **Herramientas/Red/Redes NAT**) y ponle IP fija: **IP** 10.0.2.10/24 (255.255.255.0), **Gateway** 10.0.2.1 y **DNS** 8.8.8.8. En una Red NAT la puerta de enlace es la 10.0.2.1, no la 10.0.2.2 del modo NAT, y las máquinas conectadas a ella se ven entre sí, así que los clientes del dominio podrán llegar al servidor
 
 * Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre
 

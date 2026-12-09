@@ -15,7 +15,6 @@ Windows
    06_powershell.rst
    07_AD_DS.rst
    08_Caso_practico_AD.rst
-   08_Caso_practico_AD_redint.rst
    08_Caso_practico_AD_rednat.rst
    09_Caso_practico_AD_sin_GUI.rst
    10_powershell_scripting.rst
@@ -51,7 +50,6 @@ Windows
 
 * :doc:`07_AD_DS`
 * :doc:`08_Caso_practico_AD`
-* :doc:`08_Caso_practico_AD_redint`
 * :doc:`08_Caso_practico_AD_rednat`
 * :doc:`09_Caso_practico_AD_sin_GUI`
 * :doc:`10_powershell_scripting`

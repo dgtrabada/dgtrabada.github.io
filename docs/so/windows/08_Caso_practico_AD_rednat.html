@@ -49,7 +49,7 @@
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
     <link rel="next" title="Casos prácticos : Active Directory sin GUI" href="09_Caso_practico_AD_sin_GUI.html" />
-    <link rel="prev" title="Casos prácticos : Active Directory con red interna" href="08_Caso_practico_AD_redint.html" />
+    <link rel="prev" title="Casos prácticos : Active Directory" href="08_Caso_practico_AD.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
   <meta name="docsearch:version" content="" />
@@ -255,6 +255,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_ejercicio_apache.html">Ejercicio Apache</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/05_cups.html">CUPS</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
@@ -274,7 +275,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -283,7 +288,6 @@
 <li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -295,6 +299,7 @@
 <li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -307,8 +312,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
-<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
@@ -624,9 +628,9 @@
 <li><p>Tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.10/16.</p></li>
 </ul>
 </li>
-<li><p>Clon enlazado 2 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC05tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.15/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
-<li><p>Clon enlazado 3 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC06tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.16/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
-<li><p>Clon enlazado 4 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC07tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.17/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
+<li><p>Clon enlazado 2 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC1-tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.11/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
+<li><p>Clon enlazado 3 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC2-tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.12/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
+<li><p>Clon enlazado 4 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC3-tunombre</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.13/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
 <li><p>Clon enlazado 5 de <strong>MV Ubuntu 26.04</strong> llamado <strong>ubuntu01</strong> con una tarjeta de red en modo &quot;Red interna&quot;: 172.16.0.20/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.</p></li>
 </ul>
 <p>Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servidor: los clientes están en una red interna sin salida directa, y será el servidor quien les dé acceso al exterior haciendo de router (NAT), además de ser su controlador de dominio y su DNS.</p>
@@ -670,7 +674,12 @@
 </section>
 <section id="configurar-servicio-de-enrutamiento">
 <h2>Configurar servicio de enrutamiento<a class="headerlink" href="#configurar-servicio-de-enrutamiento" title="Link to this heading">#</a></h2>
-<p>Para que los clientes de la red interna tengan internet, el servidor tiene que hacer de router. Para configurar el servicio de enrutamiento vamos a:</p>
+<p>Para que los clientes de la red interna tengan internet, el servidor tiene que hacer de router.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>En una red real <strong>no se suele enrutar con Windows Server</strong>, y menos con el controlador de dominio. Lo habitual es que la salida a internet la dé un router o un cortafuegos dedicado (un equipo de red, o una distribución como pfSense u OPNsense, o un GNU/Linux con nftables como en el <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-cluster-ubuntu-server-con-nat-y-red-interna"><span class="std std-ref">Caso práctico: clúster Ubuntu Server con NAT y red interna</span></a>), y que el controlador de dominio se limite a dar el directorio y el DNS: cuantos menos servicios tenga, menos superficie de ataque y menos cosas que se caen a la vez. Aquí lo hacemos con el servidor para no añadir otra máquina y para ver cómo funciona el rol de Acceso remoto.</p>
+</div>
+<p>Para configurar el servicio de enrutamiento vamos a:</p>
 <ul>
 <li><p>Panel / Agregar roles y características</p>
 <p>Seleccionamos nuestro servidor <strong>SRVtunombre</strong></p>
@@ -786,9 +795,9 @@
 </section>
 <section id="unir-los-equipos-al-dominio">
 <h2>Unir los equipos al dominio<a class="headerlink" href="#unir-los-equipos-al-dominio" title="Link to this heading">#</a></h2>
-<p>Vamos a unir <strong>WC05tunombre</strong>, <strong>WC06tunombre</strong> y <strong>WC07tunombre</strong> al dominio empresa_tunombre.local. En cada uno de ellos:</p>
+<p>Vamos a unir <strong>WC1-tunombre</strong>, <strong>WC2-tunombre</strong> y <strong>WC3-tunombre</strong> al dominio empresa_tunombre.local. En cada uno de ellos:</p>
 <ol class="arabic">
-<li><p>Cambiamos el nombre de la máquina (<strong>WC05tunombre</strong>, <strong>WC06tunombre</strong> o <strong>WC07tunombre</strong>).</p></li>
+<li><p>Cambiamos el nombre de la máquina (<strong>WC1-tunombre</strong>, <strong>WC2-tunombre</strong> o <strong>WC3-tunombre</strong>).</p></li>
 <li><p>Comprobamos que el servidor DNS es la IP de <strong>SRVtunombre</strong> en la red interna (172.16.0.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS. Puedes comprobarlo con <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">empresa_tunombre.local</span></code>.</p></li>
 <li><p>Haz clic derecho en el botón &quot;Inicio&quot; y selecciona &quot;Sistema &gt; Información&quot; en el menú desplegable.</p></li>
 <li><p>En la ventana de &quot;Sistema&quot;, haz clic en &quot;Configuración avanzada del sistema&quot; en el panel izquierdo.</p></li>
@@ -804,22 +813,22 @@
 </section>
 <section id="sacar-un-equipo-del-dominio-y-cambiarle-el-nombre">
 <h2>Sacar un equipo del dominio y cambiarle el nombre<a class="headerlink" href="#sacar-un-equipo-del-dominio-y-cambiarle-el-nombre" title="Link to this heading">#</a></h2>
-<p>Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con <strong>WC06tunombre</strong>, que pasará a llamarse <strong>WC08tunombre</strong>:</p>
+<p>Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con <strong>WC2-tunombre</strong>, que pasará a llamarse <strong>WC4-tunombre</strong>:</p>
 <ol class="arabic simple">
-<li><p>Entra en <strong>WC06tunombre</strong> con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.</p></li>
+<li><p>Entra en <strong>WC2-tunombre</strong> con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.</p></li>
 <li><p>En <strong>Propiedades del sistema/Nombre de equipo/Cambiar</strong>, en &quot;Miembro de&quot; selecciona <strong>Grupo de trabajo</strong> y escribe <strong>WORKGROUP</strong>. Te pedirá las credenciales de un usuario del dominio (por ejemplo <strong>Administrador</strong>). Reinicia el equipo.</p></li>
-<li><p>En el servidor, en <strong>Usuarios y equipos de Active Directory</strong>, mira el contenedor <strong>Computers</strong>. ¿Sigue estando <strong>WC06TUNOMBRE</strong>? ¿Qué ha cambiado en su icono?</p></li>
-<li><p>En el cliente, cambia el nombre del equipo a <strong>WC08tunombre</strong> y reinicia.</p></li>
+<li><p>En el servidor, en <strong>Usuarios y equipos de Active Directory</strong>, mira el contenedor <strong>Computers</strong>. ¿Sigue estando <strong>WC2-TUNOMBRE</strong>? ¿Qué ha cambiado en su icono?</p></li>
+<li><p>En el cliente, cambia el nombre del equipo a <strong>WC4-tunombre</strong> y reinicia.</p></li>
 <li><p>Vuelve a unirlo al dominio <strong>empresa_tunombre.local</strong> como en el apartado anterior y reinicia.</p></li>
-<li><p>En el servidor, comprueba que aparece <strong>WC08TUNOMBRE</strong> en el contenedor <strong>Computers</strong> y, en el DNS, en la zona <strong>empresa_tunombre.local</strong>, su registro con la IP 172.16.0.16.</p></li>
+<li><p>En el servidor, comprueba que aparece <strong>WC4-TUNOMBRE</strong> en el contenedor <strong>Computers</strong> y, en el DNS, en la zona <strong>empresa_tunombre.local</strong>, su registro con la IP 172.16.0.12.</p></li>
 </ol>
 <p>Responde a las siguientes preguntas:</p>
 <ul class="simple">
-<li><p>¿Qué ha pasado con la cuenta de <strong>WC06TUNOMBRE</strong> al sacar el equipo del dominio? ¿Se ha borrado?</p></li>
+<li><p>¿Qué ha pasado con la cuenta de <strong>WC2-TUNOMBRE</strong> al sacar el equipo del dominio? ¿Se ha borrado?</p></li>
 <li><p>Cuando el equipo ha vuelto al dominio con otro nombre, ¿ha reutilizado la cuenta antigua o se ha creado una nueva?</p></li>
 <li><p>¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?</p></li>
 </ul>
-<p>Cuando termines, borra la cuenta <strong>WC06TUNOMBRE</strong> del contenedor <strong>Computers</strong> y su registro del DNS si sigue apareciendo: quitar un equipo del dominio no borra su cuenta en el servidor.</p>
+<p>Cuando termines, borra la cuenta <strong>WC2-TUNOMBRE</strong> del contenedor <strong>Computers</strong> y su registro del DNS si sigue apareciendo: quitar un equipo del dominio no borra su cuenta en el servidor.</p>
 </section>
 <section id="directivas-de-contrasenas">
 <h2>Directivas de contraseñas<a class="headerlink" href="#directivas-de-contrasenas" title="Link to this heading">#</a></h2>
@@ -841,7 +850,7 @@
 </section>
 <section id="instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">
 <h2>Instalar programas y cambiar el fondo de escritorio por GPO<a class="headerlink" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo" title="Link to this heading">#</a></h2>
-<p>Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO <strong>Oficinas/Barcelona/Administración</strong>. En <strong>Usuarios y equipos de Active Directory</strong>, mueve <strong>WC05tunombre</strong> y <strong>WC07tunombre</strong> desde el contenedor <strong>Computers</strong> a esa UO (botón derecho del ratón -&gt; Mover). Esta directiva no se aplicará sobre WC08tunombre (el antiguo WC06tunombre), ya que se queda en el contenedor &quot;Computers&quot;.</p>
+<p>Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO <strong>Oficinas/Barcelona/Administración</strong>. En <strong>Usuarios y equipos de Active Directory</strong>, mueve <strong>WC1-tunombre</strong> y <strong>WC3-tunombre</strong> desde el contenedor <strong>Computers</strong> a esa UO (botón derecho del ratón -&gt; Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor &quot;Computers&quot;.</p>
 <img alt="../../_images/GPOINT01.png" src="../../_images/GPOINT01.png" />
 <p>En <strong>Inicio/Herramientas administrativas de Windows/Administración de directivas de grupo</strong> creamos una GPO llamada <strong>FondoPantalla</strong> y otra que se llame <strong>Instalar VLC</strong>.</p>
 <img alt="../../_images/GPOINT02.png" src="../../_images/GPOINT02.png" />
@@ -979,7 +988,7 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="rednat" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
-<p>Configuración de la red NAT en VirtualBox (<strong>Herramientas/Red/Redes NAT</strong>). La imagen es la del <a class="reference internal" href="../GNULinux/08_NIS.html#caso-practico-nis-con-red-nat-y-red-interna"><span class="std std-ref">Caso práctico: NIS con red NAT y red Interna</span></a>, con la regla del SSH; aquí añadimos la del Escritorio remoto.</p>
+<p>Configuración de la red NAT en VirtualBox (<strong>Herramientas/Red/Redes NAT</strong>). La imagen es la del <span class="xref std std-ref">Caso práctico: NIS con red NAT y red Interna</span>, con la regla del SSH; aquí añadimos la del Escritorio remoto.</p>
 <img alt="../../_images/redNAT.png" src="../../_images/redNAT.png" />
 </aside>
 <aside class="footnote brackets" id="dsrm" role="doc-footnote">
@@ -1040,12 +1049,12 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="08_Caso_practico_AD_redint.html"
+       href="08_Caso_practico_AD.html"
        title="página anterior">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">anterior</p>
-        <p class="prev-next-title">Casos prácticos : Active Directory con red interna</p>
+        <p class="prev-next-title">Casos prácticos : Active Directory</p>
       </div>
     </a>
     <a class="right-next"

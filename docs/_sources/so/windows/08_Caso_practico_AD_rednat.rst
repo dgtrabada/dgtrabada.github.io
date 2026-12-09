@@ -14,9 +14,9 @@ Crea los siguientes clones enlazados:
   * Tarjeta de red en modo "Red NAT" [#redNat]_: 10.0.2.10/24, puerta de enlace 10.0.2.1. Es la que da salida a internet. Para el Escritorio remoto reenvía el puerto **33389** del anfitrión (127.0.0.1:33389) al puerto **3389** del servidor (10.0.2.10:3389).
   * Tarjeta de red en modo "Red interna": 172.16.0.10/16.
 
-* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC05tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.15/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 3 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC06tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.16/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 4 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC07tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.17/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC1-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.11/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 3 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC2-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.12/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 4 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC3-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.13/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
 * Clon enlazado 5 de **MV Ubuntu 26.04** llamado **ubuntu01** con una tarjeta de red en modo "Red interna": 172.16.0.20/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
 
 Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servidor: los clientes están en una red interna sin salida directa, y será el servidor quien les dé acceso al exterior haciendo de router (NAT), además de ser su controlador de dominio y su DNS.
@@ -61,7 +61,13 @@ Para conectarte desde el anfitrión:
 Configurar servicio de enrutamiento
 -----------------------------------
 
-Para que los clientes de la red interna tengan internet, el servidor tiene que hacer de router. Para configurar el servicio de enrutamiento vamos a:
+Para que los clientes de la red interna tengan internet, el servidor tiene que hacer de router.
+
+.. note::
+
+   En una red real **no se suele enrutar con Windows Server**, y menos con el controlador de dominio. Lo habitual es que la salida a internet la dé un router o un cortafuegos dedicado (un equipo de red, o una distribución como pfSense u OPNsense, o un GNU/Linux con nftables como en el :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`), y que el controlador de dominio se limite a dar el directorio y el DNS: cuantos menos servicios tenga, menos superficie de ataque y menos cosas que se caen a la vez. Aquí lo hacemos con el servidor para no añadir otra máquina y para ver cómo funciona el rol de Acceso remoto.
+
+Para configurar el servicio de enrutamiento vamos a:
 
 * Panel / Agregar roles y características
 
@@ -187,9 +193,9 @@ Los usuarios son:
 Unir los equipos al dominio
 ---------------------------
 
-Vamos a unir **WC05tunombre**, **WC06tunombre** y **WC07tunombre** al dominio empresa_tunombre.local. En cada uno de ellos:
+Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio empresa_tunombre.local. En cada uno de ellos:
 
-1. Cambiamos el nombre de la máquina (**WC05tunombre**, **WC06tunombre** o **WC07tunombre**).
+1. Cambiamos el nombre de la máquina (**WC1-tunombre**, **WC2-tunombre** o **WC3-tunombre**).
 
 #. Comprobamos que el servidor DNS es la IP de **SRVtunombre** en la red interna (172.16.0.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS. Puedes comprobarlo con ``ping empresa_tunombre.local``.
 
@@ -214,27 +220,27 @@ Vamos a unir **WC05tunombre**, **WC06tunombre** y **WC07tunombre** al dominio em
 Sacar un equipo del dominio y cambiarle el nombre
 -------------------------------------------------
 
-Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con **WC06tunombre**, que pasará a llamarse **WC08tunombre**:
+Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con **WC2-tunombre**, que pasará a llamarse **WC4-tunombre**:
 
-1. Entra en **WC06tunombre** con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.
+1. Entra en **WC2-tunombre** con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.
 
 #. En **Propiedades del sistema/Nombre de equipo/Cambiar**, en "Miembro de" selecciona **Grupo de trabajo** y escribe **WORKGROUP**. Te pedirá las credenciales de un usuario del dominio (por ejemplo **Administrador**). Reinicia el equipo.
 
-#. En el servidor, en **Usuarios y equipos de Active Directory**, mira el contenedor **Computers**. ¿Sigue estando **WC06TUNOMBRE**? ¿Qué ha cambiado en su icono?
+#. En el servidor, en **Usuarios y equipos de Active Directory**, mira el contenedor **Computers**. ¿Sigue estando **WC2-TUNOMBRE**? ¿Qué ha cambiado en su icono?
 
-#. En el cliente, cambia el nombre del equipo a **WC08tunombre** y reinicia.
+#. En el cliente, cambia el nombre del equipo a **WC4-tunombre** y reinicia.
 
 #. Vuelve a unirlo al dominio **empresa_tunombre.local** como en el apartado anterior y reinicia.
 
-#. En el servidor, comprueba que aparece **WC08TUNOMBRE** en el contenedor **Computers** y, en el DNS, en la zona **empresa_tunombre.local**, su registro con la IP 172.16.0.16.
+#. En el servidor, comprueba que aparece **WC4-TUNOMBRE** en el contenedor **Computers** y, en el DNS, en la zona **empresa_tunombre.local**, su registro con la IP 172.16.0.12.
 
 Responde a las siguientes preguntas:
 
-* ¿Qué ha pasado con la cuenta de **WC06TUNOMBRE** al sacar el equipo del dominio? ¿Se ha borrado?
+* ¿Qué ha pasado con la cuenta de **WC2-TUNOMBRE** al sacar el equipo del dominio? ¿Se ha borrado?
 * Cuando el equipo ha vuelto al dominio con otro nombre, ¿ha reutilizado la cuenta antigua o se ha creado una nueva?
 * ¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?
 
-Cuando termines, borra la cuenta **WC06TUNOMBRE** del contenedor **Computers** y su registro del DNS si sigue apareciendo: quitar un equipo del dominio no borra su cuenta en el servidor.
+Cuando termines, borra la cuenta **WC2-TUNOMBRE** del contenedor **Computers** y su registro del DNS si sigue apareciendo: quitar un equipo del dominio no borra su cuenta en el servidor.
 
 Directivas de contraseñas
 -------------------------
@@ -268,7 +274,7 @@ Los campos que nos pide la configuración de contraseña son:
 Instalar programas y cambiar el fondo de escritorio por GPO
 -----------------------------------------------------------
 
-Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC05tunombre** y **WC07tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC08tunombre (el antiguo WC06tunombre), ya que se queda en el contenedor "Computers".
+Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC1-tunombre** y **WC3-tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers".
 
 .. image:: imagenes/GPOINT01.png
 

@@ -1,11 +1,11 @@
-*******************************************************
-Casos prácticos : Active Directory con adaptador puente
-*******************************************************
+**********************************
+Casos prácticos : Active Directory
+**********************************
 
-Crea los siguientes clones enlazados con los adaptadores en modo puente:
+Crea los siguientes clones enlazados, con el adaptador conectado a la **Red NAT** de VirtualBox (``NatNetwork``, 10.0.2.0/24):
 
-* Clon enlazado 1 de :ref:`Windows Server 2022 <Caso práctico: Windows Server 2022>` llamado **SRV-tunombre** con IP 10.4.X.Y/8, DHCP si es portátil
-* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC5-tunombre** 10.5.X.Y/8, DHCP si es portátil
+* Clon enlazado 1 de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tunombre** con IP 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8
+* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC1-tunombre** con IP 10.0.2.11/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (el servidor)
 
 El servidor debe tener **IP fija**: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.
 
@@ -81,11 +81,11 @@ Dentro de la UO Usuarios, crea los usuarios:
 Unir un equipo al dominio
 -------------------------
 
-Vamos a unir **WC5-tunombre** al dominio tunombre.local, para ello:
+Vamos a unir **WC1-tunombre** al dominio tunombre.local, para ello:
 
-1. Cambiamos el nombre de la máquina a **WC5-tunombre**.
+1. Cambiamos el nombre de la máquina a **WC1-tunombre**.
 
-#. Ponemos como servidor DNS la IP de **SRV-tunombre** (10.4.X.Y): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.
+#. Ponemos como servidor DNS la IP de **SRV-tunombre** (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.
 
 #. Haz clic derecho en el botón "Inicio" y selecciona "Sistema > Información" en el menú desplegable.
 
@@ -139,7 +139,7 @@ Con el botón **derecho del ratón** accedemos a las propiedades de la carpeta, 
 
 En el mismo diálogo, en **Permisos**, comprobamos que **Todos** tiene solo permisos de **Lectura**.
 
-Como podemos ver, está compartida en: **\\\\SRV-TUNOMBRE\\compartida** o **\\\\10.4.X.Y\\compartida**; si el cliente es GNU/Linux podemos acceder con **smb://10.4.X.Y/compartida**
+Como podemos ver, está compartida en: **\\\\SRV-TUNOMBRE\\compartida** o **\\\\10.0.2.10\\compartida**; si el cliente es GNU/Linux podemos acceder con **smb://10.0.2.10/compartida**
 
 Instalación de software utilizando directivas de grupo
 ------------------------------------------------------
@@ -165,7 +165,7 @@ Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.ma
 
    .. image:: imagenes/GPO_VLC_editar2.png
     
-#. Haz un par de clientes más para nuestro dominio. Crea una nueva UO llamada Equipo y dentro crea otra llamada Despacho1, deja el cliente WC5-Tunombre fuera y dentro del Despacho1 el cliente WC6-Tunombre y WC7-Tunombre
+#. Haz un par de clientes más para nuestro dominio. Crea una nueva UO llamada Equipo y dentro crea otra llamada Despacho1, deja el cliente WC1-tunombre fuera y dentro del Despacho1 los clientes WC2-tunombre (10.0.2.12/24) y WC3-tunombre (10.0.2.13/24), con la misma puerta de enlace y DNS que WC1-tunombre
 
    .. image:: imagenes/GPO_VLC_Equipos.png
     
@@ -182,7 +182,7 @@ Unir un cliente Ubuntu al dominio
 Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh>`_
 
 
-* Configura la IP 10.10.X.Y/8 (255.0.0.0), donde X.Y son parte de las ips de vuestros equipos, con gateway 10.0.0.2 y subred 10.0.0.0/8 en el caso de que tengas un portátil utiliza DHCP.
+* Conecta el cliente Ubuntu a la misma **Red NAT** con la IP 10.0.2.20/24 y puerta de enlace 10.0.2.1.
 
 * Cambia el DNS (IP del Windows Server), haz que aparezca en **/etc/hosts** el nombre del dominio y sincroniza la hora de los dos ordenadores (Kerberos rechaza la autenticación si los relojes difieren más de unos minutos).
 

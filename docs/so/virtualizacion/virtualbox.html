@@ -312,7 +312,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory con red NAT</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
@@ -911,10 +911,10 @@ systemctl<span class="w"> </span>start<span class="w"> </span>nftables
 <p>Si no dispones de una licencia de Windows Server 2025, puedes obtener, de forma totalmente gratuita, una versión de evaluación plenamente funcional durante un periodo de 180 días en la siguiente dirección <a class="reference external" href="https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025">https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025</a></p>
 <p>Las fechas de soporte de esta versión están en su página de ciclo de vida: <a class="reference external" href="https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025">https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025</a></p>
 <ul class="simple">
-<li><p>Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo <strong>NAT</strong> y una memoria de vídeo de 128MB</p></li>
+<li><p>Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo <strong>Red NAT</strong> y una memoria de vídeo de 128MB</p></li>
 <li><p>Para la instalación seleccionamos: Windows Server 2025 Standard Evaluation (experiencia de escritorio)</p></li>
 <li><p>Contraseña del Administrador: &#64;lumn0</p></li>
-<li><p>Utiliza la red en modo <strong>NAT</strong> con <strong>IP</strong> 10.0.2.10/24 (255.255.255.0), <strong>Gateway</strong> 10.0.2.2 y <strong>DNS</strong> 8.8.8.8, igual que en <a class="reference internal" href="#caso-practico-mv-ubuntu-server-26-04"><span class="std std-ref">Caso práctico: MV Ubuntu Server 26.04</span></a></p></li>
+<li><p>Conecta el adaptador a la <strong>Red NAT</strong> de VirtualBox (<code class="docutils literal notranslate"><span class="pre">NatNetwork</span></code>, 10.0.2.0/24, en <strong>Herramientas/Red/Redes NAT</strong>) y ponle IP fija: <strong>IP</strong> 10.0.2.10/24 (255.255.255.0), <strong>Gateway</strong> 10.0.2.1 y <strong>DNS</strong> 8.8.8.8. En una Red NAT la puerta de enlace es la 10.0.2.1, no la 10.0.2.2 del modo NAT, y las máquinas conectadas a ella se ven entre sí, así que los clientes del dominio podrán llegar al servidor</p></li>
 <li><p>Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre</p></li>
 <li><p>Comprobar que la zona horaria sea la correcta : Servidor local / Ajustar zona horaria</p></li>
 <li><p>Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las <strong>reglas de entrada</strong>, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla <strong>“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”</strong> y, con el botón derecho, la habilitamos</p></li>
