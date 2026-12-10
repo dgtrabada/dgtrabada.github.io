@@ -992,9 +992,9 @@ Tiene que verse lo que está recuadrado en rojo: el cuadro, la instancia ``172.1
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Llama al profesor** y enséñale en Grafana el hueco de compute-0-3 antes de subir el pantallazo.
+   Después de subir el pantallazo, **llama al profesor** y enséñale en Grafana el hueco de compute-0-3.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. note::
 

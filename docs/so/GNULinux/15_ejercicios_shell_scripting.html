@@ -314,8 +314,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/10_powershell_scripting.html">PowerShell Scripting</a></li>
@@ -4489,7 +4488,7 @@ pedro profesores 10
 <p>En todos estos casos se mostrará un mensaje de error apropiado y el script terminará correctamente.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> <strong>generar_usuarios.sh</strong> y <strong>usuarios_ldap.sh</strong> seguidos y sube el <strong>pantallazo</strong><sup>2</sup> de los siguientes comandos (sin el <code class="docutils literal notranslate"><span class="pre">head</span></code>):</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de los siguientes comandos (sin el <code class="docutils literal notranslate"><span class="pre">head</span></code>) y después <strong>enséñale al profesor</strong> <strong>generar_usuarios.sh</strong> y <strong>usuarios_ldap.sh</strong> seguidos:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Pon aquí tu nombre, el mismo que usaste en el dominio LDAP</span>
 <span class="nv">X</span><span class="o">=</span>tunombre
 <span class="c1"># Primero borramos del LDAP los usuarios creados</span>
@@ -4512,7 +4511,7 @@ cat<span class="w"> </span>usuarios.dat<span class="w"> </span><span class="p">|
 ./usuarios_ldap.sh<span class="w"> </span>-lista
 </pre></div>
 </div>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p><strong>(1 punto) Pantallazo</strong><sup>3</sup><strong>: add_quota.sh</strong></p>
 <p>Habilita las cuotas de disco en el sistema y crea un script en bash llamado <strong>add_quota.sh</strong> que asigne las cuotas a los usuarios generados antes, usando el atributo <strong>quotaMB</strong> del LDAP como cuota máxima (cuota dura) en MB:</p>
@@ -4589,7 +4588,7 @@ Usuarios que han alcanzado algun limite:
 </div>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> estos comandos y sube el <strong>pantallazo</strong><sup>3</sup> cuando se lo hayas enseñado. Se trata de comprobar que lo que dice tu <strong>test_quota.sh</strong> es lo mismo que dice el sistema de cuotas:</p>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup> de estos comandos y después <strong>enséñaselos al profesor</strong>. Se trata de comprobar que lo que dice tu <strong>test_quota.sh</strong> es lo mismo que dice el sistema de cuotas:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Elige un usuario que todavía no haya llegado a su cuota dura</span>
 <span class="nv">U</span><span class="o">=</span>tunombre_XX
 <span class="c1"># /home tiene que ser su propia partición, no estar dentro de /</span>
@@ -4602,7 +4601,7 @@ repquota<span class="w"> </span>--human-readable<span class="o">=</span>m,k<span
 repquota<span class="w"> </span>--human-readable<span class="o">=</span>m,k<span class="w"> </span>/home<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="nv">$U</span>
 </pre></div>
 </div>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p>En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador <code class="docutils literal notranslate"><span class="pre">+-</span></code> de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB; para ver el dato exacto en KB usa <code class="docutils literal notranslate"><span class="pre">repquota</span> <span class="pre">-s</span> <span class="pre">/home</span></code>. El informe con el formato de más arriba es el que tiene que generar tu <strong>test_quota.sh</strong>.</p>
 </details><section id="procesos-control-y-seguimiento">
@@ -4665,7 +4664,7 @@ sleep<span class="w"> </span><span class="m">60</span>
 </div>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> el funcionamiento, sube el script y el <strong>pantallazo</strong><sup>4</sup> de:</p>
+<p>Sube el script y el <strong>pantallazo</strong><sup>4</sup> y después <strong>enséñale al profesor</strong> el funcionamiento:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./carga.sh<span class="w"> </span>-n<span class="w"> </span><span class="m">6</span><span class="w"> </span>-t<span class="w"> </span>mixto<span class="w"> </span>-d<span class="w"> </span><span class="m">120</span>
 ./carga.sh<span class="w"> </span>-lista
 ./minitop.sh
@@ -4674,7 +4673,7 @@ sha256sum<span class="w"> </span>/dev/zero<span class="w"> </span><span class="p
 cat<span class="w"> </span>/var/log/monitor.log
 </pre></div>
 </div>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details></section>
 <section id="ejercicio-ldap-nfs-y-slurm">
@@ -4783,7 +4782,7 @@ Los usuarios se eligen al azar entre los del directorio y pueden repetirse.
 </ul>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p>Al terminar el ejercicio, <strong>enséñale al profesor</strong> de una vez, antes de subir los pantallazos:</p>
+<p>Al terminar el ejercicio, sube los pantallazos y después <strong>enséñale al profesor</strong> de una vez:</p>
 <ol class="arabic">
 <li><p>Environment Modules, con los mismos comandos del pantallazo<sup>2</sup>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>script.sh
@@ -4795,7 +4794,7 @@ cat<span class="w"> </span>salida
 </li>
 <li><p>La ejecución de <code class="docutils literal notranslate"><span class="pre">carga.sh</span> <span class="pre">-slurm</span></code> con ocho trabajos y su <code class="docutils literal notranslate"><span class="pre">squeue</span></code>.</p></li>
 </ol>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details><section id="copias-de-seguridad-cron-y-systemd">
 <h3>Copias de seguridad, cron y systemd<a class="headerlink" href="#copias-de-seguridad-cron-y-systemd" title="Link to this heading">#</a></h3>
@@ -5002,13 +5001,13 @@ ldapsearch<span class="w"> </span>-Y<span class="w"> </span>EXTERNAL<span class=
 <p>En la salida del <code class="docutils literal notranslate"><span class="pre">ldapsearch</span></code> tienen que salir las cuentas que ha bloqueado <strong>caduca.sh</strong>, con tu nombre en su <code class="docutils literal notranslate"><span class="pre">dn</span></code>.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p>Al terminar el ejercicio, <strong>enséñale al profesor</strong> de una vez, antes de subir los pantallazos:</p>
+<p>Al terminar el ejercicio, sube los pantallazos y después <strong>enséñale al profesor</strong> de una vez:</p>
 <ol class="arabic simple">
 <li><p><strong>backup.sh</strong>: una ejecución y los comandos del pantallazo<sup>1</sup>.</p></li>
 <li><p>El temporizador de <strong>vigila.sh</strong>: los comandos del pantallazo<sup>3</sup> y el aviso que ve root al iniciar sesión con el umbral bajado.</p></li>
 <li><p><strong>caduca.sh</strong>: la demostración con los comandos del pantallazo<sup>4</sup>.</p></li>
 </ol>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details><section id="administracion-remota-con-ssh-y-rsync">
 <h3>Administración remota con SSH y rsync<a class="headerlink" href="#administracion-remota-con-ssh-y-rsync" title="Link to this heading">#</a></h3>
@@ -5068,7 +5067,7 @@ ldapsearch<span class="w"> </span>-Y<span class="w"> </span>EXTERNAL<span class=
 <p>Sube el script.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> el funcionamiento de los tres apartados y sube el <strong>pantallazo</strong> de estos comandos, con las dos terminales a la vista.</p>
+<p>Sube el <strong>pantallazo</strong> de estos comandos, con las dos terminales a la vista, y después <strong>enséñale al profesor</strong> el funcionamiento de los tres apartados.</p>
 <p>En <strong>backup-tunombre</strong>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># SSH sin contraseña: tiene que entrar sin preguntar nada</span>
 ssh<span class="w"> </span>root@compute-0-0<span class="w"> </span>hostname
@@ -5100,7 +5099,7 @@ tail<span class="w"> </span>/var/log/instala/compute-0-1.log
 ./instala_en_todos.sh<span class="w"> </span>tree
 </pre></div>
 </div>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details><section id="servidor-de-impresion">
 <h3>Servidor de impresión<a class="headerlink" href="#servidor-de-impresion" title="Link to this heading">#</a></h3>
@@ -5149,7 +5148,7 @@ ls<span class="w"> </span>/var/spool/cups-pdf
 <p>Sube <strong>gestiona_cola.sh</strong> e <strong>informe_impresion.sh</strong>.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> el funcionamiento completo siguiendo este orden:</p>
+<p>Sube los pantallazos que se piden al final y después <strong>enséñale al profesor</strong> el funcionamiento completo siguiendo este orden:</p>
 <ol class="arabic">
 <li><p>Desde compute-0-0, pon la impresora en pausa:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./gestiona_cola.sh<span class="w"> </span>-p
@@ -5188,7 +5187,7 @@ ls<span class="w"> </span>/var/spool/cups-pdf
 </li>
 </ol>
 <p>Sube el <strong>pantallazo</strong><sup>2</sup> de la gestión de la cola (la cola con todo esperando, el trabajo cancelado y la cola después de reanudar) y el <strong>pantallazo</strong><sup>3</sup> del informe.</p>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details><section id="gestion-automatizada-con-ansible">
 <h3>Gestión automatizada con Ansible<a class="headerlink" href="#gestion-automatizada-con-ansible" title="Link to this heading">#</a></h3>
@@ -5214,8 +5213,8 @@ ls<span class="w"> </span>/var/spool/cups-pdf
 </ul>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Enséñale al profesor</strong> el despliegue completo sobre cuatro máquinas limpias, sin LDAP, NFS, autofs, Slurm ni Environment Modules, instalando el rol desde Ansible Galaxy.</p>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p>Sube los pantallazos y después <strong>enséñale al profesor</strong> el despliegue completo sobre cuatro máquinas limpias, sin LDAP, NFS, autofs, Slurm ni Environment Modules, instalando el rol desde Ansible Galaxy.</p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </details><style>
 details.enunciado{border:1px solid #ddd;border-radius:6px;margin:0 0 1em;padding:.3em 1em}

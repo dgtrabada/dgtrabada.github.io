@@ -312,8 +312,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../windows/10_powershell_scripting.html">PowerShell Scripting</a></li>
@@ -1051,8 +1050,8 @@ deployment.apps/web-tunombre<span class="w"> </span>rolled<span class="w"> </spa
 <p>Los <code class="docutils literal notranslate"><span class="pre">502</span></code> son peticiones que Traefik mandó a una copia que ya se estaba apagando, y los <code class="docutils literal notranslate"><span class="pre">000</span></code> conexiones cortadas a medias.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>(1 punto)</strong> <strong>Llama al profesor</strong> y enséñale las peticiones perdidas. Sube un <strong>pantallazo</strong><sup>3</sup> en el que se vea el resultado del bucle durante el cambio, con los <code class="docutils literal notranslate"><span class="pre">502</span></code> y los <code class="docutils literal notranslate"><span class="pre">000</span></code>.</p>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>(1 punto)</strong> Sube un <strong>pantallazo</strong><sup>3</sup> en el que se vea el resultado del bucle durante el cambio, con los <code class="docutils literal notranslate"><span class="pre">502</span></code> y los <code class="docutils literal notranslate"><span class="pre">000</span></code>, y <strong>llama al profesor</strong> para enseñarle las peticiones perdidas.</p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p>Kubernetes no sabe cuándo un contenedor <strong>está listo</strong> ni cuándo <strong>ha terminado de atender</strong> lo que tenía entre manos, y hay que decírselo con tres cosas:</p>
 <ul class="simple">
@@ -1690,8 +1689,8 @@ root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>get<sp
 <p>El nodo sigue encendido y <code class="docutils literal notranslate"><span class="pre">Ready</span></code>, pero marcado con <code class="docutils literal notranslate"><span class="pre">SchedulingDisabled</span></code>: el planificador no le manda nada. En el recuento compute-0-2 ya no aparece, porque sus Pods se han recreado en los demás nodos, y la página ha seguido respondiendo todo el rato.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>(1 punto)</strong> <strong>Llama al profesor</strong> y enséñaselo antes de devolver el nodo al clúster. Sube un <strong>pantallazo</strong><sup>6</sup> en el que se vean el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">nodes</span></code> con los cinco nodos, compute-0-4 en <code class="docutils literal notranslate"><span class="pre">Ready</span></code> y compute-0-2 en <code class="docutils literal notranslate"><span class="pre">Ready,SchedulingDisabled</span></code>, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.</p>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>(1 punto)</strong> Antes de devolver el nodo al clúster, sube un <strong>pantallazo</strong><sup>6</sup> y <strong>llama al profesor</strong> para enseñárselo. En el pantallazo tienen que verse el <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">nodes</span></code> con los cinco nodos, compute-0-4 en <code class="docutils literal notranslate"><span class="pre">Ready</span></code> y compute-0-2 en <code class="docutils literal notranslate"><span class="pre">Ready,SchedulingDisabled</span></code>, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.</p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 <p>Cuando termina el mantenimiento, <code class="docutils literal notranslate"><span class="pre">uncordon</span></code> vuelve a admitir trabajo en el nodo. Igual que al añadir compute-0-4, los Pods que ya están funcionando no vuelven solos a él:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>kubectl<span class="w"> </span>uncordon<span class="w"> </span>compute-0-2
@@ -1717,14 +1716,14 @@ root@compute-0-1:~#<span class="w"> </span>/usr/local/bin/k3s-agent-uninstall.sh
 <p>El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo activarla. Ingress y Gateway API pueden convivir en el mismo Traefik, así que no hace falta desinstalar nada.</p>
 <div class="important admonition">
 <p class="admonition-title">Importante: mostrar al profesor</p>
-<p><strong>Llama al profesor</strong> y enséñale la salida de estos comandos:</p>
+<p>Sube un <strong>pantallazo</strong><sup>7</sup> con la salida de estos comandos y después <strong>llama al profesor</strong> y enséñasela:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>get<span class="w"> </span>ingress
 kubectl<span class="w"> </span>get<span class="w"> </span>gatewayclass,gateway,httproute
 curl<span class="w"> </span>-s<span class="w"> </span>http://web-tunombre.local<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>tunombre
 curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre:MiClaveSecreta<span class="w"> </span>http://web-tunombre.local/privado/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>clave
 </pre></div>
 </div>
-<p><strong>Si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
+<p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
 </section>
 </section>

@@ -541,9 +541,9 @@ Los ``502`` son peticiones que Traefik mandó a una copia que ya se estaba apaga
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **(1 punto)** **Llama al profesor** y enséñale las peticiones perdidas. Sube un **pantallazo**\ :sup:`3` en el que se vea el resultado del bucle durante el cambio, con los ``502`` y los ``000``.
+   **(1 punto)** Sube un **pantallazo**\ :sup:`3` en el que se vea el resultado del bucle durante el cambio, con los ``502`` y los ``000``, y **llama al profesor** para enseñarle las peticiones perdidas.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 Kubernetes no sabe cuándo un contenedor **está listo** ni cuándo **ha terminado de atender** lo que tenía entre manos, y hay que decírselo con tres cosas:
 
@@ -1270,9 +1270,9 @@ El nodo sigue encendido y ``Ready``, pero marcado con ``SchedulingDisabled``: el
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **(1 punto)** **Llama al profesor** y enséñaselo antes de devolver el nodo al clúster. Sube un **pantallazo**\ :sup:`6` en el que se vean el ``kubectl get nodes`` con los cinco nodos, compute-0-4 en ``Ready`` y compute-0-2 en ``Ready,SchedulingDisabled``, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.
+   **(1 punto)** Antes de devolver el nodo al clúster, sube un **pantallazo**\ :sup:`6` y **llama al profesor** para enseñárselo. En el pantallazo tienen que verse el ``kubectl get nodes`` con los cinco nodos, compute-0-4 en ``Ready`` y compute-0-2 en ``Ready,SchedulingDisabled``, y el recuento de Pods por nodo, con Pods en compute-0-4 y ninguno en compute-0-2.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 Cuando termina el mantenimiento, ``uncordon`` vuelve a admitir trabajo en el nodo. Igual que al añadir compute-0-4, los Pods que ya están funcionando no vuelven solos a él:
 
@@ -1308,7 +1308,7 @@ El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Llama al profesor** y enséñale la salida de estos comandos:
+   Sube un **pantallazo**\ :sup:`7` con la salida de estos comandos y después **llama al profesor** y enséñasela:
 
    .. code-block:: bash
 
@@ -1317,4 +1317,4 @@ El Traefik de k3s soporta la Gateway API, pero viene desactivada: averigua cómo
      curl -s http://web-tunombre.local | grep tunombre
      curl -s -u tunombre:MiClaveSecreta http://web-tunombre.local/privado/ | grep clave
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**

@@ -1891,7 +1891,7 @@ En todos estos casos se mostrará un mensaje de error apropiado y el script term
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** **generar_usuarios.sh** y **usuarios_ldap.sh** seguidos y sube el **pantallazo**\ :sup:`2` de los siguientes comandos (sin el ``head``):
+   Sube el **pantallazo**\ :sup:`2` de los siguientes comandos (sin el ``head``) y después **enséñale al profesor** **generar_usuarios.sh** y **usuarios_ldap.sh** seguidos:
 
    .. code-block:: bash
 
@@ -1916,7 +1916,7 @@ En todos estos casos se mostrará un mensaje de error apropiado y el script term
      # Listamos los usuarios por grupo
      ./usuarios_ldap.sh -lista
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 **(1 punto) Pantallazo**\ :sup:`3`\ **: add_quota.sh**
 
@@ -2005,7 +2005,7 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** estos comandos y sube el **pantallazo**\ :sup:`3` cuando se lo hayas enseñado. Se trata de comprobar que lo que dice tu **test_quota.sh** es lo mismo que dice el sistema de cuotas:
+   Sube el **pantallazo**\ :sup:`3` de estos comandos y después **enséñaselos al profesor**. Se trata de comprobar que lo que dice tu **test_quota.sh** es lo mismo que dice el sistema de cuotas:
 
    .. code-block:: bash
 
@@ -2020,7 +2020,7 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
      # Su línea en el sistema de cuotas tiene que cuadrar con lo que dice tu script
      repquota --human-readable=m,k /home | grep $U
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador ``+-`` de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB; para ver el dato exacto en KB usa ``repquota -s /home``. El informe con el formato de más arriba es el que tiene que generar tu **test_quota.sh**.
 
@@ -2114,7 +2114,7 @@ Control de errores, como mínimo: ejecutarlo sin ser root, sin argumentos, con u
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** el funcionamiento, sube el script y el **pantallazo**\ :sup:`4` de:
+   Sube el script y el **pantallazo**\ :sup:`4` y después **enséñale al profesor** el funcionamiento:
 
    .. code-block:: bash
 
@@ -2125,7 +2125,7 @@ Control de errores, como mínimo: ejecutarlo sin ser root, sin argumentos, con u
      ./monitor.sh sha256sum 40
      cat /var/log/monitor.log
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2258,7 +2258,7 @@ Ojo con dos cosas al hacer el pantallazo:
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   Al terminar el ejercicio, **enséñale al profesor** de una vez, antes de subir los pantallazos:
+   Al terminar el ejercicio, sube los pantallazos y después **enséñale al profesor** de una vez:
 
    #. Environment Modules, con los mismos comandos del pantallazo\ :sup:`2`:
 
@@ -2271,7 +2271,7 @@ Ojo con dos cosas al hacer el pantallazo:
 
    #. La ejecución de ``carga.sh -slurm`` con ocho trabajos y su ``squeue``.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2530,13 +2530,13 @@ En la salida del ``ldapsearch`` tienen que salir las cuentas que ha bloqueado **
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   Al terminar el ejercicio, **enséñale al profesor** de una vez, antes de subir los pantallazos:
+   Al terminar el ejercicio, sube los pantallazos y después **enséñale al profesor** de una vez:
 
    #. **backup.sh**: una ejecución y los comandos del pantallazo\ :sup:`1`.
    #. El temporizador de **vigila.sh**: los comandos del pantallazo\ :sup:`3` y el aviso que ve root al iniciar sesión con el umbral bajado.
    #. **caduca.sh**: la demostración con los comandos del pantallazo\ :sup:`4`.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2614,7 +2614,7 @@ Sube el script.
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** el funcionamiento de los tres apartados y sube el **pantallazo** de estos comandos, con las dos terminales a la vista.
+   Sube el **pantallazo** de estos comandos, con las dos terminales a la vista, y después **enséñale al profesor** el funcionamiento de los tres apartados.
 
    En **backup-tunombre**:
 
@@ -2655,7 +2655,7 @@ Sube el script.
      # Apaga compute-0-3: tiene que anotar el error y seguir con los demás
      ./instala_en_todos.sh tree
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2729,7 +2729,7 @@ Sube **gestiona_cola.sh** e **informe_impresion.sh**.
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** el funcionamiento completo siguiendo este orden:
+   Sube los pantallazos que se piden al final y después **enséñale al profesor** el funcionamiento completo siguiendo este orden:
 
    #. Desde compute-0-0, pon la impresora en pausa:
 
@@ -2775,7 +2775,7 @@ Sube **gestiona_cola.sh** e **informe_impresion.sh**.
 
    Sube el **pantallazo**\ :sup:`2` de la gestión de la cola (la cola con todo esperando, el trabajo cancelado y la cola después de reanudar) y el **pantallazo**\ :sup:`3` del informe.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
@@ -2821,9 +2821,9 @@ Environment Modules instalado en el clúster.
 .. admonition:: Importante: mostrar al profesor
    :class: important
 
-   **Enséñale al profesor** el despliegue completo sobre cuatro máquinas limpias, sin LDAP, NFS, autofs, Slurm ni Environment Modules, instalando el rol desde Ansible Galaxy.
+   Sube los pantallazos y después **enséñale al profesor** el despliegue completo sobre cuatro máquinas limpias, sin LDAP, NFS, autofs, Slurm ni Environment Modules, instalando el rol desde Ansible Galaxy.
 
-   **Si no se lo enseñas al profesor, todo el ejercicio vale 0.**
+   **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
 .. raw:: html
 
