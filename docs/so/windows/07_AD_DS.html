@@ -48,7 +48,7 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Casos prácticos : Active Directory con adaptador puente" href="08_Caso_practico_AD.html" />
+    <link rel="next" title="Casos prácticos : Active Directory" href="08_Caso_practico_AD.html" />
     <link rel="prev" title="Ejercicios comandos MS-DOS" href="06d_ejercicios_comandos_dos.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
@@ -255,6 +255,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_ejercicio_apache.html">Ejercicio Apache</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/05_cups.html">CUPS</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
@@ -274,7 +275,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
 </ul>
@@ -283,7 +288,6 @@
 <li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
-<li class="toctree-l4"><a class="reference internal" href="02c_cuestionario_configuracion.html">Cuestionario configuración Windows</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -295,6 +299,7 @@
 <li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
 </ul>
@@ -307,8 +312,8 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Active Directory Domain Services (AD DS)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory con adaptador puente</a></li>
-<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
@@ -582,10 +587,12 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-directory">Active Directory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nombres-ldap-de-los-objetos">Nombres LDAP de los objetos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-del-dominio">Grupos del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tipos-de-perfiles-de-usuario">Tipos de perfiles de usuario</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-grupo-gpo">Directiva de Grupo GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas-del-dominio">Directivas de contraseñas del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recursos-compartidos">Recursos compartidos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows-deployment-services-wds">Windows Deployment Services (WDS)</a></li>
 </ul>
@@ -607,20 +614,41 @@
 <p>A diferencia de los <strong>grupos de trabajo</strong> — donde los equipos tienen una relación de <strong>igual a igual</strong> y los usuarios y privilegios se administran de forma individual en cada equipo —, en el Directorio Activo la administración es centralizada y <strong>se organiza jerárquicamente</strong> en los siguientes componentes:</p>
 <img alt="../../_images/AD.png" src="../../_images/AD.png" />
 <ul class="simple">
-<li><p><strong>Bosque (Forest)</strong>: Es el nivel más alto en la estructura del Directorio Activo. Un bosque es una colección de uno o más dominios de Windows que comparten una relación de confianza mutua. Cada bosque tiene un nombre de dominio raíz y comparte una base de datos y una política de seguridad común.</p></li>
+<li><p><strong>Bosque (Forest)</strong>: Es el nivel más alto en la estructura del Directorio Activo. Un bosque es una colección de uno o más dominios de Windows que confían entre sí. Cada bosque tiene un dominio raíz (el primero que se crea) y todos sus dominios comparten el <strong>esquema</strong> (qué tipos de objetos y atributos existen), la <strong>configuración</strong> y el <strong>catálogo global</strong>. El bosque es el verdadero límite de seguridad de Active Directory.</p></li>
 <li><p><strong>Dominio (Domain)</strong>: Un dominio es una unidad lógica en el Directorio Activo que agrupa objetos relacionados, como usuarios, grupos y recursos. Cada dominio tiene un nombre único dentro del bosque y se administra de forma independiente. Los dominios pueden tener relaciones de confianza con otros dominios dentro del mismo bosque.</p></li>
 <li><p><strong>Árbol (Tree)</strong>: Un árbol es una colección de uno o más dominios que comparten una estructura de nombres contigua (por ejemplo, ventas.empresa.local como subdominio de empresa.local) unidos por relaciones de confianza <strong>bidireccionales y transitivas</strong>. El primer dominio creado en un bosque se convierte en el dominio raíz, y los dominios adicionales se agregan como subdominios en forma de árbol.</p></li>
 <li><p><strong>Unidad Organizativa (Organizational Unit - OU)</strong>: Una OU es una unidad organizativa que se utiliza para organizar y administrar los objetos del Directorio Activo, como usuarios, grupos y equipos. Las OUs se crean dentro de los dominios y permiten la delegación de administración y la aplicación de políticas específicas a grupos de objetos.</p></li>
 <li><p><strong>Objeto</strong>: Los objetos en el Directorio Activo representan recursos de red, como usuarios, grupos, equipos, impresoras, entre otros. Cada objeto tiene atributos que definen sus propiedades y características.</p></li>
-<li><p><strong>Contenedores</strong>  Un contenedor es similar a una UO en términos de ser una entidad lógica utilizada para agrupar objetos relacionados dentro de un dominio de Active Directory, la principal diferencia radica en que las UOs proporcionan una estructura jerárquica para organizar y administrar objetos en un dominio de Active Directory, mientras que los contenedores son entidades más simples que se utilizan para agrupar objetos relacionados, pero sin las mismas capacidades de administración y delegación de tareas.</p></li>
+<li><p><strong>Contenedores</strong>  Un contenedor es similar a una UO en términos de ser una entidad lógica utilizada para agrupar objetos relacionados dentro de un dominio de Active Directory, la principal diferencia radica en que las UOs proporcionan una estructura jerárquica para organizar y administrar objetos en un dominio de Active Directory, mientras que los contenedores son entidades más simples que se utilizan para agrupar objetos relacionados, pero sin las mismas capacidades de administración y delegación de tareas. Al crear el dominio aparecen varios contenedores predefinidos: <strong>Users</strong> (usuarios y grupos que crea el sistema, como Administrador o Admins. del dominio), <strong>Computers</strong> (donde caen los equipos que se unen al dominio) y <strong>Builtin</strong> (grupos locales predefinidos). La diferencia práctica más importante: <strong>a un contenedor no se le puede vincular una GPO</strong>, solo a una OU; por eso los equipos y usuarios se mueven de Computers o Users a una OU para aplicarles directivas.</p></li>
 </ul>
 <p>La estructura del Directorio Activo permite una administración eficiente de la red, al permitir la centralización de la administración de usuarios, recursos y políticas de seguridad. Además, facilita la implementación de políticas de grupo, la asignación de permisos y la gestión de la seguridad en toda la red.</p>
 <img alt="../../_images/AD_orga.png" src="../../_images/AD_orga.png" />
 </section>
+<section id="nombres-ldap-de-los-objetos">
+<h2>Nombres LDAP de los objetos<a class="headerlink" href="#nombres-ldap-de-los-objetos" title="Link to this heading">#</a></h2>
+<p>Active Directory es un directorio <strong>LDAP</strong> (el mismo protocolo que el servidor LDAP de GNU/Linux), así que cada objeto tiene un <strong>nombre distinguido</strong> (<em>Distinguished Name</em>, DN) que indica dónde está dentro del árbol, leído desde el objeto hacia la raíz:</p>
+<ul class="simple">
+<li><p><strong>DC</strong> (<em>Domain Component</em>): cada parte del nombre del dominio. <code class="docutils literal notranslate"><span class="pre">tunombre.local</span></code> es <code class="docutils literal notranslate"><span class="pre">DC=tunombre,DC=local</span></code>.</p></li>
+<li><p><strong>OU</strong> (<em>Organizational Unit</em>): una unidad organizativa.</p></li>
+<li><p><strong>CN</strong> (<em>Common Name</em>): el nombre de un objeto (usuario, grupo, equipo) o de un contenedor predefinido como Users o Computers.</p></li>
+</ul>
+<p>Por ejemplo, el usuario tunombreA1 dentro de la OU Usuarios es <code class="docutils literal notranslate"><span class="pre">CN=tunombreA1,OU=Usuarios,DC=tunombre,DC=local</span></code> y un equipo recién unido al dominio es <code class="docutils literal notranslate"><span class="pre">CN=WC1-TUNOMBRE,CN=Computers,DC=tunombre,DC=local</span></code>. Estos nombres son los que se usan en PowerShell (<code class="docutils literal notranslate"><span class="pre">-Path</span> <span class="pre">&quot;OU=Usuarios,DC=tunombre,DC=local&quot;</span></code>) y los que verás con <code class="docutils literal notranslate"><span class="pre">Get-ADUser</span></code> o <code class="docutils literal notranslate"><span class="pre">Get-ADComputer</span></code>.</p>
+<p>Para iniciar sesión, en cambio, se usa uno de estos dos formatos:</p>
+<ul class="simple">
+<li><p><strong>Nombre principal de usuario</strong> (UPN): <code class="docutils literal notranslate"><span class="pre">tunombreA1&#64;tunombre.local</span></code>.</p></li>
+<li><p><strong>Nombre de dominio NetBIOS y usuario</strong>: <code class="docutils literal notranslate"><span class="pre">TUNOMBRE\tunombreA1</span></code>.</p></li>
+</ul>
+</section>
 <section id="controlador-de-dominio">
 <h2>Controlador de dominio<a class="headerlink" href="#controlador-de-dominio" title="Link to this heading">#</a></h2>
 <p>El controlador de dominio es un componente clave del directorio activo (Active Directory) que proporciona servicios de autenticación y autorización a los usuarios y equipos en un dominio de Active Directory. También proporciona servicios de replicación de directorio a través de la red y mantiene una copia del directorio activo en sí. Un dominio puede (y suele) tener varios controladores que replican la base de datos entre sí.</p>
-<p>Active Directory depende críticamente del <strong>DNS</strong>: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos).</p>
+<ul class="simple">
+<li><p>La autenticación se hace con <strong>Kerberos</strong>: al iniciar sesión, el controlador de dominio entrega al usuario un <em>ticket</em> con el que luego accede a los recursos de la red sin volver a escribir la contraseña. Kerberos exige que los relojes de los equipos estén sincronizados (como mucho 5 minutos de diferencia); en el dominio, los equipos toman la hora del controlador de dominio.</p></li>
+<li><p>El <strong>catálogo global</strong> (GC) es un controlador de dominio que guarda, además de su dominio completo, una copia parcial de todos los objetos del bosque, para poder buscar en todo el bosque sin preguntar a cada dominio. El primer controlador de un bosque siempre es catálogo global.</p></li>
+<li><p>Un <strong>sitio</strong> representa una ubicación física con buena conexión entre sus equipos (por ejemplo, una sede). Sirve para que los clientes usen el controlador de dominio más cercano y para controlar la replicación entre sedes.</p></li>
+</ul>
+<p>Active Directory depende críticamente del <strong>DNS</strong>: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos). Los equipos del dominio registran su propio nombre en ese DNS (<strong>actualización dinámica</strong>); con la opción por defecto, <strong>Solo con seguridad</strong>, solo pueden hacerlo los miembros del dominio.</p>
+<p>Otro servicio habitual en el servidor es el <strong>DHCP</strong>, que reparte la configuración de red (IP, puerta de enlace, DNS) a los clientes. En un dominio, el servidor DHCP tiene que estar <strong>autorizado</strong> en Active Directory para repartir direcciones, de modo que no se pueda montar un DHCP pirata en la red.</p>
 </section>
 <section id="grupos-del-dominio">
 <h2>Grupos del dominio<a class="headerlink" href="#grupos-del-dominio" title="Link to this heading">#</a></h2>
@@ -670,12 +698,24 @@
 <li><p><strong>Dominio</strong>: se aplican a todos los equipos y/o usuarios de un dominio.</p></li>
 <li><p><strong>Unidad Organizativa (OU)</strong>: se aplican únicamente a los equipos y/o usuarios que pertenecen a la OU.</p></li>
 </ul>
-<p>Las directivas se aplican exactamente en ese orden — <strong>Local → Sitio → Dominio → OU</strong> — y, en caso de conflicto, gana la última en aplicarse, es decir, la más cercana al objeto (la de la OU).</p>
+<p>Las directivas se aplican exactamente en ese orden — <strong>Local → Sitio → Dominio → OU</strong> — y, en caso de conflicto, gana la última en aplicarse, es decir, la más cercana al objeto (la de la OU). Las GPO no se pueden vincular a contenedores como Users o Computers, solo a sitios, dominios y OU.</p>
+<p>Este comportamiento se puede modificar:</p>
+<ul class="simple">
+<li><p><strong>Herencia</strong>: una OU hereda las GPO vinculadas al dominio y a las OU que la contienen. Con <strong>Bloquear herencia</strong> (botón derecho del ratón sobre la OU) deja de recibirlas.</p></li>
+<li><p><strong>Exigido</strong> (<em>Enforced</em>): una GPO exigida se aplica aunque la OU de abajo bloquee la herencia, y sus valores ganan a los de las GPO de niveles inferiores.</p></li>
+<li><p><strong>Filtrado de seguridad</strong>: por defecto una GPO se aplica a los <em>Usuarios autentificados</em>; quitándolos y añadiendo un grupo, la GPO solo se aplica a los miembros de ese grupo (y a los equipos que estén en él).</p></li>
+</ul>
+<p>Al crear el dominio aparecen dos GPO: <strong>Default Domain Policy</strong>, vinculada al dominio, y <strong>Default Domain Controllers Policy</strong>, vinculada a la OU Domain Controllers.</p>
 <p>Los equipos refrescan las directivas periódicamente; para no esperar podemos forzar su aplicación y comprobar cuáles se han aplicado:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>   <span class="c"># fuerza la aplicación inmediata de las directivas</span>
 <span class="n">gpresult</span> <span class="p">/</span><span class="nb">r </span>      <span class="c"># muestra qué GPO se han aplicado al equipo y al usuario</span>
 </pre></div>
 </div>
+</section>
+<section id="directivas-de-contrasenas-del-dominio">
+<h2>Directivas de contraseñas del dominio<a class="headerlink" href="#directivas-de-contrasenas-del-dominio" title="Link to this heading">#</a></h2>
+<p>La directiva de contraseñas y de bloqueo de cuentas de todo el dominio (longitud mínima, complejidad, caducidad, historial, número de intentos fallidos) está en la <strong>Default Domain Policy</strong>, en <em>Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de cuenta</em>. Solo puede haber una directiva de contraseñas por dominio: si se pone en una GPO vinculada a una OU, no afecta a las cuentas del dominio.</p>
+<p>Para que un grupo de usuarios tenga una directiva distinta (por ejemplo, contraseñas más largas para los administradores) se usan las <strong>directivas de contraseña específicas</strong> (PSO, <em>Password Settings Object</em>), que se crean en el <em>Centro de administración de Active Directory</em> y se aplican a usuarios o a grupos globales, no a OU. Si a un usuario le afectan varias PSO, gana la de menor número de <strong>precedencia</strong>.</p>
 </section>
 <section id="recursos-compartidos">
 <h2>Recursos compartidos<a class="headerlink" href="#recursos-compartidos" title="Link to this heading">#</a></h2>
@@ -718,7 +758,7 @@
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Casos prácticos : Active Directory con adaptador puente</p>
+        <p class="prev-next-title">Casos prácticos : Active Directory</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -741,10 +781,12 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-directory">Active Directory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nombres-ldap-de-los-objetos">Nombres LDAP de los objetos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-del-dominio">Grupos del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tipos-de-perfiles-de-usuario">Tipos de perfiles de usuario</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-grupo-gpo">Directiva de Grupo GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas-del-dominio">Directivas de contraseñas del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#recursos-compartidos">Recursos compartidos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows-deployment-services-wds">Windows Deployment Services (WDS)</a></li>
 </ul>

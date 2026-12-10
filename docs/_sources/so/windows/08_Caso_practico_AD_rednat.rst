@@ -2,24 +2,25 @@
 Caso práctico: Active Directory con red NAT y red interna
 *********************************************************************
 
-En este caso práctico vamos a montar el dominio **empresa_tunombre.local** con un controlador de dominio (**SRVtunombre**), tres clientes Windows 11 y un cliente Ubuntu. Antes de empezar repasa la teoría de :doc:`07_AD_DS`. Puedes apoyarte en los vídeos [#v1]_.
+En este caso práctico vamos a montar el dominio **tunombre.empresa.local** con un controlador de dominio (**SRV-tunombre**) y tres clientes Windows 11. Antes de empezar repasa la teoría de :doc:`07_AD_DS` y haz el :doc:`08_Caso_practico_AD`. Puedes apoyarte en los vídeos [#v1]_.
+
+Al final de cada apartado tienes desplegada la **entrega** que tienes que subir al curso. Las imágenes de ejemplo de las entregas pueden ser de una versión anterior del caso (Windows Server 2022, el dominio empresa_tunombre.local y otros nombres de equipo): fíjate en lo que dice el texto de cada entrega.
 
 Máquinas virtuales
 ------------------
 
 Crea los siguientes clones enlazados:
 
-* Clon enlazado 1 de :ref:`Windows Server 2022 <Caso práctico: Windows Server 2022>` llamado **SRVtunombre** (controlador de dominio) con dos tarjetas de red:
+* Clon enlazado 1 de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tunombre** (controlador de dominio) con dos tarjetas de red:
 
-  * Tarjeta de red en modo "Red NAT" [#redNat]_: 10.0.2.10/24, puerta de enlace 10.0.2.1. Es la que da salida a internet. Para el Escritorio remoto reenvía el puerto **33389** del anfitrión (127.0.0.1:33389) al puerto **3389** del servidor (10.0.2.10:3389).
-  * Tarjeta de red en modo "Red interna": 172.16.0.10/16.
+  * Tarjeta de red en modo "Red NAT" [#redNat]_: 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Es la que da salida a internet. Para el Escritorio remoto reenvía el puerto **33389** del anfitrión (127.0.0.1:33389) al puerto **3389** del servidor (10.0.2.10:3389).
+  * Tarjeta de red en modo "Red interna": 172.16.0.10/16, sin puerta de enlace.
 
 * Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC1-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.11/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
 * Clon enlazado 3 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC2-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.12/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 4 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC3-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.13/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 5 de **MV Ubuntu 26.04** llamado **ubuntu01** con una tarjeta de red en modo "Red interna": 172.16.0.20/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 4 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC3-tunombre** con una tarjeta de red en modo "Red interna" y **configuración automática (DHCP)**: recibirá la 172.16.0.100 del servidor cuando configuremos el DHCP.
 
-Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servidor: los clientes están en una red interna sin salida directa, y será el servidor quien les dé acceso al exterior haciendo de router (NAT), además de ser su controlador de dominio y su DNS.
+Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servidor: los clientes están en una red interna sin salida directa, y será el servidor quien les dé acceso al exterior haciendo de router (NAT), además de ser su controlador de dominio, su DNS y su servidor DHCP.
 
 El servidor debe tener **IP fija** en las dos tarjetas: va a ser el controlador de dominio, el DNS y la puerta de enlace de la red interna, y los clientes lo tienen que localizar siempre en la misma dirección.
 
@@ -71,7 +72,7 @@ Para configurar el servicio de enrutamiento vamos a:
 
 * Panel / Agregar roles y características
 
-  Seleccionamos nuestro servidor **SRVtunombre**
+  Seleccionamos nuestro servidor **SRV-tunombre**
 
 En Roles de servidor marcamos la casilla de:
 
@@ -83,18 +84,20 @@ En servicios de rol seleccionamos:
 
 * [x] Routing
 
-Para configurar el servicio de **enrutamiento** vamos a **Panel/Herramientas/Enrutamiento y Acceso remoto**, seleccionamos nuestro servidor **SRVtunombre**, pulsamos con el botón derecho del ratón y configuramos y habilitamos el enrutamiento y acceso remoto seleccionando:
+Para configurar el servicio de **enrutamiento** vamos a **Administrador del servidor/Herramientas/Enrutamiento y acceso remoto**, seleccionamos nuestro servidor **SRV-tunombre**, pulsamos con el botón derecho del ratón y configuramos y habilitamos el enrutamiento y acceso remoto seleccionando:
 
 * [x] Traducción de direcciones de red (NAT)
 
 Como interfaz pública seleccionamos la tarjeta **RedNAT** (10.0.2.10): es la que da salida a internet.
 
-Cuando el asistente pregunte por los servicios de nombres y direcciones (DNS/DHCP), elegimos configurarlos más adelante.
+Cuando el asistente pregunte por los servicios de nombres y direcciones (DNS/DHCP), elegimos configurarlos más adelante: el DNS lo instalará Active Directory y el DHCP lo configuraremos en su propio apartado.
+
+En **WC1-tunombre** comprueba que ya sale a internet con ``ping 8.8.8.8``. En cambio, ``ping www.google.com`` todavía falla: su DNS es 172.16.0.10 y en el servidor aún no hay ningún servidor DNS.
 
 Instalación y configuración de Active Directory y DNS
 -----------------------------------------------------
 
-* En **SRVtunombre** vamos a **Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles**, seleccionamos un servidor del grupo de servidores, escogemos **SRVtunombre** y marcamos la casilla **Servicios de dominio de Active Directory**.
+* En **SRV-tunombre** vamos a **Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles**, seleccionamos un servidor del grupo de servidores, escogemos **SRV-tunombre** y marcamos la casilla **Servicios de dominio de Active Directory**.
 
 Creación de un dominio
 ----------------------
@@ -103,21 +106,71 @@ Creación de un dominio
 
   .. image:: imagenes/WS_promoverservidorCD.png
 
-* De momento, el servidor SRVtunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **empresa_tunombre.local** es crear un nuevo bosque: selecciona la opción **Agregar un nuevo bosque**, escribe el nombre del dominio **empresa_tunombre.local** y pulsa Siguiente.
-* En capacidades del controlador del dominio, el **Servidor de Sistema de nombres de dominio (DNS)** y el **Catálogo global (GC)** deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pon **@lumn0DSRM**.
-* Verifica el nombre NetBIOS [#NetBIOS]_ **EMPRESA_TUNOMBRE** y pulsa Siguiente.
+* De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **tunombre.empresa.local** es crear un nuevo bosque: selecciona la opción **Agregar un nuevo bosque**, escribe el nombre del dominio **tunombre.empresa.local** y pulsa Siguiente.
+* En capacidades del controlador del dominio, el **Servidor de Sistema de nombres de dominio (DNS)** y el **Catálogo global (GC)** deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pon **@lumn0**.
+* En **Opciones de DNS** y en **Comprobación de requisitos previos** aparece la advertencia "No se puede crear una delegación para este servidor DNS…". Es normal: no tenemos ningún servidor DNS con la zona **empresa.local** en el que delegar el subdominio tunombre.empresa.local. Deja sin marcar **Crear delegación DNS**.
+* Verifica el nombre NetBIOS [#NetBIOS]_ **TUNOMBRE** y pulsa Siguiente. El asistente lo propone a partir de la primera parte del nombre del dominio; un nombre NetBIOS tiene como mucho 15 caracteres, y con un nombre largo el asistente lo recortaría.
 * Si todo ha sido configurado correctamente, haz clic en **Instalar**. El servidor se reiniciará.
 
-Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio.
+Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio. Si no resolviera nombres de internet, en **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **SRV-TUNOMBRE/Propiedades/Reenviadores**, añade 8.8.8.8.
 
-Por último, habilita las actualizaciones dinámicas para que los clientes puedan registrar automáticamente sus nombres en el DNS: en **Inicio/Herramientas administrativas/DNS**, expande **SRVTUNOMBRE/Zonas de búsqueda directa**, haz clic con el botón derecho del ratón en **empresa_tunombre.local/Propiedades/General** y en la lista **Actualizaciones dinámicas** elige **Sin seguridad y con seguridad**. A continuación haz clic en Aceptar.
+Vuelve a **WC1-tunombre**: ahora ``ping www.google.com`` sí tiene que funcionar, porque el servidor ya responde a las consultas DNS.
+
+La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado :ref:`Sacar un equipo del dominio y cambiarle el nombre`), así que no hace falta cambiarlo.
+
+DHCP en la red interna
+----------------------
+
+Hasta ahora hemos dado las IP a mano. Vamos a hacer que el servidor reparta la configuración de red en la red interna, como hace el router de casa:
+
+1. En **Administrador del servidor/Agregar roles y características** marca **Servidor DHCP** e instálalo.
+
+#. Al terminar, en la bandera de notificaciones del Administrador del servidor pulsa **Completar configuración de DHCP**. El asistente crea los grupos de seguridad del DHCP y **autoriza** el servidor en Active Directory: en un dominio, un servidor DHCP que no está autorizado no reparte direcciones (así se evita que cualquiera monte un DHCP pirata en la red).
+
+#. En **Administrador del servidor/Herramientas/DHCP**, despliega **srv-tunombre.tunombre.empresa.local**, botón derecho del ratón sobre **IPv4/Ámbito nuevo**:
+
+   * Nombre: **RedInterna-tunombre**
+   * Intervalo de direcciones: de **172.16.0.100** a **172.16.0.200**, longitud 16 (máscara 255.255.0.0)
+   * Exclusiones: ninguna. Duración de la concesión: la que viene (8 días)
+   * Enrutador (puerta de enlace predeterminada): **172.16.0.10**
+   * Dominio primario y servidores DNS: **tunombre.empresa.local** y **172.16.0.10**
+   * Servidores WINS: ninguno
+   * Activar el ámbito ahora: sí
+
+#. Comprueba en **IPv4/Propiedades/Avanzadas/Enlaces** que el servidor solo da servicio por la tarjeta **RedInterna** (172.16.0.10): en la red NAT ya reparte IP el propio VirtualBox.
+
+#. En **WC3-tunombre**, que tiene la red en automático, ejecuta:
+
+   .. code-block:: powershell
+
+     ipconfig /renew
+     ipconfig /all
+
+   Tiene que tener una IP entre 172.16.0.100 y 172.16.0.200, y en **Servidor DHCP**, **Puerta de enlace** y **Servidores DNS**, 172.16.0.10.
+
+#. Haz que WC3-tunombre reciba siempre la misma IP con una **reserva**: en la consola DHCP, en **Ámbito/Concesiones de direcciones**, botón derecho del ratón sobre la concesión de WC3-tunombre y **Agregar a reserva**. Si su IP no era la 172.16.0.100, edita la reserva en **Ámbito/Reservas** y pon la **172.16.0.100**. La reserva asocia la IP a la **dirección MAC** de la tarjeta (la *Dirección física* de ``ipconfig /all``). Vuelve a ejecutar ``ipconfig /renew`` en WC3-tunombre.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-dhcp"><summary>Entrega: Ejercicio AD: DHCP en la red interna</summary>
+
+Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea:
+
+* En el servidor, la consola DHCP con el ámbito **RedInterna-tunombre** y la reserva de **WC3-tunombre** en 172.16.0.100.
+* En WC3-tunombre, la salida de ``ipconfig /all`` con la IP 172.16.0.100, el servidor DHCP, la puerta de enlace y el DNS 172.16.0.10.
+
+Responde: ¿qué pasaría si dos servidores DHCP de la misma red repartieran direcciones del mismo intervalo?
+
+.. raw:: html
+
+   </details>
 
 Unidades organizativas
 ----------------------
 
 La estructura lógica de Windows Server se basa en la utilización de dominios y unidades organizativas. En un dominio se puede crear una jerarquía de unidades organizativas, las cuales pueden contener usuarios, grupos, equipos, impresoras y carpetas compartidas, además de otras unidades organizativas.
 
-Para crear las unidades organizativas, en **Inicio/Herramientas administrativas/Usuarios y equipos de Active Directory**, dentro del dominio **empresa_tunombre.local** haz clic con el botón derecho del ratón -> Nuevo -> Unidad Organizativa, y crea la siguiente estructura:
+Para crear las unidades organizativas, en **Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory**, dentro del dominio **tunombre.empresa.local** haz clic con el botón derecho del ratón -> Nuevo -> Unidad Organizativa, y crea la siguiente estructura:
 
 * OU=Oficinas
 
@@ -161,6 +214,8 @@ Para crear las unidades organizativas, en **Inicio/Herramientas administrativas/
 
 * La **OU Usuarios** se utiliza para agrupar las cuentas de usuario.
 
+La notación ``OU=…`` es la de LDAP (ver :ref:`Nombres LDAP de los objetos`). Por ejemplo, la UO Administración de Barcelona es ``OU=Administración,OU=Barcelona,OU=Oficinas,DC=tunombre,DC=empresa,DC=local``.
+
 **Ayuda**: en el caso de querer borrar una OU que está protegida contra el borrado accidental, en propiedades, en la pestaña Objeto, desmarca dicha protección. En el caso de no ver esta pestaña, haz clic en Ver en la barra de menú y selecciona Características avanzadas.
 
 Usuarios y grupos
@@ -170,7 +225,7 @@ Crea el grupo de seguridad de ámbito global (ver :ref:`Grupos del dominio`) **E
 
 Dentro de cada unidad organizativa crea los siguientes usuarios. Para todos ellos:
 
-* Nombre de inicio de sesión del usuario: el nombre del usuario seguido de **@empresa_tunombre.local**, por ejemplo **E01_tunombre@empresa_tunombre.local**.
+* Nombre de inicio de sesión del usuario: el nombre del usuario seguido de **@tunombre.empresa.local**, por ejemplo **E01_tunombre@tunombre.empresa.local**.
 * Contraseña: **@lumn0** seguido del código del usuario, por ejemplo **@lumn0E01**.
 * La contraseña nunca expira.
 
@@ -190,14 +245,29 @@ Los usuarios son:
 
 .. image:: imagenes/ADINT02.png
 
+.. raw:: html
+
+   <details class="entrega" id="entrega-ad-y-dns-con-red-interna"><summary>Entrega: Ejercicio AD: AD y DNS con red interna</summary>
+
+Haz los apartados de enrutamiento, creación del dominio, unidades organizativas y usuarios y grupos.
+
+Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea:
+
+* En el servidor, *Usuarios y equipos de Active Directory* con la estructura de UO y los usuarios de la UO Empleados (o Contratistas).
+* En **WC1-tunombre**, un ``ping www.google.com`` que funcione.
+
+.. raw:: html
+
+   </details>
+
 Unir los equipos al dominio
 ---------------------------
 
-Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio empresa_tunombre.local. En cada uno de ellos:
+Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tunombre.empresa.local. En cada uno de ellos:
 
 1. Cambiamos el nombre de la máquina (**WC1-tunombre**, **WC2-tunombre** o **WC3-tunombre**).
 
-#. Comprobamos que el servidor DNS es la IP de **SRVtunombre** en la red interna (172.16.0.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS. Puedes comprobarlo con ``ping empresa_tunombre.local``.
+#. Comprobamos que el servidor DNS es la IP de **SRV-tunombre** en la red interna (172.16.0.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS. Puedes comprobarlo con ``ping tunombre.empresa.local``.
 
 #. Haz clic derecho en el botón "Inicio" y selecciona "Sistema > Información" en el menú desplegable.
 
@@ -207,7 +277,7 @@ Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio em
 
 #. En la siguiente ventana, verás la opción "Miembro de". Asegúrate de seleccionar la opción "Dominio" en lugar de "Grupo de trabajo".
 
-#. Escribe el nombre del dominio **empresa_tunombre.local**.
+#. Escribe el nombre del dominio **tunombre.empresa.local**.
 
    .. image:: imagenes/quitar_dominio.png
 
@@ -215,7 +285,7 @@ Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio em
 
 #. Haz clic en "OK" para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.
 
-#. Para comprobarlo, en la pantalla de inicio de sesión elige "Otro usuario" y entra con una cuenta del dominio, por ejemplo **E01_tunombre@empresa_tunombre.local**. En el servidor, los equipos aparecerán en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
+#. Para comprobarlo, en la pantalla de inicio de sesión elige "Otro usuario" y entra con una cuenta del dominio, por ejemplo **E01_tunombre@tunombre.empresa.local** (o **TUNOMBRE\\E01_tunombre**). En el servidor, los equipos aparecerán en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
 
 Sacar un equipo del dominio y cambiarle el nombre
 -------------------------------------------------
@@ -230,9 +300,9 @@ Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el 
 
 #. En el cliente, cambia el nombre del equipo a **WC4-tunombre** y reinicia.
 
-#. Vuelve a unirlo al dominio **empresa_tunombre.local** como en el apartado anterior y reinicia.
+#. Vuelve a unirlo al dominio **tunombre.empresa.local** como en el apartado anterior y reinicia.
 
-#. En el servidor, comprueba que aparece **WC4-TUNOMBRE** en el contenedor **Computers** y, en el DNS, en la zona **empresa_tunombre.local**, su registro con la IP 172.16.0.12.
+#. En el servidor, comprueba que aparece **WC4-TUNOMBRE** en el contenedor **Computers** y, en el DNS (**Administrador del servidor/Herramientas/DNS**), en la zona **tunombre.empresa.local**, su registro con la IP 172.16.0.12: lo ha creado el propio cliente al unirse al dominio (actualización dinámica segura).
 
 Responde a las siguientes preguntas:
 
@@ -245,7 +315,7 @@ Cuando termines, borra la cuenta **WC2-TUNOMBRE** del contenedor **Computers** y
 Directivas de contraseñas
 -------------------------
 
-Vamos a crear una directiva de contraseña específica (PSO, *Password Settings Object*) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el **Centro de administración de Active Directory** y selecciona **empresa_tunombre (local)/System/Password Settings Container**
+La directiva de contraseñas de todo el dominio está en la GPO **Default Domain Policy** (ver :ref:`Directivas de contraseñas del dominio`). Vamos a crear una directiva de contraseña específica (PSO, *Password Settings Object*) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el **Centro de administración de Active Directory** y selecciona **tunombre (local)/System/Password Settings Container**
 
 .. image:: imagenes/directivaPASS01.jpeg
 
@@ -257,7 +327,7 @@ Los campos que nos pide la configuración de contraseña son:
 
 * **Nombre**: Es el nombre que le asignas a la política de contraseña para identificarla fácilmente. Puedes darle un nombre descriptivo que refleje los requisitos o el propósito de la política.
 
-* **Precedencia**: La precedencia se refiere al orden en el que se aplican las políticas de contraseña cuando existen múltiples políticas configuradas. Este campo te permite establecer la prioridad o el nivel de precedencia de la política de contraseña en relación con otras políticas. La política con la precedencia más alta tiene prioridad.
+* **Precedencia**: Decide qué PSO se aplica cuando a un usuario le afectan varias (por ejemplo, porque está en dos grupos con PSO distintas). Gana la de **número más bajo**: una PSO con precedencia 1 se impone a una con precedencia 10.
 
 * **Longitud mínima**: Especifica la longitud mínima que deben tener las contraseñas para cumplir con la política. Puedes establecer un valor numérico para indicar el número mínimo de caracteres requeridos.
 
@@ -271,14 +341,44 @@ Los campos que nos pide la configuración de contraseña son:
 
 .. image:: imagenes/directivaPASS03.jpeg
 
+.. raw:: html
+
+   <details class="entrega" id="entrega-directivas-de-contrasenas"><summary>Entrega: Ejercicio AD: Directivas de passwords</summary>
+
+Sube el **pantallazo**\ :sup:`1` de tu PSO en el *Centro de administración de Active Directory*, como este:
+
+.. image:: imagenes/ADnat_entrega_pso.png
+
+Tiene que verse el **Password Settings Container** del dominio **tunombre (local)**, tu PSO con su precedencia, y en la parte de abajo su configuración.
+
+Explica en la entrega los diferentes campos y los valores que les has asignado, y aplica la PSO sobre un grupo o sobre un usuario (en **Se aplica directamente a**).
+
+.. raw:: html
+
+   </details>
+
 Instalar programas y cambiar el fondo de escritorio por GPO
 -----------------------------------------------------------
 
-Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC1-tunombre** y **WC3-tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers".
+Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC1-tunombre** y **WC3-tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
 
 .. image:: imagenes/GPOINT01.png
 
-En **Inicio/Herramientas administrativas de Windows/Administración de directivas de grupo** creamos una GPO llamada **FondoPantalla** y otra que se llame **Instalar VLC**.
+.. raw:: html
+
+   <details class="entrega" id="entrega-unir-equipos-al-ad"><summary>Entrega: Ejercicio AD: Unir equipos al AD</summary>
+
+Haz que **WC1-tunombre** y **WC3-tunombre** aparezcan en **Oficinas/Barcelona/Administración** y deja **WC4-tunombre** en **Computers**. Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ADnat_entrega_unir.jpg
+
+Tiene que verse, en *Usuarios y equipos de Active Directory*, **WC4-TUNOMBRE** en Computers (en la imagen, WC6TUNOMBRE) y **WC1-TUNOMBRE** y **WC3-TUNOMBRE** en Oficinas/Barcelona/Administración (en la imagen, WC05TUNOMBRE y WC07TUNOMBRE).
+
+.. raw:: html
+
+   </details>
+
+En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO llamada **FondoPantalla** y otra que se llame **Instalar VLC**.
 
 .. image:: imagenes/GPOINT02.png
 
@@ -286,7 +386,7 @@ La instalación de software por directivas de grupo solo admite paquetes ``.msi`
 
 .. image:: imagenes/GPOINT03.png
 
-En el Objeto de **directiva de grupo (GPO) Instalar VLC**, en la pestaña de **Configuración/Configuración del equipo** vamos a Edición, en **Directivas Instalar VLC/Configuración del equipo/Directivas/Configuración de software/Instalación de software/** creamos un nuevo paquete y especificamos la ubicación del paquete ``.msi`` con su **ruta de red** (``\\SRVtunombre\SYSVOL\...``), nunca con la ruta local ``C:\...``: son los clientes los que tienen que poder descargarlo. Seleccionamos el método de implementación **asignada**: como la hemos puesto en *Configuración del equipo*, se instala automáticamente cuando el equipo arranca. (La instalación **publicada** solo está disponible en *Configuración de usuario*: el usuario puede elegir instalarla desde el Panel de control.)
+En el Objeto de **directiva de grupo (GPO) Instalar VLC**, en la pestaña de **Configuración/Configuración del equipo** vamos a Edición, en **Directivas Instalar VLC/Configuración del equipo/Directivas/Configuración de software/Instalación de software/** creamos un nuevo paquete y especificamos la ubicación del paquete ``.msi`` con su **ruta de red** (``\\SRV-tunombre\SYSVOL\...``), nunca con la ruta local ``C:\...``: son los clientes los que tienen que poder descargarlo. Seleccionamos el método de implementación **asignada**: como la hemos puesto en *Configuración del equipo*, se instala automáticamente cuando el equipo arranca. (La instalación **publicada** solo está disponible en *Configuración de usuario*: el usuario puede elegir instalarla desde el Panel de control.)
 
 .. image:: imagenes/GPOINT04.png
 
@@ -299,6 +399,28 @@ Por último vamos a **Administración de directivas de grupo/**, buscamos **Ofic
 .. image:: imagenes/GPOINT06.png
 
 Los cambios en las directivas de grupo pueden requerir que el cliente se reinicie para que tengan efecto. Si queremos aplicarlas nosotros mismos en los clientes, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta ``gpupdate /force``: esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo. Con ``gpresult /r`` puedes ver qué directivas se han aplicado.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-gpo"><summary>Entrega: Ejercicio AD: GPO</summary>
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ADnat_entrega_gpo.jpg
+
+Tiene que verse:
+
+* En el servidor, *Usuarios y equipos de Active Directory* con WC1-TUNOMBRE y WC3-TUNOMBRE en Oficinas/Barcelona/Administración.
+* En *Administración de directivas de grupo*, las GPO **FondoPantalla** e **Instalar VLC** vinculadas a Administración.
+* En el cliente, el fondo de escritorio de la GPO y VLC instalado.
+
+Ayuda: ``gpupdate /force``.
+
+**Ejercicio voluntario**: muchos programas no se distribuyen en ``.msi`` sino en ``.exe`` (por ejemplo, instaladores NSIS). Para convertirlos se usan herramientas de empaquetado como **Advanced Installer**, **WiX Toolset** (libre: describe el instalador en ficheros XML ``.wxs``) o **InstallShield**. Al convertir, algunas funciones del instalador original pueden no pasar al ``.msi``. Bájate un programa que se instale con un ``.exe``, pásalo a ``.msi`` con una de estas herramientas u otra que encuentres, crea una directiva de grupo para que se instale y, cuando termines, enséñale el resultado al profesor.
+
+.. raw:: html
+
+   </details>
 
 Configuración de carpetas compartidas
 -------------------------------------
@@ -321,14 +443,14 @@ Crea las siguientes carpetas compartidas con los siguientes permisos:
 
 * C:\\compartida\\contratista\\contratista_compartida (el grupo Contratistas tiene permiso de lectura)
 
-Cada carpeta queda compartida en **\\\\SRVtunombre\\nombre_del_recurso**, por ejemplo **\\\\SRVtunombre\\empleados_compartida**.
+Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por ejemplo **\\\\SRV-tunombre\\empleados_compartida**.
 
 Mapear unidades de red a las carpetas compartidas
 -------------------------------------------------
 
 Queremos que se monte de forma automática la carpeta contratista_compartida en la unidad G: con la etiqueta contratos a los usuarios que están dentro de la OU Contratistas, y la carpeta empleados_compartida en F: con la etiqueta comunicados a los usuarios que están dentro de la OU Empleados.
 
-En **Inicio/Herramientas administrativas de Windows / Administración de directivas de grupo** creamos una GPO directamente en **"Usuarios / Empleados"** llamada **"Mapeo de unidades de empleados"**
+En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO directamente en **"Usuarios / Empleados"** llamada **"Mapeo de unidades de empleados"**
 
 .. image:: imagenes/GPOINT07.png
 
@@ -346,34 +468,92 @@ Haz lo mismo para los contratistas con una GPO en **"Usuarios / Contratistas"**.
 
 En el caso de que tengamos problemas, ``gpupdate /force`` fuerza una actualización de las políticas de grupo en el cliente.
 
+.. raw:: html
+
+   <details class="entrega" id="entrega-carpetas-compartidas"><summary>Entrega: Ejercicio AD: Carpetas compartidas</summary>
+
+Inicia sesión en **WC1-tunombre** como **E01_tunombre** e intenta entrar en las carpetas compartidas del servidor.
+
+Sube el **pantallazo**\ :sup:`1` en el que se vea que no puedes entrar en la carpeta de un contratista, como este:
+
+.. image:: imagenes/ADnat_entrega_compartidas_1.jpg
+
+Tiene que verse el error de acceso a ``\\srv-tunombre\C01_tunombre`` y, en una terminal, ``ipconfig`` y ``hostname`` (WC1-tunombre) con el usuario E01_tunombre.
+
+Sube el **pantallazo**\ :sup:`2` en el que se vea que puedes crear la carpeta **hola** en tu carpeta, como este:
+
+.. image:: imagenes/ADnat_entrega_compartidas_2.jpg
+
+Sube el **pantallazo**\ :sup:`3` en el que se vea que no puedes crear una carpeta en **empleados_compartida** (solo tienes permiso de lectura), como este:
+
+.. image:: imagenes/ADnat_entrega_compartidas_3.jpg
+
+Sube el **pantallazo**\ :sup:`4` con la GPO de mapeo de unidades en el editor, como este:
+
+.. image:: imagenes/ADnat_entrega_compartidas_4.jpg
+
+Sube el **pantallazo**\ :sup:`5` en el que se vea, en **Este equipo** del cliente, la unidad montada con la carpeta compartida, como este:
+
+.. image:: imagenes/ADnat_entrega_compartidas_5.jpg
+
+En las imágenes las unidades son H: e I:; en el enunciado actual son F: (comunicados) y G: (contratos).
+
+.. raw:: html
+
+   </details>
+
 Script al inicio de la sesión
 -----------------------------
 
-Vamos a hacer el mapeo de unidades en red con el siguiente script llamado **montar.bat** guardado en C:\\Windows\\SYSVOL\\sysvol\\empresa_tunombre.local\\scripts
+Vamos a hacer el mapeo de unidades en red con el siguiente script llamado **montar.bat** guardado en C:\\Windows\\SYSVOL\\sysvol\\tunombre.empresa.local\\scripts (es la carpeta que el servidor comparte como **NETLOGON**):
 
 .. code-block:: bat
 
-  net use h: \\SRVtunombre\contratista_compartida
-  net use i: \\SRVtunombre\empleados_compartida
+  net use h: \\SRV-tunombre\E02_tunombre
+  net use i: \\SRV-tunombre\empleados_compartida
 
-Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios y equipos del AD / Usuarios / Empleados / E02_tunombre / propiedades y en la pestaña de perfil** lo metemos en el Script de inicio de sesión
+Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios y equipos del AD / Usuarios / Empleados / E02_tunombre / propiedades y en la pestaña de perfil** lo metemos en el Script de inicio de sesión (basta con escribir ``montar.bat``: se busca en NETLOGON)
 
 .. image:: imagenes/Perfil01.png
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-script-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Script inicio de sesión</summary>
+
+Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea, en **Este equipo**, las unidades **H:** e **I:** que ha creado el script, además de la F: de la GPO.
+
+Responde: si el script montara también ``\\SRV-tunombre\contratista_compartida``, ¿se crearía la unidad? ¿Podría E02_tunombre ver su contenido? ¿Por qué?
+
+.. raw:: html
+
+   </details>
 
 Perfil móvil
 ------------
 
 Un perfil móvil se guarda en una carpeta compartida del servidor, de modo que el usuario tiene el mismo escritorio, documentos y configuración inicie sesión desde el equipo que inicie (ver :ref:`Tipos de perfiles de usuario`).
 
-Vamos a crear un perfil móvil a los contratistas, para ello primero creamos una carpeta compartida llamada **Perfiles** con acceso de escritura y lectura para todos los usuarios.
+Vamos a crear un perfil móvil a los contratistas, para ello primero creamos la carpeta **C:\\Perfiles**, la compartimos con el nombre **Perfiles** y damos acceso de escritura y lectura a todos los usuarios.
 
-En **Usuarios y equipos de Active Directory**, en la ventana de propiedades de la cuenta, hacemos clic sobre la solapa Perfil. En ella, debemos dar valor al cuadro de texto Ruta de acceso al perfil. El contenido seguirá el siguiente formato: **\\\\SRVtunombre\\Perfiles\\C01_tunombre**; de forma más general podríamos cambiar C01_tunombre por **%username%**
+En **Usuarios y equipos de Active Directory**, en la ventana de propiedades de la cuenta, hacemos clic sobre la solapa Perfil. En ella, debemos dar valor al cuadro de texto Ruta de acceso al perfil. El contenido seguirá el siguiente formato: **\\\\SRV-tunombre\\Perfiles\\C01_tunombre**; de forma más general podríamos cambiar C01_tunombre por **%username%**
 
 .. image:: imagenes/Perfil02.png
 
 Cuando se cierra la sesión, el perfil se actualizará en el servidor:
 
 .. image:: imagenes/Perfil03.png
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-perfil-movil"><summary>Entrega: Ejercicio AD: Perfil móvil</summary>
+
+Hazlo con los usuarios **C01_tunombre** y **C02_tunombre**. Inicia sesión en **WC1-tunombre** con C01_tunombre, crea la carpeta **HOLA** en el escritorio, cierra la sesión, inicia sesión con el mismo usuario en **WC3-tunombre** y comprueba que ves la carpeta.
+
+Sube el **pantallazo**\ :sup:`1` en el que se vea la carpeta compartida **Perfiles** con el perfil **C01_tunombre.V6**, como el de la imagen anterior.
+
+.. raw:: html
+
+   </details>
 
 Aplicar cuota
 -------------
@@ -398,6 +578,18 @@ Inicia la sesión con algún usuario, copia algún archivo para que exceda la cu
 
 .. image:: imagenes/CuotaAD05.png
 
+.. raw:: html
+
+   <details class="entrega" id="entrega-aplicar-cuota"><summary>Entrega: Ejercicio AD: Aplicar cuota</summary>
+
+Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) del **Administrador de recursos del servidor de archivos** en el que se vea la cuota de la carpeta de perfiles con la plantilla **Límite 10MB tunombre** y su **% de uso**.
+
+Sube el **pantallazo**\ :sup:`2` del **Visor de eventos** en el que se vea el error al copiar el perfil cuando no hay espacio suficiente, como el de la imagen anterior.
+
+.. raw:: html
+
+   </details>
+
 Perfil obligatorio
 ------------------
 
@@ -409,7 +601,7 @@ Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el ser
 
 #. Copiamos la carpeta C01_tunombre.v6 a plantilla.v6 y la compartimos para todos solo con permisos de lectura
 
-#. Hacemos que los usuarios deseados tengan esta carpeta como su perfil: \\\\SRVtunombre\\Perfiles\\plantilla (la ruta se escribe **sin** el sufijo .v6, Windows lo añade solo)
+#. Hacemos que los usuarios deseados tengan esta carpeta como su perfil: \\\\SRV-tunombre\\Perfiles\\plantilla (la ruta se escribe **sin** el sufijo .v6, Windows lo añade solo)
 
 #. Entramos en la carpeta plantilla.v6, activamos los elementos ocultos, y si en AppData hay carpetas llamadas Local o LocalLow las eliminamos (esas carpetas no se sincronizan con el servidor; Roaming, en cambio, hay que conservarla).
 
@@ -417,74 +609,66 @@ Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el ser
 
 #. En plantilla.v6 renombramos NTUSER.DAT a **NTUSER.MAN**.
 
-Unir un cliente Ubuntu al dominio
----------------------------------
+.. raw:: html
 
-Un cliente GNU/Linux también puede formar parte del dominio y validar a sus usuarios contra Active Directory. Para ello utilizaremos **realmd** (une la máquina al dominio), **SSSD** (consulta los usuarios y grupos del dominio) y **Kerberos** (autenticación).
+   <details class="entrega" id="entrega-perfil-obligatorio"><summary>Entrega: Ejercicio AD: Perfil obligatorio</summary>
 
-* Comprueba que **ubuntu01** tiene la IP 172.16.0.20/16 con puerta de enlace y DNS 172.16.0.10 (en **Configuración/Red**).
+Sube el **pantallazo**\ :sup:`1`, como este:
 
-* Añade el servidor en ``/etc/hosts``:
+.. image:: imagenes/ADnat_entrega_obligatorio.jpg
 
-  .. code-block:: bash
+Tiene que verse la carpeta compartida **Perfiles** con las carpetas de perfil y, en las propiedades del usuario, pestaña **Perfil**, la ruta al perfil obligatorio (en el enunciado actual, ``\\SRV-tunombre\Perfiles\plantilla``).
 
-    172.16.0.10  srvtunombre.empresa_tunombre.local  srvtunombre
+.. raw:: html
 
-* Sincroniza la hora de los dos ordenadores: Kerberos rechaza la autenticación si los relojes difieren más de unos minutos.
+   </details>
 
-Instala los paquetes necesarios:
+Impresora en red
+----------------
 
-.. code-block:: bash
+Vamos a compartir una impresora en el servidor para que la usen los clientes del dominio. Como no tenemos una impresora real, usaremos una **impresora virtual** que "imprime" en PDF.
 
-  apt install sssd-ad sssd-tools realmd adcli
+1. Agrega el rol **Servidor de impresión**:
 
-  apt install krb5-user
-  #Reino predeterminado de la versión 5 de Kerberos:
-  Reino de Kerberos: EMPRESA_TUNOMBRE.LOCAL
-  Servidores : srvtunombre.empresa_tunombre.local
-  Servidor administrativo: srvtunombre.empresa_tunombre.local
+   * En **Administrador del servidor/Administrar/Agregar roles y características**, selecciona **Servicios de impresión y documentos** y, en servicios de rol, **Servidor de impresión**.
+   * Haz clic en Siguiente hasta llegar a **Listo para instalar** y pulsa **Instalar**.
 
-Deshabilitamos la resolución inversa de DNS (rdns = false) en ``/etc/krb5.conf``:
+#. Instala una impresora virtual en el servidor, por ejemplo `PDF24 Creator <https://tools.pdf24.org/en/creator>`_.
 
-.. code-block:: bash
+#. En **Panel de control/Hardware y sonido/Dispositivos e impresoras**, selecciona la impresora **PDF24** y, en el menú **Impresora**, elige **Compartir**:
 
-  head -3  /etc/krb5.conf
-  [libdefaults]
-        default_realm = EMPRESA_TUNOMBRE.LOCAL
-        rdns = false
+   .. image:: imagenes/ADnat_impresora_1.jpg
 
-Añadimos nuestro Ubuntu al dominio:
+#. En el cliente, la impresora aparece junto a las carpetas compartidas del servidor en ``\\SRV-tunombre``; haz doble clic sobre ella para instalarla:
 
-.. code-block:: bash
+   .. image:: imagenes/ADnat_impresora_2.jpg
 
-  sudo realm join --user=Administrador -v empresa_tunombre.local
-  realm list   # comprobamos que estamos en el dominio
+#. Si no la encuentra, agrégala a mano en **Configuración/Bluetooth y dispositivos/Impresoras y escáneres/Agregar dispositivo/Agregar manualmente**, eligiendo **Seleccionar una impresora compartida por nombre** y escribiendo ``\\SRV-tunombre\PDF24``:
 
-Para que se cree el home de forma automática cuando el usuario inicia sesión (marcar la opción *Create home directory on login*):
+   .. image:: imagenes/ADnat_impresora_3.jpg
 
-.. code-block:: bash
+.. raw:: html
 
-  pam-auth-update
+   <details class="entrega" id="entrega-impresora-en-red"><summary>Entrega: Ejercicio AD: Impresora en red</summary>
 
-En el servidor, el equipo **UBUNTU01** aparecerá en el contenedor **Computers** de *Usuarios y equipos de Active Directory*:
+Manda a imprimir una página de prueba desde el cliente y sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ubuntuADSRV_rednat.png
+.. image:: imagenes/ADnat_entrega_impresora.jpg
 
-Para entrar con un usuario del dominio, en la pantalla de inicio selecciona "¿No está en la lista?" y escribe el usuario con el dominio, por ejemplo **E01_tunombre@empresa_tunombre.local**:
+Tiene que verse:
 
-.. image:: imagenes/ubuntuAD_rednat.png
-    :scale: 50%
+* En el servidor, la cola de la impresora **PDF24** compartida con el trabajo enviado por el usuario del dominio.
+* En el cliente, la impresora **PDF24 en SRV-tunombre**.
 
-También puedes conectarte por ssh desde otra máquina de la red interna (``ssh 'e01_tunombre@empresa_tunombre.local'@172.16.0.20``):
+.. raw:: html
 
-.. image:: imagenes/ubuntuADssh_rednat.png
-    :scale: 50%
+   </details>
 
-Ayuda: usa ``kinit Administrador@EMPRESA_TUNOMBRE.LOCAL`` para comprobar que Kerberos funciona y ``id E01_tunombre@empresa_tunombre.local`` para comprobar que el cliente ve los usuarios del dominio. Puedes verificar la configuración DNS en ``/etc/resolv.conf``.
+Si quieres unir también un cliente Ubuntu a este dominio, sigue los pasos del apartado :ref:`Unir un cliente Ubuntu al dominio` del caso básico, con una tarjeta en la red interna (por ejemplo 172.16.0.20/16, o por DHCP) y cambiando tunombre.local por tunombre.empresa.local.
 
 .. rubric:: Notas
 
-.. [#redNat] Configuración de la red NAT en VirtualBox (**Herramientas/Red/Redes NAT**). La imagen es la del :ref:`Caso práctico: NIS con red NAT y red Interna`, con la regla del SSH; aquí añadimos la del Escritorio remoto.
+.. [#redNat] Configuración de la red NAT en VirtualBox (**Herramientas/Red/Redes NAT**). La imagen es la del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con la regla del SSH; aquí añadimos la del Escritorio remoto.
 
  .. image:: ../GNULinux/imagenes/redNAT.png
 
@@ -518,10 +702,21 @@ Ayuda: usa ``kinit Administrador@EMPRESA_TUNOMBRE.LOCAL`` para comprobar que Ker
 
   * **StarterGPOs**: Contiene Objetos de Política de Grupo Iniciales, que son plantillas para crear nuevos GPO.
 
-.. [#v1] vídeos
+.. [#v1] vídeos (grabados con versiones anteriores del caso)
 
  * Active Directory con red NAT y red interna (próximamente)
  * `Active Directory con red interna <https://mediateca.educa.madrid.org/video/ifaxyhi1amzd8jg3>`_
  * `Active Directory y DNS con adaptador puente <https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6>`_
  * `Instalación de software utilizando directivas de grupo <https://mediateca.educa.madrid.org/video/3eeqjzksxsgrpaco>`_
- * `Unir un cliente Ubuntu al dominio <https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh>`_
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>
+   <script>
+   function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
+   window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+   </script>

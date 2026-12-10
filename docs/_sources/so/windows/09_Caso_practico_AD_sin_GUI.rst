@@ -12,6 +12,8 @@ Crea los siguientes clones enlazados:
 
 Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/68dserxf2iosogqv>`_
 
+Al final de los apartados tienes desplegada la **entrega** que tienes que subir al curso.
+
 Configurar servicio de enrutamiento
 -----------------------------------
 
@@ -25,6 +27,24 @@ Configurar servicio de enrutamiento
 
   # habilitamos el reenvío de paquetes
   Set-NetIPInterface -Forwarding Enabled
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ad-y-dns-1"><summary>Entrega: Ejercicios AD sin GUI: AD y DNS (pantallazo 1)</summary>
+
+Sube el **pantallazo**\ :sup:`1` con el cliente y el servidor, como este:
+
+.. image:: imagenes/ADsg_entrega_dns_1.png
+
+Tiene que verse:
+
+* En el cliente **WC05tunombre**: ``ipconfig``, un ``ping www.google.com`` que **no** funciona (todavía no hay DNS) y un ``ping 8.8.8.8`` que **sí** funciona (el enrutamiento ya está configurado).
+* En el servidor: ``Get-NetIPInterface``, ``ipconfig``, ``hostname`` y ``Get-NetNat``.
+
+.. raw:: html
+
+   </details>
 
 Instalación y configuración de Active Directory y DNS
 -----------------------------------------------------
@@ -58,6 +78,19 @@ Puedes comprobar que se ha creado con el siguiente comando:
   Get-ADComputer -Filter * 
 
 .. image:: imagenes/WS22NGUI00.png
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ad-y-dns-2"><summary>Entrega: Ejercicios AD sin GUI: AD y DNS (pantallazo 2)</summary>
+
+Sube el **pantallazo**\ :sup:`2` en el que se vea que ahora sí funciona el ``ping www.google.com`` desde el cliente y la información del dominio con ``Get-ADComputer -Filter *`` en el servidor, como este:
+
+.. image:: imagenes/ADsg_entrega_dns_2.jpg
+
+.. raw:: html
+
+   </details>
 
 Unidades Organizativas, usuarios y grupos
 -----------------------------------------
@@ -143,6 +176,24 @@ En el caso de que queramos cambiar la directiva de las contraseñas, por ejemplo
   # le damos la nueva contraseña
   Set-ADAccountPassword -Identity tunombreX1 -NewPassword (ConvertTo-SecureString "1234" -AsPlainText -Force) -Reset
 
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ad-y-dns-3"><summary>Entrega: Ejercicios AD sin GUI: AD y DNS (pantallazo 3)</summary>
+
+Sube el **pantallazo**\ :sup:`3` con la salida de los comandos:
+
+.. code-block:: powershell
+
+  Get-ADGroupMember "X" | Select-Object Name
+  Get-ADGroupMember "Y" | Select-Object Name
+
+como la imagen de arriba, con los usuarios tunombreX1, tunombreX2, tunombreY1 y tunombreY2.
+
+.. raw:: html
+
+   </details>
 
 Unir equipo al dominio
 ----------------------
@@ -253,6 +304,25 @@ Para dejar de compartir la carpeta:
   net share NombreRecurso /delete
 
 
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-unir-equipo-al-dominio-sin-gui"><summary>Entrega: Ejercicios AD sin GUI: Unir equipo al dominio</summary>
+
+**Ejercicio 1**
+
+* Une al dominio el clon enlazado 2, **WC05tunombre**, y sube el **pantallazo**\ :sup:`1` del comando ``Get-ADComputer -Filter * | FT Name`` en **WS22tunombre** (como la imagen del apartado :ref:`Unir equipo al dominio`).
+* Inicia sesión en el cliente con el usuario **tunombreX1** y sube el **pantallazo**\ :sup:`2` con los comandos ``ipconfig``, ``whoami`` y ``hostname``.
+
+**Ejercicio 2**
+
+* Comparte dos carpetas, **X** e **Y**: la carpeta X con acceso total para el grupo X y la carpeta Y con acceso total para el grupo Y.
+* Sube el **pantallazo**\ :sup:`3` y el **pantallazo**\ :sup:`4`, en los que se vea que tunombreX1 puede entrar y crear documentos en X, pero no en Y.
+
+.. raw:: html
+
+   </details>
 
 Administración remota
 ---------------------
@@ -374,6 +444,35 @@ Sería lo mismo que:
 
   Invoke-Command  @parameters
 
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-administracion-remota"><summary>Entrega: Ejercicios AD sin GUI: Administración remota (ejercicios 1 a 3)</summary>
+
+**Ejercicio 1**
+
+La directiva de ejecución (*ExecutionPolicy*) de PowerShell determina qué scripts se pueden ejecutar en un equipo. Crea una sesión remota con WC06TUNOMBRE, consulta qué valor tiene y, si no está habilitada, ponle el valor **Unrestricted**, que permite ejecutar cualquier script. Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ADsg_entrega_remota_1.jpg
+
+**Ejercicio 2**
+
+Crea el ``script.ps1``, ejecútalo de forma remota y sube el **pantallazo**\ :sup:`2`, como este:
+
+.. image:: imagenes/ADsg_entrega_remota_2.jpg
+
+**Ejercicio 3**
+
+Instala VLC desde un recurso compartido en una sesión remota y sube el **pantallazo**\ :sup:`3` y el **pantallazo**\ :sup:`4`, como estos:
+
+.. image:: imagenes/ADsg_entrega_remota_3a.jpg
+
+.. image:: imagenes/ADsg_entrega_remota_3b.jpg
+
+.. raw:: html
+
+   </details>
+
 Mapear unidades de red a las carpetas compartidas 
 -------------------------------------------------
 
@@ -390,6 +489,30 @@ En el caso que queramos que el cambio sea permanente:
   
   
   
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-administracion-remota-4"><summary>Entrega: Ejercicios AD sin GUI: Administración remota (ejercicio 4)</summary>
+
+* Conéctate por ssh a **WC06TUNOMBRE**.
+* Comprueba que no hay ninguna unidad con el nombre **X**.
+* Crea y ejecuta el script ``mount.ps1`` de la carpeta compartida:
+
+  .. code-block:: powershell
+
+    cat \\WS22tunombre\sysvol\tunombre.local\scripts\mount.ps1
+    New-PSDrive -Name "X" -PSProvider "FileSystem" -Root "\\WS22TUNOMBRE\X"
+
+* Comprueba que se ha creado la unidad **X** y ejecuta ``hostname``.
+
+Sube el **pantallazo**\ :sup:`5`, como este:
+
+.. image:: imagenes/ADsg_entrega_remota_4.jpg
+
+.. raw:: html
+
+   </details>
+
 Mover objetos entre las diferentes unidades organizativas
 ---------------------------------------------------------
 
@@ -416,6 +539,19 @@ Movemos el equipo al "DespachoX"
   $IdentidadEquipo = $(Get-ADComputer -Identity "WC06TUNOMBRE").DistinguishedName
 
   Move-ADObject -Identity $IdentidadEquipo -TargetPath "OU=DespachoX,DC=tunombre,DC=local" -Confirm:$False
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-administracion-remota-5"><summary>Entrega: Ejercicios AD sin GUI: Administración remota (ejercicio 5)</summary>
+
+Mueve el equipo **WC06TUNOMBRE** a la UO **DespachoX** y sube el **pantallazo**\ :sup:`6`, como este:
+
+.. image:: imagenes/ADsg_entrega_remota_5.jpg
+
+.. raw:: html
+
+   </details>
 
 Crear y vincular GPO
 --------------------
@@ -576,5 +712,31 @@ Agregamos permisos para que la carpeta "Y" pueda ser modificada por el grupo "Y"
   $acl.AddAccessRule($regla)
   Set-Acl -Path "C:\Users\XY\Y" -AclObject $acl
 
+.. raw:: html
+
+   <details class="entrega" id="entrega-administracion-remota-6"><summary>Entrega: Ejercicios AD sin GUI: Administración remota (ejercicio 6)</summary>
+
+* Crea la carpeta **XY** con las subcarpetas **X** e **Y**, con los permisos del ejemplo anterior: solo el grupo X puede modificar X.
+* Entra en X y en Y con el usuario **tunombreX1**, lista el contenido e intenta crear una carpeta llamada **hola** en cada una.
+* Ejecuta ``hostname`` y ``whoami``.
+
+Sube el **pantallazo**\ :sup:`7`, como este:
+
+.. image:: imagenes/ADsg_entrega_remota_6.jpg
+
+.. raw:: html
+
+   </details>
 
 
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>
+   <script>
+   function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
+   window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+   </script>

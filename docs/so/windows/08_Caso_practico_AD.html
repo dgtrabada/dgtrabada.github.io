@@ -48,7 +48,7 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Casos prácticos : Active Directory con red interna" href="08_Caso_practico_AD_redint.html" />
+    <link rel="next" title="Caso práctico: Active Directory con red NAT y red interna" href="08_Caso_practico_AD_rednat.html" />
     <link rel="prev" title="Active Directory Domain Services (AD DS)" href="07_AD_DS.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
@@ -313,7 +313,6 @@
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Casos prácticos : Active Directory</a></li>
-<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_redint.html">Casos prácticos : Active Directory con red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
@@ -592,8 +591,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas-usuarios-y-grupos">Unidades Organizativas, usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-una-carpeta-compartida">Configurar una carpeta compartida</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-de-software-utilizando-directivas-de-grupo">Instalación de software utilizando directivas de grupo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-cliente-ubuntu-al-dominio">Unir un cliente Ubuntu al dominio</a></li>
 </ul>
             </nav>
@@ -608,13 +605,16 @@
                   
   <section id="casos-practicos-active-directory">
 <h1>Casos prácticos : Active Directory<a class="headerlink" href="#casos-practicos-active-directory" title="Link to this heading">#</a></h1>
+<p>En este caso práctico vamos a montar el dominio <strong>tunombre.local</strong> con un controlador de dominio (<strong>SRV-tunombre</strong>), un cliente Windows 11 y un cliente Ubuntu. Antes de empezar repasa la teoría de <a class="reference internal" href="07_AD_DS.html"><span class="doc">Active Directory Domain Services (AD DS)</span></a>.</p>
+<p>Al final de cada apartado tienes desplegada la <strong>entrega</strong> que tienes que subir al curso. Las imágenes de ejemplo de las entregas pueden ser de una versión anterior del caso (Windows Server 2022 y otros nombres de equipo): fíjate en lo que dice el texto de cada entrega.</p>
 <p>Crea los siguientes clones enlazados, con el adaptador conectado a la <strong>Red NAT</strong> de VirtualBox (<code class="docutils literal notranslate"><span class="pre">NatNetwork</span></code>, 10.0.2.0/24):</p>
 <ul class="simple">
 <li><p>Clon enlazado 1 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-server-2025"><span class="std std-ref">Windows Server 2025</span></a> llamado <strong>SRV-tunombre</strong> con IP 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8</p></li>
 <li><p>Clon enlazado 2 de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a> llamado <strong>WC1-tunombre</strong> con IP 10.0.2.11/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (el servidor)</p></li>
+<li><p>Clon enlazado 3 de <strong>MV Ubuntu 26.04</strong> llamado <strong>ubuntu01</strong> con IP 10.0.2.20/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (lo usaremos en el último apartado)</p></li>
 </ul>
 <p>El servidor debe tener <strong>IP fija</strong>: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.</p>
-<p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6">vídeo</a></p>
+<p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6">vídeo</a> (está grabado con adaptador puente y Windows Server 2022, pero los pasos son los mismos).</p>
 <section id="instalacion-y-configuracion-de-active-directory-y-dns">
 <h2>Instalación y configuración de Active Directory y DNS<a class="headerlink" href="#instalacion-y-configuracion-de-active-directory-y-dns" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -629,14 +629,34 @@
 </li>
 <li><p>De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio <strong>tunombre.local</strong> es crear un nuevo bosque. Para ello seleccionar la opción <strong>Agregar un nuevo bosque</strong>. Tras escribir el nombre del dominio: tunombre.local, pulsar Siguiente. En capacidades del controlador del dominio, el Servidor de Sistema de nombres de dominio (DNS) y el Catálogo global (GC) deben estar marcados. Como contraseña de <strong>restauración de servicios de directorio (DSRM)</strong> <a class="footnote-reference brackets" href="#dsrm" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> pondremos &#64;lumn0</p></li>
 </ul>
-<p>Verificar el nombre NetBIOS <a class="footnote-reference brackets" href="#netbios" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> tunombre y pulsar Siguiente</p>
-<p>Si todo ha sido configurado correctamente, hacer clic en Instalar.</p>
-<p>Por último, cuando se reinicie, habilita las actualizaciones dinámicas para que los clientes puedan registrar automáticamente sus nombres en el DNS: en <strong>Inicio-&gt;Herramientas administrativas/DNS/expandir SRV-TUNOMBRE/expandir Zonas de búsqueda directa/</strong> clic con el botón derecho del ratón en <strong>tunombre.local/Propiedades/General/lista Actualizaciones dinámicas</strong>, elegir <strong>sin seguridad y con seguridad</strong> y a continuación hacer clic en Aceptar.</p>
-</section>
+<p>Verificar el nombre NetBIOS <a class="footnote-reference brackets" href="#netbios" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> TUNOMBRE y pulsar Siguiente</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>En <strong>Opciones de DNS</strong> y en <strong>Comprobación de requisitos previos</strong> aparece la advertencia &quot;No se puede crear una delegación para este servidor DNS…&quot;. Es normal: tunombre.local es un bosque nuevo y no hay ninguna zona superior (de la que seamos dueños) en la que delegar. Deja sin marcar <strong>Crear delegación DNS</strong> y continúa. Otra advertencia habitual es la de los algoritmos criptográficos compatibles con Windows NT 4.0; también es normal.</p>
+</div>
+<p>Si todo ha sido configurado correctamente, hacer clic en Instalar. El servidor se reiniciará.</p>
+<p>Cuando se reinicie:</p>
+<ul class="simple">
+<li><p>Comprueba que el DNS de la tarjeta del servidor es ahora él mismo (127.0.0.1): el servidor es el DNS del dominio. Si no resolviera nombres de internet, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>SRV-TUNOMBRE/Propiedades/Reenviadores</strong>, añade 8.8.8.8.</p></li>
+<li><p>Abre <strong>Administrador del servidor/Herramientas/DNS</strong>, expande <strong>SRV-TUNOMBRE/Zonas de búsqueda directa</strong> y mira la zona <strong>tunombre.local</strong>: el asistente la ha creado integrada en Active Directory, con las carpetas <strong>_msdcs</strong>, <strong>_sites</strong>, <strong>_tcp</strong> y <strong>_udp</strong>, donde están los registros SRV con los que los clientes encuentran al controlador de dominio.</p></li>
+<li><p>En <strong>tunombre.local/Propiedades/General</strong>, la lista <strong>Actualizaciones dinámicas</strong> está en <strong>Solo con seguridad</strong>: los equipos del dominio podrán registrar su nombre en el DNS ellos mismos (lo comprobaremos al unir WC1-tunombre), pero solo después de identificarse como miembros del dominio. La opción <strong>Sin seguridad y con seguridad</strong> dejaría a cualquier equipo de la red crear o cambiar nombres en nuestro DNS, así que la dejamos como está.</p></li>
+</ul>
+<details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con las propiedades de la zona tunombre.local, como este:</p>
+<img alt="../../_images/AD_entrega_dns_1.jpg" src="../../_images/AD_entrega_dns_1.jpg" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La zona <strong>tunombre.local</strong> con sus carpetas _msdcs, _sites, _tcp y _udp.</p></li>
+<li><p><strong>Tipo</strong>: Integrado en Active Directory.</p></li>
+<li><p><strong>Actualizaciones dinámicas</strong>: Solo con seguridad (la imagen es de cuando se cambiaba a Sin seguridad y con seguridad).</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> con la salida del comando <code class="docutils literal notranslate"><span class="pre">sconfig</span></code>, como este:</p>
+<img alt="../../_images/AD_entrega_dns_2.jpg" src="../../_images/AD_entrega_dns_2.jpg" />
+<p>Tiene que verse el dominio <strong>tunombre.local</strong> y el nombre de equipo <strong>SRV-TUNOMBRE</strong>.</p>
+</details></section>
 <section id="unidades-organizativas-usuarios-y-grupos">
 <h2>Unidades Organizativas, usuarios y grupos<a class="headerlink" href="#unidades-organizativas-usuarios-y-grupos" title="Link to this heading">#</a></h2>
 <p>La estructura lógica de Windows Server se basa en la utilización de dominios y unidades organizativas. En un dominio se puede crear una jerarquía de unidades organizativas, las cuales pueden contener usuarios, grupos, equipos, impresoras y carpetas compartidas, además de otras unidades organizativas.</p>
-<p>Para crear las unidades organizativas, en <strong>Inicio/Herramientas administrativas/Usuarios y equipos de Active Directory</strong>, dentro del dominio <strong>tunombre.local</strong> crea las unidades organizativas <strong>Usuarios</strong> y <strong>Grupos</strong> (clic con el botón derecho del ratón -&gt; Nuevo -&gt; Unidad Organizativa)</p>
+<p>Para crear las unidades organizativas, en <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong>, dentro del dominio <strong>tunombre.local</strong> crea las unidades organizativas <strong>Usuarios</strong> y <strong>Grupos</strong> (clic con el botón derecho del ratón -&gt; Nuevo -&gt; Unidad Organizativa)</p>
 <img alt="../../_images/WS_UO.png" src="../../_images/WS_UO.png" />
 <p>Dentro de la UO Grupos, crea los grupos de seguridad de ámbito global <strong>A</strong> y <strong>B</strong></p>
 <p>Dentro de la UO Usuarios, crea los usuarios:</p>
@@ -678,7 +698,13 @@
 </ul>
 </li>
 </ul>
-</section>
+<details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con los usuarios de la UO Usuarios, como este:</p>
+<img alt="../../_images/AD_entrega_uo_1.jpg" src="../../_images/AD_entrega_uo_1.jpg" />
+<p>Tiene que verse el dominio <strong>tunombre.local</strong>, las UO <strong>Usuarios</strong> y <strong>Grupos</strong>, y dentro de Usuarios los cuatro usuarios con tu nombre y tu apellido.</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> con los miembros del grupo A, como este:</p>
+<img alt="../../_images/AD_entrega_uo_2.png" src="../../_images/AD_entrega_uo_2.png" />
+<p>Tiene que verse la UO <strong>Grupos</strong> con los grupos <strong>A</strong> y <strong>B</strong>, y en las propiedades de A, pestaña <strong>Miembros</strong>, los usuarios tunombreA1 y tunombreA2.</p>
+</details></section>
 <section id="unir-un-equipo-al-dominio">
 <h2>Unir un equipo al dominio<a class="headerlink" href="#unir-un-equipo-al-dominio" title="Link to this heading">#</a></h2>
 <p>Vamos a unir <strong>WC1-tunombre</strong> al dominio tunombre.local, para ello:</p>
@@ -694,9 +720,24 @@
 </li>
 <li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>).</p></li>
 <li><p>Haz clic en &quot;OK&quot; para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.</p></li>
-<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong>. En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p></li>
+<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p></li>
+<li><p>Al unirse al dominio, el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura). En el servidor, en <strong>Administrador del servidor/Herramientas/DNS</strong>, abre la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar): tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">wc1-tunombre</span>
+<span class="nb">Resolve-DnsName</span> <span class="n">wc1-tunombre</span><span class="p">.</span><span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
+</pre></div>
+</div>
+<p>(Un <code class="docutils literal notranslate"><span class="pre">ping</span></code> a WC1-tunombre seguramente no responda: el firewall de Windows 11 bloquea el ping entrante. Lo importante es que el nombre se resuelve.)</p>
+</li>
 </ol>
-</section>
+<details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, en el que se vean las dos máquinas virtuales, como este:</p>
+<img alt="../../_images/AD_entrega_unir.png" src="../../_images/AD_entrega_unir.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En el cliente, con la sesión iniciada con <strong>tunombreA1</strong>, la salida de <code class="docutils literal notranslate"><span class="pre">ipconfig</span></code> (10.0.2.11) y de <code class="docutils literal notranslate"><span class="pre">hostname</span></code> (WC1-tunombre).</p></li>
+<li><p>En el servidor, en <em>Usuarios y equipos de Active Directory</em>, el equipo <strong>WC1-TUNOMBRE</strong> dentro de <strong>Computers</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> (todavía no hay imagen de ejemplo) en el que se vea, en el servidor, la zona <strong>tunombre.local</strong> de la consola DNS con el registro de <strong>WC1-tunombre</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">wc1-tunombre</span></code>.</p>
+</details></section>
 <section id="quitar-el-equipo-del-dominio">
 <h2>Quitar el equipo del dominio<a class="headerlink" href="#quitar-el-equipo-del-dominio" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
@@ -707,85 +748,67 @@
 <li><p>En la siguiente ventana, verás la opción &quot;Miembro de&quot;. Asegúrate de seleccionar la opción &quot;Grupo de trabajo&quot; en lugar de &quot;Dominio&quot;.</p></li>
 <li><p>Ingresa un nombre de grupo de trabajo para el equipo. Por defecto, el grupo de trabajo suele ser &quot;WORKGROUP&quot;, pero puedes ingresar un nombre diferente si lo deseas.</p></li>
 <li><p>Haz clic en &quot;OK&quot; para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.</p></li>
-<li><p>En el servidor <strong>&quot;Inicio/Herramientas administrativas/Usuarios y equipos de Active Directory/&quot;</strong></p></li>
+<li><p>En el servidor <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong></p></li>
 <li><p>Selecciona <strong>tunombre.local</strong>, y elimina del contenedor <strong>Computers</strong> las cuentas de los equipos que has sacado del dominio (quitar el equipo del dominio no borra su cuenta en el servidor).</p></li>
 </ol>
-</section>
-<section id="configurar-una-carpeta-compartida">
-<h2>Configurar una carpeta compartida<a class="headerlink" href="#configurar-una-carpeta-compartida" title="Link to this heading">#</a></h2>
-<p>Al compartir una carpeta intervienen dos juegos de permisos (ver <a class="reference internal" href="03b_permisos_ntfs.html#permisos-ntfs-y-carpetas-compartidas"><span class="std std-ref">Permisos NTFS y carpetas compartidas</span></a>): los <strong>permisos del recurso compartido</strong> — que solo son tres: <strong>Control total</strong>, <strong>Cambiar</strong> y <strong>Leer</strong>, y solo se aplican al acceder por red — y los <strong>permisos NTFS</strong> de la carpeta. Cuando un usuario accede por red se aplica el más restrictivo de los dos.</p>
-<p>Vamos a compartir la carpeta <strong>C:\compartida</strong> alojada en nuestro servidor, con permisos solo de lectura. Para ello:</p>
-<p>Con el botón <strong>derecho del ratón</strong> accedemos a las propiedades de la carpeta, vamos a la pestaña de <strong>Compartir</strong> y aquí, en <strong>Uso compartido avanzado</strong>, seleccionamos compartir esta carpeta.</p>
-<p>En el mismo diálogo, en <strong>Permisos</strong>, comprobamos que <strong>Todos</strong> tiene solo permisos de <strong>Lectura</strong>.</p>
-<p>Como podemos ver, está compartida en: <strong>\\SRV-TUNOMBRE\compartida</strong> o <strong>\\10.0.2.10\compartida</strong>; si el cliente es GNU/Linux podemos acceder con <strong>smb://10.0.2.10/compartida</strong></p>
-</section>
-<section id="instalacion-de-software-utilizando-directivas-de-grupo">
-<h2>Instalación de software utilizando directivas de grupo<a class="headerlink" href="#instalacion-de-software-utilizando-directivas-de-grupo" title="Link to this heading">#</a></h2>
-<p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/3eeqjzksxsgrpaco">vídeo</a></p>
-<ol class="arabic">
-<li><p>Vamos a instalar <a class="reference external" href="https://www.videolan.org/">VideoLAN</a> en formato msi <a class="footnote-reference brackets" href="#msi" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> (la instalación de software por directivas de grupo solo admite paquetes <code class="docutils literal notranslate"><span class="pre">.msi</span></code>). Para ello lo bajamos y lo guardamos dentro de la carpeta SYSVOL <a class="footnote-reference brackets" href="#sysvol" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> <strong>C:\Windows\Sysvol</strong>, una carpeta que el servidor ya comparte con todos los equipos del dominio</p></li>
-<li><p>Para crear un objeto de directiva de grupo, abre la consola de administración de directivas de grupo (Group Policy Management Console) en el controlador de dominio <strong>Inicio/Herramientas administrativas de Windows/Administración de directivas de grupo</strong>. Crea un nuevo objeto de directiva de grupo (GPO) <strong>Instalar VLC</strong></p>
-<img alt="../../_images/GPO_VLC.png" src="../../_images/GPO_VLC.png" />
-</li>
-<li><p>En la pestaña de <strong>Configuración/Configuración del equipo</strong> vamos a Edición</p>
-<img alt="../../_images/GPO_VLC_configuracion.png" src="../../_images/GPO_VLC_configuracion.png" />
-</li>
-<li><p>En <strong>Directiva Instalar/Configuración del equipo/Directivas/Configuración de software</strong> creamos un nuevo paquete</p>
-<img alt="../../_images/GPO_VLC_editar.png" src="../../_images/GPO_VLC_editar.png" />
-</li>
-<li><p>Especificar la ubicación del paquete <code class="docutils literal notranslate"><span class="pre">.msi</span></code> <strong>con su ruta de red</strong> (<code class="docutils literal notranslate"><span class="pre">\\servidor\recurso\...</span></code>, en nuestro caso la carpeta compartida que hemos creado o, por lo general, SYSVOL <a class="footnote-reference brackets" href="#sysvol" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>), nunca con la ruta local <code class="docutils literal notranslate"><span class="pre">C:\...</span></code>: son los clientes los que tienen que poder descargar el paquete. A continuación seleccionamos una instalación <strong>asignada</strong>: como la hemos puesto en <em>Configuración del equipo</em>, se instala automáticamente cuando el equipo arranca. (La instalación <strong>publicada</strong> solo está disponible en <em>Configuración de usuario</em>: el usuario puede elegir instalarla desde el Panel de control.)</p>
-<img alt="../../_images/GPO_VLC_editar2.png" src="../../_images/GPO_VLC_editar2.png" />
-</li>
-<li><p>Haz un par de clientes más para nuestro dominio. Crea una nueva UO llamada Equipo y dentro crea otra llamada Despacho1, deja el cliente WC1-tunombre fuera y dentro del Despacho1 los clientes WC2-tunombre (10.0.2.12/24) y WC3-tunombre (10.0.2.13/24), con la misma puerta de enlace y DNS que WC1-tunombre</p>
-<img alt="../../_images/GPO_VLC_Equipos.png" src="../../_images/GPO_VLC_Equipos.png" />
-</li>
-<li><p>En la consola de administración de Directivas de grupo, navega hasta  Despacho1, haz clic derecho en la OU y selecciona <strong>Vincular un GPO existente</strong></p>
-<img alt="../../_images/GPO_VLC_editar3.png" src="../../_images/GPO_VLC_editar3.png" />
-</li>
-<li><p>Los cambios en las políticas de grupo pueden requerir que el cliente se reinicie para que las configuraciones tengan efecto. Por otro lado si queremos aplicar nosotros mismos las directivas de grupo en los clientes de Windows, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta el comando <strong>gpupdate /force</strong>. Esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo.</p></li>
-</ol>
+<p>Las carpetas compartidas, la instalación de programas por GPO y el resto de la administración del dominio los veremos en el <a class="reference internal" href="08_Caso_practico_AD_rednat.html"><span class="doc">Caso práctico: Active Directory con red NAT y red interna</span></a>.</p>
 </section>
 <section id="unir-un-cliente-ubuntu-al-dominio">
 <h2>Unir un cliente Ubuntu al dominio<a class="headerlink" href="#unir-un-cliente-ubuntu-al-dominio" title="Link to this heading">#</a></h2>
+<p>Un cliente GNU/Linux también puede formar parte del dominio y validar a sus usuarios contra Active Directory. Para ello utilizaremos <strong>realmd</strong> (une la máquina al dominio), <strong>SSSD</strong> (consulta los usuarios y grupos del dominio) y <strong>Kerberos</strong> (autenticación).</p>
 <p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh">vídeo</a></p>
-<ul class="simple">
-<li><p>Conecta el cliente Ubuntu a la misma <strong>Red NAT</strong> con la IP 10.0.2.20/24 y puerta de enlace 10.0.2.1.</p></li>
-<li><p>Cambia el DNS (IP del Windows Server), haz que aparezca en <strong>/etc/hosts</strong> el nombre del dominio y sincroniza la hora de los dos ordenadores (Kerberos rechaza la autenticación si los relojes difieren más de unos minutos).</p></li>
+<ul>
+<li><p>Comprueba que <strong>ubuntu01</strong> tiene la IP 10.0.2.20/24 con puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (en <strong>Configuración/Red</strong>), y que su nombre es ubuntu01 (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">hostnamectl</span> <span class="pre">set-hostname</span> <span class="pre">ubuntu01</span></code>).</p></li>
+<li><p>Añade el servidor en <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="m">10</span>.0.2.10<span class="w">  </span>srv-tunombre.tunombre.local<span class="w">  </span>srv-tunombre
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>En Ubuntu los nombres que terminan en <strong>.local</strong> se buscan primero por <strong>mDNS</strong> (Avahi, la resolución de nombres sin servidor de las redes domésticas) y no en el DNS, así que el nombre del controlador de dominio puede no resolverse aunque el DNS sea el servidor. Ponerlo en <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>, que se consulta antes, lo evita. Por esto Microsoft desaconseja usar <code class="docutils literal notranslate"><span class="pre">.local</span></code> en los dominios reales: lo habitual es un subdominio de un dominio propio (por ejemplo <code class="docutils literal notranslate"><span class="pre">ad.empresa.es</span></code>) o <code class="docutils literal notranslate"><span class="pre">.internal</span></code>, reservado para redes privadas.</p>
+</div>
+</li>
+<li><p>Sincroniza la hora de los dos ordenadores: Kerberos rechaza la autenticación si los relojes difieren más de unos minutos.</p></li>
 </ul>
-<p>Instalar los paquetes necesarios:</p>
+<p>Instala los paquetes necesarios:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>sssd-ad<span class="w"> </span>sssd-tools<span class="w"> </span>realmd<span class="w"> </span>adcli
 
 apt<span class="w"> </span>install<span class="w"> </span>krb5-user
 <span class="c1">#Reino predeterminado de la versión 5 de Kerberos:</span>
-Reino<span class="w"> </span>de<span class="w"> </span>Kerberos:<span class="w"> </span>tunombre.local
+Reino<span class="w"> </span>de<span class="w"> </span>Kerberos:<span class="w"> </span>TUNOMBRE.LOCAL
 Servidores<span class="w"> </span>:<span class="w"> </span>srv-tunombre.tunombre.local
-Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunombre
+Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunombre.tunombre.local
 </pre></div>
 </div>
-<p>Deshabilitamos la resolución inversa de DNS (rdns = false) en /etc/krb5.conf</p>
+<p>Deshabilitamos la resolución inversa de DNS (rdns = false) en <code class="docutils literal notranslate"><span class="pre">/etc/krb5.conf</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>head<span class="w"> </span>-3<span class="w">  </span>/etc/krb5.conf
 <span class="o">[</span>libdefaults<span class="o">]</span>
 <span class="w">      </span><span class="nv">default_realm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>TUNOMBRE.LOCAL
 <span class="w">      </span><span class="nv">rdns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span>
 </pre></div>
 </div>
-<p>Añadimos nuestro Ubuntu al AD:</p>
+<p>Añadimos nuestro Ubuntu al dominio:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>realm<span class="w"> </span>join<span class="w"> </span>--user<span class="o">=</span>Administrador<span class="w"> </span>-v<span class="w"> </span>tunombre.local
+realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># comprobamos que estamos en el dominio</span>
 </pre></div>
 </div>
 <p>Para que se cree el home de forma automática cuando el usuario inicia sesión (marcar la opción <em>Create home directory on login</em>):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pam-auth-update
 </pre></div>
 </div>
+<p>En el servidor, el equipo <strong>UBUNTU01</strong> aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p>
+<p>Para entrar con un usuario del dominio, en la pantalla de inicio selecciona &quot;¿No está en la lista?&quot; y escribe el usuario con el dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong>. También puedes conectarte por ssh desde otra máquina (<code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">'tunombrea1&#64;tunombre.local'&#64;10.0.2.20</span></code>).</p>
+<p>Ayuda: usa <code class="docutils literal notranslate"><span class="pre">kinit</span> <span class="pre">Administrador&#64;TUNOMBRE.LOCAL</span></code> para comprobar que Kerberos funciona y <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">tunombreA1&#64;tunombre.local</span></code> para comprobar que el cliente ve los usuarios del dominio. Puedes verificar la configuración DNS en <code class="docutils literal notranslate"><span class="pre">/etc/resolv.conf</span></code>.</p>
+<details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio: Unir un cliente Ubuntu al dominio Windows Server</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <em>Usuarios y equipos de Active Directory</em>, como este:</p>
 <img alt="../../_images/ubuntuADSRV.png" src="../../_images/ubuntuADSRV.png" />
-<p>Seleccionar otro usuario</p>
+<p>Tiene que verse el equipo <strong>UBUNTU01</strong> dentro de <strong>Computers</strong>.</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> del escritorio de Ubuntu con la sesión iniciada con un usuario del dominio, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ubuntuAD.png"><img alt="../../_images/ubuntuAD.png" height="290" src="../../_images/ubuntuAD.png" width="393" />
 </a>
-<p>También puedes conectarte por ssh</p>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup> de una conexión por ssh con un usuario del dominio, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ubuntuADssh.png"><img alt="../../_images/ubuntuADssh.png" height="295" src="../../_images/ubuntuADssh.png" width="404" />
 </a>
-<p>Ayuda: Usa &quot;kinit <a class="reference external" href="mailto:administrador&#37;&#52;&#48;tunombre&#46;local">administrador<span>&#64;</span>tunombre<span>&#46;</span>local</a>&quot; para iniciar sesión como administrador en el dominio. Puedes verificar la configuración DNS en &quot;/etc/resolv.conf&quot;. Recuerda sincronizar los relojes de los sistemas para mantener una hora precisa en toda la red.</p>
-<p class="rubric">Footnotes</p>
+</details><p class="rubric">Footnotes</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="netbios" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
@@ -802,25 +825,16 @@ Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunom
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">2</a><span class="fn-bracket">]</span></span>
 <p>La contraseña de <strong>DSRM</strong> (<em>Directory Services Restore Mode</em>, modo de restauración de servicios de directorio) es la del administrador local que se utiliza para arrancar el controlador de dominio en modo de recuperación cuando Active Directory no está disponible. No es la contraseña del administrador del dominio.</p>
 </aside>
-<aside class="footnote brackets" id="msi" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">3</a><span class="fn-bracket">]</span></span>
-<p>El formato <strong>MSI</strong> es un estándar de instalación utilizado en Windows que proporciona una forma estructurada y coherente de distribuir, administrar y desinstalar aplicaciones. Permite una gestión centralizada, una instalación consistente y confiable, y un mantenimiento y actualización eficientes de las aplicaciones en entornos Windows.</p>
 </aside>
-<aside class="footnote brackets" id="sysvol" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id6">2</a>)</span>
-<p>SYSVOL significa Volumen del Sistema, y es un directorio compartido utilizado por Active Directory (AD) para almacenar sus datos públicos, como políticas de grupo, scripts y otros datos esenciales. Juega un papel crucial en la replicación de controladores de dominio y en el mantenimiento de la consistencia en todo un dominio.</p>
-<p>Dentro de SYSVOL, encontrarás varias carpetas y archivos, incluidos:</p>
-<ul class="simple">
-<li><p><strong>Policies</strong> (Políticas): Esta carpeta contiene Objetos de Política de Grupo (GPO), que definen varios ajustes y configuraciones para usuarios y computadoras dentro de un dominio.</p></li>
-<li><p><strong>Scripts</strong>: Esta carpeta puede contener scripts de inicio de sesión u otros scripts utilizados para diversas tareas administrativas.</p></li>
-<li><p><strong>Staging</strong> (Escenario): Utilizado durante el proceso de replicación para preparar cambios antes de que se apliquen a otros controladores de dominio.</p></li>
-<li><p><strong>Domain</strong> (Dominio): Contiene información específica del dominio.</p></li>
-<li><p><strong>StarterGPOs</strong>: Contiene Objetos de Política de Grupo Iniciales, que son plantillas para crear nuevos GPO.</p></li>
-</ul>
-</aside>
-</aside>
-</section>
+<style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style>
+<script>
+function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
+window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+</script></section>
 </section>
 
 
@@ -844,11 +858,11 @@ Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunom
       </div>
     </a>
     <a class="right-next"
-       href="08_Caso_practico_AD_redint.html"
+       href="08_Caso_practico_AD_rednat.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Casos prácticos : Active Directory con red interna</p>
+        <p class="prev-next-title">Caso práctico: Active Directory con red NAT y red interna</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -875,8 +889,6 @@ Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunom
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas-usuarios-y-grupos">Unidades Organizativas, usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-una-carpeta-compartida">Configurar una carpeta compartida</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-de-software-utilizando-directivas-de-grupo">Instalación de software utilizando directivas de grupo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-cliente-ubuntu-al-dominio">Unir un cliente Ubuntu al dominio</a></li>
 </ul>
   </nav></div>

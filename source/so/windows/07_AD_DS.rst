@@ -11,7 +11,7 @@ A diferencia de los **grupos de trabajo** — donde los equipos tienen una relac
 
 .. image:: imagenes/AD.png
 
-* **Bosque (Forest)**: Es el nivel más alto en la estructura del Directorio Activo. Un bosque es una colección de uno o más dominios de Windows que comparten una relación de confianza mutua. Cada bosque tiene un nombre de dominio raíz y comparte una base de datos y una política de seguridad común.
+* **Bosque (Forest)**: Es el nivel más alto en la estructura del Directorio Activo. Un bosque es una colección de uno o más dominios de Windows que confían entre sí. Cada bosque tiene un dominio raíz (el primero que se crea) y todos sus dominios comparten el **esquema** (qué tipos de objetos y atributos existen), la **configuración** y el **catálogo global**. El bosque es el verdadero límite de seguridad de Active Directory.
 
 * **Dominio (Domain)**: Un dominio es una unidad lógica en el Directorio Activo que agrupa objetos relacionados, como usuarios, grupos y recursos. Cada dominio tiene un nombre único dentro del bosque y se administra de forma independiente. Los dominios pueden tener relaciones de confianza con otros dominios dentro del mismo bosque.
 
@@ -21,18 +21,40 @@ A diferencia de los **grupos de trabajo** — donde los equipos tienen una relac
 
 * **Objeto**: Los objetos en el Directorio Activo representan recursos de red, como usuarios, grupos, equipos, impresoras, entre otros. Cada objeto tiene atributos que definen sus propiedades y características.
 
-* **Contenedores**  Un contenedor es similar a una UO en términos de ser una entidad lógica utilizada para agrupar objetos relacionados dentro de un dominio de Active Directory, la principal diferencia radica en que las UOs proporcionan una estructura jerárquica para organizar y administrar objetos en un dominio de Active Directory, mientras que los contenedores son entidades más simples que se utilizan para agrupar objetos relacionados, pero sin las mismas capacidades de administración y delegación de tareas.
+* **Contenedores**  Un contenedor es similar a una UO en términos de ser una entidad lógica utilizada para agrupar objetos relacionados dentro de un dominio de Active Directory, la principal diferencia radica en que las UOs proporcionan una estructura jerárquica para organizar y administrar objetos en un dominio de Active Directory, mientras que los contenedores son entidades más simples que se utilizan para agrupar objetos relacionados, pero sin las mismas capacidades de administración y delegación de tareas. Al crear el dominio aparecen varios contenedores predefinidos: **Users** (usuarios y grupos que crea el sistema, como Administrador o Admins. del dominio), **Computers** (donde caen los equipos que se unen al dominio) y **Builtin** (grupos locales predefinidos). La diferencia práctica más importante: **a un contenedor no se le puede vincular una GPO**, solo a una OU; por eso los equipos y usuarios se mueven de Computers o Users a una OU para aplicarles directivas.
 
 La estructura del Directorio Activo permite una administración eficiente de la red, al permitir la centralización de la administración de usuarios, recursos y políticas de seguridad. Además, facilita la implementación de políticas de grupo, la asignación de permisos y la gestión de la seguridad en toda la red.
 
 .. image:: imagenes/AD_orga.png
+
+Nombres LDAP de los objetos
+===========================
+
+Active Directory es un directorio **LDAP** (el mismo protocolo que el servidor LDAP de GNU/Linux), así que cada objeto tiene un **nombre distinguido** (*Distinguished Name*, DN) que indica dónde está dentro del árbol, leído desde el objeto hacia la raíz:
+
+* **DC** (*Domain Component*): cada parte del nombre del dominio. ``tunombre.local`` es ``DC=tunombre,DC=local``.
+* **OU** (*Organizational Unit*): una unidad organizativa.
+* **CN** (*Common Name*): el nombre de un objeto (usuario, grupo, equipo) o de un contenedor predefinido como Users o Computers.
+
+Por ejemplo, el usuario tunombreA1 dentro de la OU Usuarios es ``CN=tunombreA1,OU=Usuarios,DC=tunombre,DC=local`` y un equipo recién unido al dominio es ``CN=WC1-TUNOMBRE,CN=Computers,DC=tunombre,DC=local``. Estos nombres son los que se usan en PowerShell (``-Path "OU=Usuarios,DC=tunombre,DC=local"``) y los que verás con ``Get-ADUser`` o ``Get-ADComputer``.
+
+Para iniciar sesión, en cambio, se usa uno de estos dos formatos:
+
+* **Nombre principal de usuario** (UPN): ``tunombreA1@tunombre.local``.
+* **Nombre de dominio NetBIOS y usuario**: ``TUNOMBRE\tunombreA1``.
 
 Controlador de dominio
 ======================
 
 El controlador de dominio es un componente clave del directorio activo (Active Directory) que proporciona servicios de autenticación y autorización a los usuarios y equipos en un dominio de Active Directory. También proporciona servicios de replicación de directorio a través de la red y mantiene una copia del directorio activo en sí. Un dominio puede (y suele) tener varios controladores que replican la base de datos entre sí.
 
-Active Directory depende críticamente del **DNS**: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos).
+* La autenticación se hace con **Kerberos**: al iniciar sesión, el controlador de dominio entrega al usuario un *ticket* con el que luego accede a los recursos de la red sin volver a escribir la contraseña. Kerberos exige que los relojes de los equipos estén sincronizados (como mucho 5 minutos de diferencia); en el dominio, los equipos toman la hora del controlador de dominio.
+* El **catálogo global** (GC) es un controlador de dominio que guarda, además de su dominio completo, una copia parcial de todos los objetos del bosque, para poder buscar en todo el bosque sin preguntar a cada dominio. El primer controlador de un bosque siempre es catálogo global.
+* Un **sitio** representa una ubicación física con buena conexión entre sus equipos (por ejemplo, una sede). Sirve para que los clientes usen el controlador de dominio más cercano y para controlar la replicación entre sedes.
+
+Active Directory depende críticamente del **DNS**: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos). Los equipos del dominio registran su propio nombre en ese DNS (**actualización dinámica**); con la opción por defecto, **Solo con seguridad**, solo pueden hacerlo los miembros del dominio.
+
+Otro servicio habitual en el servidor es el **DHCP**, que reparte la configuración de red (IP, puerta de enlace, DNS) a los clientes. En un dominio, el servidor DHCP tiene que estar **autorizado** en Active Directory para repartir direcciones, de modo que no se pueda montar un DHCP pirata en la red.
 
 
 Grupos del dominio
@@ -86,7 +108,15 @@ Toda GPO tiene dos mitades: la **Configuración del equipo** (se aplica al equip
 * **Dominio**: se aplican a todos los equipos y/o usuarios de un dominio.
 * **Unidad Organizativa (OU)**: se aplican únicamente a los equipos y/o usuarios que pertenecen a la OU.
 
-Las directivas se aplican exactamente en ese orden — **Local → Sitio → Dominio → OU** — y, en caso de conflicto, gana la última en aplicarse, es decir, la más cercana al objeto (la de la OU).
+Las directivas se aplican exactamente en ese orden — **Local → Sitio → Dominio → OU** — y, en caso de conflicto, gana la última en aplicarse, es decir, la más cercana al objeto (la de la OU). Las GPO no se pueden vincular a contenedores como Users o Computers, solo a sitios, dominios y OU.
+
+Este comportamiento se puede modificar:
+
+* **Herencia**: una OU hereda las GPO vinculadas al dominio y a las OU que la contienen. Con **Bloquear herencia** (botón derecho del ratón sobre la OU) deja de recibirlas.
+* **Exigido** (*Enforced*): una GPO exigida se aplica aunque la OU de abajo bloquee la herencia, y sus valores ganan a los de las GPO de niveles inferiores.
+* **Filtrado de seguridad**: por defecto una GPO se aplica a los *Usuarios autentificados*; quitándolos y añadiendo un grupo, la GPO solo se aplica a los miembros de ese grupo (y a los equipos que estén en él).
+
+Al crear el dominio aparecen dos GPO: **Default Domain Policy**, vinculada al dominio, y **Default Domain Controllers Policy**, vinculada a la OU Domain Controllers.
 
 Los equipos refrescan las directivas periódicamente; para no esperar podemos forzar su aplicación y comprobar cuáles se han aplicado:
 
@@ -94,6 +124,13 @@ Los equipos refrescan las directivas periódicamente; para no esperar podemos fo
 
  gpupdate /force   # fuerza la aplicación inmediata de las directivas
  gpresult /r       # muestra qué GPO se han aplicado al equipo y al usuario
+
+Directivas de contraseñas del dominio
+=====================================
+
+La directiva de contraseñas y de bloqueo de cuentas de todo el dominio (longitud mínima, complejidad, caducidad, historial, número de intentos fallidos) está en la **Default Domain Policy**, en *Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de cuenta*. Solo puede haber una directiva de contraseñas por dominio: si se pone en una GPO vinculada a una OU, no afecta a las cuentas del dominio.
+
+Para que un grupo de usuarios tenga una directiva distinta (por ejemplo, contraseñas más largas para los administradores) se usan las **directivas de contraseña específicas** (PSO, *Password Settings Object*), que se crean en el *Centro de administración de Active Directory* y se aplican a usuarios o a grupos globales, no a OU. Si a un usuario le afectan varias PSO, gana la de menor número de **precedencia**.
 
 Recursos compartidos
 ====================
