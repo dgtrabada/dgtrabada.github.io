@@ -592,6 +592,15 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-cliente-ubuntu-al-dominio">Unir un cliente Ubuntu al dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relacion-de-confianza-con-otro-dominio">Relación de confianza con otro dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#segundo-servidor-tuapellido-local">Segundo servidor: tuapellido.local</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reenviadores-condicionales">Reenviadores condicionales</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-la-confianza">Crear la confianza</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#iniciar-sesion-con-un-usuario-del-otro-dominio">Iniciar sesión con un usuario del otro dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#carpeta-compartida-para-usuarios-del-otro-dominio">Carpeta compartida para usuarios del otro dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-voluntario-autenticacion-selectiva">Ejercicio voluntario: autenticación selectiva</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -614,9 +623,9 @@
 <li><p>Clon enlazado 3 de <strong>MV Ubuntu 26.04</strong> llamado <strong>ubuntu01</strong> con IP 10.0.2.20/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (lo usaremos en el último apartado)</p></li>
 </ul>
 <p>El servidor debe tener <strong>IP fija</strong>: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.</p>
-<p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6">vídeo</a> (está grabado con adaptador puente y Windows Server 2022, pero los pasos son los mismos).</p>
 <section id="instalacion-y-configuracion-de-active-directory-y-dns">
 <h2>Instalación y configuración de Active Directory y DNS<a class="headerlink" href="#instalacion-y-configuracion-de-active-directory-y-dns" title="Link to this heading">#</a></h2>
+<p>Puedes ver la instalación de Active Directory y la creación del dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/wwsk6ic84fyqa2iz">vídeo</a></p>
 <ul class="simple">
 <li><p>En <strong>SRV-tunombre</strong> vamos a <strong>Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles</strong> Seleccionar un servidor del grupo de servidores, escoger <strong>SRV-tunombre/Marcar la casilla Servicios de dominio de Active Directory</strong></p></li>
 </ul>
@@ -639,7 +648,7 @@
 <ul class="simple">
 <li><p>Comprueba que el DNS de la tarjeta del servidor es ahora él mismo (127.0.0.1): el servidor es el DNS del dominio. Si no resolviera nombres de internet, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>SRV-TUNOMBRE/Propiedades/Reenviadores</strong>, añade 8.8.8.8.</p></li>
 <li><p>Abre <strong>Administrador del servidor/Herramientas/DNS</strong>, expande <strong>SRV-TUNOMBRE/Zonas de búsqueda directa</strong> y mira la zona <strong>tunombre.local</strong>: el asistente la ha creado integrada en Active Directory, con las carpetas <strong>_msdcs</strong>, <strong>_sites</strong>, <strong>_tcp</strong> y <strong>_udp</strong>, donde están los registros SRV con los que los clientes encuentran al controlador de dominio.</p></li>
-<li><p>En <strong>tunombre.local/Propiedades/General</strong>, la lista <strong>Actualizaciones dinámicas</strong> está en <strong>Solo con seguridad</strong>: los equipos del dominio podrán registrar su nombre en el DNS ellos mismos (lo comprobaremos al unir WC1-tunombre), pero solo después de identificarse como miembros del dominio. La opción <strong>Sin seguridad y con seguridad</strong> dejaría a cualquier equipo de la red crear o cambiar nombres en nuestro DNS, así que la dejamos como está.</p></li>
+<li><p>En la misma consola, clic con el botón derecho del ratón sobre la zona <strong>tunombre.local</strong>, dentro de <strong>Zonas de búsqueda directa</strong> (no sobre las carpetas que tiene dentro) → <strong>Propiedades</strong>: en la pestaña <strong>General</strong>, asegúrate de que la lista <strong>Actualizaciones dinámicas</strong> está en <strong>Solo con seguridad</strong>.</p></li>
 </ul>
 <details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con las propiedades de la zona tunombre.local, como este:</p>
 <img alt="../../_images/AD_entrega_dns_1.jpg" src="../../_images/AD_entrega_dns_1.jpg" />
@@ -655,6 +664,7 @@
 </details></section>
 <section id="unidades-organizativas-usuarios-y-grupos">
 <h2>Unidades Organizativas, usuarios y grupos<a class="headerlink" href="#unidades-organizativas-usuarios-y-grupos" title="Link to this heading">#</a></h2>
+<p>Puedes ver cómo se crean las unidades organizativas, los usuarios y los grupos en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/ouk6j8emy9zoq1x9">vídeo</a></p>
 <p>La estructura lógica de Windows Server se basa en la utilización de dominios y unidades organizativas. En un dominio se puede crear una jerarquía de unidades organizativas, las cuales pueden contener usuarios, grupos, equipos, impresoras y carpetas compartidas, además de otras unidades organizativas.</p>
 <p>Para crear las unidades organizativas, en <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong>, dentro del dominio <strong>tunombre.local</strong> crea las unidades organizativas <strong>Usuarios</strong> y <strong>Grupos</strong> (clic con el botón derecho del ratón -&gt; Nuevo -&gt; Unidad Organizativa)</p>
 <img alt="../../_images/WS_UO.png" src="../../_images/WS_UO.png" />
@@ -699,7 +709,7 @@
 </li>
 </ul>
 <details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con los usuarios de la UO Usuarios, como este:</p>
-<img alt="../../_images/AD_entrega_uo_1.jpg" src="../../_images/AD_entrega_uo_1.jpg" />
+<img alt="../../_images/AD_entrega_uo_1.png" src="../../_images/AD_entrega_uo_1.png" />
 <p>Tiene que verse el dominio <strong>tunombre.local</strong>, las UO <strong>Usuarios</strong> y <strong>Grupos</strong>, y dentro de Usuarios los cuatro usuarios con tu nombre y tu apellido.</p>
 <p>Sube el <strong>pantallazo</strong><sup>2</sup> con los miembros del grupo A, como este:</p>
 <img alt="../../_images/AD_entrega_uo_2.png" src="../../_images/AD_entrega_uo_2.png" />
@@ -707,51 +717,66 @@
 </details></section>
 <section id="unir-un-equipo-al-dominio">
 <h2>Unir un equipo al dominio<a class="headerlink" href="#unir-un-equipo-al-dominio" title="Link to this heading">#</a></h2>
+<p>Puedes ver cómo se une un equipo al dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/n2y3bos6tfzb757d">vídeo</a></p>
 <p>Vamos a unir <strong>WC1-tunombre</strong> al dominio tunombre.local, para ello:</p>
 <ol class="arabic">
 <li><p>Cambiamos el nombre de la máquina a <strong>WC1-tunombre</strong>.</p></li>
 <li><p>Ponemos como servidor DNS la IP de <strong>SRV-tunombre</strong> (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.</p></li>
-<li><p>Haz clic derecho en el botón &quot;Inicio&quot; y selecciona &quot;Sistema &gt; Información&quot; en el menú desplegable.</p></li>
-<li><p>En la ventana de &quot;Sistema&quot;, haz clic en &quot;Configuración avanzada del sistema&quot; en el panel izquierdo.</p></li>
-<li><p>Se abrirá la ventana de &quot;Propiedades del sistema&quot;. Haz clic en la pestaña &quot;Nombre de equipo&quot; y luego en el botón &quot;Cambiar&quot;.</p></li>
-<li><p>En la siguiente ventana, verás la opción &quot;Miembro de&quot;. Asegúrate de seleccionar la opción &quot;Dominio&quot; en lugar de &quot;Grupo de trabajo&quot;.</p></li>
-<li><p>Ingresa un nombre del dominio <strong>tunombre.local</strong></p>
-<img alt="../../_images/quitar_dominio.png" src="../../_images/quitar_dominio.png" />
+<li><p>En <strong>Configuración/Sistema/Información</strong>, pulsa el enlace <strong>Dominio o grupo de trabajo</strong> (no el botón <em>Cambiar el nombre de este equipo</em>, que solo cambia el nombre). Se abre la pestaña <strong>Nombre de equipo</strong> de <em>Propiedades del sistema</em>: pulsa <strong>Cambiar...</strong> y, en <strong>Miembro de</strong>, marca <strong>Dominio</strong> en lugar de Grupo de trabajo y escribe el nombre del dominio <strong>tunombre.local</strong>. En la imagen tienes los pasos numerados del 1 al 4:</p>
+<img alt="../../_images/unir_dominio_pasos.png" src="../../_images/unir_dominio_pasos.png" />
 </li>
-<li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>).</p></li>
-<li><p>Haz clic en &quot;OK&quot; para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.</p></li>
-<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p></li>
-<li><p>Al unirse al dominio, el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura). En el servidor, en <strong>Administrador del servidor/Herramientas/DNS</strong>, abre la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar): tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
+<li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>). Después reinicia el equipo.</p></li>
+<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>. Además, al unirse al dominio el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura): en <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar), tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">wc1-tunombre</span>
 <span class="nb">Resolve-DnsName</span> <span class="n">wc1-tunombre</span><span class="p">.</span><span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
 </pre></div>
 </div>
-<p>(Un <code class="docutils literal notranslate"><span class="pre">ping</span></code> a WC1-tunombre seguramente no responda: el firewall de Windows 11 bloquea el ping entrante. Lo importante es que el nombre se resuelve.)</p>
+<img alt="../../_images/unir_dominio_comprobar.png" src="../../_images/unir_dominio_comprobar.png" />
 </li>
 </ol>
-<details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, en el que se vean las dos máquinas virtuales, como este:</p>
-<img alt="../../_images/AD_entrega_unir.png" src="../../_images/AD_entrega_unir.png" />
+<details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del servidor, como el que se ve arriba en el punto 5.</p>
 <p>Tiene que verse:</p>
 <ul class="simple">
-<li><p>En el cliente, con la sesión iniciada con <strong>tunombreA1</strong>, la salida de <code class="docutils literal notranslate"><span class="pre">ipconfig</span></code> (10.0.2.11) y de <code class="docutils literal notranslate"><span class="pre">hostname</span></code> (WC1-tunombre).</p></li>
-<li><p>En el servidor, en <em>Usuarios y equipos de Active Directory</em>, el equipo <strong>WC1-TUNOMBRE</strong> dentro de <strong>Computers</strong>.</p></li>
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">wc1-tunombre</span></code> y de <code class="docutils literal notranslate"><span class="pre">Resolve-DnsName</span> <span class="pre">wc1-tunombre.tunombre.local</span></code> con la IP 10.0.2.11.</p></li>
+<li><p>En <em>Usuarios y equipos de Active Directory</em>, el equipo <strong>WC1-TUNOMBRE</strong> dentro de <strong>Computers</strong>.</p></li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup> (todavía no hay imagen de ejemplo) en el que se vea, en el servidor, la zona <strong>tunombre.local</strong> de la consola DNS con el registro de <strong>WC1-tunombre</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">wc1-tunombre</span></code>.</p>
 </details></section>
 <section id="quitar-el-equipo-del-dominio">
 <h2>Quitar el equipo del dominio<a class="headerlink" href="#quitar-el-equipo-del-dominio" title="Link to this heading">#</a></h2>
-<ol class="arabic simple">
-<li><p>Accede al equipo con una cuenta de administrador local.</p></li>
-<li><p>Haz clic derecho en el botón &quot;Inicio&quot; y selecciona &quot;Sistema&quot; en el menú desplegable.</p></li>
-<li><p>En la ventana de &quot;Sistema&quot;, haz clic en &quot;Configuración avanzada del sistema&quot; en el panel izquierdo.</p></li>
-<li><p>Se abrirá la ventana de &quot;Propiedades del sistema&quot;. Haz clic en la pestaña &quot;Nombre de equipo&quot; y luego en el botón &quot;Cambiar&quot;.</p></li>
-<li><p>En la siguiente ventana, verás la opción &quot;Miembro de&quot;. Asegúrate de seleccionar la opción &quot;Grupo de trabajo&quot; en lugar de &quot;Dominio&quot;.</p></li>
-<li><p>Ingresa un nombre de grupo de trabajo para el equipo. Por defecto, el grupo de trabajo suele ser &quot;WORKGROUP&quot;, pero puedes ingresar un nombre diferente si lo deseas.</p></li>
-<li><p>Haz clic en &quot;OK&quot; para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.</p></li>
+<p>Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/i8gnc7ahoxjaejof">vídeo</a></p>
+<ol class="arabic">
+<li><p>Accede a <strong>WC1-tunombre</strong>. Hay dos formas:</p>
+<ul class="simple">
+<li><p>Con un usuario del dominio (por ejemplo <strong>tunombreA1</strong>): al hacer el cambio, Windows te pedirá las credenciales de un administrador para hacerte administrador en ese momento: puedes poner las del administrador local (<strong>WC1-tunombre\tunombre</strong>) o las del administrador del dominio (<strong>TUNOMBRE\Administrador</strong>).</p></li>
+<li><p>Directamente con la cuenta de administrador local: en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y escribe <strong>WC1-tunombre\tunombre</strong>. El nombre del equipo delante de la barra indica que es una cuenta local del equipo y no del dominio (también vale <strong>.\tunombre</strong>).</p></li>
+</ul>
+</li>
+<li><p>Igual que al unirlo: en <strong>Configuración/Sistema/Información</strong>, pulsa el enlace <strong>Dominio o grupo de trabajo</strong>, luego <strong>Cambiar...</strong> y, en <strong>Miembro de</strong>, marca <strong>Grupo de trabajo</strong> en lugar de Dominio y escribe <strong>WORKGROUP</strong>.</p>
+<img alt="../../_images/quitar_dominio_grupo_trabajo.png" src="../../_images/quitar_dominio_grupo_trabajo.png" />
+</li>
+<li><p>Te pedirá las credenciales de un usuario del dominio con permisos (por ejemplo <strong>Administrador</strong>). Después reinicia el equipo.</p></li>
 <li><p>En el servidor <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong></p></li>
 <li><p>Selecciona <strong>tunombre.local</strong>, y elimina del contenedor <strong>Computers</strong> las cuentas de los equipos que has sacado del dominio (quitar el equipo del dominio no borra su cuenta en el servidor).</p></li>
+<li><p>En <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong>, borra también el registro <strong>WC1-tunombre</strong>: pertenece a la cuenta antigua, y la nueva podría no poder actualizarlo.</p></li>
 </ol>
-<p>Las carpetas compartidas, la instalación de programas por GPO y el resto de la administración del dominio los veremos en el <a class="reference internal" href="08_Caso_practico_AD_rednat.html"><span class="doc">Caso práctico: Active Directory con red NAT y red interna</span></a>.</p>
+<p>Para volver a unir el equipo con el <strong>mismo nombre</strong> no hace falta cambiárselo: basta con haber borrado la cuenta de <strong>Computers</strong> y el registro DNS, y unirlo otra vez como en <a class="reference internal" href="#unir-un-equipo-al-dominio"><span class="std std-ref">Unir un equipo al dominio</span></a> con <strong>TUNOMBRE\Administrador</strong>.</p>
+<p>Vuelve a unir <strong>WC1-tunombre</strong> al dominio con el mismo nombre. Para comprobar que has sacado el equipo y lo has vuelto a meter, Windows apunta cada salida y entrada del dominio, con fecha y hora, en <code class="docutils literal notranslate"><span class="pre">C:\Windows\debug\NetSetup.LOG</span></code>. En <strong>WC1-tunombre</strong>, con la sesión de <strong>tunombreA1</strong> y PowerShell como administrador:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span>
+<span class="nb">Select-String</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">debug</span><span class="p">\</span><span class="n">NetSetup</span><span class="p">.</span><span class="n">LOG</span> <span class="n">-Pattern</span> <span class="s2">&quot;(NetpUnJoinDomain|NetpDoDomainJoin): status&quot;</span>
+</pre></div>
+</div>
+<p>Cada línea es el resultado de una operación: <strong>NetpUnJoinDomain</strong> es una salida del dominio y <strong>NetpDoDomainJoin</strong> una entrada; <strong>status: 0x0</strong> significa que salió bien. Al volver a unir el equipo puede aparecer antes un <strong>status: 0x534</strong>: Windows busca primero la cuenta antigua del equipo y, como la has borrado, la crea de nuevo; no es un error si la siguiente línea es <strong>0x0</strong>.</p>
+<p>Y en <strong>SRV-tunombre</strong> (como la cuenta antigua se borró, <code class="docutils literal notranslate"><span class="pre">whenCreated</span></code> es la fecha de la segunda unión):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-ADComputer</span> <span class="n">WC1-tunombre</span> <span class="n">-Properties</span> <span class="n">whenCreated</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">whenCreated</span>
+</pre></div>
+</div>
+<details class="entrega" id="entrega-quitar-el-equipo-del-dominio"><summary>Entrega: Ejercicio AD: Quitar el equipo del dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> (todavía no hay imagen de ejemplo) en el que se vean las dos máquinas virtuales con la salida de los comandos anteriores.</p>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En <strong>WC1-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">whoami</span></code> con el usuario <strong>tunombre\tunombrea1</strong> y las líneas de <code class="docutils literal notranslate"><span class="pre">NetSetup.LOG</span></code>: una de <strong>NetpUnJoinDomain</strong> (la salida del dominio) y, después, una de <strong>NetpDoDomainJoin</strong> (la vuelta a entrar), las dos con <strong>status: 0x0</strong> y sus fechas.</p></li>
+<li><p>En <strong>SRV-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">Get-ADComputer</span></code> con <strong>WC1-TUNOMBRE</strong> y su fecha <strong>whenCreated</strong>, posterior a la salida del dominio.</p></li>
+</ul>
+</details><p>Las carpetas compartidas, la instalación de programas por GPO y el resto de la administración del dominio los veremos en el <a class="reference internal" href="08_Caso_practico_AD_rednat.html"><span class="doc">Caso práctico: Active Directory con red NAT y red interna</span></a>.</p>
 </section>
 <section id="unir-un-cliente-ubuntu-al-dominio">
 <h2>Unir un cliente Ubuntu al dominio<a class="headerlink" href="#unir-un-cliente-ubuntu-al-dominio" title="Link to this heading">#</a></h2>
@@ -808,7 +833,109 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 <p>Sube el <strong>pantallazo</strong><sup>3</sup> de una conexión por ssh con un usuario del dominio, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ubuntuADssh.png"><img alt="../../_images/ubuntuADssh.png" height="295" src="../../_images/ubuntuADssh.png" width="404" />
 </a>
-</details><p class="rubric">Footnotes</p>
+</details></section>
+<section id="relacion-de-confianza-con-otro-dominio">
+<h2>Relación de confianza con otro dominio<a class="headerlink" href="#relacion-de-confianza-con-otro-dominio" title="Link to this heading">#</a></h2>
+<p>Hasta ahora solo tenemos un dominio. Vamos a montar un segundo dominio, <strong>tuapellido.local</strong>, en otro servidor y a unir los dos con una <strong>relación de confianza</strong>: así un usuario de tuapellido.local podrá iniciar sesión en <strong>WC1-tunombre</strong>, que es un equipo de tunombre.local. Para este apartado solo necesitas encendidos <strong>SRV-tunombre</strong>, <strong>SRV-tuapellido</strong> y <strong>WC1-tunombre</strong> (ubuntu01 puede estar apagado).</p>
+<section id="segundo-servidor-tuapellido-local">
+<h3>Segundo servidor: tuapellido.local<a class="headerlink" href="#segundo-servidor-tuapellido-local" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Crea un clon enlazado de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-server-2025"><span class="std std-ref">Windows Server 2025</span></a> llamado <strong>SRV-tuapellido</strong>, conectado a la misma <strong>Red NAT</strong>, con IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8.</p></li>
+<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong> y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado <strong>Creación de un dominio</strong> de este caso), pero con <strong>Agregar un nuevo bosque</strong> llamado <strong>tuapellido.local</strong> (nombre NetBIOS <strong>TUAPELLIDO</strong>).</p></li>
+<li><p>Cuando se reinicie, en <strong>Usuarios y equipos de Active Directory</strong> crea en <strong>Users</strong> el usuario <strong>tuapellido1</strong> con contraseña &#64;lumn0T1 (la contraseña nunca expira).</p></li>
+</ul>
+<p>Comprueba en los dos servidores que tienen la misma hora (<code class="docutils literal notranslate"><span class="pre">Get-Date</span></code>): la confianza usa <strong>Kerberos</strong>, que rechaza la autenticación si los relojes difieren más de 5 minutos.</p>
+</section>
+<section id="reenviadores-condicionales">
+<h3>Reenviadores condicionales<a class="headerlink" href="#reenviadores-condicionales" title="Link to this heading">#</a></h3>
+<p>Para crear la confianza, cada servidor tiene que encontrar al otro dominio <strong>por su nombre</strong>, y ahora no puede: SRV-tunombre es el DNS de tunombre.local y no sabe nada de tuapellido.local (y al revés). Compruébalo en SRV-tunombre:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>    <span class="c"># falla: no existe el dominio</span>
+</pre></div>
+</div>
+<p>La solución es un <strong>reenviador condicional</strong>: una regla del DNS que dice &quot;las preguntas sobre el dominio X, pásaselas al servidor Y&quot;.</p>
+<ol class="arabic simple">
+<li><p>En <strong>SRV-tunombre</strong>, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>: dominio DNS <strong>tuapellido.local</strong> y dirección IP del servidor maestro <strong>10.0.2.30</strong>.</p></li>
+<li><p>En <strong>SRV-tuapellido</strong>, lo mismo al revés: dominio DNS <strong>tunombre.local</strong> y servidor maestro <strong>10.0.2.10</strong>.</p></li>
+</ol>
+<p>También se puede hacer con PowerShell:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># en SRV-tunombre</span>
+<span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="n">-Name</span> <span class="s2">&quot;tuapellido.local&quot;</span> <span class="n">-MasterServers</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">30</span>
+<span class="c"># en SRV-tuapellido</span>
+<span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="n">-Name</span> <span class="s2">&quot;tunombre.local&quot;</span> <span class="n">-MasterServers</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">10</span>
+</pre></div>
+</div>
+<p>Comprueba que ahora resuelve: en SRV-tunombre <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tuapellido.local</span></code> y en SRV-tuapellido <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tunombre.local</span></code>.</p>
+</section>
+<section id="crear-la-confianza">
+<h3>Crear la confianza<a class="headerlink" href="#crear-la-confianza" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>En <strong>SRV-tunombre</strong>, abre <strong>Administrador del servidor/Herramientas/Dominios y confianzas de Active Directory</strong>.</p></li>
+<li><p>Botón derecho del ratón sobre <strong>tunombre.local/Propiedades</strong>, pestaña <strong>Confianzas</strong>, botón <strong>Nueva confianza</strong>. En el asistente:</p>
+<ul class="simple">
+<li><p><strong>Nombre de la confianza</strong>: <strong>tuapellido.local</strong>.</p></li>
+<li><p><strong>Tipo de confianza</strong>: <strong>Confianza de bosque</strong>.</p></li>
+<li><p><strong>Dirección de la confianza</strong>: <strong>Bidireccional</strong>.</p></li>
+<li><p><strong>Lados de la confianza</strong>: <strong>Este dominio y el dominio especificado</strong>. Te pedirá un usuario del otro dominio: <strong>Administrador&#64;tuapellido.local</strong> y su contraseña.</p></li>
+<li><p><strong>Nivel de autenticación</strong>: <strong>Autenticación para todo el bosque</strong> (en los dos bosques).</p></li>
+<li><p><strong>Confirmar confianza saliente</strong> y <strong>Confirmar confianza entrante</strong>: <strong>Sí, confirmar</strong>.</p></li>
+</ul>
+</li>
+<li><p>Al terminar, en la pestaña <strong>Confianzas</strong> aparece <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes. Selecciónala, pulsa <strong>Propiedades</strong> y luego <strong>Validar</strong>.</p></li>
+</ol>
+<p>Si el asistente da error, casi siempre es por el DNS (los reenviadores condicionales) o por la hora.</p>
+<p>Compruébalo también con PowerShell en los dos servidores:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-ADTrust</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Direction</span><span class="p">,</span> <span class="n">ForestTransitive</span>
+</pre></div>
+</div>
+</section>
+<section id="iniciar-sesion-con-un-usuario-del-otro-dominio">
+<h3>Iniciar sesión con un usuario del otro dominio<a class="headerlink" href="#iniciar-sesion-con-un-usuario-del-otro-dominio" title="Link to this heading">#</a></h3>
+<p>En <strong>WC1-tunombre</strong> (equipo de tunombre.local), en la pantalla de inicio elige <strong>Otro usuario</strong> y entra como <strong>TUAPELLIDO\tuapellido1</strong> (o <strong>tuapellido1&#64;tuapellido.local</strong>). Abre una terminal y ejecuta:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span>
+<span class="n">hostname</span>
+<span class="nb">echo </span><span class="nv">$env:LOGONSERVER</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">whoami</span></code> muestra el usuario de <strong>tuapellido</strong>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code> el equipo de <strong>tunombre</strong>, y <code class="docutils literal notranslate"><span class="pre">LOGONSERVER</span></code> el controlador de dominio que ha validado al usuario: <strong>SRV-TUAPELLIDO</strong>, el de su dominio. WC1-tunombre solo tiene como DNS a SRV-tunombre, que gracias al reenviador condicional le ha dicho dónde está el controlador de tuapellido.local.</p>
+</section>
+<section id="carpeta-compartida-para-usuarios-del-otro-dominio">
+<h3>Carpeta compartida para usuarios del otro dominio<a class="headerlink" href="#carpeta-compartida-para-usuarios-del-otro-dominio" title="Link to this heading">#</a></h3>
+<p>El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en <strong>SRV-tunombre</strong> una carpeta compartida en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia <strong>AGDLP</strong>: las <strong>cuentas</strong> (A) van en un grupo <strong>global</strong> (G) de su dominio; ese grupo global se mete en un grupo de <strong>dominio local</strong> (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los <strong>permisos</strong> (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.</p>
+<ol class="arabic">
+<li><p>En <strong>SRV-tuapellido</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, crea en <strong>Users</strong> el grupo <strong>G_Proyecto</strong> (seguridad, ámbito <strong>Global</strong>) y mete en él a <strong>tuapellido1</strong>.</p></li>
+<li><p>En <strong>SRV-tunombre</strong>, crea en la UO <strong>Grupos</strong> el grupo <strong>DL_Proyecto</strong> (seguridad, ámbito <strong>Dominio local</strong>). En sus propiedades, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y luego <strong>Ubicaciones</strong>: elige <strong>tuapellido.local</strong> (te pedirá las credenciales de <strong>TUAPELLIDO\Administrador</strong>). Escribe <strong>G_Proyecto</strong>, pulsa <strong>Comprobar nombres</strong> y acepta.</p></li>
+<li><p>En <strong>Usuarios y equipos de Active Directory</strong> de SRV-tunombre, activa <strong>Ver/Características avanzadas</strong> y abre el contenedor <strong>ForeignSecurityPrincipals</strong>: aparece un objeto que representa a G_Proyecto. Es la forma que tiene un dominio de &quot;apuntar&quot; a un grupo o usuario de otro bosque.</p></li>
+<li><p>En <strong>SRV-tunombre</strong> crea la carpeta <strong>C:\Proyecto</strong> y compártela como <strong>Proyecto</strong>:</p>
+<ul class="simple">
+<li><p>Permisos del recurso compartido (<strong>Uso compartido avanzado/Permisos</strong>): <strong>Todos</strong> con <strong>Control total</strong>.</p></li>
+<li><p>Permisos NTFS (pestaña <strong>Seguridad</strong>): añade <strong>DL_Proyecto</strong> con <strong>Modificar</strong>.</p></li>
+</ul>
+</li>
+<li><p>En <strong>WC1-tunombre</strong>, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> en el Explorador de archivos y crea el fichero <strong>tuapellido1.txt</strong>. Comprueba en una terminal a qué grupos pertenece:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span> <span class="p">/</span><span class="n">groups</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">Proyecto</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<details class="entrega" id="entrega-relacion-de-confianza"><summary>Entrega: Ejercicio AD: Relación de confianza</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> (todavía no hay imagen de ejemplo) en el que se vea, en <strong>SRV-tunombre</strong>:</p>
+<ul class="simple">
+<li><p>la pestaña <strong>Confianzas</strong> de tunombre.local con <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes,</p></li>
+<li><p>la salida de <code class="docutils literal notranslate"><span class="pre">Get-ADTrust</span> <span class="pre">-Filter</span> <span class="pre">*</span> <span class="pre">|</span> <span class="pre">Format-List</span> <span class="pre">Name,</span> <span class="pre">Direction,</span> <span class="pre">ForestTransitive</span></code>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> (todavía no hay imagen de ejemplo) de <strong>WC1-tunombre</strong> con la sesión iniciada como <strong>TUAPELLIDO\tuapellido1</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span></code>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code> y <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">$env:LOGONSERVER</span></code>.</p>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup> (todavía no hay imagen de ejemplo) de <strong>WC1-tunombre</strong> con la sesión de <strong>TUAPELLIDO\tuapellido1</strong> en el que se vea la carpeta <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> con el fichero <strong>tuapellido1.txt</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span> <span class="pre">/groups</span> <span class="pre">|</span> <span class="pre">findstr</span> <span class="pre">Proyecto</span></code>.</p>
+</details></section>
+<section id="ejercicio-voluntario-autenticacion-selectiva">
+<h3>Ejercicio voluntario: autenticación selectiva<a class="headerlink" href="#ejercicio-voluntario-autenticacion-selectiva" title="Link to this heading">#</a></h3>
+<p>Con <strong>Autenticación para todo el bosque</strong>, cualquier usuario de tuapellido.local puede validarse en cualquier equipo de tunombre.local (otra cosa es que luego tenga permisos). Con <strong>autenticación selectiva</strong> solo puede hacerlo en los equipos que le indiquemos.</p>
+<ol class="arabic simple">
+<li><p>En <strong>SRV-tunombre</strong>, en <strong>Dominios y confianzas de Active Directory</strong>, abre <strong>tunombre.local/Propiedades/Confianzas</strong>, selecciona <strong>tuapellido.local</strong> en las <strong>confianzas salientes</strong> y pulsa <strong>Propiedades</strong>. En la pestaña <strong>Autenticación</strong> elige <strong>Autenticación selectiva</strong>.</p></li>
+<li><p>Intenta iniciar sesión en <strong>WC1-tunombre</strong> como <strong>TUAPELLIDO\tuapellido1</strong>: ahora no puede.</p></li>
+<li><p>En <strong>Usuarios y equipos de Active Directory</strong> de SRV-tunombre (con <strong>Ver/Características avanzadas</strong> activado), abre las propiedades de <strong>WC1-tunombre</strong>, pestaña <strong>Seguridad</strong>, <strong>Agregar</strong> (ubicación <strong>tuapellido.local</strong>) a <strong>tuapellido1</strong> y márcale el permiso <strong>Permitido para autenticar</strong>.</p></li>
+<li><p>Vuelve a intentarlo: ahora tuapellido1 entra en WC1-tunombre, pero no puede abrir <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code>: la carpeta está en SRV-tunombre, y en ese equipo no tiene el permiso <strong>Permitido para autenticar</strong>.</p></li>
+</ol>
+<p>Cuando termines, vuelve a poner <strong>Autenticación para todo el bosque</strong>.</p>
+<p class="rubric">Footnotes</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="netbios" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
@@ -826,6 +953,10 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 <p>La contraseña de <strong>DSRM</strong> (<em>Directory Services Restore Mode</em>, modo de restauración de servicios de directorio) es la del administrador local que se utiliza para arrancar el controlador de dominio en modo de recuperación cuando Active Directory no está disponible. No es la contraseña del administrador del dominio.</p>
 </aside>
 </aside>
+<p class="rubric">Vídeos antiguos</p>
+<ul class="simple">
+<li><p>Caso práctico completo grabado con <strong>Windows Server 2022</strong> y adaptador puente (los pasos son los mismos): <a class="reference external" href="https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6">vídeo con Windows Server 2022</a></p></li>
+</ul>
 <style>
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
@@ -835,6 +966,7 @@ details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
 window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
 </script></section>
+</section>
 </section>
 
 
@@ -890,6 +1022,15 @@ window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DO
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-cliente-ubuntu-al-dominio">Unir un cliente Ubuntu al dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relacion-de-confianza-con-otro-dominio">Relación de confianza con otro dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#segundo-servidor-tuapellido-local">Segundo servidor: tuapellido.local</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reenviadores-condicionales">Reenviadores condicionales</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-la-confianza">Crear la confianza</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#iniciar-sesion-con-un-usuario-del-otro-dominio">Iniciar sesión con un usuario del otro dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#carpeta-compartida-para-usuarios-del-otro-dominio">Carpeta compartida para usuarios del otro dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-voluntario-autenticacion-selectiva">Ejercicio voluntario: autenticación selectiva</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
