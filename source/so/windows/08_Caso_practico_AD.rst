@@ -21,6 +21,88 @@ Puedes ver la instalación de Active Directory y la creación del dominio en el 
 
 * En **SRV-tunombre** vamos a **Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles** Seleccionar un servidor del grupo de servidores, escoger **SRV-tunombre/Marcar la casilla Servicios de dominio de Active Directory**
 
+Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso1.png
+         :alt: Paso 1: Administrador del servidor: Agregar roles y características
+
+      **Paso 1:** En **SRV-tunombre**, en el **Panel** del **Administrador del servidor**, pulsa **Agregar roles y características**. Si sale el aviso de que está *recopilando datos del inventario*, acéptalo, pulsa **Actualizar** (la flecha circular de arriba) y vuelve a intentarlo.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso2.png
+         :alt: Paso 2: Antes de comenzar: Siguiente
+
+      **Paso 2:** En **Antes de comenzar**, pulsa **Siguiente**. Arriba a la derecha se ve el servidor de destino: **SRV-tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso3.png
+         :alt: Paso 3: Tipo de instalación basada en características o en roles
+
+      **Paso 3:** En **Tipo de instalación**, deja marcada **Instalación basada en características o en roles** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso4.png
+         :alt: Paso 4: Selección de servidor: SRV-tunombre
+
+      **Paso 4:** En **Selección de servidor**, deja marcado **Seleccionar un servidor del grupo de servidores**, escoge **SRV-tunombre** (10.0.2.10) y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso5.png
+         :alt: Paso 5: Roles de servidor: Servicios de dominio de Active Directory
+
+      **Paso 5:** En **Roles de servidor**, marca la casilla **Servicios de dominio de Active Directory**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso6.png
+         :alt: Paso 6: Agregar las características requeridas
+
+      **Paso 6:** Se abre una ventana con las herramientas que necesita el rol (administración de directivas de grupo, módulo de Active Directory para PowerShell…). Deja marcado **Incluir herramientas de administración** y pulsa **Agregar características**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso7.png
+         :alt: Paso 7: Casilla de Servicios de dominio de Active Directory marcada
+
+      **Paso 7:** La casilla queda marcada y en la izquierda aparece un paso nuevo, **AD DS**. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso8.png
+         :alt: Paso 8: Características
+
+      **Paso 8:** En **Características** no hay que marcar nada más: las que necesita el rol ya se han añadido. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso9.png
+         :alt: Paso 9: AD DS
+
+      **Paso 9:** La página **AD DS** solo informa: recomienda tener al menos dos controladores de dominio y avisa de que hace falta un servidor DNS (lo instalaremos al promover el servidor). Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso10.png
+         :alt: Paso 10: Confirmación: Instalar
+
+      **Paso 10:** En **Confirmación** se ve la lista de lo que se va a instalar. No hace falta marcar *Reiniciar automáticamente*: pulsa **Instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rol_paso11.png
+         :alt: Paso 11: Resultados: Promover este servidor a controlador de dominio
+
+      **Paso 11:** La instalación tarda unos minutos. Cuando termina pone *Instalación correcta* y aparece el enlace **Promover este servidor a controlador de dominio**: es el siguiente apartado. Si cierras esta ventana, el enlace sigue en la banderita amarilla (notificaciones) del Administrador del servidor.
+
+
 
 Creación de un dominio
 ----------------------
@@ -32,6 +114,73 @@ Creación de un dominio
 * De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **tunombre.local** es crear un nuevo bosque. Para ello seleccionar la opción **Agregar un nuevo bosque**. Tras escribir el nombre del dominio: tunombre.local, pulsar Siguiente. En capacidades del controlador del dominio, el Servidor de Sistema de nombres de dominio (DNS) y el Catálogo global (GC) deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pondremos @lumn0
 
 Verificar el nombre NetBIOS [#NetBIOS]_ TUNOMBRE y pulsar Siguiente
+
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso1.png
+         :alt: Paso 1: Configuración de implementación: Agregar un nuevo bosque
+
+      **Paso 1:** En **Configuración de implementación**, marca **Agregar un nuevo bosque**, escribe el **Nombre de dominio raíz** ``tunombre.local`` y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso2.png
+         :alt: Paso 2: Opciones del controlador de dominio: DNS, GC y DSRM
+
+      **Paso 2:** En **Opciones del controlador de dominio** deja los niveles funcionales en **Windows Server 2025** y marcados **Servidor de Sistema de nombres de dominio (DNS)** y **Catálogo global (GC)**. Escribe dos veces la contraseña DSRM ``@lumn0`` y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso3.png
+         :alt: Paso 3: Opciones de DNS: aviso de la delegación
+
+      **Paso 3:** En **Opciones de DNS** sale el aviso amarillo *No se puede crear una delegación para este servidor DNS…*. Es normal (mira la nota de abajo). Deja sin marcar **Crear delegación DNS** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso4.png
+         :alt: Paso 4: Opciones adicionales: nombre NetBIOS
+
+      **Paso 4:** En **Opciones adicionales** comprueba que el nombre NetBIOS es **TUNOMBRE** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso5.png
+         :alt: Paso 5: Rutas de acceso
+
+      **Paso 5:** En **Rutas de acceso** se ve dónde se guardan la base de datos de AD (``C:\WINDOWS\NTDS``) y la carpeta **SYSVOL**. Déjalas como están y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso6.png
+         :alt: Paso 6: Revisar opciones
+
+      **Paso 6:** En **Revisar opciones** se resume lo elegido: nuevo bosque **tunombre.local**, NetBIOS **TUNOMBRE**, catálogo global y servidor DNS. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso7.png
+         :alt: Paso 7: Comprobación de requisitos previos: Instalar
+
+      **Paso 7:** En **Comprobación de requisitos previos** tiene que salir la marca verde *Todas las comprobaciones de requisitos previos se realizaron correctamente*. Pulsa **Instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso8.png
+         :alt: Paso 8: Instalación
+
+      **Paso 8:** Empieza la instalación (DNS, base de datos de AD…). Al terminar, **el servidor se reinicia solo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dom_paso9.png
+         :alt: Paso 9: Inicio de sesión TUNOMBRE\Administrador
+
+      **Paso 9:** Tras el reinicio, al pulsar Ctrl+Alt+Supr ya aparece **TUNOMBRE\\Administrador**: el servidor es el controlador del dominio. Entra con la contraseña de siempre (``@lumn0``).
 
 .. note::
 
@@ -45,23 +194,55 @@ Cuando se reinicie:
 * Abre **Administrador del servidor/Herramientas/DNS**, expande **SRV-TUNOMBRE/Zonas de búsqueda directa** y mira la zona **tunombre.local**: el asistente la ha creado integrada en Active Directory, con las carpetas **_msdcs**, **_sites**, **_tcp** y **_udp**, donde están los registros SRV con los que los clientes encuentran al controlador de dominio.
 * En la misma consola, clic con el botón derecho del ratón sobre la zona **tunombre.local**, dentro de **Zonas de búsqueda directa** (no sobre las carpetas que tiene dentro) → **Propiedades**: en la pestaña **General**, asegúrate de que la lista **Actualizaciones dinámicas** está en **Solo con seguridad**.
 
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dns_paso1.png
+         :alt: Paso 1: Herramientas: DNS
+
+      **Paso 1:** En el **Administrador del servidor**, abre **Herramientas** y pulsa **DNS**. (También se abre con Win+R → ``dnsmgmt.msc``).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dns_paso2.png
+         :alt: Paso 2: Zona tunombre.local
+
+      **Paso 2:** Despliega **SRV-TUNOMBRE/Zonas de búsqueda directa** y pulsa en **tunombre.local**: se ven las carpetas **_msdcs**, **_sites**, **_tcp** y **_udp** y los registros del servidor (**srv-tunombre**, 10.0.2.10).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_dns_paso3.png
+         :alt: Paso 3: Propiedades de la zona
+
+      **Paso 3:** Clic con el botón derecho del ratón sobre **tunombre.local** → **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/AD_entrega_dns_1.png
+         :alt: Paso 4: General: Solo con seguridad
+
+      **Paso 4:** En la pestaña **General**: **Tipo** *Integrado en Active Directory* y **Actualizaciones dinámicas** en **Solo con seguridad**. Este es el pantallazo¹ de la entrega.
+
 .. raw:: html
 
    <details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary>
 
 Sube el **pantallazo**\ :sup:`1` con las propiedades de la zona tunombre.local, como este:
 
-.. image:: imagenes/AD_entrega_dns_1.jpg
+.. image:: imagenes/AD_entrega_dns_1.png
 
 Tiene que verse:
 
 * La zona **tunombre.local** con sus carpetas _msdcs, _sites, _tcp y _udp.
 * **Tipo**: Integrado en Active Directory.
-* **Actualizaciones dinámicas**: Solo con seguridad (la imagen es de cuando se cambiaba a Sin seguridad y con seguridad).
+* **Actualizaciones dinámicas**: Solo con seguridad.
 
 Sube el **pantallazo**\ :sup:`2` con la salida del comando ``sconfig``, como este:
 
-.. image:: imagenes/AD_entrega_dns_2.jpg
+.. image:: imagenes/AD_entrega_dns_2.png
 
 Tiene que verse el dominio **tunombre.local** y el nombre de equipo **SRV-TUNOMBRE**.
 
@@ -116,6 +297,129 @@ Dentro de la UO Usuarios, crea los usuarios:
   * La contraseña nunca expira
   * Hazle miembro del grupo B
 
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso1.png
+         :alt: Paso 1: Herramientas: Usuarios y equipos de Active Directory
+
+      **Paso 1:** En el **Administrador del servidor**, abre **Herramientas → Usuarios y equipos de Active Directory** (o Win+R → ``dsa.msc``).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso2.png
+         :alt: Paso 2: Nuevo: Unidad organizativa
+
+      **Paso 2:** Clic con el botón derecho del ratón sobre **tunombre.local** → **Nuevo** → **Unidad organizativa**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso3.png
+         :alt: Paso 3: Nombre de la UO: Usuarios
+
+      **Paso 3:** Escribe el nombre **Usuarios** y pulsa **Aceptar**. Deja marcado *Proteger contenedor contra eliminación accidental*. Repite lo mismo para crear la UO **Grupos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso4.png
+         :alt: Paso 4: Nuevo: Grupo
+
+      **Paso 4:** Clic con el botón derecho del ratón sobre la UO **Grupos** → **Nuevo** → **Grupo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso5.png
+         :alt: Paso 5: Grupo A: Global y Seguridad
+
+      **Paso 5:** Escribe el nombre **A**; deja **Ámbito de grupo: Global** y **Tipo de grupo: Seguridad** y pulsa **Aceptar**. Repite lo mismo para el grupo **B**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso6.png
+         :alt: Paso 6: Nuevo: Usuario
+
+      **Paso 6:** Clic con el botón derecho del ratón sobre la UO **Usuarios** → **Nuevo** → **Usuario**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso7.png
+         :alt: Paso 7: Datos del usuario
+
+      **Paso 7:** Rellena **Nombre de pila** (tunombreA1) y **Apellidos** (tuapellidoA1): el **Nombre completo** se rellena solo. En **Nombre de inicio de sesión de usuario** escribe tunombreA1 (queda tunombreA1@tunombre.local). Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso8.png
+         :alt: Paso 8: Contraseña
+
+      **Paso 8:** Escribe dos veces la contraseña ``@lumn0A1``. Desmarca **El usuario debe cambiar la contraseña en el siguiente inicio de sesión** y marca **La contraseña nunca expira**. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso9.png
+         :alt: Paso 9: Resumen: Finalizar
+
+      **Paso 9:** Revisa el resumen y pulsa **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso10.png
+         :alt: Paso 10: Agregar a un grupo
+
+      **Paso 10:** Para meterlo en el grupo A: clic con el botón derecho del ratón sobre el usuario → **Agregar a un grupo…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso11.png
+         :alt: Paso 11: Nombres múltiples encontrados
+
+      **Paso 11:** Escribe **A** y pulsa **Comprobar nombres**. Como hay muchos grupos que empiezan por A, sale **Nombres múltiples encontrados**: elige el **A** de la carpeta *tunombre.local/Grupos* y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso12.png
+         :alt: Paso 12: Nombre comprobado
+
+      **Paso 12:** El nombre aparece subrayado: está comprobado. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso13.png
+         :alt: Paso 13: Operación completada
+
+      **Paso 13:** *Se ha completado con éxito la operación Agregar a grupo*. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso14.png
+         :alt: Paso 14: Los cuatro usuarios
+
+      **Paso 14:** Repite los pasos 6 a 13 con tunombreA2, tunombreB1 y tunombreB2 (con sus contraseñas). Al final, en la UO **Usuarios** están los cuatro. Este es el pantallazo¹ de la entrega.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso15.png
+         :alt: Paso 15: Otra forma: Propiedades del grupo, Miembros, Agregar
+
+      **Paso 15:** Otra forma de meter usuarios en un grupo: doble clic sobre el grupo → pestaña **Miembros** → **Agregar…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso16.png
+         :alt: Paso 16: Comprobar nombres
+
+      **Paso 16:** Escribe el nombre del usuario (por ejemplo tunombreA2; si son varios, sepáralos con ``;``), pulsa **Comprobar nombres** y después **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_uo_paso17.png
+         :alt: Paso 17: Miembros del grupo A
+
+      **Paso 17:** En la pestaña **Miembros** del grupo **A** aparecen tunombreA1 y tunombreA2. Este es el pantallazo² de la entrega.
+
 .. raw:: html
 
    <details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary>
@@ -161,7 +465,74 @@ Vamos a unir **WC1-tunombre** al dominio tunombre.local, para ello:
      nslookup wc1-tunombre
      Resolve-DnsName wc1-tunombre.tunombre.local
 
-   .. image:: imagenes/unir_dominio_comprobar.png
+   .. image:: imagenes/ad_unir_comprobar.png
+
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso1.png
+         :alt: Paso 1: Configuración, Sistema, Información: Dominio o grupo de trabajo
+
+      **Paso 1:** En **WC1-tunombre**, con la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y el DNS 10.0.2.10 ya puestos, abre **Configuración/Sistema/Información** (también con botón derecho del ratón en Inicio → **Sistema**). Baja hasta **Vínculos relacionados** y pulsa **Dominio o grupo de trabajo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso2.png
+         :alt: Paso 2: Propiedades del sistema: Cambiar
+
+      **Paso 2:** Se abre **Propiedades del sistema**, pestaña **Nombre de equipo**: el equipo ya se llama **WC1-tunombre** y está en el grupo de trabajo WORKGROUP. Pulsa **Cambiar...**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso3.png
+         :alt: Paso 3: Miembro del Dominio tunombre.local
+
+      **Paso 3:** En **Miembro del**, marca **Dominio**, escribe **tunombre.local** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso4.png
+         :alt: Paso 4: Credenciales
+
+      **Paso 4:** Pide una cuenta con permiso para unir equipos al dominio: escribe **Administrador** y su contraseña (``@lumn0``) y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso5.png
+         :alt: Paso 5: Se unió correctamente
+
+      **Paso 5:** Sale *Se unió correctamente al dominio tunombre.local*. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso6.png
+         :alt: Paso 6: Debe reiniciar
+
+      **Paso 6:** Avisa de que hay que reiniciar. Pulsa **Aceptar** y cierra **Propiedades del sistema**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso7.png
+         :alt: Paso 7: Reiniciar ahora
+
+      **Paso 7:** Pulsa **Reiniciar ahora**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso8.png
+         :alt: Paso 8: Otro usuario
+
+      **Paso 8:** Tras el reinicio, en la pantalla de inicio de sesión pulsa **Otro usuario**: debajo pone *Iniciar sesión en TUNOMBRE*. Entra con **tunombreA1@tunombre.local** y su contraseña ``@lumn0A1``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_unir_paso9.png
+         :alt: Paso 9: Sesión de tunombreA1
+
+      **Paso 9:** La primera vez tarda un poco (crea el perfil). En el menú Inicio se ve que estás dentro con **tunombreA1 tuapellidoA1**, un usuario del dominio.
 
 .. raw:: html
 
@@ -200,9 +571,76 @@ Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguien
 
 #. En **Administrador del servidor/Herramientas/DNS**, en la zona **tunombre.local**, borra también el registro **WC1-tunombre**: pertenece a la cuenta antigua, y la nueva podría no poder actualizarlo.
 
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso1.png
+         :alt: Paso 1: Dominio o grupo de trabajo
+
+      **Paso 1:** En **WC1-tunombre**, con la sesión de **tunombreA1**, abre **Configuración/Sistema/Información** y pulsa **Dominio o grupo de trabajo**. Arriba a la izquierda se ve que estás con un usuario del dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso2.png
+         :alt: Paso 2: UAC: credenciales de un administrador
+
+      **Paso 2:** Como tunombreA1 no es administrador, sale el **Control de cuentas de usuario**: escribe **Administrador** y ``@lumn0`` (debajo pone *Dominio: TUNOMBRE*, así que es el administrador del dominio) y pulsa **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso3.png
+         :alt: Paso 3: Cambiar
+
+      **Paso 3:** En **Propiedades del sistema** se ve que el equipo está en el dominio **tunombre.local**. Pulsa **Cambiar...**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso4.png
+         :alt: Paso 4: Grupo de trabajo WORKGROUP
+
+      **Paso 4:** En **Miembro del**, marca **Grupo de trabajo**, escribe **WORKGROUP** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso5.png
+         :alt: Paso 5: Aviso: cuenta de administrador local
+
+      **Paso 5:** Avisa de que, fuera del dominio, para entrar en el equipo hará falta la contraseña del **administrador local** (tunombre). Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso6.png
+         :alt: Paso 6: Se unió al grupo de trabajo
+
+      **Paso 6:** *Se unió correctamente al grupo de trabajo WORKGROUP*. Esta vez no ha pedido las credenciales del dominio porque ya las diste en el UAC. Pulsa **Aceptar**, **Cerrar** y **Reiniciar ahora**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso7.png
+         :alt: Paso 7: Servidor: eliminar la cuenta del equipo
+
+      **Paso 7:** En **SRV-tunombre**, en **Usuarios y equipos de Active Directory/Computers**, la cuenta **WC1-TUNOMBRE** sigue ahí, pero **deshabilitada** (por eso el menú ofrece *Habilitar cuenta*). Clic con el botón derecho del ratón → **Eliminar** → **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso8.png
+         :alt: Paso 8: Servidor: registro DNS
+
+      **Paso 8:** En **DNS**, zona **tunombre.local** (F5 para actualizar), comprueba el registro **WC1-tunombre**: normalmente el propio equipo lo borra al salir del dominio. Si sigue ahí, bórralo.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_paso9.png
+         :alt: Paso 9: Solo la cuenta local
+
+      **Paso 9:** Tras el reinicio, en **WC1-tunombre** solo se puede entrar con la cuenta local **tunombre**: el equipo ya no es del dominio.
+
 Para volver a unir el equipo con el **mismo nombre** no hace falta cambiárselo: basta con haber borrado la cuenta de **Computers** y el registro DNS, y unirlo otra vez como en :ref:`Unir un equipo al dominio` con **TUNOMBRE\\Administrador**.
 
-Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre. Para comprobar que has sacado el equipo y lo has vuelto a meter, Windows apunta cada salida y entrada del dominio, con fecha y hora, en ``C:\Windows\debug\NetSetup.LOG``. En **WC1-tunombre**, con la sesión de **tunombreA1** y PowerShell como administrador:
+Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre. Para comprobar que has sacado el equipo y lo has vuelto a meter, Windows apunta cada salida y entrada del dominio, con fecha y hora, en ``C:\Windows\debug\NetSetup.LOG``. En **WC1-tunombre**, con la sesión de **tunombreA1** y PowerShell (no hace falta abrirlo como administrador; si lo abres como administrador con otra cuenta, ``whoami`` ya no mostrará tunombreA1):
 
 .. code-block:: powershell
 
@@ -221,7 +659,9 @@ Y en **SRV-tunombre** (como la cuenta antigua se borró, ``whenCreated`` es la f
 
    <details class="entrega" id="entrega-quitar-el-equipo-del-dominio"><summary>Entrega: Ejercicio AD: Quitar el equipo del dominio</summary>
 
-Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vean las dos máquinas virtuales con la salida de los comandos anteriores.
+Sube el **pantallazo**\ :sup:`2` en el que se vean las dos máquinas virtuales con la salida de los comandos anteriores, como este:
+
+.. image:: imagenes/AD_entrega_quitar.png
 
 Tiene que verse:
 
@@ -479,4 +919,40 @@ Cuando termines, vuelve a poner **Autenticación para todo el bosque**.
    <script>
    function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
    window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+   </script>
+
+.. raw:: html
+
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
    </script>
