@@ -451,9 +451,79 @@ Vamos a unir **WC1-tunombre** al dominio tunombre.local, para ello:
 
 #. Ponemos como servidor DNS la IP de **SRV-tunombre** (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.
 
-#. En **Configuración/Sistema/Información**, pulsa el enlace **Dominio o grupo de trabajo** (no el botón *Cambiar el nombre de este equipo*, que solo cambia el nombre). Se abre la pestaña **Nombre de equipo** de *Propiedades del sistema*: pulsa **Cambiar...** y, en **Miembro de**, marca **Dominio** en lugar de Grupo de trabajo y escribe el nombre del dominio **tunombre.local**. En la imagen tienes los pasos numerados del 1 al 4:
+#. En **Configuración/Sistema/Información**, pulsa el enlace **Dominio o grupo de trabajo** (no el botón *Cambiar el nombre de este equipo*, que solo cambia el nombre). Se abre la pestaña **Nombre de equipo** de *Propiedades del sistema*: pulsa **Cambiar...** y, en **Miembro de**, marca **Dominio** en lugar de Grupo de trabajo y escribe el nombre del dominio **tunombre.local**. Sigue los pasos en el siguiente visor:
 
-   .. image:: imagenes/unir_dominio_pasos.png
+   .. container:: visor-pasos
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso1.png
+            :alt: Paso 1: Configuración, Sistema, Información: Dominio o grupo de trabajo
+
+         **Paso 1:** En **WC1-tunombre**, con la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y el DNS 10.0.2.10 ya puestos, abre **Configuración/Sistema/Información** (también con botón derecho del ratón en Inicio → **Sistema**). Baja hasta **Vínculos relacionados** y pulsa **Dominio o grupo de trabajo**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso2.png
+            :alt: Paso 2: Propiedades del sistema: Cambiar
+
+         **Paso 2:** Se abre **Propiedades del sistema**, pestaña **Nombre de equipo**: el equipo ya se llama **WC1-tunombre** y está en el grupo de trabajo WORKGROUP. Pulsa **Cambiar...**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso3.png
+            :alt: Paso 3: Miembro del Dominio tunombre.local
+
+         **Paso 3:** En **Miembro del**, marca **Dominio**, escribe **tunombre.local** y pulsa **Aceptar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso4.png
+            :alt: Paso 4: Credenciales
+
+         **Paso 4:** Pide una cuenta con permiso para unir equipos al dominio: escribe **Administrador** y su contraseña (``@lumn0``) y pulsa **Aceptar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso5.png
+            :alt: Paso 5: Se unió correctamente
+
+         **Paso 5:** Sale *Se unió correctamente al dominio tunombre.local*. Pulsa **Aceptar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso6.png
+            :alt: Paso 6: Debe reiniciar
+
+         **Paso 6:** Avisa de que hay que reiniciar. Pulsa **Aceptar** y cierra **Propiedades del sistema**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso7.png
+            :alt: Paso 7: Reiniciar ahora
+
+         **Paso 7:** Pulsa **Reiniciar ahora**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso8.png
+            :alt: Paso 8: Otro usuario
+
+         **Paso 8:** Tras el reinicio, en la pantalla de inicio de sesión pulsa **Otro usuario**: debajo pone *Iniciar sesión en TUNOMBRE*. Entra con **tunombreA1@tunombre.local** y su contraseña ``@lumn0A1``.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso9.png
+            :alt: Paso 9: Sesión de tunombreA1
+
+         **Paso 9:** La primera vez tarda un poco (crea el perfil). En el menú Inicio se ve que estás dentro con **tunombreA1 tuapellidoA1**, un usuario del dominio.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_unir_paso10.png
+            :alt: Paso 10: Computers en el servidor
+
+         **Paso 10:** En **SRV-tunombre**, abre **Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory**, despliega **tunombre.local** y pulsa **Computers**: ahí está el equipo **WC1-TUNOMBRE**, ya dentro del dominio.
 
 
 #. Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo **Administrador**). Después reinicia el equipo.
@@ -466,73 +536,6 @@ Vamos a unir **WC1-tunombre** al dominio tunombre.local, para ello:
      Resolve-DnsName wc1-tunombre.tunombre.local
 
    .. image:: imagenes/ad_unir_comprobar.png
-
-Sigue los pasos en el siguiente visor:
-
-.. container:: visor-pasos
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso1.png
-         :alt: Paso 1: Configuración, Sistema, Información: Dominio o grupo de trabajo
-
-      **Paso 1:** En **WC1-tunombre**, con la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y el DNS 10.0.2.10 ya puestos, abre **Configuración/Sistema/Información** (también con botón derecho del ratón en Inicio → **Sistema**). Baja hasta **Vínculos relacionados** y pulsa **Dominio o grupo de trabajo**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso2.png
-         :alt: Paso 2: Propiedades del sistema: Cambiar
-
-      **Paso 2:** Se abre **Propiedades del sistema**, pestaña **Nombre de equipo**: el equipo ya se llama **WC1-tunombre** y está en el grupo de trabajo WORKGROUP. Pulsa **Cambiar...**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso3.png
-         :alt: Paso 3: Miembro del Dominio tunombre.local
-
-      **Paso 3:** En **Miembro del**, marca **Dominio**, escribe **tunombre.local** y pulsa **Aceptar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso4.png
-         :alt: Paso 4: Credenciales
-
-      **Paso 4:** Pide una cuenta con permiso para unir equipos al dominio: escribe **Administrador** y su contraseña (``@lumn0``) y pulsa **Aceptar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso5.png
-         :alt: Paso 5: Se unió correctamente
-
-      **Paso 5:** Sale *Se unió correctamente al dominio tunombre.local*. Pulsa **Aceptar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso6.png
-         :alt: Paso 6: Debe reiniciar
-
-      **Paso 6:** Avisa de que hay que reiniciar. Pulsa **Aceptar** y cierra **Propiedades del sistema**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso7.png
-         :alt: Paso 7: Reiniciar ahora
-
-      **Paso 7:** Pulsa **Reiniciar ahora**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso8.png
-         :alt: Paso 8: Otro usuario
-
-      **Paso 8:** Tras el reinicio, en la pantalla de inicio de sesión pulsa **Otro usuario**: debajo pone *Iniciar sesión en TUNOMBRE*. Entra con **tunombreA1@tunombre.local** y su contraseña ``@lumn0A1``.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_unir_paso9.png
-         :alt: Paso 9: Sesión de tunombreA1
-
-      **Paso 9:** La primera vez tarda un poco (crea el perfil). En el menú Inicio se ve que estás dentro con **tunombreA1 tuapellidoA1**, un usuario del dominio.
 
 .. raw:: html
 
@@ -622,21 +625,42 @@ Sigue los pasos en el siguiente visor:
       .. image:: imagenes/ad_quitar_paso7.png
          :alt: Paso 7: Servidor: eliminar la cuenta del equipo
 
-      **Paso 7:** En **SRV-tunombre**, en **Usuarios y equipos de Active Directory/Computers**, la cuenta **WC1-TUNOMBRE** sigue ahí, pero **deshabilitada** (por eso el menú ofrece *Habilitar cuenta*). Clic con el botón derecho del ratón → **Eliminar** → **Sí**.
+      **Paso 7:** En **SRV-tunombre**, en **Usuarios y equipos de Active Directory/Computers**, la cuenta **WC1-TUNOMBRE** sigue ahí, pero **deshabilitada** (por eso el menú ofrece *Habilitar cuenta*). Clic con el botón derecho del ratón → **Eliminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_eliminar_confirmar.png
+         :alt: Paso 8: Confirmar la eliminación
+
+      **Paso 8:** Pregunta si quieres eliminar el equipo **WC1-TUNOMBRE**. Pulsa **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_eliminar_vacio.png
+         :alt: Paso 9: Computers vacío
+
+      **Paso 9:** **Computers** se queda vacío: *No hay elementos disponibles en esta vista*.
 
    .. container:: paso
 
       .. image:: imagenes/ad_quitar_paso8.png
-         :alt: Paso 8: Servidor: registro DNS
+         :alt: Paso 10: Servidor: registro DNS
 
-      **Paso 8:** En **DNS**, zona **tunombre.local** (F5 para actualizar), comprueba el registro **WC1-tunombre**: normalmente el propio equipo lo borra al salir del dominio. Si sigue ahí, bórralo.
+      **Paso 10:** En **DNS**, zona **tunombre.local** (F5 para actualizar), comprueba el registro **WC1-tunombre**: normalmente el propio equipo lo borra al salir del dominio. Si sigue ahí, bórralo.
 
    .. container:: paso
 
       .. image:: imagenes/ad_quitar_paso9.png
-         :alt: Paso 9: Solo la cuenta local
+         :alt: Paso 11: Solo la cuenta local
 
-      **Paso 9:** Tras el reinicio, en **WC1-tunombre** solo se puede entrar con la cuenta local **tunombre**: el equipo ya no es del dominio.
+      **Paso 11:** Tras el reinicio, en **WC1-tunombre** solo se puede entrar con la cuenta local **tunombre**: el equipo ya no es del dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_quitar_vuelve.png
+         :alt: Paso 12: El equipo vuelve a aparecer en Computers
+
+      **Paso 12:** Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre, como en :ref:`Unir un equipo al dominio`, con **TUNOMBRE\\Administrador**. En el servidor, en **Computers** (F5 para actualizar), vuelve a aparecer **WC1-TUNOMBRE**, ahora sin la flecha de deshabilitada: es una cuenta nueva.
 
 Para volver a unir el equipo con el **mismo nombre** no hace falta cambiárselo: basta con haber borrado la cuenta de **Computers** y el registro DNS, y unirlo otra vez como en :ref:`Unir un equipo al dominio` con **TUNOMBRE\\Administrador**.
 

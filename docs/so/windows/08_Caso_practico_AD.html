@@ -898,19 +898,7 @@
 <ol class="arabic">
 <li><p>Cambiamos el nombre de la máquina a <strong>WC1-tunombre</strong>.</p></li>
 <li><p>Ponemos como servidor DNS la IP de <strong>SRV-tunombre</strong> (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.</p></li>
-<li><p>En <strong>Configuración/Sistema/Información</strong>, pulsa el enlace <strong>Dominio o grupo de trabajo</strong> (no el botón <em>Cambiar el nombre de este equipo</em>, que solo cambia el nombre). Se abre la pestaña <strong>Nombre de equipo</strong> de <em>Propiedades del sistema</em>: pulsa <strong>Cambiar...</strong> y, en <strong>Miembro de</strong>, marca <strong>Dominio</strong> en lugar de Grupo de trabajo y escribe el nombre del dominio <strong>tunombre.local</strong>. En la imagen tienes los pasos numerados del 1 al 4:</p>
-<img alt="../../_images/unir_dominio_pasos.png" src="../../_images/unir_dominio_pasos.png" />
-</li>
-<li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>). Después reinicia el equipo.</p></li>
-<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>. Además, al unirse al dominio el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura): en <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar), tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">wc1-tunombre</span>
-<span class="nb">Resolve-DnsName</span> <span class="n">wc1-tunombre</span><span class="p">.</span><span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
-</pre></div>
-</div>
-<img alt="../../_images/ad_unir_comprobar.png" src="../../_images/ad_unir_comprobar.png" />
-</li>
-</ol>
-<p>Sigue los pasos en el siguiente visor:</p>
+<li><p>En <strong>Configuración/Sistema/Información</strong>, pulsa el enlace <strong>Dominio o grupo de trabajo</strong> (no el botón <em>Cambiar el nombre de este equipo</em>, que solo cambia el nombre). Se abre la pestaña <strong>Nombre de equipo</strong> de <em>Propiedades del sistema</em>: pulsa <strong>Cambiar...</strong> y, en <strong>Miembro de</strong>, marca <strong>Dominio</strong> en lugar de Grupo de trabajo y escribe el nombre del dominio <strong>tunombre.local</strong>. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: Configuración, Sistema, Información: Dominio o grupo de trabajo" src="../../_images/ad_unir_paso1.png" />
@@ -948,7 +936,21 @@
 <img alt="Paso 9: Sesión de tunombreA1" src="../../_images/ad_unir_paso9.png" />
 <p><strong>Paso 9:</strong> La primera vez tarda un poco (crea el perfil). En el menú Inicio se ve que estás dentro con <strong>tunombreA1 tuapellidoA1</strong>, un usuario del dominio.</p>
 </div>
+<div class="paso docutils container">
+<img alt="Paso 10: Computers en el servidor" src="../../_images/ad_unir_paso10.png" />
+<p><strong>Paso 10:</strong> En <strong>SRV-tunombre</strong>, abre <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong>, despliega <strong>tunombre.local</strong> y pulsa <strong>Computers</strong>: ahí está el equipo <strong>WC1-TUNOMBRE</strong>, ya dentro del dominio.</p>
 </div>
+</div>
+</li>
+<li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>). Después reinicia el equipo.</p></li>
+<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>. Además, al unirse al dominio el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura): en <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar), tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">wc1-tunombre</span>
+<span class="nb">Resolve-DnsName</span> <span class="n">wc1-tunombre</span><span class="p">.</span><span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
+</pre></div>
+</div>
+<img alt="../../_images/ad_unir_comprobar.png" src="../../_images/ad_unir_comprobar.png" />
+</li>
+</ol>
 <details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del servidor, como el que se ve arriba en el punto 5.</p>
 <p>Tiene que verse:</p>
 <ul class="simple">
@@ -1002,15 +1004,27 @@
 </div>
 <div class="paso docutils container">
 <img alt="Paso 7: Servidor: eliminar la cuenta del equipo" src="../../_images/ad_quitar_paso7.png" />
-<p><strong>Paso 7:</strong> En <strong>SRV-tunombre</strong>, en <strong>Usuarios y equipos de Active Directory/Computers</strong>, la cuenta <strong>WC1-TUNOMBRE</strong> sigue ahí, pero <strong>deshabilitada</strong> (por eso el menú ofrece <em>Habilitar cuenta</em>). Clic con el botón derecho del ratón → <strong>Eliminar</strong> → <strong>Sí</strong>.</p>
+<p><strong>Paso 7:</strong> En <strong>SRV-tunombre</strong>, en <strong>Usuarios y equipos de Active Directory/Computers</strong>, la cuenta <strong>WC1-TUNOMBRE</strong> sigue ahí, pero <strong>deshabilitada</strong> (por eso el menú ofrece <em>Habilitar cuenta</em>). Clic con el botón derecho del ratón → <strong>Eliminar</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 8: Servidor: registro DNS" src="../../_images/ad_quitar_paso8.png" />
-<p><strong>Paso 8:</strong> En <strong>DNS</strong>, zona <strong>tunombre.local</strong> (F5 para actualizar), comprueba el registro <strong>WC1-tunombre</strong>: normalmente el propio equipo lo borra al salir del dominio. Si sigue ahí, bórralo.</p>
+<img alt="Paso 8: Confirmar la eliminación" src="../../_images/ad_quitar_eliminar_confirmar.png" />
+<p><strong>Paso 8:</strong> Pregunta si quieres eliminar el equipo <strong>WC1-TUNOMBRE</strong>. Pulsa <strong>Sí</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 9: Solo la cuenta local" src="../../_images/ad_quitar_paso9.png" />
-<p><strong>Paso 9:</strong> Tras el reinicio, en <strong>WC1-tunombre</strong> solo se puede entrar con la cuenta local <strong>tunombre</strong>: el equipo ya no es del dominio.</p>
+<img alt="Paso 9: Computers vacío" src="../../_images/ad_quitar_eliminar_vacio.png" />
+<p><strong>Paso 9:</strong> <strong>Computers</strong> se queda vacío: <em>No hay elementos disponibles en esta vista</em>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: Servidor: registro DNS" src="../../_images/ad_quitar_paso8.png" />
+<p><strong>Paso 10:</strong> En <strong>DNS</strong>, zona <strong>tunombre.local</strong> (F5 para actualizar), comprueba el registro <strong>WC1-tunombre</strong>: normalmente el propio equipo lo borra al salir del dominio. Si sigue ahí, bórralo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: Solo la cuenta local" src="../../_images/ad_quitar_paso9.png" />
+<p><strong>Paso 11:</strong> Tras el reinicio, en <strong>WC1-tunombre</strong> solo se puede entrar con la cuenta local <strong>tunombre</strong>: el equipo ya no es del dominio.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: El equipo vuelve a aparecer en Computers" src="../../_images/ad_quitar_vuelve.png" />
+<p><strong>Paso 12:</strong> Vuelve a unir <strong>WC1-tunombre</strong> al dominio con el mismo nombre, como en <a class="reference internal" href="#unir-un-equipo-al-dominio"><span class="std std-ref">Unir un equipo al dominio</span></a>, con <strong>TUNOMBRE\Administrador</strong>. En el servidor, en <strong>Computers</strong> (F5 para actualizar), vuelve a aparecer <strong>WC1-TUNOMBRE</strong>, ahora sin la flecha de deshabilitada: es una cuenta nueva.</p>
 </div>
 </div>
 <p>Para volver a unir el equipo con el <strong>mismo nombre</strong> no hace falta cambiárselo: basta con haber borrado la cuenta de <strong>Computers</strong> y el registro DNS, y unirlo otra vez como en <a class="reference internal" href="#unir-un-equipo-al-dominio"><span class="std std-ref">Unir un equipo al dominio</span></a> con <strong>TUNOMBRE\Administrador</strong>.</p>
