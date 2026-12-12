@@ -595,7 +595,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas">Unidades organizativas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-los-equipos-al-dominio">Unir los equipos al dominio</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio-y-cambiarle-el-nombre">Sacar un equipo del dominio y cambiarle el nombre</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>
@@ -723,7 +723,7 @@
 </ul>
 <p>Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio. Si no resolviera nombres de internet, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>SRV-TUNOMBRE/Propiedades/Reenviadores</strong>, añade 8.8.8.8.</p>
 <p>Vuelve a <strong>WC1-tunombre</strong>: ahora <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">www.google.com</span></code> sí tiene que funcionar, porque el servidor ya responde a las consultas DNS.</p>
-<p>La zona <strong>tunombre.empresa.local</strong> se crea con las actualizaciones dinámicas en <strong>Solo con seguridad</strong>: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado <a class="reference internal" href="#sacar-un-equipo-del-dominio-y-cambiarle-el-nombre"><span class="std std-ref">Sacar un equipo del dominio y cambiarle el nombre</span></a>), así que no hace falta cambiarlo.</p>
+<p>La zona <strong>tunombre.empresa.local</strong> se crea con las actualizaciones dinámicas en <strong>Solo con seguridad</strong>: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado <a class="reference internal" href="#sacar-un-equipo-del-dominio"><span class="std std-ref">Sacar un equipo del dominio</span></a>), así que no hace falta cambiarlo.</p>
 </section>
 <section id="dhcp-en-la-red-interna">
 <h2>DHCP en la red interna<a class="headerlink" href="#dhcp-en-la-red-interna" title="Link to this heading">#</a></h2>
@@ -840,6 +840,7 @@
 </details></section>
 <section id="unir-los-equipos-al-dominio">
 <h2>Unir los equipos al dominio<a class="headerlink" href="#unir-los-equipos-al-dominio" title="Link to this heading">#</a></h2>
+<p>Puedes ver cómo se unen los equipos al dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4">vídeo</a></p>
 <p>Vamos a unir <strong>WC1-tunombre</strong>, <strong>WC2-tunombre</strong> y <strong>WC3-tunombre</strong> al dominio tunombre.empresa.local. En cada uno de ellos:</p>
 <ol class="arabic">
 <li><p>Cambiamos el nombre de la máquina (<strong>WC1-tunombre</strong>, <strong>WC2-tunombre</strong> o <strong>WC3-tunombre</strong>).</p></li>
@@ -856,8 +857,9 @@
 <li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>E01_tunombre&#64;tunombre.empresa.local</strong> (o <strong>TUNOMBRE\E01_tunombre</strong>). En el servidor, los equipos aparecerán en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p></li>
 </ol>
 </section>
-<section id="sacar-un-equipo-del-dominio-y-cambiarle-el-nombre">
-<h2>Sacar un equipo del dominio y cambiarle el nombre<a class="headerlink" href="#sacar-un-equipo-del-dominio-y-cambiarle-el-nombre" title="Link to this heading">#</a></h2>
+<section id="sacar-un-equipo-del-dominio">
+<h2>Sacar un equipo del dominio<a class="headerlink" href="#sacar-un-equipo-del-dominio" title="Link to this heading">#</a></h2>
+<p>Puedes ver cómo se saca un equipo del dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3">vídeo</a></p>
 <p>Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con <strong>WC2-tunombre</strong>, que pasará a llamarse <strong>WC4-tunombre</strong>:</p>
 <ol class="arabic simple">
 <li><p>Entra en <strong>WC2-tunombre</strong> con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.</p></li>
@@ -1166,7 +1168,7 @@ window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DO
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas">Unidades organizativas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-los-equipos-al-dominio">Unir los equipos al dominio</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio-y-cambiarle-el-nombre">Sacar un equipo del dominio y cambiarle el nombre</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>

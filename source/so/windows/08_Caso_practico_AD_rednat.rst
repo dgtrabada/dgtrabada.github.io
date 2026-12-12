@@ -116,7 +116,7 @@ Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él
 
 Vuelve a **WC1-tunombre**: ahora ``ping www.google.com`` sí tiene que funcionar, porque el servidor ya responde a las consultas DNS.
 
-La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado :ref:`Sacar un equipo del dominio y cambiarle el nombre`), así que no hace falta cambiarlo.
+La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado :ref:`Sacar un equipo del dominio`), así que no hace falta cambiarlo.
 
 DHCP en la red interna
 ----------------------
@@ -263,6 +263,8 @@ Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que s
 Unir los equipos al dominio
 ---------------------------
 
+Puedes ver cómo se unen los equipos al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4>`__
+
 Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tunombre.empresa.local. En cada uno de ellos:
 
 1. Cambiamos el nombre de la máquina (**WC1-tunombre**, **WC2-tunombre** o **WC3-tunombre**).
@@ -287,8 +289,10 @@ Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tu
 
 #. Para comprobarlo, en la pantalla de inicio de sesión elige "Otro usuario" y entra con una cuenta del dominio, por ejemplo **E01_tunombre@tunombre.empresa.local** (o **TUNOMBRE\\E01_tunombre**). En el servidor, los equipos aparecerán en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
 
-Sacar un equipo del dominio y cambiarle el nombre
--------------------------------------------------
+Sacar un equipo del dominio
+---------------------------
+
+Puedes ver cómo se saca un equipo del dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3>`__
 
 Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con **WC2-tunombre**, que pasará a llamarse **WC4-tunombre**:
 

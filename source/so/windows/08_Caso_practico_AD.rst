@@ -139,7 +139,7 @@ Tiene que verse la UO **Grupos** con los grupos **A** y **B**, y en las propieda
 Unir un equipo al dominio
 -------------------------
 
-Puedes ver cómo se une un equipo al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/n2y3bos6tfzb757d>`__
+Puedes ver cómo se une un equipo al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4>`__
 
 Vamos a unir **WC1-tunombre** al dominio tunombre.local, para ello:
 
@@ -181,7 +181,7 @@ Tiene que verse:
 Quitar el equipo del dominio
 ----------------------------
 
-Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/i8gnc7ahoxjaejof>`__
+Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3>`__
 
 1. Accede a **WC1-tunombre**. Hay dos formas:
 
