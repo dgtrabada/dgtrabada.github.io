@@ -703,78 +703,6 @@ Unir un cliente Ubuntu al dominio
 
 Un cliente GNU/Linux también puede formar parte del dominio y validar a sus usuarios contra Active Directory. Para ello utilizaremos **realmd** (une la máquina al dominio), **SSSD** (consulta los usuarios y grupos del dominio) y **Kerberos** (autenticación).
 
-Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh>`_
-
-* Comprueba que **ubuntu01** tiene la IP 10.0.2.20/24 con puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (en **Configuración/Red**), y que su nombre es ubuntu01 (``sudo hostnamectl set-hostname ubuntu01``).
-
-  Si la conexión se queda en *Conectando* y no coge la IP fija, es porque la máquina trae del instalador el fichero ``/etc/netplan/00-installer-config.yaml`` con ``dhcp4: true``, que se impone a lo que pones en Configuración. Apártalo y aplica la red:
-
-  .. code-block:: bash
-
-    sudo mv /etc/netplan/00-installer-config.yaml /root/
-    sudo netplan apply
-
-* Añade el servidor en ``/etc/hosts``:
-
-  .. code-block:: bash
-
-    10.0.2.10  srv-tunombre.tunombre.local  srv-tunombre
-
-  .. note::
-
-     En Ubuntu los nombres que terminan en **.local** se buscan primero por **mDNS** (Avahi, la resolución de nombres sin servidor de las redes domésticas) y no en el DNS, así que el nombre del controlador de dominio puede no resolverse aunque el DNS sea el servidor. Ponerlo en ``/etc/hosts``, que se consulta antes, lo evita. Por esto Microsoft desaconseja usar ``.local`` en los dominios reales: lo habitual es un subdominio de un dominio propio (por ejemplo ``ad.empresa.es``) o ``.internal``, reservado para redes privadas.
-
-* Pon **tunombre.local** como dominio de búsqueda de la conexión. Por el mismo motivo que en la nota anterior, Ubuntu no pregunta al DNS por los nombres ``.local``, y ``realm`` necesita preguntarle por el registro ``_ldap._tcp.tunombre.local`` para encontrar el controlador de dominio (sin esto, ``realm discover tunombre.local`` dice *No se ha encontrado el reino*):
-
-  .. code-block:: bash
-
-    sudo nmcli con mod netplan-enp0s3 ipv4.dns-search tunombre.local
-    sudo nmcli con up netplan-enp0s3
-    resolvectl query -t SRV _ldap._tcp.tunombre.local   # tiene que responder srv-tunombre.tunombre.local
-
-* Sincroniza la hora de los dos ordenadores: Kerberos rechaza la autenticación si los relojes difieren más de unos minutos.
-
-Instala los paquetes necesarios:
-
-.. code-block:: bash
-
-  apt install sssd-ad sssd-tools realmd adcli
-
-  apt install krb5-user
-  #Reino predeterminado de la versión 5 de Kerberos:
-  Reino de Kerberos: TUNOMBRE.LOCAL
-  Servidores : srv-tunombre.tunombre.local
-  Servidor administrativo: srv-tunombre.tunombre.local
-
-Deshabilitamos la resolución inversa de DNS (rdns = false) en ``/etc/krb5.conf``:
-
-.. code-block:: bash
-
-  grep -A2 "\[libdefaults\]" /etc/krb5.conf
-  [libdefaults]
-        default_realm = TUNOMBRE.LOCAL
-        rdns = false
-
-Añadimos nuestro Ubuntu al dominio:
-
-.. code-block:: bash
-
-  realm discover tunombre.local   # comprobamos que encuentra el dominio
-  sudo realm join --user=Administrador -v tunombre.local
-  realm list   # comprobamos que estamos en el dominio
-
-Para que se cree el home de forma automática cuando el usuario inicia sesión (marcar la opción *Create home directory on login*):
-
-.. code-block:: bash
-
-  pam-auth-update
-
-En el servidor, el equipo **UBUNTU01** aparecerá en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
-
-Para entrar con un usuario del dominio, en la pantalla de inicio selecciona "¿No está en la lista?" y escribe el usuario con el dominio, por ejemplo **tunombreA1@tunombre.local**. También puedes conectarte por ssh desde otra máquina, por ejemplo desde PowerShell en WC1-tunombre: ``ssh tunombrea1@tunombre.local@10.0.2.20`` (desde bash también vale ``ssh 'tunombrea1@tunombre.local'@10.0.2.20``, pero en PowerShell las comillas dan error). Antes tienes que instalar el servidor ssh en ubuntu01, que Ubuntu Desktop no lo trae: ``sudo apt install openssh-server``.
-
-Ayuda: usa ``kinit Administrador@TUNOMBRE.LOCAL`` para comprobar que Kerberos funciona y ``id tunombreA1@tunombre.local`` para comprobar que el cliente ve los usuarios del dominio. Puedes verificar la configuración DNS en ``/etc/resolv.conf``.
-
 Sigue los pasos en el siguiente visor:
 
 .. container:: visor-pasos
@@ -791,21 +719,40 @@ Sigue los pasos en el siguiente visor:
       .. image:: imagenes/ad_ubuntu_paso2.png
          :alt: Paso 2: Nombre y /etc/hosts
 
-      **Paso 2:** Cambia el nombre con ``sudo hostnamectl set-hostname ubuntu01`` (cambia también ``Ubuntu16`` por ``ubuntu01`` en la línea ``127.0.1.1`` de ``/etc/hosts``) y añade el servidor al final de ``/etc/hosts``. El ``ping`` a **srv-tunombre.tunombre.local** tiene que responder.
+      **Paso 2:** Cambia el nombre a **ubuntu01** en **Configuración/Sistema/Acerca de/Nombre del dispositivo**. Después, con ``sudo nano /etc/hosts``, cambia el nombre antiguo por ``ubuntu01`` en la línea ``127.0.1.1`` y añade al final la línea del servidor:
+
+      .. code-block:: bash
+
+         10.0.2.10  srv-tunombre.tunombre.local  srv-tunombre
+
+      Comprueba el nombre y que el servidor responde:
+
+      .. code-block:: bash
+
+         hostname
+         ping -c2 srv-tunombre.tunombre.local
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso3.png
          :alt: Paso 3: Instalar sssd, realmd y adcli
 
-      **Paso 3:** ``sudo apt install sssd-ad sssd-tools realmd adcli``. Si se queda *Esperando el bloqueo de la caché*, es que Ubuntu se está actualizando solo: espera a que termine.
+      **Paso 3:** Instala los paquetes. Si se queda *Esperando el bloqueo de la caché*, es que Ubuntu se está actualizando solo: espera a que termine.
+
+      .. code-block:: bash
+
+         sudo apt install sssd-ad sssd-tools realmd adcli
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso4.png
          :alt: Paso 4: krb5-user: reino
 
-      **Paso 4:** ``sudo apt install krb5-user`` pregunta tres cosas. La primera, el reino: **TUNOMBRE.LOCAL**, en mayúsculas.
+      **Paso 4:** Instala Kerberos, que pregunta tres cosas. La primera, el reino: **TUNOMBRE.LOCAL**, en mayúsculas.
+
+      .. code-block:: bash
+
+         sudo apt install krb5-user
 
    .. container:: paso
 
@@ -826,49 +773,91 @@ Sigue los pasos en el siguiente visor:
       .. image:: imagenes/ad_ubuntu_paso7.png
          :alt: Paso 7: rdns = false
 
-      **Paso 7:** Añade ``rdns = false`` en la sección ``[libdefaults]`` de ``/etc/krb5.conf`` (por ejemplo con ``sudo nano /etc/krb5.conf``) y compruébalo con ``grep``.
+      **Paso 7:** Deshabilita la resolución inversa de DNS: abre el fichero con ``sudo nano /etc/krb5.conf`` y añade la línea ``rdns = false`` en la sección ``[libdefaults]``. Compruébalo:
+
+      .. code-block:: bash
+         :emphasize-lines: 4
+
+         grep -A2 "\[libdefaults\]" /etc/krb5.conf
+         [libdefaults]
+               default_realm = TUNOMBRE.LOCAL
+               rdns = false
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso8.png
          :alt: Paso 8: Dominio de búsqueda
 
-      **Paso 8:** Con el dominio de búsqueda **tunombre.local** puesto, ``resolvectl`` encuentra el registro ``_ldap._tcp.tunombre.local``, que apunta al controlador de dominio.
+      **Paso 8:** Pon **tunombre.local** como dominio de búsqueda de la conexión. Ubuntu no pregunta al DNS por los nombres ``.local`` (los busca por mDNS), y ``realm`` necesita preguntarle por el registro ``_ldap._tcp.tunombre.local`` para encontrar el controlador de dominio (sin esto, ``realm discover`` dice *No se ha encontrado el reino*):
+
+      .. code-block:: bash
+
+         sudo nmcli con mod netplan-enp0s3 ipv4.dns-search tunombre.local
+         sudo nmcli con up netplan-enp0s3
+
+      Comprueba que encuentra el registro, que apunta al controlador de dominio:
+
+      .. code-block:: bash
+
+         nmcli -f ipv4.dns-search con show netplan-enp0s3
+         resolvectl query -t SRV _ldap._tcp.tunombre.local
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso9.png
          :alt: Paso 9: realm discover
 
-      **Paso 9:** ``realm discover tunombre.local`` encuentra el dominio: es un **active-directory** y todavía no estamos dentro (*configured: no*).
+      **Paso 9:** Comprueba que encuentra el dominio: es un **active-directory** y todavía no estamos dentro (*configured: no*).
+
+      .. code-block:: bash
+
+         realm discover tunombre.local
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso10.png
          :alt: Paso 10: realm join
 
-      **Paso 10:** ``sudo realm join --user=Administrador -v tunombre.local`` pide la contraseña de Administrador del dominio (``@lumn0``). Crea la cuenta **UBUNTU01** en **Computers** y termina con *Successfully enrolled machine in realm*.
+      **Paso 10:** Une Ubuntu al dominio. Pide la contraseña de Administrador del dominio (``@lumn0``), crea la cuenta **UBUNTU01** en **Computers** y termina con *Successfully enrolled machine in realm*. Si falla con *SASL(-1)*, revisa el ``rdns = false`` del paso 7 y la hora: Kerberos rechaza la autenticación si los relojes de ubuntu01 y SRV-tunombre difieren más de 5 minutos. En el servidor, Configuración no deja cambiarla por ser controlador de dominio; cámbiala a mano con ``timedate.cpl`` (Win+R).
+
+      .. code-block:: bash
+
+         sudo realm join --user=Administrador -v tunombre.local
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso11.png
          :alt: Paso 11: realm list e id
 
-      **Paso 11:** ``realm list`` ya dice *configured: kerberos-member*, y ``id tunombreA1@tunombre.local`` muestra el usuario del dominio y sus grupos (*usuarios del dominio* y *a*).
+      **Paso 11:** ``realm list`` ya dice *configured: kerberos-member*, e ``id`` muestra el usuario del dominio y sus grupos (*usuarios del dominio* y *a*).
+
+      .. code-block:: bash
+
+         realm list
+         id tunombreA1@tunombre.local
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso12.png
          :alt: Paso 12: kinit
 
-      **Paso 12:** ``kinit Administrador@TUNOMBRE.LOCAL`` pide la contraseña y ``klist`` muestra el ticket de Kerberos: Kerberos funciona.
+      **Paso 12:** ``kinit`` pide la contraseña y ``klist`` muestra el ticket de Kerberos: Kerberos funciona.
+
+      .. code-block:: bash
+
+         kinit Administrador@TUNOMBRE.LOCAL
+         klist
 
    .. container:: paso
 
       .. image:: imagenes/ad_ubuntu_paso13.png
          :alt: Paso 13: pam-auth-update
 
-      **Paso 13:** En ``sudo pam-auth-update`` baja con las flechas hasta **Create home directory on login**, márcala con la barra espaciadora y pulsa **Aceptar** (tabulador e Intro).
+      **Paso 13:** Para que se cree el home del usuario al iniciar sesión, baja con las flechas hasta **Create home directory on login**, márcala con la barra espaciadora y pulsa **Aceptar** (tabulador e Intro).
+
+      .. code-block:: bash
+
+         sudo pam-auth-update
 
    .. container:: paso
 
@@ -903,7 +892,17 @@ Sigue los pasos en el siguiente visor:
       .. image:: imagenes/ad_ubuntu_paso18.png
          :alt: Paso 18: ssh desde WC1
 
-      **Paso 18:** Desde PowerShell en **WC1-tunombre**: ``ssh tunombrea1@tunombre.local@10.0.2.20``, acepta la huella con **yes** y escribe la contraseña.
+      **Paso 18:** Para conectarte por ssh, instala antes el servidor ssh en ubuntu01 (Ubuntu Desktop no lo trae):
+
+      .. code-block:: bash
+
+         sudo apt install openssh-server
+
+      Desde PowerShell en **WC1-tunombre**, acepta la huella con **yes** y escribe la contraseña (desde bash también vale ``ssh 'tunombrea1@tunombre.local'@10.0.2.20``, pero en PowerShell las comillas dan error):
+
+      .. code-block:: powershell
+
+         ssh tunombrea1@tunombre.local@10.0.2.20
 
 .. raw:: html
 
@@ -1397,6 +1396,7 @@ Cuando termines, vuelve a poner **Autenticación en todo el bosque** (o, en Powe
 .. rubric:: Vídeos antiguos
 
 * Caso práctico completo grabado con **Windows Server 2022** y adaptador puente (los pasos son los mismos): `vídeo con Windows Server 2022 <https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6>`__
+* Unir un cliente Ubuntu al dominio: `vídeo de Ubuntu <https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh>`__
 
 .. raw:: html
 

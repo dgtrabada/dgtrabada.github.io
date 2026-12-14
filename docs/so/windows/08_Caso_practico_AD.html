@@ -1050,63 +1050,6 @@
 <section id="unir-un-cliente-ubuntu-al-dominio">
 <h2>Unir un cliente Ubuntu al dominio<a class="headerlink" href="#unir-un-cliente-ubuntu-al-dominio" title="Link to this heading">#</a></h2>
 <p>Un cliente GNU/Linux también puede formar parte del dominio y validar a sus usuarios contra Active Directory. Para ello utilizaremos <strong>realmd</strong> (une la máquina al dominio), <strong>SSSD</strong> (consulta los usuarios y grupos del dominio) y <strong>Kerberos</strong> (autenticación).</p>
-<p>Puedes ver la configuración en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh">vídeo</a></p>
-<ul>
-<li><p>Comprueba que <strong>ubuntu01</strong> tiene la IP 10.0.2.20/24 con puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (en <strong>Configuración/Red</strong>), y que su nombre es ubuntu01 (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">hostnamectl</span> <span class="pre">set-hostname</span> <span class="pre">ubuntu01</span></code>).</p>
-<p>Si la conexión se queda en <em>Conectando</em> y no coge la IP fija, es porque la máquina trae del instalador el fichero <code class="docutils literal notranslate"><span class="pre">/etc/netplan/00-installer-config.yaml</span></code> con <code class="docutils literal notranslate"><span class="pre">dhcp4:</span> <span class="pre">true</span></code>, que se impone a lo que pones en Configuración. Apártalo y aplica la red:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>mv<span class="w"> </span>/etc/netplan/00-installer-config.yaml<span class="w"> </span>/root/
-sudo<span class="w"> </span>netplan<span class="w"> </span>apply
-</pre></div>
-</div>
-</li>
-<li><p>Añade el servidor en <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="m">10</span>.0.2.10<span class="w">  </span>srv-tunombre.tunombre.local<span class="w">  </span>srv-tunombre
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Nota</p>
-<p>En Ubuntu los nombres que terminan en <strong>.local</strong> se buscan primero por <strong>mDNS</strong> (Avahi, la resolución de nombres sin servidor de las redes domésticas) y no en el DNS, así que el nombre del controlador de dominio puede no resolverse aunque el DNS sea el servidor. Ponerlo en <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>, que se consulta antes, lo evita. Por esto Microsoft desaconseja usar <code class="docutils literal notranslate"><span class="pre">.local</span></code> en los dominios reales: lo habitual es un subdominio de un dominio propio (por ejemplo <code class="docutils literal notranslate"><span class="pre">ad.empresa.es</span></code>) o <code class="docutils literal notranslate"><span class="pre">.internal</span></code>, reservado para redes privadas.</p>
-</div>
-</li>
-<li><p>Pon <strong>tunombre.local</strong> como dominio de búsqueda de la conexión. Por el mismo motivo que en la nota anterior, Ubuntu no pregunta al DNS por los nombres <code class="docutils literal notranslate"><span class="pre">.local</span></code>, y <code class="docutils literal notranslate"><span class="pre">realm</span></code> necesita preguntarle por el registro <code class="docutils literal notranslate"><span class="pre">_ldap._tcp.tunombre.local</span></code> para encontrar el controlador de dominio (sin esto, <code class="docutils literal notranslate"><span class="pre">realm</span> <span class="pre">discover</span> <span class="pre">tunombre.local</span></code> dice <em>No se ha encontrado el reino</em>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span>netplan-enp0s3<span class="w"> </span>ipv4.dns-search<span class="w"> </span>tunombre.local
-sudo<span class="w"> </span>nmcli<span class="w"> </span>con<span class="w"> </span>up<span class="w"> </span>netplan-enp0s3
-resolvectl<span class="w"> </span>query<span class="w"> </span>-t<span class="w"> </span>SRV<span class="w"> </span>_ldap._tcp.tunombre.local<span class="w">   </span><span class="c1"># tiene que responder srv-tunombre.tunombre.local</span>
-</pre></div>
-</div>
-</li>
-<li><p>Sincroniza la hora de los dos ordenadores: Kerberos rechaza la autenticación si los relojes difieren más de unos minutos.</p></li>
-</ul>
-<p>Instala los paquetes necesarios:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>sssd-ad<span class="w"> </span>sssd-tools<span class="w"> </span>realmd<span class="w"> </span>adcli
-
-apt<span class="w"> </span>install<span class="w"> </span>krb5-user
-<span class="c1">#Reino predeterminado de la versión 5 de Kerberos:</span>
-Reino<span class="w"> </span>de<span class="w"> </span>Kerberos:<span class="w"> </span>TUNOMBRE.LOCAL
-Servidores<span class="w"> </span>:<span class="w"> </span>srv-tunombre.tunombre.local
-Servidor<span class="w"> </span>administrativo:<span class="w"> </span>srv-tunombre.tunombre.local
-</pre></div>
-</div>
-<p>Deshabilitamos la resolución inversa de DNS (rdns = false) en <code class="docutils literal notranslate"><span class="pre">/etc/krb5.conf</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">&quot;\[libdefaults\]&quot;</span><span class="w"> </span>/etc/krb5.conf
-<span class="o">[</span>libdefaults<span class="o">]</span>
-<span class="w">      </span><span class="nv">default_realm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>TUNOMBRE.LOCAL
-<span class="w">      </span><span class="nv">rdns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span>
-</pre></div>
-</div>
-<p>Añadimos nuestro Ubuntu al dominio:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>realm<span class="w"> </span>discover<span class="w"> </span>tunombre.local<span class="w">   </span><span class="c1"># comprobamos que encuentra el dominio</span>
-sudo<span class="w"> </span>realm<span class="w"> </span>join<span class="w"> </span>--user<span class="o">=</span>Administrador<span class="w"> </span>-v<span class="w"> </span>tunombre.local
-realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># comprobamos que estamos en el dominio</span>
-</pre></div>
-</div>
-<p>Para que se cree el home de forma automática cuando el usuario inicia sesión (marcar la opción <em>Create home directory on login</em>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pam-auth-update
-</pre></div>
-</div>
-<p>En el servidor, el equipo <strong>UBUNTU01</strong> aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>.</p>
-<p>Para entrar con un usuario del dominio, en la pantalla de inicio selecciona &quot;¿No está en la lista?&quot; y escribe el usuario con el dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong>. También puedes conectarte por ssh desde otra máquina, por ejemplo desde PowerShell en WC1-tunombre: <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">tunombrea1&#64;tunombre.local&#64;10.0.2.20</span></code> (desde bash también vale <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">'tunombrea1&#64;tunombre.local'&#64;10.0.2.20</span></code>, pero en PowerShell las comillas dan error). Antes tienes que instalar el servidor ssh en ubuntu01, que Ubuntu Desktop no lo trae: <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">openssh-server</span></code>.</p>
-<p>Ayuda: usa <code class="docutils literal notranslate"><span class="pre">kinit</span> <span class="pre">Administrador&#64;TUNOMBRE.LOCAL</span></code> para comprobar que Kerberos funciona y <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">tunombreA1&#64;tunombre.local</span></code> para comprobar que el cliente ve los usuarios del dominio. Puedes verificar la configuración DNS en <code class="docutils literal notranslate"><span class="pre">/etc/resolv.conf</span></code>.</p>
 <p>Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
@@ -1115,15 +1058,29 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Nombre y /etc/hosts" src="../../_images/ad_ubuntu_paso2.png" />
-<p><strong>Paso 2:</strong> Cambia el nombre con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">hostnamectl</span> <span class="pre">set-hostname</span> <span class="pre">ubuntu01</span></code> (cambia también <code class="docutils literal notranslate"><span class="pre">Ubuntu16</span></code> por <code class="docutils literal notranslate"><span class="pre">ubuntu01</span></code> en la línea <code class="docutils literal notranslate"><span class="pre">127.0.1.1</span></code> de <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>) y añade el servidor al final de <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>. El <code class="docutils literal notranslate"><span class="pre">ping</span></code> a <strong>srv-tunombre.tunombre.local</strong> tiene que responder.</p>
+<p><strong>Paso 2:</strong> Cambia el nombre a <strong>ubuntu01</strong> en <strong>Configuración/Sistema/Acerca de/Nombre del dispositivo</strong>. Después, con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">nano</span> <span class="pre">/etc/hosts</span></code>, cambia el nombre antiguo por <code class="docutils literal notranslate"><span class="pre">ubuntu01</span></code> en la línea <code class="docutils literal notranslate"><span class="pre">127.0.1.1</span></code> y añade al final la línea del servidor:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="m">10</span>.0.2.10<span class="w">  </span>srv-tunombre.tunombre.local<span class="w">  </span>srv-tunombre
+</pre></div>
+</div>
+<p>Comprueba el nombre y que el servidor responde:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>hostname
+ping<span class="w"> </span>-c2<span class="w"> </span>srv-tunombre.tunombre.local
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 3: Instalar sssd, realmd y adcli" src="../../_images/ad_ubuntu_paso3.png" />
-<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">sssd-ad</span> <span class="pre">sssd-tools</span> <span class="pre">realmd</span> <span class="pre">adcli</span></code>. Si se queda <em>Esperando el bloqueo de la caché</em>, es que Ubuntu se está actualizando solo: espera a que termine.</p>
+<p><strong>Paso 3:</strong> Instala los paquetes. Si se queda <em>Esperando el bloqueo de la caché</em>, es que Ubuntu se está actualizando solo: espera a que termine.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>sssd-ad<span class="w"> </span>sssd-tools<span class="w"> </span>realmd<span class="w"> </span>adcli
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 4: krb5-user: reino" src="../../_images/ad_ubuntu_paso4.png" />
-<p><strong>Paso 4:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">krb5-user</span></code> pregunta tres cosas. La primera, el reino: <strong>TUNOMBRE.LOCAL</strong>, en mayúsculas.</p>
+<p><strong>Paso 4:</strong> Instala Kerberos, que pregunta tres cosas. La primera, el reino: <strong>TUNOMBRE.LOCAL</strong>, en mayúsculas.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>krb5-user
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 5: krb5-user: servidores" src="../../_images/ad_ubuntu_paso5.png" />
@@ -1135,31 +1092,63 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 </div>
 <div class="paso docutils container">
 <img alt="Paso 7: rdns = false" src="../../_images/ad_ubuntu_paso7.png" />
-<p><strong>Paso 7:</strong> Añade <code class="docutils literal notranslate"><span class="pre">rdns</span> <span class="pre">=</span> <span class="pre">false</span></code> en la sección <code class="docutils literal notranslate"><span class="pre">[libdefaults]</span></code> de <code class="docutils literal notranslate"><span class="pre">/etc/krb5.conf</span></code> (por ejemplo con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">nano</span> <span class="pre">/etc/krb5.conf</span></code>) y compruébalo con <code class="docutils literal notranslate"><span class="pre">grep</span></code>.</p>
+<p><strong>Paso 7:</strong> Deshabilita la resolución inversa de DNS: abre el fichero con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">nano</span> <span class="pre">/etc/krb5.conf</span></code> y añade la línea <code class="docutils literal notranslate"><span class="pre">rdns</span> <span class="pre">=</span> <span class="pre">false</span></code> en la sección <code class="docutils literal notranslate"><span class="pre">[libdefaults]</span></code>. Compruébalo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">&quot;\[libdefaults\]&quot;</span><span class="w"> </span>/etc/krb5.conf
+<span class="o">[</span>libdefaults<span class="o">]</span>
+<span class="w">      </span><span class="nv">default_realm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>TUNOMBRE.LOCAL
+<span class="hll"><span class="w">      </span><span class="nv">rdns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span>
+</span></pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 8: Dominio de búsqueda" src="../../_images/ad_ubuntu_paso8.png" />
-<p><strong>Paso 8:</strong> Con el dominio de búsqueda <strong>tunombre.local</strong> puesto, <code class="docutils literal notranslate"><span class="pre">resolvectl</span></code> encuentra el registro <code class="docutils literal notranslate"><span class="pre">_ldap._tcp.tunombre.local</span></code>, que apunta al controlador de dominio.</p>
+<p><strong>Paso 8:</strong> Pon <strong>tunombre.local</strong> como dominio de búsqueda de la conexión. Ubuntu no pregunta al DNS por los nombres <code class="docutils literal notranslate"><span class="pre">.local</span></code> (los busca por mDNS), y <code class="docutils literal notranslate"><span class="pre">realm</span></code> necesita preguntarle por el registro <code class="docutils literal notranslate"><span class="pre">_ldap._tcp.tunombre.local</span></code> para encontrar el controlador de dominio (sin esto, <code class="docutils literal notranslate"><span class="pre">realm</span> <span class="pre">discover</span></code> dice <em>No se ha encontrado el reino</em>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span>netplan-enp0s3<span class="w"> </span>ipv4.dns-search<span class="w"> </span>tunombre.local
+sudo<span class="w"> </span>nmcli<span class="w"> </span>con<span class="w"> </span>up<span class="w"> </span>netplan-enp0s3
+</pre></div>
+</div>
+<p>Comprueba que encuentra el registro, que apunta al controlador de dominio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nmcli<span class="w"> </span>-f<span class="w"> </span>ipv4.dns-search<span class="w"> </span>con<span class="w"> </span>show<span class="w"> </span>netplan-enp0s3
+resolvectl<span class="w"> </span>query<span class="w"> </span>-t<span class="w"> </span>SRV<span class="w"> </span>_ldap._tcp.tunombre.local
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 9: realm discover" src="../../_images/ad_ubuntu_paso9.png" />
-<p><strong>Paso 9:</strong> <code class="docutils literal notranslate"><span class="pre">realm</span> <span class="pre">discover</span> <span class="pre">tunombre.local</span></code> encuentra el dominio: es un <strong>active-directory</strong> y todavía no estamos dentro (<em>configured: no</em>).</p>
+<p><strong>Paso 9:</strong> Comprueba que encuentra el dominio: es un <strong>active-directory</strong> y todavía no estamos dentro (<em>configured: no</em>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>realm<span class="w"> </span>discover<span class="w"> </span>tunombre.local
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 10: realm join" src="../../_images/ad_ubuntu_paso10.png" />
-<p><strong>Paso 10:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">realm</span> <span class="pre">join</span> <span class="pre">--user=Administrador</span> <span class="pre">-v</span> <span class="pre">tunombre.local</span></code> pide la contraseña de Administrador del dominio (<code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>). Crea la cuenta <strong>UBUNTU01</strong> en <strong>Computers</strong> y termina con <em>Successfully enrolled machine in realm</em>.</p>
+<p><strong>Paso 10:</strong> Une Ubuntu al dominio. Pide la contraseña de Administrador del dominio (<code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>), crea la cuenta <strong>UBUNTU01</strong> en <strong>Computers</strong> y termina con <em>Successfully enrolled machine in realm</em>. Si falla con <em>SASL(-1)</em>, revisa el <code class="docutils literal notranslate"><span class="pre">rdns</span> <span class="pre">=</span> <span class="pre">false</span></code> del paso 7 y la hora: Kerberos rechaza la autenticación si los relojes de ubuntu01 y SRV-tunombre difieren más de 5 minutos. En el servidor, Configuración no deja cambiarla por ser controlador de dominio; cámbiala a mano con <code class="docutils literal notranslate"><span class="pre">timedate.cpl</span></code> (Win+R).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>realm<span class="w"> </span>join<span class="w"> </span>--user<span class="o">=</span>Administrador<span class="w"> </span>-v<span class="w"> </span>tunombre.local
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 11: realm list e id" src="../../_images/ad_ubuntu_paso11.png" />
-<p><strong>Paso 11:</strong> <code class="docutils literal notranslate"><span class="pre">realm</span> <span class="pre">list</span></code> ya dice <em>configured: kerberos-member</em>, y <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">tunombreA1&#64;tunombre.local</span></code> muestra el usuario del dominio y sus grupos (<em>usuarios del dominio</em> y <em>a</em>).</p>
+<p><strong>Paso 11:</strong> <code class="docutils literal notranslate"><span class="pre">realm</span> <span class="pre">list</span></code> ya dice <em>configured: kerberos-member</em>, e <code class="docutils literal notranslate"><span class="pre">id</span></code> muestra el usuario del dominio y sus grupos (<em>usuarios del dominio</em> y <em>a</em>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>realm<span class="w"> </span>list
+id<span class="w"> </span>tunombreA1@tunombre.local
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 12: kinit" src="../../_images/ad_ubuntu_paso12.png" />
-<p><strong>Paso 12:</strong> <code class="docutils literal notranslate"><span class="pre">kinit</span> <span class="pre">Administrador&#64;TUNOMBRE.LOCAL</span></code> pide la contraseña y <code class="docutils literal notranslate"><span class="pre">klist</span></code> muestra el ticket de Kerberos: Kerberos funciona.</p>
+<p><strong>Paso 12:</strong> <code class="docutils literal notranslate"><span class="pre">kinit</span></code> pide la contraseña y <code class="docutils literal notranslate"><span class="pre">klist</span></code> muestra el ticket de Kerberos: Kerberos funciona.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kinit<span class="w"> </span>Administrador@TUNOMBRE.LOCAL
+klist
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 13: pam-auth-update" src="../../_images/ad_ubuntu_paso13.png" />
-<p><strong>Paso 13:</strong> En <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">pam-auth-update</span></code> baja con las flechas hasta <strong>Create home directory on login</strong>, márcala con la barra espaciadora y pulsa <strong>Aceptar</strong> (tabulador e Intro).</p>
+<p><strong>Paso 13:</strong> Para que se cree el home del usuario al iniciar sesión, baja con las flechas hasta <strong>Create home directory on login</strong>, márcala con la barra espaciadora y pulsa <strong>Aceptar</strong> (tabulador e Intro).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>pam-auth-update
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 14: Computers en el servidor" src="../../_images/ad_ubuntu_paso14.png" />
@@ -1179,7 +1168,14 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 </div>
 <div class="paso docutils container">
 <img alt="Paso 18: ssh desde WC1" src="../../_images/ad_ubuntu_paso18.png" />
-<p><strong>Paso 18:</strong> Desde PowerShell en <strong>WC1-tunombre</strong>: <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">tunombrea1&#64;tunombre.local&#64;10.0.2.20</span></code>, acepta la huella con <strong>yes</strong> y escribe la contraseña.</p>
+<p><strong>Paso 18:</strong> Para conectarte por ssh, instala antes el servidor ssh en ubuntu01 (Ubuntu Desktop no lo trae):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>openssh-server
+</pre></div>
+</div>
+<p>Desde PowerShell en <strong>WC1-tunombre</strong>, acepta la huella con <strong>yes</strong> y escribe la contraseña (desde bash también vale <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">'tunombrea1&#64;tunombre.local'&#64;10.0.2.20</span></code>, pero en PowerShell las comillas dan error):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ssh</span> <span class="n">tunombrea1</span><span class="nv">@tunombre</span><span class="p">.</span><span class="n">local</span><span class="nv">@10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">20</span>
+</pre></div>
+</div>
 </div>
 </div>
 <details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio: Unir un cliente Ubuntu al dominio Windows Server</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <em>Usuarios y equipos de Active Directory</em>, como este:</p>
@@ -1504,6 +1500,7 @@ realm<span class="w"> </span>list<span class="w">   </span><span class="c1"># co
 <p class="rubric">Vídeos antiguos</p>
 <ul class="simple">
 <li><p>Caso práctico completo grabado con <strong>Windows Server 2022</strong> y adaptador puente (los pasos son los mismos): <a class="reference external" href="https://mediateca.educa.madrid.org/video/v7q1diqc4c9ldsg6">vídeo con Windows Server 2022</a></p></li>
+<li><p>Unir un cliente Ubuntu al dominio: <a class="reference external" href="https://mediateca.educa.madrid.org/video/rc3ogoh99gwnkmbh">vídeo de Ubuntu</a></p></li>
 </ul>
 <style>
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
