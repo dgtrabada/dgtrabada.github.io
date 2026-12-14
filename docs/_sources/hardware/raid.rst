@@ -135,6 +135,13 @@ En el dibujo, con 4 discos de 1 TB: capacidad **2 TB**.
 * **En el mejor caso** se pueden romper **2** discos: uno de cada espejo (por ejemplo, Disk 0 y Disk 2). Cada espejo conserva una copia.
 * **En el peor caso** solo se garantiza **1**: si se rompen los dos discos del mismo espejo (Disk 0 y Disk 1), se pierden los datos.
 
+**¿Qué diferencia hay entre RAID 10 y RAID 01?** En los dos dibujos anteriores, con 4 discos de 1 TB, los dos tienen 2 TB de capacidad, aguantan 2 discos rotos en el mejor caso y 1 en el peor. La diferencia se ve si nos preguntamos qué pasa después de que se rompa el primer disco, por ejemplo el Disk 0:
+
+* **RAID 10**: solo queda tocado su espejo, que sigue funcionando con el Disk 1. El único disco peligroso es el Disk 1; el Disk 2 o el Disk 3 se pueden romper sin perder datos.
+* **RAID 01**: un RAID 0 no tiene redundancia, así que cae el RAID 0 entero (Disk 0 y Disk 1), aunque el Disk 1 esté sano. Todo depende ya del otro RAID 0, sin ninguna copia: si falla el Disk 2 o el Disk 3, se pierden los datos.
+
+Es decir, en el RAID 10 primero se copia (espejos) y después se reparte, y un fallo se queda dentro de su espejo; en el RAID 01 primero se reparte y después se copia, y un fallo tira la mitad del conjunto. Además, al cambiar el disco averiado, el RAID 10 solo copia ese disco desde su pareja, mientras que el RAID 01 tiene que reconstruir todo el RAID 0 caído. Por eso el RAID 10 es el que se usa.
+
 * **RAID 5+0 (RAID 50)**: varios RAID 5 unidos en bandas RAID 0.
 
 .. image:: imagenes/RAID/raid50.png
