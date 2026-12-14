@@ -242,39 +242,17 @@ Para crear las unidades organizativas, en **Administrador del servidor/Herramien
 
 Dentro de la UO Grupos, crea los grupos de seguridad de ámbito global **A** y **B**
 
-Dentro de la UO Usuarios, crea los usuarios:
+Dentro de la UO Usuarios, crea los usuarios siguientes. En todos, desmarca **El usuario debe cambiar la contraseña en el siguiente inicio de sesión** y marca **La contraseña nunca expira**.
 
-* tunombreA1
+* Miembros del grupo **A**:
 
-  * Nombre completo: tunombreA1 tuapellidoA1.
-  * Contraseña @lumn0A1
-  * Nombre de inicio de sesión del usuario: tunombreA1@tunombre.local
-  * La contraseña nunca expira
-  * Hazle miembro del grupo A
+  * **tunombreA1**: apellidos tuapellidoA1, contraseña @lumn0A1, nombre de inicio de sesión tunombreA1@tunombre.local
+  * **tunombreA2**: apellidos tuapellidoA2, contraseña @lumn0A2, nombre de inicio de sesión tunombreA2@tunombre.local
 
-* tunombreA2
+* Miembros del grupo **B**:
 
-  * Nombre completo: tunombreA2 tuapellidoA2
-  * Contraseña @lumn0A2
-  * Nombre de inicio de sesión del usuario: tunombreA2@tunombre.local
-  * La contraseña nunca expira
-  * Hazle miembro del grupo A
-
-* tunombreB1
-
-  * Nombre completo: tunombreB1 tuapellidoB1.
-  * Contraseña @lumn0B1
-  * Nombre de inicio de sesión del usuario: tunombreB1@tunombre.local
-  * La contraseña nunca expira
-  * Hazle miembro del grupo B
-
-* tunombreB2
-
-  * Nombre completo: tunombreB2 tuapellidoB2
-  * Contraseña @lumn0B2
-  * Nombre de inicio de sesión del usuario: tunombreB2@tunombre.local
-  * La contraseña nunca expira
-  * Hazle miembro del grupo B
+  * **tunombreB1**: apellidos tuapellidoB1, contraseña @lumn0B1, nombre de inicio de sesión tunombreB1@tunombre.local
+  * **tunombreB2**: apellidos tuapellidoB2, contraseña @lumn0B2, nombre de inicio de sesión tunombreB2@tunombre.local
 
 Sigue los pasos en el siguiente visor:
 
@@ -536,22 +514,7 @@ Quitar el equipo del dominio
 
 Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3>`__
 
-1. Accede a **WC1-tunombre**. Hay dos formas:
-
-   * Con un usuario del dominio (por ejemplo **tunombreA1**): al hacer el cambio, Windows te pedirá las credenciales de un administrador para hacerte administrador en ese momento: puedes poner las del administrador local (**WC1-tunombre\\tunombre**) o las del administrador del dominio (**TUNOMBRE\\Administrador**).
-   * Directamente con la cuenta de administrador local: en la pantalla de inicio de sesión elige "Otro usuario" y escribe **WC1-tunombre\\tunombre**. El nombre del equipo delante de la barra indica que es una cuenta local del equipo y no del dominio (también vale **.\\tunombre**).
-
-#. Igual que al unirlo: en **Configuración/Sistema/Información**, pulsa el enlace **Dominio o grupo de trabajo**, luego **Cambiar...** y, en **Miembro de**, marca **Grupo de trabajo** en lugar de Dominio y escribe **WORKGROUP**.
-
-   .. image:: imagenes/quitar_dominio_grupo_trabajo.png
-
-#. Te pedirá las credenciales de un usuario del dominio con permisos (por ejemplo **Administrador**). Después reinicia el equipo.
-
-#. En el servidor **Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory**
-
-#. Selecciona **tunombre.local**, y elimina del contenedor **Computers** las cuentas de los equipos que has sacado del dominio (quitar el equipo del dominio no borra su cuenta en el servidor).
-
-#. En **Administrador del servidor/Herramientas/DNS**, en la zona **tunombre.local**, borra también el registro **WC1-tunombre**: pertenece a la cuenta antigua, y la nueva podría no poder actualizarlo.
+Puedes hacerlo con un usuario del dominio, como en el visor (Windows te pedirá las credenciales de un administrador), o entrando directamente con la cuenta local **WC1-tunombre\\tunombre**: en la pantalla de inicio de sesión elige "Otro usuario". El nombre del equipo delante de la barra indica que es una cuenta local del equipo y no del dominio (también vale **.\\tunombre**).
 
 Sigue los pasos en el siguiente visor:
 
@@ -640,8 +603,6 @@ Sigue los pasos en el siguiente visor:
          :alt: Paso 12: El equipo vuelve a aparecer en Computers
 
       **Paso 12:** Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre, como en :ref:`Unir un equipo al dominio`, con **TUNOMBRE\\Administrador**. En el servidor, en **Computers** (F5 para actualizar), vuelve a aparecer **WC1-TUNOMBRE**, ahora sin la flecha de deshabilitada: es una cuenta nueva.
-
-Para volver a unir el equipo con el **mismo nombre** no hace falta cambiárselo: basta con haber borrado la cuenta de **Computers** y el registro DNS, y unirlo otra vez como en :ref:`Unir un equipo al dominio` con **TUNOMBRE\\Administrador**.
 
 Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre. Para comprobar que has sacado el equipo y lo has vuelto a meter, Windows apunta cada salida y entrada del dominio, con fecha y hora, en ``C:\Windows\debug\NetSetup.LOG``. En **WC1-tunombre**, con la sesión de **tunombreA1** y PowerShell (no hace falta abrirlo como administrador; si lo abres como administrador con otra cuenta, ``whoami`` ya no mostrará tunombreA1):
 
@@ -915,13 +876,13 @@ Hasta ahora solo tenemos un dominio. Vamos a montar un segundo dominio, **tuapel
 Segundo servidor: tuapellido.local
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**. Antes de arrancarlo, en **Configuración/Red** de VirtualBox desmarca **Cable conectado**: el clon arranca con el mismo nombre y la misma IP que la plantilla y chocaría con SRV-tunombre.
+* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**. Antes de arrancarlo, en **Configuración/Red** de VirtualBox desmarca **Cable conectado**: el clon arranca con el mismo nombre y la misma IP que la plantilla y chocaría con SRV-tunombre. También vale, en lugar de desconectar el cable, apagar o poner en pausa SRV-tunombre (en VirtualBox, **Máquina/Pausa**) hasta que el clon tenga su nombre y su IP.
 * **Generaliza** el clon con **Sysprep**. Como SRV-tunombre y SRV-tuapellido salen de la misma plantilla, los dos tienen el mismo SID de equipo, y al promoverlos los dos dominios tendrían el mismo SID de dominio: con SIDs repetidos el asistente de la confianza falla con **Acceso denegado**. Ejecuta ``C:\Windows\System32\Sysprep\sysprep.exe``, elige **Iniciar la Configuración rápida (OOBE) del sistema**, marca **Generalizar** y en **Opciones de apagado** elige **Reiniciar**:
 
   .. image:: imagenes/ad_confianza_sysprep.png
      :scale: 50%
 
-  Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado**.
+  Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado** (o enciende o reanuda SRV-tunombre).
 * Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Instalación de Active Directory y creación del dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**).
 * Cuando se reinicie, en **Usuarios y equipos de Active Directory** crea en **Users** el usuario **tuapellido1** con contraseña @lumn0T1 (la contraseña nunca expira).
 
