@@ -586,8 +586,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-y-configuracion-de-active-directory-y-dns">Instalación y configuración de Active Directory y DNS</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#creacion-de-un-dominio">Creación de un dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-de-active-directory-y-creacion-del-dominio">Instalación de Active Directory y creación del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas-usuarios-y-grupos">Unidades Organizativas, usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>
@@ -623,12 +622,9 @@
 <li><p>Clon enlazado 3 de <strong>MV Ubuntu 26.04</strong> llamado <strong>ubuntu01</strong> con IP 10.0.2.20/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (lo usaremos en el último apartado)</p></li>
 </ul>
 <p>El servidor debe tener <strong>IP fija</strong>: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.</p>
-<section id="instalacion-y-configuracion-de-active-directory-y-dns">
-<h2>Instalación y configuración de Active Directory y DNS<a class="headerlink" href="#instalacion-y-configuracion-de-active-directory-y-dns" title="Link to this heading">#</a></h2>
+<section id="instalacion-de-active-directory-y-creacion-del-dominio">
+<h2>Instalación de Active Directory y creación del dominio<a class="headerlink" href="#instalacion-de-active-directory-y-creacion-del-dominio" title="Link to this heading">#</a></h2>
 <p>Puedes ver la instalación de Active Directory y la creación del dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/wwsk6ic84fyqa2iz">vídeo</a></p>
-<ul class="simple">
-<li><p>En <strong>SRV-tunombre</strong> vamos a <strong>Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles</strong> Seleccionar un servidor del grupo de servidores, escoger <strong>SRV-tunombre/Marcar la casilla Servicios de dominio de Active Directory</strong></p></li>
-</ul>
 <p>Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
@@ -673,63 +669,49 @@
 </div>
 <div class="paso docutils container">
 <img alt="Paso 11: Resultados: Promover este servidor a controlador de dominio" src="../../_images/ad_rol_paso11.png" />
-<p><strong>Paso 11:</strong> La instalación tarda unos minutos. Cuando termina pone <em>Instalación correcta</em> y aparece el enlace <strong>Promover este servidor a controlador de dominio</strong>: es el siguiente apartado. Si cierras esta ventana, el enlace sigue en la banderita amarilla (notificaciones) del Administrador del servidor.</p>
-</div>
-</div>
-</section>
-<section id="creacion-de-un-dominio">
-<h2>Creación de un dominio<a class="headerlink" href="#creacion-de-un-dominio" title="Link to this heading">#</a></h2>
-<ul>
-<li><p>Partiendo de la ventana Resultados de la instalación de Active Directory, pulsar en Promover este servidor a controlador de dominio. (Si se había cerrado la ventana anterior es posible acceder a ella pulsando en el icono de advertencia de la barra de herramientas del Administrador del servidor)</p>
-<img alt="../../_images/WS_promoverservidorCD.png" src="../../_images/WS_promoverservidorCD.png" />
-</li>
-<li><p>De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio <strong>tunombre.local</strong> es crear un nuevo bosque. Para ello seleccionar la opción <strong>Agregar un nuevo bosque</strong>. Tras escribir el nombre del dominio: tunombre.local, pulsar Siguiente. En capacidades del controlador del dominio, el Servidor de Sistema de nombres de dominio (DNS) y el Catálogo global (GC) deben estar marcados. Como contraseña de <strong>restauración de servicios de directorio (DSRM)</strong> <a class="footnote-reference brackets" href="#dsrm" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> pondremos &#64;lumn0</p></li>
-</ul>
-<p>Verificar el nombre NetBIOS <a class="footnote-reference brackets" href="#netbios" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> TUNOMBRE y pulsar Siguiente</p>
-<p>Sigue los pasos en el siguiente visor:</p>
-<div class="visor-pasos docutils container">
-<div class="paso docutils container">
-<img alt="Paso 1: Configuración de implementación: Agregar un nuevo bosque" src="../../_images/ad_dom_paso1.png" />
-<p><strong>Paso 1:</strong> En <strong>Configuración de implementación</strong>, marca <strong>Agregar un nuevo bosque</strong>, escribe el <strong>Nombre de dominio raíz</strong> <code class="docutils literal notranslate"><span class="pre">tunombre.local</span></code> y pulsa <strong>Siguiente</strong>.</p>
+<p><strong>Paso 11:</strong> La instalación tarda unos minutos. Cuando termina pone <em>Instalación correcta</em> y aparece el enlace <strong>Promover este servidor a controlador de dominio</strong>: púlsalo. Si cierras esta ventana, el enlace sigue en la banderita amarilla (notificaciones) del Administrador del servidor.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 2: Opciones del controlador de dominio: DNS, GC y DSRM" src="../../_images/ad_dom_paso2.png" />
-<p><strong>Paso 2:</strong> En <strong>Opciones del controlador de dominio</strong> deja los niveles funcionales en <strong>Windows Server 2025</strong> y marcados <strong>Servidor de Sistema de nombres de dominio (DNS)</strong> y <strong>Catálogo global (GC)</strong>. Escribe dos veces la contraseña DSRM <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code> y pulsa <strong>Siguiente</strong>.</p>
+<img alt="Paso 12: Configuración de implementación: Agregar un nuevo bosque" src="../../_images/ad_dom_paso1.png" />
+<p><strong>Paso 12:</strong> En <strong>Configuración de implementación</strong>, marca <strong>Agregar un nuevo bosque</strong>, escribe el <strong>Nombre de dominio raíz</strong> <code class="docutils literal notranslate"><span class="pre">tunombre.local</span></code> y pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 3: Opciones de DNS: aviso de la delegación" src="../../_images/ad_dom_paso3.png" />
-<p><strong>Paso 3:</strong> En <strong>Opciones de DNS</strong> sale el aviso amarillo <em>No se puede crear una delegación para este servidor DNS…</em>. Es normal (mira la nota de abajo). Deja sin marcar <strong>Crear delegación DNS</strong> y pulsa <strong>Siguiente</strong>.</p>
+<img alt="Paso 13: Opciones del controlador de dominio: DNS, GC y DSRM" src="../../_images/ad_dom_paso2.png" />
+<p><strong>Paso 13:</strong> En <strong>Opciones del controlador de dominio</strong> deja los niveles funcionales en <strong>Windows Server 2025</strong> y marcados <strong>Servidor de Sistema de nombres de dominio (DNS)</strong> y <strong>Catálogo global (GC)</strong>. Escribe dos veces la contraseña DSRM <a class="footnote-reference brackets" href="#dsrm" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code> y pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 4: Opciones adicionales: nombre NetBIOS" src="../../_images/ad_dom_paso4.png" />
-<p><strong>Paso 4:</strong> En <strong>Opciones adicionales</strong> comprueba que el nombre NetBIOS es <strong>TUNOMBRE</strong> y pulsa <strong>Siguiente</strong>.</p>
+<img alt="Paso 14: Opciones de DNS: aviso de la delegación" src="../../_images/ad_dom_paso3.png" />
+<p><strong>Paso 14:</strong> En <strong>Opciones de DNS</strong> sale el aviso amarillo <em>No se puede crear una delegación para este servidor DNS…</em>. Es normal (mira la nota de abajo). Deja sin marcar <strong>Crear delegación DNS</strong> y pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 5: Rutas de acceso" src="../../_images/ad_dom_paso5.png" />
-<p><strong>Paso 5:</strong> En <strong>Rutas de acceso</strong> se ve dónde se guardan la base de datos de AD (<code class="docutils literal notranslate"><span class="pre">C:\WINDOWS\NTDS</span></code>) y la carpeta <strong>SYSVOL</strong>. Déjalas como están y pulsa <strong>Siguiente</strong>.</p>
+<img alt="Paso 15: Opciones adicionales: nombre NetBIOS" src="../../_images/ad_dom_paso4.png" />
+<p><strong>Paso 15:</strong> En <strong>Opciones adicionales</strong> comprueba que el nombre NetBIOS <a class="footnote-reference brackets" href="#netbios" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> es <strong>TUNOMBRE</strong> y pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 6: Revisar opciones" src="../../_images/ad_dom_paso6.png" />
-<p><strong>Paso 6:</strong> En <strong>Revisar opciones</strong> se resume lo elegido: nuevo bosque <strong>tunombre.local</strong>, NetBIOS <strong>TUNOMBRE</strong>, catálogo global y servidor DNS. Pulsa <strong>Siguiente</strong>.</p>
+<img alt="Paso 16: Rutas de acceso" src="../../_images/ad_dom_paso5.png" />
+<p><strong>Paso 16:</strong> En <strong>Rutas de acceso</strong> se ve dónde se guardan la base de datos de AD (<code class="docutils literal notranslate"><span class="pre">C:\WINDOWS\NTDS</span></code>) y la carpeta <strong>SYSVOL</strong>. Déjalas como están y pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: Comprobación de requisitos previos: Instalar" src="../../_images/ad_dom_paso7.png" />
-<p><strong>Paso 7:</strong> En <strong>Comprobación de requisitos previos</strong> tiene que salir la marca verde <em>Todas las comprobaciones de requisitos previos se realizaron correctamente</em>. Pulsa <strong>Instalar</strong>.</p>
+<img alt="Paso 17: Revisar opciones" src="../../_images/ad_dom_paso6.png" />
+<p><strong>Paso 17:</strong> En <strong>Revisar opciones</strong> se resume lo elegido: nuevo bosque <strong>tunombre.local</strong>, NetBIOS <strong>TUNOMBRE</strong>, catálogo global y servidor DNS. Pulsa <strong>Siguiente</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 8: Instalación" src="../../_images/ad_dom_paso8.png" />
-<p><strong>Paso 8:</strong> Empieza la instalación (DNS, base de datos de AD…). Al terminar, <strong>el servidor se reinicia solo</strong>.</p>
+<img alt="Paso 18: Comprobación de requisitos previos: Instalar" src="../../_images/ad_dom_paso7.png" />
+<p><strong>Paso 18:</strong> En <strong>Comprobación de requisitos previos</strong> tiene que salir la marca verde <em>Todas las comprobaciones de requisitos previos se realizaron correctamente</em>. Pulsa <strong>Instalar</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 9: Inicio de sesión TUNOMBRE\Administrador" src="../../_images/ad_dom_paso9.png" />
-<p><strong>Paso 9:</strong> Tras el reinicio, al pulsar Ctrl+Alt+Supr ya aparece <strong>TUNOMBRE\Administrador</strong>: el servidor es el controlador del dominio. Entra con la contraseña de siempre (<code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>).</p>
+<img alt="Paso 19: Instalación" src="../../_images/ad_dom_paso8.png" />
+<p><strong>Paso 19:</strong> Empieza la instalación (DNS, base de datos de AD…). Al terminar, <strong>el servidor se reinicia solo</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 20: Inicio de sesión TUNOMBRE\Administrador" src="../../_images/ad_dom_paso9.png" />
+<p><strong>Paso 20:</strong> Tras el reinicio, al pulsar Ctrl+Alt+Supr ya aparece <strong>TUNOMBRE\Administrador</strong>: el servidor es el controlador del dominio. Entra con la contraseña de siempre (<code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code>).</p>
 </div>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
 <p>En <strong>Opciones de DNS</strong> y en <strong>Comprobación de requisitos previos</strong> aparece la advertencia &quot;No se puede crear una delegación para este servidor DNS…&quot;. Es normal: tunombre.local es un bosque nuevo y no hay ninguna zona superior (de la que seamos dueños) en la que delegar. Deja sin marcar <strong>Crear delegación DNS</strong> y continúa. Otra advertencia habitual es la de los algoritmos criptográficos compatibles con Windows NT 4.0; también es normal.</p>
 </div>
-<p>Si todo ha sido configurado correctamente, hacer clic en Instalar. El servidor se reiniciará.</p>
 <p>Cuando se reinicie:</p>
 <ul class="simple">
 <li><p>Comprueba que el DNS de la tarjeta del servidor es ahora él mismo (127.0.0.1): el servidor es el DNS del dominio. Si no resolviera nombres de internet, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>SRV-TUNOMBRE/Propiedades/Reenviadores</strong>, añade 8.8.8.8.</p></li>
@@ -1200,7 +1182,7 @@ klist
 </a>
 <p>Al arrancar, completa la configuración inicial (región, licencia y contraseña del <strong>Administrador</strong>). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a <strong>SRV-tuapellido</strong> y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar <strong>Cable conectado</strong>.</p>
 </li>
-<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong> y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado <strong>Creación de un dominio</strong> de este caso), pero con <strong>Agregar un nuevo bosque</strong> llamado <strong>tuapellido.local</strong> (nombre NetBIOS <strong>TUAPELLIDO</strong>).</p></li>
+<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong> y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado <strong>Instalación de Active Directory y creación del dominio</strong> de este caso), pero con <strong>Agregar un nuevo bosque</strong> llamado <strong>tuapellido.local</strong> (nombre NetBIOS <strong>TUAPELLIDO</strong>).</p></li>
 <li><p>Cuando se reinicie, en <strong>Usuarios y equipos de Active Directory</strong> crea en <strong>Users</strong> el usuario <strong>tuapellido1</strong> con contraseña &#64;lumn0T1 (la contraseña nunca expira).</p></li>
 </ul>
 <p>Comprueba en los dos servidores que tienen la misma hora (<code class="docutils literal notranslate"><span class="pre">Get-Date</span></code>): la confianza usa <strong>Kerberos</strong>, que rechaza la autenticación si los relojes difieren más de 5 minutos.</p>
@@ -1593,8 +1575,7 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-y-configuracion-de-active-directory-y-dns">Instalación y configuración de Active Directory y DNS</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#creacion-de-un-dominio">Creación de un dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalacion-de-active-directory-y-creacion-del-dominio">Instalación de Active Directory y creación del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unidades-organizativas-usuarios-y-grupos">Unidades Organizativas, usuarios y grupos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-un-equipo-al-dominio">Unir un equipo al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-el-equipo-del-dominio">Quitar el equipo del dominio</a></li>

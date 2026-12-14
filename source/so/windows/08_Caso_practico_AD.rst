@@ -14,12 +14,10 @@ Crea los siguientes clones enlazados, con el adaptador conectado a la **Red NAT*
 
 El servidor debe tener **IP fija**: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.
 
-Instalación y configuración de Active Directory y DNS
------------------------------------------------------
+Instalación de Active Directory y creación del dominio
+------------------------------------------------------
 
 Puedes ver la instalación de Active Directory y la creación del dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/wwsk6ic84fyqa2iz>`__
-
-* En **SRV-tunombre** vamos a **Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles** Seleccionar un servidor del grupo de servidores, escoger **SRV-tunombre/Marcar la casilla Servicios de dominio de Active Directory**
 
 Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
 
@@ -100,93 +98,74 @@ Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
       .. image:: imagenes/ad_rol_paso11.png
          :alt: Paso 11: Resultados: Promover este servidor a controlador de dominio
 
-      **Paso 11:** La instalación tarda unos minutos. Cuando termina pone *Instalación correcta* y aparece el enlace **Promover este servidor a controlador de dominio**: es el siguiente apartado. Si cierras esta ventana, el enlace sigue en la banderita amarilla (notificaciones) del Administrador del servidor.
-
-
-
-Creación de un dominio
-----------------------
-
-* Partiendo de la ventana Resultados de la instalación de Active Directory, pulsar en Promover este servidor a controlador de dominio. (Si se había cerrado la ventana anterior es posible acceder a ella pulsando en el icono de advertencia de la barra de herramientas del Administrador del servidor)
-
-  .. image:: imagenes/WS_promoverservidorCD.png
-
-* De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **tunombre.local** es crear un nuevo bosque. Para ello seleccionar la opción **Agregar un nuevo bosque**. Tras escribir el nombre del dominio: tunombre.local, pulsar Siguiente. En capacidades del controlador del dominio, el Servidor de Sistema de nombres de dominio (DNS) y el Catálogo global (GC) deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pondremos @lumn0
-
-Verificar el nombre NetBIOS [#NetBIOS]_ TUNOMBRE y pulsar Siguiente
-
-Sigue los pasos en el siguiente visor:
-
-.. container:: visor-pasos
+      **Paso 11:** La instalación tarda unos minutos. Cuando termina pone *Instalación correcta* y aparece el enlace **Promover este servidor a controlador de dominio**: púlsalo. Si cierras esta ventana, el enlace sigue en la banderita amarilla (notificaciones) del Administrador del servidor.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso1.png
-         :alt: Paso 1: Configuración de implementación: Agregar un nuevo bosque
+         :alt: Paso 12: Configuración de implementación: Agregar un nuevo bosque
 
-      **Paso 1:** En **Configuración de implementación**, marca **Agregar un nuevo bosque**, escribe el **Nombre de dominio raíz** ``tunombre.local`` y pulsa **Siguiente**.
+      **Paso 12:** En **Configuración de implementación**, marca **Agregar un nuevo bosque**, escribe el **Nombre de dominio raíz** ``tunombre.local`` y pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso2.png
-         :alt: Paso 2: Opciones del controlador de dominio: DNS, GC y DSRM
+         :alt: Paso 13: Opciones del controlador de dominio: DNS, GC y DSRM
 
-      **Paso 2:** En **Opciones del controlador de dominio** deja los niveles funcionales en **Windows Server 2025** y marcados **Servidor de Sistema de nombres de dominio (DNS)** y **Catálogo global (GC)**. Escribe dos veces la contraseña DSRM ``@lumn0`` y pulsa **Siguiente**.
+      **Paso 13:** En **Opciones del controlador de dominio** deja los niveles funcionales en **Windows Server 2025** y marcados **Servidor de Sistema de nombres de dominio (DNS)** y **Catálogo global (GC)**. Escribe dos veces la contraseña DSRM [#DSRM]_ ``@lumn0`` y pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso3.png
-         :alt: Paso 3: Opciones de DNS: aviso de la delegación
+         :alt: Paso 14: Opciones de DNS: aviso de la delegación
 
-      **Paso 3:** En **Opciones de DNS** sale el aviso amarillo *No se puede crear una delegación para este servidor DNS…*. Es normal (mira la nota de abajo). Deja sin marcar **Crear delegación DNS** y pulsa **Siguiente**.
+      **Paso 14:** En **Opciones de DNS** sale el aviso amarillo *No se puede crear una delegación para este servidor DNS…*. Es normal (mira la nota de abajo). Deja sin marcar **Crear delegación DNS** y pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso4.png
-         :alt: Paso 4: Opciones adicionales: nombre NetBIOS
+         :alt: Paso 15: Opciones adicionales: nombre NetBIOS
 
-      **Paso 4:** En **Opciones adicionales** comprueba que el nombre NetBIOS es **TUNOMBRE** y pulsa **Siguiente**.
+      **Paso 15:** En **Opciones adicionales** comprueba que el nombre NetBIOS [#NetBIOS]_ es **TUNOMBRE** y pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso5.png
-         :alt: Paso 5: Rutas de acceso
+         :alt: Paso 16: Rutas de acceso
 
-      **Paso 5:** En **Rutas de acceso** se ve dónde se guardan la base de datos de AD (``C:\WINDOWS\NTDS``) y la carpeta **SYSVOL**. Déjalas como están y pulsa **Siguiente**.
+      **Paso 16:** En **Rutas de acceso** se ve dónde se guardan la base de datos de AD (``C:\WINDOWS\NTDS``) y la carpeta **SYSVOL**. Déjalas como están y pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso6.png
-         :alt: Paso 6: Revisar opciones
+         :alt: Paso 17: Revisar opciones
 
-      **Paso 6:** En **Revisar opciones** se resume lo elegido: nuevo bosque **tunombre.local**, NetBIOS **TUNOMBRE**, catálogo global y servidor DNS. Pulsa **Siguiente**.
+      **Paso 17:** En **Revisar opciones** se resume lo elegido: nuevo bosque **tunombre.local**, NetBIOS **TUNOMBRE**, catálogo global y servidor DNS. Pulsa **Siguiente**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso7.png
-         :alt: Paso 7: Comprobación de requisitos previos: Instalar
+         :alt: Paso 18: Comprobación de requisitos previos: Instalar
 
-      **Paso 7:** En **Comprobación de requisitos previos** tiene que salir la marca verde *Todas las comprobaciones de requisitos previos se realizaron correctamente*. Pulsa **Instalar**.
+      **Paso 18:** En **Comprobación de requisitos previos** tiene que salir la marca verde *Todas las comprobaciones de requisitos previos se realizaron correctamente*. Pulsa **Instalar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso8.png
-         :alt: Paso 8: Instalación
+         :alt: Paso 19: Instalación
 
-      **Paso 8:** Empieza la instalación (DNS, base de datos de AD…). Al terminar, **el servidor se reinicia solo**.
+      **Paso 19:** Empieza la instalación (DNS, base de datos de AD…). Al terminar, **el servidor se reinicia solo**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_dom_paso9.png
-         :alt: Paso 9: Inicio de sesión TUNOMBRE\Administrador
+         :alt: Paso 20: Inicio de sesión TUNOMBRE\Administrador
 
-      **Paso 9:** Tras el reinicio, al pulsar Ctrl+Alt+Supr ya aparece **TUNOMBRE\\Administrador**: el servidor es el controlador del dominio. Entra con la contraseña de siempre (``@lumn0``).
+      **Paso 20:** Tras el reinicio, al pulsar Ctrl+Alt+Supr ya aparece **TUNOMBRE\\Administrador**: el servidor es el controlador del dominio. Entra con la contraseña de siempre (``@lumn0``).
 
 .. note::
 
    En **Opciones de DNS** y en **Comprobación de requisitos previos** aparece la advertencia "No se puede crear una delegación para este servidor DNS…". Es normal: tunombre.local es un bosque nuevo y no hay ninguna zona superior (de la que seamos dueños) en la que delegar. Deja sin marcar **Crear delegación DNS** y continúa. Otra advertencia habitual es la de los algoritmos criptográficos compatibles con Windows NT 4.0; también es normal.
-
-Si todo ha sido configurado correctamente, hacer clic en Instalar. El servidor se reiniciará.
 
 Cuando se reinicie:
 
@@ -943,7 +922,7 @@ Segundo servidor: tuapellido.local
      :scale: 50%
 
   Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado**.
-* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Creación de un dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**).
+* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Instalación de Active Directory y creación del dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**).
 * Cuando se reinicie, en **Usuarios y equipos de Active Directory** crea en **Users** el usuario **tuapellido1** con contraseña @lumn0T1 (la contraseña nunca expira).
 
 Comprueba en los dos servidores que tienen la misma hora (``Get-Date``): la confianza usa **Kerberos**, que rechaza la autenticación si los relojes difieren más de 5 minutos.
