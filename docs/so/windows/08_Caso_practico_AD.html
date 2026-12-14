@@ -712,33 +712,46 @@
 <p class="admonition-title">Nota</p>
 <p>En <strong>Opciones de DNS</strong> y en <strong>Comprobación de requisitos previos</strong> aparece la advertencia &quot;No se puede crear una delegación para este servidor DNS…&quot;. Es normal: tunombre.local es un bosque nuevo y no hay ninguna zona superior (de la que seamos dueños) en la que delegar. Deja sin marcar <strong>Crear delegación DNS</strong> y continúa. Otra advertencia habitual es la de los algoritmos criptográficos compatibles con Windows NT 4.0; también es normal.</p>
 </div>
-<p>Cuando se reinicie:</p>
-<ul class="simple">
-<li><p>Comprueba que el DNS de la tarjeta del servidor es ahora él mismo (127.0.0.1): el servidor es el DNS del dominio. Si no resolviera nombres de internet, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>SRV-TUNOMBRE/Propiedades/Reenviadores</strong>, añade 8.8.8.8.</p></li>
-<li><p>Abre <strong>Administrador del servidor/Herramientas/DNS</strong>, expande <strong>SRV-TUNOMBRE/Zonas de búsqueda directa</strong> y mira la zona <strong>tunombre.local</strong>: el asistente la ha creado integrada en Active Directory, con las carpetas <strong>_msdcs</strong>, <strong>_sites</strong>, <strong>_tcp</strong> y <strong>_udp</strong>, donde están los registros SRV con los que los clientes encuentran al controlador de dominio.</p></li>
-<li><p>En la misma consola, clic con el botón derecho del ratón sobre la zona <strong>tunombre.local</strong>, dentro de <strong>Zonas de búsqueda directa</strong> (no sobre las carpetas que tiene dentro) → <strong>Propiedades</strong>: en la pestaña <strong>General</strong>, asegúrate de que la lista <strong>Actualizaciones dinámicas</strong> está en <strong>Solo con seguridad</strong>.</p></li>
-</ul>
-<p>Sigue los pasos en el siguiente visor:</p>
+<p>Cuando se reinicie, comprueba que el servidor es el DNS del dominio. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
-<img alt="Paso 1: Herramientas: DNS" src="../../_images/ad_dns_paso1.png" />
-<p><strong>Paso 1:</strong> En el <strong>Administrador del servidor</strong>, abre <strong>Herramientas</strong> y pulsa <strong>DNS</strong>. (También se abre con Win+R → <code class="docutils literal notranslate"><span class="pre">dnsmgmt.msc</span></code>).</p>
+<img alt="Paso 1: Conexiones de red: Propiedades" src="../../_images/ad_dns_red1.png" />
+<p><strong>Paso 1:</strong> Abre las conexiones de red (Win+R → <code class="docutils literal notranslate"><span class="pre">ncpa.cpl</span></code>), clic con el botón derecho del ratón sobre <strong>Ethernet</strong> → <strong>Propiedades</strong>. Debajo del nombre ya pone el dominio, <strong>tunombre.local</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 2: Zona tunombre.local" src="../../_images/ad_dns_paso2.png" />
-<p><strong>Paso 2:</strong> Despliega <strong>SRV-TUNOMBRE/Zonas de búsqueda directa</strong> y pulsa en <strong>tunombre.local</strong>: se ven las carpetas <strong>_msdcs</strong>, <strong>_sites</strong>, <strong>_tcp</strong> y <strong>_udp</strong> y los registros del servidor (<strong>srv-tunombre</strong>, 10.0.2.10).</p>
+<img alt="Paso 2: DNS 127.0.0.1" src="../../_images/ad_dns_red2.png" />
+<p><strong>Paso 2:</strong> Doble clic en <strong>Protocolo de Internet versión 4 (TCP/IPv4)</strong>: el <strong>Servidor DNS preferido</strong> es ahora <strong>127.0.0.1</strong>, el propio servidor. Lo ha cambiado el asistente al promoverlo: el servidor es el DNS del dominio. Pulsa <strong>Cancelar</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 3: Propiedades de la zona" src="../../_images/ad_dns_paso3.png" />
-<p><strong>Paso 3:</strong> Clic con el botón derecho del ratón sobre <strong>tunombre.local</strong> → <strong>Propiedades</strong>.</p>
+<img alt="Paso 3: Herramientas: DNS" src="../../_images/ad_dns_paso1.png" />
+<p><strong>Paso 3:</strong> En el <strong>Administrador del servidor</strong>, abre <strong>Herramientas</strong> y pulsa <strong>DNS</strong>. (También se abre con Win+R → <code class="docutils literal notranslate"><span class="pre">dnsmgmt.msc</span></code>).</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 4: General: Solo con seguridad" src="../../_images/AD_entrega_dns_1.png" />
-<p><strong>Paso 4:</strong> En la pestaña <strong>General</strong>: <strong>Tipo</strong> <em>Integrado en Active Directory</em> y <strong>Actualizaciones dinámicas</strong> en <strong>Solo con seguridad</strong>. Este es el pantallazo¹ de la entrega.</p>
+<img alt="Paso 4: Propiedades del servidor DNS" src="../../_images/ad_dns_reen1.png" />
+<p><strong>Paso 4:</strong> El servidor DNS resuelve él mismo los nombres de internet. Si no los resolviera (por ejemplo, <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">www.google.es</span></code> no encuentra el nombre), dale un reenviador: clic con el botón derecho del ratón sobre <strong>SRV-TUNOMBRE</strong> → <strong>Propiedades</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Reenviadores" src="../../_images/ad_dns_reen2.png" />
+<p><strong>Paso 5:</strong> En la pestaña <strong>Reenviadores</strong> están los servidores DNS a los que pregunta lo que no sabe resolver. Pulsa <strong>Editar...</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Editar reenviadores: 8.8.8.8" src="../../_images/ad_dns_reen3.png" />
+<p><strong>Paso 6:</strong> Haz clic en <em>&lt;Haga clic aquí para agregar una dirección IP o un nombre DNS&gt;</em>, escribe <strong>8.8.8.8</strong> y pulsa Intro: aparece validado (<strong>dns.google</strong>). Pulsa <strong>Aceptar</strong> dos veces.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Zona tunombre.local" src="../../_images/ad_dns_paso2.png" />
+<p><strong>Paso 7:</strong> Despliega <strong>SRV-TUNOMBRE/Zonas de búsqueda directa</strong> y pulsa en <strong>tunombre.local</strong>: el asistente la ha creado integrada en Active Directory, con las carpetas <strong>_msdcs</strong>, <strong>_sites</strong>, <strong>_tcp</strong> y <strong>_udp</strong>, donde están los registros SRV con los que los clientes encuentran al controlador de dominio, y los registros del servidor (<strong>srv-tunombre</strong>, 10.0.2.10).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Propiedades de la zona" src="../../_images/ad_dns_paso3.png" />
+<p><strong>Paso 8:</strong> Clic con el botón derecho del ratón sobre la zona <strong>tunombre.local</strong> (no sobre las carpetas que tiene dentro) → <strong>Propiedades</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: General: Solo con seguridad" src="../../_images/AD_entrega_dns_1.png" />
+<p><strong>Paso 9:</strong> En la pestaña <strong>General</strong>: <strong>Tipo</strong> <em>Integrado en Active Directory</em> y <strong>Actualizaciones dinámicas</strong> en <strong>Solo con seguridad</strong>, que es lo que deja el asistente. Las actualizaciones dinámicas permiten que los equipos del dominio registren solos su nombre en el DNS (lo verás al unir WC1-tunombre); <em>solo con seguridad</em> impide que lo haga un equipo que no sea del dominio. Este es el pantallazo¹ de la entrega.</p>
 </div>
 </div>
-<details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con las propiedades de la zona tunombre.local, como este:</p>
-<img alt="../../_images/AD_entrega_dns_1.png" src="../../_images/AD_entrega_dns_1.png" />
+<details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con las propiedades de la zona tunombre.local, como el del paso 9 del visor del DNS.</p>
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>La zona <strong>tunombre.local</strong> con sus carpetas _msdcs, _sites, _tcp y _udp.</p></li>
@@ -753,9 +766,7 @@
 <h2>Unidades Organizativas, usuarios y grupos<a class="headerlink" href="#unidades-organizativas-usuarios-y-grupos" title="Link to this heading">#</a></h2>
 <p>Puedes ver cómo se crean las unidades organizativas, los usuarios y los grupos en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/ouk6j8emy9zoq1x9">vídeo</a></p>
 <p>La estructura lógica de Windows Server se basa en la utilización de dominios y unidades organizativas. En un dominio se puede crear una jerarquía de unidades organizativas, las cuales pueden contener usuarios, grupos, equipos, impresoras y carpetas compartidas, además de otras unidades organizativas.</p>
-<p>Para crear las unidades organizativas, en <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong>, dentro del dominio <strong>tunombre.local</strong> crea las unidades organizativas <strong>Usuarios</strong> y <strong>Grupos</strong> (clic con el botón derecho del ratón -&gt; Nuevo -&gt; Unidad Organizativa)</p>
-<img alt="../../_images/WS_UO.png" src="../../_images/WS_UO.png" />
-<p>Dentro de la UO Grupos, crea los grupos de seguridad de ámbito global <strong>A</strong> y <strong>B</strong></p>
+<p>Dentro del dominio <strong>tunombre.local</strong> crea las unidades organizativas <strong>Usuarios</strong> y <strong>Grupos</strong>, y dentro de la UO Grupos, los grupos de seguridad de ámbito global <strong>A</strong> y <strong>B</strong>.</p>
 <p>Dentro de la UO Usuarios, crea los usuarios siguientes. En todos, desmarca <strong>El usuario debe cambiar la contraseña en el siguiente inicio de sesión</strong> y marca <strong>La contraseña nunca expira</strong>.</p>
 <ul class="simple">
 <li><p>Miembros del grupo <strong>A</strong>:</p>
@@ -842,25 +853,20 @@
 <p><strong>Paso 17:</strong> En la pestaña <strong>Miembros</strong> del grupo <strong>A</strong> aparecen tunombreA1 y tunombreA2. Este es el pantallazo² de la entrega.</p>
 </div>
 </div>
-<details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con los usuarios de la UO Usuarios, como este:</p>
-<img alt="../../_images/AD_entrega_uo_1.png" src="../../_images/AD_entrega_uo_1.png" />
+<details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> con los usuarios de la UO Usuarios, como el del paso 14 del visor.</p>
 <p>Tiene que verse el dominio <strong>tunombre.local</strong>, las UO <strong>Usuarios</strong> y <strong>Grupos</strong>, y dentro de Usuarios los cuatro usuarios con tu nombre y tu apellido.</p>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup> con los miembros del grupo A, como este:</p>
-<img alt="../../_images/AD_entrega_uo_2.png" src="../../_images/AD_entrega_uo_2.png" />
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> con los miembros del grupo A, como el del paso 17 del visor.</p>
 <p>Tiene que verse la UO <strong>Grupos</strong> con los grupos <strong>A</strong> y <strong>B</strong>, y en las propiedades de A, pestaña <strong>Miembros</strong>, los usuarios tunombreA1 y tunombreA2.</p>
 </details></section>
 <section id="unir-un-equipo-al-dominio">
 <h2>Unir un equipo al dominio<a class="headerlink" href="#unir-un-equipo-al-dominio" title="Link to this heading">#</a></h2>
 <p>Puedes ver cómo se une un equipo al dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4">vídeo</a></p>
-<p>Vamos a unir <strong>WC1-tunombre</strong> al dominio tunombre.local, para ello:</p>
-<ol class="arabic">
-<li><p>Cambiamos el nombre de la máquina a <strong>WC1-tunombre</strong>.</p></li>
-<li><p>Ponemos como servidor DNS la IP de <strong>SRV-tunombre</strong> (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.</p></li>
-<li><p>En <strong>Configuración/Sistema/Información</strong>, pulsa el enlace <strong>Dominio o grupo de trabajo</strong> (no el botón <em>Cambiar el nombre de este equipo</em>, que solo cambia el nombre). Se abre la pestaña <strong>Nombre de equipo</strong> de <em>Propiedades del sistema</em>: pulsa <strong>Cambiar...</strong> y, en <strong>Miembro de</strong>, marca <strong>Dominio</strong> en lugar de Grupo de trabajo y escribe el nombre del dominio <strong>tunombre.local</strong>. Sigue los pasos en el siguiente visor:</p>
+<p>Vamos a unir <strong>WC1-tunombre</strong> al dominio tunombre.local. Antes, comprueba que el equipo se llama <strong>WC1-tunombre</strong> y que tiene la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y, como servidor DNS, la IP de <strong>SRV-tunombre</strong> (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.</p>
+<p>Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: Configuración, Sistema, Información: Dominio o grupo de trabajo" src="../../_images/ad_unir_paso1.png" />
-<p><strong>Paso 1:</strong> En <strong>WC1-tunombre</strong>, con la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y el DNS 10.0.2.10 ya puestos, abre <strong>Configuración/Sistema/Información</strong> (también con botón derecho del ratón en Inicio → <strong>Sistema</strong>). Baja hasta <strong>Vínculos relacionados</strong> y pulsa <strong>Dominio o grupo de trabajo</strong>.</p>
+<p><strong>Paso 1:</strong> En <strong>WC1-tunombre</strong>, abre <strong>Configuración/Sistema/Información</strong> (también con botón derecho del ratón en Inicio → <strong>Sistema</strong>). Baja hasta <strong>Vínculos relacionados</strong> y pulsa el enlace <strong>Dominio o grupo de trabajo</strong> (no el botón <em>Cambiar el nombre de este equipo</em>, que solo cambia el nombre).</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Propiedades del sistema: Cambiar" src="../../_images/ad_unir_paso2.png" />
@@ -888,7 +894,7 @@
 </div>
 <div class="paso docutils container">
 <img alt="Paso 8: Otro usuario" src="../../_images/ad_unir_paso8.png" />
-<p><strong>Paso 8:</strong> Tras el reinicio, en la pantalla de inicio de sesión pulsa <strong>Otro usuario</strong>: debajo pone <em>Iniciar sesión en TUNOMBRE</em>. Entra con <strong>tunombreA1&#64;tunombre.local</strong> y su contraseña <code class="docutils literal notranslate"><span class="pre">&#64;lumn0A1</span></code>.</p>
+<p><strong>Paso 8:</strong> Tras el reinicio, en la pantalla de inicio de sesión pulsa <strong>Otro usuario</strong>: debajo pone <em>Iniciar sesión en TUNOMBRE</em>. Entra con <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>) y su contraseña <code class="docutils literal notranslate"><span class="pre">&#64;lumn0A1</span></code>.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 9: Sesión de tunombreA1" src="../../_images/ad_unir_paso9.png" />
@@ -898,18 +904,16 @@
 <img alt="Paso 10: Computers en el servidor" src="../../_images/ad_unir_paso10.png" />
 <p><strong>Paso 10:</strong> En <strong>SRV-tunombre</strong>, abre <strong>Administrador del servidor/Herramientas/Usuarios y equipos de Active Directory</strong>, despliega <strong>tunombre.local</strong> y pulsa <strong>Computers</strong>: ahí está el equipo <strong>WC1-TUNOMBRE</strong>, ya dentro del dominio.</p>
 </div>
-</div>
-</li>
-<li><p>Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo <strong>Administrador</strong>). Después reinicia el equipo.</p></li>
-<li><p>Para comprobarlo, en la pantalla de inicio de sesión elige &quot;Otro usuario&quot; y entra con una cuenta del dominio, por ejemplo <strong>tunombreA1&#64;tunombre.local</strong> (también vale <strong>TUNOMBRE\tunombreA1</strong>). En el servidor, el equipo aparecerá en el contenedor <strong>Computers</strong> de <em>Usuarios y equipos de Active Directory</em>. Además, al unirse al dominio el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura): en <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong> (pulsa F5 para actualizar), tiene que aparecer el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo también desde PowerShell en el servidor:</p>
+<div class="paso docutils container">
+<img alt="Paso 11: Registro DNS de WC1-tunombre" src="../../_images/ad_unir_comprobar.png" />
+<p><strong>Paso 11:</strong> Al unirse al dominio, el cliente ha registrado su nombre en el DNS él mismo (actualización dinámica segura): en <strong>Administrador del servidor/Herramientas/DNS</strong>, en la zona <strong>tunombre.local</strong> (F5 para actualizar), aparece el registro <strong>WC1-tunombre</strong> con la IP 10.0.2.11. Compruébalo desde PowerShell en el servidor. Este es el pantallazo¹ de la entrega.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">wc1-tunombre</span>
 <span class="nb">Resolve-DnsName</span> <span class="n">wc1-tunombre</span><span class="p">.</span><span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
 </pre></div>
 </div>
-<img alt="../../_images/ad_unir_comprobar.png" src="../../_images/ad_unir_comprobar.png" />
-</li>
-</ol>
-<details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del servidor, como el que se ve arriba en el punto 5.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del servidor, como el del paso 11.</p>
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>La salida de <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">wc1-tunombre</span></code> y de <code class="docutils literal notranslate"><span class="pre">Resolve-DnsName</span> <span class="pre">wc1-tunombre.tunombre.local</span></code> con la IP 10.0.2.11.</p></li>
@@ -1095,7 +1099,7 @@ klist
 </div>
 <div class="paso docutils container">
 <img alt="Paso 14: Computers en el servidor" src="../../_images/ad_ubuntu_paso14.png" />
-<p><strong>Paso 14:</strong> En <strong>SRV-tunombre</strong>, en <strong>Usuarios y equipos de Active Directory/Computers</strong> (F5 para actualizar), aparece <strong>UBUNTU01</strong> junto a WC1-TUNOMBRE.</p>
+<p><strong>Paso 14:</strong> En <strong>SRV-tunombre</strong>, en <strong>Usuarios y equipos de Active Directory/Computers</strong> (F5 para actualizar), aparece <strong>UBUNTU01</strong> junto a WC1-TUNOMBRE. Este es el pantallazo¹ de la entrega.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 15: ¿No está en la lista?" src="../../_images/ad_ubuntu_paso15.png" />
@@ -1107,7 +1111,7 @@ klist
 </div>
 <div class="paso docutils container">
 <img alt="Paso 17: Sesión del usuario del dominio" src="../../_images/ad_ubuntu_paso17.png" />
-<p><strong>Paso 17:</strong> Ya estás dentro con el usuario del dominio. Su home, <code class="docutils literal notranslate"><span class="pre">/home/tunombrea1&#64;tunombre.local</span></code>, se ha creado al entrar.</p>
+<p><strong>Paso 17:</strong> Ya estás dentro con el usuario del dominio. Su home, <code class="docutils literal notranslate"><span class="pre">/home/tunombrea1&#64;tunombre.local</span></code>, se ha creado al entrar. Este es el pantallazo² de la entrega.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 18: ssh desde WC1" src="../../_images/ad_ubuntu_paso18.png" />
@@ -1119,17 +1123,13 @@ klist
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ssh</span> <span class="n">tunombrea1</span><span class="nv">@tunombre</span><span class="p">.</span><span class="n">local</span><span class="nv">@10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">20</span>
 </pre></div>
 </div>
+<p>Este es el pantallazo³ de la entrega.</p>
 </div>
 </div>
-<details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio: Unir un cliente Ubuntu al dominio Windows Server</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <em>Usuarios y equipos de Active Directory</em>, como este:</p>
-<img alt="../../_images/ubuntuADSRV.png" src="../../_images/ubuntuADSRV.png" />
+<details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio: Unir un cliente Ubuntu al dominio Windows Server</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <em>Usuarios y equipos de Active Directory</em>, como el del paso 14 del visor.</p>
 <p>Tiene que verse el equipo <strong>UBUNTU01</strong> dentro de <strong>Computers</strong>.</p>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup> del escritorio de Ubuntu con la sesión iniciada con un usuario del dominio, como este:</p>
-<a class="reference internal image-reference" href="../../_images/ubuntuAD.png"><img alt="../../_images/ubuntuAD.png" height="400" src="../../_images/ubuntuAD.png" width="640" />
-</a>
-<p>Sube el <strong>pantallazo</strong><sup>3</sup> de una conexión por ssh con un usuario del dominio, como este:</p>
-<a class="reference internal image-reference" href="../../_images/ubuntuADssh.png"><img alt="../../_images/ubuntuADssh.png" height="384" src="../../_images/ubuntuADssh.png" width="512" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> del escritorio de Ubuntu con la sesión iniciada con un usuario del dominio, como el del paso 17 del visor.</p>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup> de una conexión por ssh con un usuario del dominio, como el del paso 18 del visor.</p>
 </details></section>
 <section id="relacion-de-confianza-con-otro-dominio">
 <h2>Relación de confianza con otro dominio<a class="headerlink" href="#relacion-de-confianza-con-otro-dominio" title="Link to this heading">#</a></h2>
@@ -1150,43 +1150,46 @@ klist
 </section>
 <section id="reenviadores-condicionales">
 <h3>Reenviadores condicionales<a class="headerlink" href="#reenviadores-condicionales" title="Link to this heading">#</a></h3>
-<p>Para crear la confianza, cada servidor tiene que encontrar al otro dominio <strong>por su nombre</strong>, y ahora no puede: SRV-tunombre es el DNS de tunombre.local y no sabe nada de tuapellido.local (y al revés). Compruébalo en SRV-tunombre:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>    <span class="c"># falla: no existe el dominio</span>
-</pre></div>
-</div>
-<p>La solución es un <strong>reenviador condicional</strong>: una regla del DNS que dice &quot;las preguntas sobre el dominio X, pásaselas al servidor Y&quot;.</p>
-<ol class="arabic simple">
-<li><p>En <strong>SRV-tunombre</strong>, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>: dominio DNS <strong>tuapellido.local</strong> y dirección IP del servidor maestro <strong>10.0.2.30</strong>.</p></li>
-<li><p>En <strong>SRV-tuapellido</strong>, lo mismo al revés: dominio DNS <strong>tunombre.local</strong> y servidor maestro <strong>10.0.2.10</strong>.</p></li>
-</ol>
+<p>Para crear la confianza, cada servidor tiene que encontrar al otro dominio <strong>por su nombre</strong>, y ahora no puede: SRV-tunombre es el DNS de tunombre.local y no sabe nada de tuapellido.local (y al revés). La solución es un <strong>reenviador condicional</strong>: una regla del DNS que dice &quot;las preguntas sobre el dominio X, pásaselas al servidor Y&quot;. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: nslookup falla" src="../../_images/ad_confianza_dns0.png" />
-<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tuapellido.local</span></code> falla: su DNS no sabe nada de ese dominio.</p>
+<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, comprueba que no encuentra el otro dominio: <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> falla porque su DNS no sabe nada de tuapellido.local.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Nuevo reenviador condicional" src="../../_images/ad_confianza_dns1.png" />
-<p><strong>Paso 2:</strong> En <strong>Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>.</p>
+<p><strong>Paso 2:</strong> En <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 3: tuapellido.local y 10.0.2.30" src="../../_images/ad_confianza_dns2.png" />
-<p><strong>Paso 3:</strong> Dominio DNS <strong>tuapellido.local</strong> y dirección IP <strong>10.0.2.30</strong>. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.</p>
+<p><strong>Paso 3:</strong> Dominio DNS <strong>tuapellido.local</strong> y dirección IP del servidor maestro <strong>10.0.2.30</strong>. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 4: Reenviador creado" src="../../_images/ad_confianza_dns3.png" />
 <p><strong>Paso 4:</strong> El reenviador <strong>tuapellido.local</strong> aparece dentro de <strong>Reenviadores condicionales</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 5: Reenviador en SRV-tuapellido" src="../../_images/ad_confianza_dns4.png" />
-<p><strong>Paso 5:</strong> En <strong>SRV-tuapellido</strong>, lo mismo al revés: <strong>tunombre.local</strong> con <strong>10.0.2.10</strong>.</p>
+<img alt="Paso 5: Lo mismo en SRV-tuapellido" src="../../_images/ad_confianza_dns4.png" />
+<p><strong>Paso 5:</strong> En <strong>SRV-tuapellido</strong>, lo mismo al revés: dominio DNS <strong>tunombre.local</strong> y servidor maestro <strong>10.0.2.10</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 6: nslookup desde SRV-tunombre" src="../../_images/ad_confianza_dns5.png" />
-<p><strong>Paso 6:</strong> En <strong>SRV-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tuapellido.local</span></code> ya responde con <strong>10.0.2.30</strong>. Con <code class="docutils literal notranslate"><span class="pre">Get-Date</span></code> comprueba también la hora.</p>
+<img alt="Paso 6: nslookup en SRV-tunombre" src="../../_images/ad_confianza_dns5.png" />
+<p><strong>Paso 6:</strong> En <strong>SRV-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> ya responde con <strong>10.0.2.30</strong>. Comprueba también la hora con <code class="docutils literal notranslate"><span class="pre">Get-Date</span></code>.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>
+<span class="nb">Get-Date</span>
+</pre></div>
+</div>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: nslookup desde SRV-tuapellido" src="../../_images/ad_confianza_dns6.png" />
-<p><strong>Paso 7:</strong> En <strong>SRV-tuapellido</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tunombre.local</span></code> responde con <strong>10.0.2.10</strong>, y la hora coincide con la de SRV-tunombre.</p>
+<img alt="Paso 7: nslookup en SRV-tuapellido" src="../../_images/ad_confianza_dns6.png" />
+<p><strong>Paso 7:</strong> En <strong>SRV-tuapellido</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> responde con <strong>10.0.2.10</strong>, y la hora coincide con la de SRV-tunombre.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
+<span class="nb">Get-Date</span>
+</pre></div>
+</div>
 </div>
 </div>
 <p>También se puede hacer con PowerShell:</p>
@@ -1196,28 +1199,14 @@ klist
 <span class="nb">Add-DnsServerConditionalForwarderZone</span> <span class="n">-Name</span> <span class="s2">&quot;tunombre.local&quot;</span> <span class="n">-MasterServers</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">10</span>
 </pre></div>
 </div>
-<p>Comprueba que ahora resuelve: en SRV-tunombre <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tuapellido.local</span></code> y en SRV-tuapellido <code class="docutils literal notranslate"><span class="pre">nslookup</span> <span class="pre">tunombre.local</span></code>.</p>
 </section>
 <section id="crear-la-confianza">
 <h3>Crear la confianza<a class="headerlink" href="#crear-la-confianza" title="Link to this heading">#</a></h3>
-<ol class="arabic simple">
-<li><p>En <strong>SRV-tunombre</strong>, abre <strong>Administrador del servidor/Herramientas/Dominios y confianzas de Active Directory</strong>.</p></li>
-<li><p>Botón derecho del ratón sobre <strong>tunombre.local/Propiedades</strong>, pestaña <strong>Confianzas</strong>, botón <strong>Nueva confianza</strong>. En el asistente:</p>
-<ul class="simple">
-<li><p><strong>Nombre de la confianza</strong>: <strong>tuapellido.local</strong>.</p></li>
-<li><p><strong>Tipo de confianza</strong>: <strong>Confianza de bosque</strong>.</p></li>
-<li><p><strong>Dirección de la confianza</strong>: <strong>Bidireccional</strong>.</p></li>
-<li><p><strong>Partes de la relación de confianza</strong>: <strong>Ambos, este dominio y el dominio especificado</strong>. Te pedirá un usuario del otro dominio: <strong>Administrador&#64;tuapellido.local</strong> y su contraseña.</p></li>
-<li><p><strong>Nivel de autenticación de confianza saliente</strong>: <strong>Autenticación en todo el bosque</strong>. Sale dos veces, una para el bosque local y otra para el bosque especificado.</p></li>
-<li><p><strong>Confirmar confianza saliente</strong> y <strong>Confirmar confianza entrante</strong>: <strong>Sí, confirmar</strong>.</p></li>
-</ul>
-</li>
-<li><p>Al terminar, en la pestaña <strong>Confianzas</strong> aparece <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes. Selecciónala, pulsa <strong>Propiedades</strong> y luego <strong>Validar</strong>. Te preguntará si quieres validar también la confianza entrante (<strong>Sí</strong>, con <strong>Administrador&#64;tuapellido.local</strong>) y si quieres actualizar el enrutamiento de sufijos de nombre (<strong>Sí</strong>).</p></li>
-</ol>
+<p>En <strong>SRV-tunombre</strong> vamos a crear una <strong>confianza de bosque bidireccional</strong>: los usuarios de cada dominio podrán validarse en los equipos del otro. El asistente puede crear a la vez las dos mitades, la de tunombre.local y la de tuapellido.local. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: Propiedades de tunombre.local" src="../../_images/ad_confianza_cf1.png" />
-<p><strong>Paso 1:</strong> En <strong>Dominios y confianzas de Active Directory</strong>, botón derecho del ratón sobre <strong>tunombre.local/Propiedades</strong>.</p>
+<p><strong>Paso 1:</strong> Abre <strong>Administrador del servidor/Herramientas/Dominios y confianzas de Active Directory</strong> y haz clic con el botón derecho del ratón sobre <strong>tunombre.local/Propiedades</strong>.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Nueva confianza" src="../../_images/ad_confianza_cf2.png" />
@@ -1225,11 +1214,11 @@ klist
 </div>
 <div class="paso docutils container">
 <img alt="Paso 3: Nombre de la confianza" src="../../_images/ad_confianza_cf3.png" />
-<p><strong>Paso 3:</strong> Nombre de la confianza: <strong>tuapellido.local</strong>.</p>
+<p><strong>Paso 3:</strong> Nombre de la confianza: <strong>tuapellido.local</strong>. Lo encuentra gracias al reenviador condicional.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 4: Confianza de bosque" src="../../_images/ad_confianza_cf4.png" />
-<p><strong>Paso 4:</strong> Tipo de confianza: <strong>Confianza de bosque</strong>.</p>
+<p><strong>Paso 4:</strong> Tipo de confianza: <strong>Confianza de bosque</strong>. Cada dominio es la raíz de su propio bosque, así que la confianza es entre los dos bosques.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 5: Bidireccional" src="../../_images/ad_confianza_cf5.png" />
@@ -1240,15 +1229,15 @@ klist
 <p><strong>Paso 6:</strong> Partes de la relación de confianza: <strong>Ambos, este dominio y el dominio especificado</strong>. Así el asistente crea también la otra mitad en SRV-tuapellido.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: Credenciales del otro dominio" src="../../_images/ad_confianza_cf7.png" />
-<p><strong>Paso 7:</strong> Usuario del otro dominio: <strong>Administrador&#64;tuapellido.local</strong> y su contraseña.</p>
+<img alt="Paso 7: Administrador del otro dominio" src="../../_images/ad_confianza_cf7.png" />
+<p><strong>Paso 7:</strong> Te pide un usuario del otro dominio con permisos: <strong>Administrador&#64;tuapellido.local</strong> y su contraseña.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 8: Autenticación bosque local" src="../../_images/ad_confianza_cf8.png" />
-<p><strong>Paso 8:</strong> Nivel de autenticación de confianza saliente del <strong>bosque local</strong>: <strong>Autenticación en todo el bosque</strong>.</p>
+<img alt="Paso 8: Autenticación del bosque local" src="../../_images/ad_confianza_cf8.png" />
+<p><strong>Paso 8:</strong> Nivel de autenticación de confianza saliente: <strong>Autenticación en todo el bosque</strong>. Sale dos veces; esta es la del <strong>bosque local</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 9: Autenticación bosque especificado" src="../../_images/ad_confianza_cf9.png" />
+<img alt="Paso 9: Autenticación del bosque especificado" src="../../_images/ad_confianza_cf9.png" />
 <p><strong>Paso 9:</strong> Lo mismo para el <strong>bosque especificado</strong>: <strong>Autenticación en todo el bosque</strong>.</p>
 </div>
 <div class="paso docutils container">
@@ -1268,7 +1257,7 @@ klist
 <p><strong>Paso 13:</strong> <strong>Sí, confirmar la confianza entrante</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 14: Finalización" src="../../_images/ad_confianza_cf14.png" />
+<img alt="Paso 14: Confianza confirmada" src="../../_images/ad_confianza_cf14.png" />
 <p><strong>Paso 14:</strong> «Se estableció y confirmó correctamente la relación de confianza». Pulsa <strong>Finalizar</strong>.</p>
 </div>
 <div class="paso docutils container">
@@ -1307,34 +1296,19 @@ klist
 <section id="carpeta-compartida-para-usuarios-del-otro-dominio">
 <h3>Carpeta compartida para usuarios del otro dominio<a class="headerlink" href="#carpeta-compartida-para-usuarios-del-otro-dominio" title="Link to this heading">#</a></h3>
 <p>El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en <strong>SRV-tunombre</strong> una carpeta compartida en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia <strong>AGDLP</strong>: las <strong>cuentas</strong> (A) van en un grupo <strong>global</strong> (G) de su dominio; ese grupo global se mete en un grupo de <strong>dominio local</strong> (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los <strong>permisos</strong> (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.</p>
-<ol class="arabic">
-<li><p>En <strong>SRV-tuapellido</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, crea en <strong>Users</strong> el grupo <strong>G_Proyecto</strong> (seguridad, ámbito <strong>Global</strong>) y mete en él a <strong>tuapellido1</strong>.</p></li>
-<li><p>En <strong>SRV-tunombre</strong>, crea en la UO <strong>Grupos</strong> el grupo <strong>DL_Proyecto</strong> (seguridad, ámbito <strong>Dominio local</strong>). En sus propiedades, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y luego <strong>Ubicaciones</strong>: elige <strong>tuapellido.local</strong> (puede que te pida las credenciales de <strong>TUAPELLIDO\Administrador</strong>). Escribe <strong>G_Proyecto</strong>, pulsa <strong>Comprobar nombres</strong> y acepta.</p></li>
-<li><p>En <strong>Usuarios y equipos de Active Directory</strong> de SRV-tunombre, activa <strong>Ver/Características avanzadas</strong> y abre el contenedor <strong>ForeignSecurityPrincipals</strong>: aparece un objeto que representa a G_Proyecto. Es la forma que tiene un dominio de &quot;apuntar&quot; a un grupo o usuario de otro bosque.</p></li>
-<li><p>En <strong>SRV-tunombre</strong> crea la carpeta <strong>C:\Proyecto</strong> y compártela como <strong>Proyecto</strong>:</p>
-<ul class="simple">
-<li><p>Permisos del recurso compartido (<strong>Uso compartido avanzado/Permisos</strong>): <strong>Todos</strong> con <strong>Control total</strong>.</p></li>
-<li><p>Permisos NTFS (pestaña <strong>Seguridad</strong>): añade <strong>DL_Proyecto</strong> con <strong>Modificar</strong>.</p></li>
-</ul>
-</li>
-<li><p>En <strong>WC1-tunombre</strong>, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> en el Explorador de archivos y crea el fichero <strong>tuapellido1.txt</strong> (si el Explorador oculta las extensiones, escribe solo <strong>tuapellido1</strong>, o acabará llamándose tuapellido1.txt.txt). Comprueba en una terminal a qué grupos pertenece:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span> <span class="p">/</span><span class="n">groups</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">Proyecto</span>
-</pre></div>
-</div>
-</li>
-</ol>
+<p>Primero, en <strong>SRV-tuapellido</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, crea en <strong>Users</strong> el grupo <strong>G_Proyecto</strong> (seguridad, ámbito <strong>Global</strong>) y mete en él a <strong>tuapellido1</strong>. Después sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
-<img alt="Paso 1: Grupo DL_Proyecto" src="../../_images/ad_confianza_ag1.png" />
-<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, en la UO <strong>Grupos</strong>, nuevo grupo <strong>DL_Proyecto</strong>: ámbito <strong>Dominio local</strong>, tipo <strong>Seguridad</strong>.</p>
+<img alt="Paso 1: DL_Proyecto" src="../../_images/ad_confianza_ag1.png" />
+<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, en la UO <strong>Grupos</strong>, crea el grupo <strong>DL_Proyecto</strong>: ámbito <strong>Dominio local</strong>, tipo <strong>Seguridad</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 2: Ubicación tuapellido.local" src="../../_images/ad_confianza_ag2.png" />
-<p><strong>Paso 2:</strong> En <strong>DL_Proyecto/Propiedades/Miembros/Agregar/Ubicaciones</strong>, elige <strong>tuapellido.local</strong>.</p>
+<img alt="Paso 2: Ubicaciones: tuapellido.local" src="../../_images/ad_confianza_ag2.png" />
+<p><strong>Paso 2:</strong> En <strong>DL_Proyecto/Propiedades</strong>, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y luego <strong>Ubicaciones</strong>: elige <strong>tuapellido.local</strong> (puede que te pida las credenciales de <strong>TUAPELLIDO\Administrador</strong>).</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 3: G_Proyecto" src="../../_images/ad_confianza_ag3.png" />
-<p><strong>Paso 3:</strong> Escribe <strong>G_Proyecto</strong> y pulsa <strong>Comprobar nombres</strong>: queda subrayado.</p>
+<p><strong>Paso 3:</strong> Escribe <strong>G_Proyecto</strong> y pulsa <strong>Comprobar nombres</strong>: queda subrayado. Acepta.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 4: Miembros de DL_Proyecto" src="../../_images/ad_confianza_ag4.png" />
@@ -1342,35 +1316,38 @@ klist
 </div>
 <div class="paso docutils container">
 <img alt="Paso 5: ForeignSecurityPrincipals" src="../../_images/ad_confianza_ag5.png" />
-<p><strong>Paso 5:</strong> Con <strong>Ver/Características avanzadas</strong>, en <strong>ForeignSecurityPrincipals</strong> aparece un objeto con el SID de G_Proyecto (<strong>TUAPELLIDO\G_Proyecto</strong>).</p>
+<p><strong>Paso 5:</strong> Activa <strong>Ver/Características avanzadas</strong> y abre el contenedor <strong>ForeignSecurityPrincipals</strong>: aparece un objeto con el SID de G_Proyecto (<strong>TUAPELLIDO\G_Proyecto</strong>). Es la forma que tiene un dominio de &quot;apuntar&quot; a un grupo o usuario de otro bosque.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 6: Carpeta C:\\Proyecto" src="../../_images/ad_confianza_ag6.png" />
+<img alt="Paso 6: Carpeta C:\Proyecto" src="../../_images/ad_confianza_ag6.png" />
 <p><strong>Paso 6:</strong> En <strong>SRV-tunombre</strong> crea la carpeta <strong>C:\Proyecto</strong> y abre sus <strong>Propiedades</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: Pestaña Compartir" src="../../_images/ad_confianza_ag7.png" />
+<img alt="Paso 7: Uso compartido avanzado" src="../../_images/ad_confianza_ag7.png" />
 <p><strong>Paso 7:</strong> Pestaña <strong>Compartir</strong>, botón <strong>Uso compartido avanzado</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 8: Compartir esta carpeta" src="../../_images/ad_confianza_ag8.png" />
+<img alt="Paso 8: Compartir como Proyecto" src="../../_images/ad_confianza_ag8.png" />
 <p><strong>Paso 8:</strong> Marca <strong>Compartir esta carpeta</strong> (nombre <strong>Proyecto</strong>) y pulsa <strong>Permisos</strong>.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 9: Todos: Control total" src="../../_images/ad_confianza_ag9.png" />
-<p><strong>Paso 9:</strong> Permisos del recurso compartido: <strong>Todos</strong> con <strong>Control total</strong>.</p>
+<p><strong>Paso 9:</strong> Permisos del recurso compartido: <strong>Todos</strong> con <strong>Control total</strong>. Quien puede hacer qué lo decide el permiso NTFS del paso siguiente.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 10: DL_Proyecto: Modificar" src="../../_images/ad_confianza_ag10.png" />
 <p><strong>Paso 10:</strong> Pestaña <strong>Seguridad/Editar/Agregar</strong>: <strong>DL_Proyecto</strong> con <strong>Modificar</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 11: Abrir el recurso" src="../../_images/ad_confianza_ag11.png" />
-<p><strong>Paso 11:</strong> En <strong>WC1-tunombre</strong>, con la sesión de tuapellido1, abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code>.</p>
+<img alt="Paso 11: \\srv-tunombre\Proyecto" src="../../_images/ad_confianza_ag11.png" />
+<p><strong>Paso 11:</strong> En <strong>WC1-tunombre</strong>, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> en el Explorador de archivos.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 12: Fichero creado" src="../../_images/ad_confianza_ag12.png" />
-<p><strong>Paso 12:</strong> Crea el fichero <strong>tuapellido1.txt</strong>: tuapellido1 puede escribir gracias a DL_Proyecto.</p>
+<img alt="Paso 12: tuapellido1.txt" src="../../_images/ad_confianza_ag12.png" />
+<p><strong>Paso 12:</strong> Crea el fichero <strong>tuapellido1.txt</strong> (si el Explorador oculta las extensiones, escribe solo <strong>tuapellido1</strong>, o acabará llamándose tuapellido1.txt.txt): tuapellido1 puede escribir gracias a DL_Proyecto. Comprueba en una terminal a qué grupos pertenece:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span> <span class="p">/</span><span class="n">groups</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">Proyecto</span>
+</pre></div>
+</div>
 </div>
 </div>
 <details class="entrega" id="entrega-relacion-de-confianza"><summary>Entrega: Ejercicio AD: Relación de confianza</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>SRV-tunombre</strong>, como este:</p>
@@ -1391,34 +1368,31 @@ klist
 <section id="ejercicio-voluntario-autenticacion-selectiva">
 <h3>Ejercicio voluntario: autenticación selectiva<a class="headerlink" href="#ejercicio-voluntario-autenticacion-selectiva" title="Link to this heading">#</a></h3>
 <p>Con <strong>Autenticación en todo el bosque</strong>, cualquier usuario de tuapellido.local puede validarse en cualquier equipo de tunombre.local (otra cosa es que luego tenga permisos). Con <strong>autenticación selectiva</strong> solo puede hacerlo en los equipos que le indiquemos.</p>
-<ol class="arabic">
-<li><p>En <strong>SRV-tunombre</strong>, en <strong>Dominios y confianzas de Active Directory</strong>, abre <strong>tunombre.local/Propiedades/Confianzas</strong>, selecciona <strong>tuapellido.local</strong> en las <strong>confianzas salientes</strong> y pulsa <strong>Propiedades</strong>. En la pestaña <strong>Autenticación</strong> elige <strong>Autenticación selectiva</strong>.</p></li>
-<li><p>En <strong>WC1-tunombre</strong>, con la sesión de <strong>TUAPELLIDO\tuapellido1</strong>, intenta conectarte a la carpeta compartida:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Autenticación selectiva" src="../../_images/ad_confianza_sel1.png" />
+<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, en <strong>Dominios y confianzas de Active Directory</strong>, abre <strong>tunombre.local/Propiedades/Confianzas</strong>, selecciona <strong>tuapellido.local</strong> en las <strong>confianzas salientes</strong> y pulsa <strong>Propiedades</strong>. En la pestaña <strong>Autenticación</strong> elige <strong>Autenticación selectiva</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Error 1935" src="../../_images/ad_confianza_sel2.png" />
+<p><strong>Paso 2:</strong> En <strong>WC1-tunombre</strong>, con la sesión de <strong>TUAPELLIDO\tuapellido1</strong>, intenta conectarte a la carpeta compartida. Falla con el <strong>error 1935</strong>: el equipo está protegido por un <strong>firewall de autenticación</strong>. Si cierras la sesión y vuelves a entrar, puede que WC1-tunombre te deje entrar igualmente porque guarda en caché las credenciales del último inicio de sesión; el acceso por red, en cambio, sí se corta.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">klist</span> <span class="n">purge</span>
 <span class="n">net</span> <span class="n">use</span> <span class="p">\\</span><span class="n">srv-tunombre</span><span class="p">\</span><span class="n">Proyecto</span>
 </pre></div>
 </div>
-<p>Falla con el <strong>error 1935</strong>: el equipo está protegido por un <strong>firewall de autenticación</strong>. Si cierras la sesión y vuelves a entrar, puede que WC1-tunombre te deje entrar igualmente porque guarda en caché las credenciales del último inicio de sesión; el acceso por red, en cambio, sí se corta.</p>
-</li>
-<li><p>En <strong>Usuarios y equipos de Active Directory</strong> de SRV-tunombre (con <strong>Ver/Características avanzadas</strong> activado), abre <strong>Domain Controllers</strong>, propiedades de <strong>SRV-TUNOMBRE</strong>, pestaña <strong>Seguridad</strong>, <strong>Agregar</strong> (ubicación <strong>tuapellido.local</strong>) a <strong>tuapellido1</strong> y márcale el permiso <strong>Permiso para autenticar</strong>.</p></li>
-<li><p>Repite en WC1-tunombre el <code class="docutils literal notranslate"><span class="pre">klist</span> <span class="pre">purge</span></code> y el <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">use</span></code>: ahora sí se conecta y <code class="docutils literal notranslate"><span class="pre">dir</span> <span class="pre">\\srv-tunombre\Proyecto</span></code> muestra el fichero.</p></li>
-</ol>
-<div class="visor-pasos docutils container">
-<div class="paso docutils container">
-<img alt="Paso 1: Autenticación selectiva" src="../../_images/ad_confianza_sel1.png" />
-<p><strong>Paso 1:</strong> En las propiedades de la confianza saliente, pestaña <strong>Autenticación</strong>, elige <strong>Autenticación selectiva</strong>.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 2: Error 1935" src="../../_images/ad_confianza_sel2.png" />
-<p><strong>Paso 2:</strong> Desde WC1-tunombre, <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">use</span> <span class="pre">\\srv-tunombre\Proyecto</span></code> da el <strong>error 1935</strong> (firewall de autenticación).</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 3: Permiso para autenticar" src="../../_images/ad_confianza_sel3.png" />
-<p><strong>Paso 3:</strong> En la pestaña <strong>Seguridad</strong> de <strong>SRV-TUNOMBRE</strong>, <strong>tuapellido1</strong> con <strong>Permiso para autenticar</strong>.</p>
+<p><strong>Paso 3:</strong> En <strong>Usuarios y equipos de Active Directory</strong> de SRV-tunombre (con <strong>Ver/Características avanzadas</strong> activado), abre <strong>Domain Controllers</strong>, propiedades de <strong>SRV-TUNOMBRE</strong>, pestaña <strong>Seguridad</strong>, <strong>Agregar</strong> (ubicación <strong>tuapellido.local</strong>) a <strong>tuapellido1</strong> y márcale el permiso <strong>Permiso para autenticar</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 4: Acceso permitido" src="../../_images/ad_confianza_sel4.png" />
-<p><strong>Paso 4:</strong> Tras <code class="docutils literal notranslate"><span class="pre">klist</span> <span class="pre">purge</span></code>, <code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">use</span></code> se conecta y <code class="docutils literal notranslate"><span class="pre">dir</span></code> muestra <strong>tuapellido1.txt</strong>.</p>
+<img alt="Paso 4: net use funciona" src="../../_images/ad_confianza_sel4.png" />
+<p><strong>Paso 4:</strong> Repite en WC1-tunombre los comandos: ahora sí se conecta y <code class="docutils literal notranslate"><span class="pre">dir</span></code> muestra <strong>tuapellido1.txt</strong>.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">klist</span> <span class="n">purge</span>
+<span class="n">net</span> <span class="n">use</span> <span class="p">\\</span><span class="n">srv-tunombre</span><span class="p">\</span><span class="n">Proyecto</span>
+<span class="nb">dir </span><span class="p">\\</span><span class="n">srv-tunombre</span><span class="p">\</span><span class="n">Proyecto</span>
+</pre></div>
+</div>
 </div>
 </div>
 <p>Cuando termines, vuelve a poner <strong>Autenticación en todo el bosque</strong> (o, en PowerShell, <code class="docutils literal notranslate"><span class="pre">netdom</span> <span class="pre">trust</span> <span class="pre">tunombre.local</span> <span class="pre">/domain:tuapellido.local</span> <span class="pre">/SelectiveAuth:No</span></code>).</p>
