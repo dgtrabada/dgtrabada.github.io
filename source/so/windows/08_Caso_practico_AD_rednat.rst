@@ -4,7 +4,7 @@ Caso práctico: Active Directory con red NAT y red interna
 
 En este caso práctico vamos a montar el dominio **tunombre.empresa.local** con un controlador de dominio (**SRV-tunombre**) y tres clientes Windows 11. Antes de empezar repasa la teoría de :doc:`07_AD_DS` y haz el :doc:`08_Caso_practico_AD`. Puedes apoyarte en los vídeos [#v1]_.
 
-Al final de cada apartado tienes desplegada la **entrega** que tienes que subir al curso. Las imágenes de ejemplo de las entregas pueden ser de una versión anterior del caso (Windows Server 2022, el dominio empresa_tunombre.local y otros nombres de equipo): fíjate en lo que dice el texto de cada entrega.
+Al final de cada apartado tienes desplegada la **entrega** que tienes que subir al curso.
 
 Máquinas virtuales
 ------------------
@@ -25,6 +25,34 @@ Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servid
 El servidor debe tener **IP fija** en las dos tarjetas: va a ser el controlador de dominio, el DNS y la puerta de enlace de la red interna, y los clientes lo tienen que localizar siempre en la misma dirección.
 
 En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``ncpa.cpl``), cambia el nombre de las dos tarjetas a **RedNAT** y **RedInterna**: así sabrás en todo momento cuál es cada una cuando el asistente de enrutamiento te pida elegir.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_red1.png
+         :alt: Paso 1: tarjetas RedNAT y RedInterna
+
+      **Paso 1:** En ``ncpa.cpl``, con **F2** o botón derecho del ratón/**Cambiar nombre**, llama **RedNAT** y **RedInterna** a las dos tarjetas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_red2.png
+         :alt: Paso 2: IP de la tarjeta RedInterna
+
+      **Paso 2:** En **RedInterna/Propiedades/Protocolo de Internet versión 4** pon la **172.16.0.10** con máscara **255.255.0.0**, sin puerta de enlace.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_red3.png
+         :alt: Paso 3: ipconfig del servidor
+
+      **Paso 3:** Comprueba con ``ipconfig`` las dos IP y que la puerta de enlace de **RedNAT** es la **10.0.2.1**. Con ``ping 8.8.8.8`` comprueba que el servidor sale a internet.
+
+En los clientes con IP fija, en **Ethernet/Propiedades/Protocolo de Internet versión 4** pon su IP, la puerta de enlace y el DNS del servidor. Por ejemplo, en **WC1-tunombre**:
+
+.. image:: imagenes/ad_rednat_red4.png
+   :scale: 50%
 
 Escritorio remoto
 -----------------
@@ -47,7 +75,12 @@ Con la red NAT no podemos llegar desde el anfitrión al servidor directamente, a
      - 10.0.2.10
      - 3389
 
-En el servidor activa el Escritorio remoto en **Configuración/Sistema/Escritorio remoto** o con ``sconfig`` (opción 7). Al activarlo se abre también la regla del firewall. Con PowerShell:
+En el servidor activa el Escritorio remoto en **Configuración/Sistema/Escritorio remoto** o con ``sconfig`` (opción 7, **h** para habilitar y **1** para exigir la autenticación a nivel de red). Al activarlo se abre también la regla del firewall.
+
+.. image:: imagenes/ad_rednat_rdp1.png
+   :scale: 50%
+
+Con PowerShell:
 
 .. code-block:: powershell
 
@@ -84,6 +117,29 @@ En servicios de rol seleccionamos:
 
 * [x] Routing
 
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rol1.png
+         :alt: Paso 1: rol Acceso remoto
+
+      **Paso 1:** En **Roles de servidor** marca **Acceso remoto**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rol2.png
+         :alt: Paso 2: servicios de rol
+
+      **Paso 2:** En **Servicios de rol** marca **DirectAccess y VPN (RAS)** y **Enrutamiento**, y acepta las características que te pide añadir (también se añade el rol de servidor web IIS). Sigue hasta **Instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rol3.png
+         :alt: Paso 3: instalación correcta
+
+      **Paso 3:** Cuando en la bandera de notificaciones ponga **Instalación correcta**, **reinicia el servidor**: si no, la consola de Enrutamiento y acceso remoto puede no llegar a abrirse.
+
 Para configurar el servicio de **enrutamiento** vamos a **Administrador del servidor/Herramientas/Enrutamiento y acceso remoto**, seleccionamos nuestro servidor **SRV-tunombre**, pulsamos con el botón derecho del ratón y configuramos y habilitamos el enrutamiento y acceso remoto seleccionando:
 
 * [x] Traducción de direcciones de red (NAT)
@@ -92,7 +148,75 @@ Como interfaz pública seleccionamos la tarjeta **RedNAT** (10.0.2.10): es la qu
 
 Cuando el asistente pregunte por los servicios de nombres y direcciones (DNS/DHCP), elegimos configurarlos más adelante: el DNS lo instalará Active Directory y el DHCP lo configuraremos en su propio apartado.
 
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr1.png
+         :alt: Paso 1: Herramientas/Enrutamiento y acceso remoto
+
+      **Paso 1:** **Administrador del servidor/Herramientas/Enrutamiento y acceso remoto**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr2.png
+         :alt: Paso 2: Configurar y habilitar
+
+      **Paso 2:** Botón derecho del ratón sobre **SRV-TUNOMBRE (local)/Configurar y habilitar Enrutamiento y acceso remoto**. En la bienvenida del asistente pulsa Siguiente.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr3.png
+         :alt: Paso 3: Traducción de direcciones de red (NAT)
+
+      **Paso 3:** Elige **Traducción de direcciones de red (NAT)**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr4.png
+         :alt: Paso 4: interfaz pública RedNAT
+
+      **Paso 4:** Como interfaz pública elige **RedNAT** (10.0.2.10). Aquí se ve por qué renombramos las tarjetas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr5.png
+         :alt: Paso 5: configurar más adelante DNS y DHCP
+
+      **Paso 5:** Elige **Configurar más adelante los servicios de nombres y direcciones**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr6.png
+         :alt: Paso 6: resumen
+
+      **Paso 6:** Comprueba el resumen (NAT en la interfaz **RedNAT**) y pulsa **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr7.png
+         :alt: Paso 7: aviso del firewall
+
+      **Paso 7:** Puede salir un aviso de que no se pueden abrir los puertos de Enrutamiento y acceso remoto en el firewall. Es para las conexiones VPN, que no vamos a usar: pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr8.png
+         :alt: Paso 8: error al iniciar el servicio
+
+      **Paso 8:** Si la máquina va lenta, también puede salir un error al iniciar el servicio. Pulsa **Aceptar** y espera un poco: lo que importa es el paso siguiente.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_rr9.png
+         :alt: Paso 9: NAT con las dos interfaces
+
+      **Paso 9:** **SRV-TUNOMBRE (local)** tiene que tener la flecha verde, y en **IPv4/NAT** tienen que aparecer **RedNAT** y **RedInterna**. Si la flecha está en rojo, botón derecho del ratón sobre el servidor/**Todas las tareas/Iniciar**.
+
 En **WC1-tunombre** comprueba que ya sale a internet con ``ping 8.8.8.8``. En cambio, ``ping www.google.com`` todavía falla: su DNS es 172.16.0.10 y en el servidor aún no hay ningún servidor DNS.
+
+.. image:: imagenes/ad_rednat_rr10.png
+   :scale: 50%
 
 Instalación y configuración de Active Directory y DNS
 -----------------------------------------------------
@@ -103,18 +227,82 @@ Creación de un dominio
 ----------------------
 
 * Partiendo de la ventana Resultados de la instalación de Active Directory, pulsa en **Promover este servidor a controlador de dominio**. (Si se había cerrado la ventana anterior es posible acceder a ella pulsando en el icono de advertencia de la barra de herramientas del Administrador del servidor.)
-
-  .. image:: imagenes/WS_promoverservidorCD.png
-
 * De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **tunombre.empresa.local** es crear un nuevo bosque: selecciona la opción **Agregar un nuevo bosque**, escribe el nombre del dominio **tunombre.empresa.local** y pulsa Siguiente.
 * En capacidades del controlador del dominio, el **Servidor de Sistema de nombres de dominio (DNS)** y el **Catálogo global (GC)** deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pon **@lumn0**.
 * En **Opciones de DNS** y en **Comprobación de requisitos previos** aparece la advertencia "No se puede crear una delegación para este servidor DNS…". Es normal: no tenemos ningún servidor DNS con la zona **empresa.local** en el que delegar el subdominio tunombre.empresa.local. Deja sin marcar **Crear delegación DNS**.
 * Verifica el nombre NetBIOS [#NetBIOS]_ **TUNOMBRE** y pulsa Siguiente. El asistente lo propone a partir de la primera parte del nombre del dominio; un nombre NetBIOS tiene como mucho 15 caracteres, y con un nombre largo el asistente lo recortaría.
 * Si todo ha sido configurado correctamente, haz clic en **Instalar**. El servidor se reiniciará.
 
-Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio. Si no resolviera nombres de internet, en **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **SRV-TUNOMBRE/Propiedades/Reenviadores**, añade 8.8.8.8.
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad1.png
+         :alt: Paso 1: rol Servicios de dominio de Active Directory
+
+      **Paso 1:** En **Roles de servidor** marca **Servicios de dominio de Active Directory** y acepta las características que te pide añadir. Sigue hasta **Instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad2.png
+         :alt: Paso 2: Promover este servidor a controlador de dominio
+
+      **Paso 2:** Al terminar, pulsa **Promover este servidor a controlador de dominio**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad3.png
+         :alt: Paso 3: nuevo bosque tunombre.empresa.local
+
+      **Paso 3:** **Agregar un nuevo bosque** con el dominio raíz **tunombre.empresa.local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad4.png
+         :alt: Paso 4: DNS, catálogo global y contraseña DSRM
+
+      **Paso 4:** **DNS** y **Catálogo global** marcados; contraseña DSRM **@lumn0**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad5.png
+         :alt: Paso 5: advertencia de la delegación DNS
+
+      **Paso 5:** La advertencia de la delegación DNS es normal. Deja sin marcar **Crear delegación DNS**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad6.png
+         :alt: Paso 6: nombre NetBIOS TUNOMBRE
+
+      **Paso 6:** Nombre NetBIOS **TUNOMBRE**. En **Rutas de acceso** y **Revisar opciones** deja lo que viene.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ad7.png
+         :alt: Paso 7: comprobación de requisitos previos
+
+      **Paso 7:** En la comprobación de requisitos previos vuelve a salir la advertencia de la delegación. Pulsa **Instalar**: el servidor se reinicia solo. Después entrarás como **TUNOMBRE\Administrador**.
+
+Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio, y ya resuelve nombres de internet:
+
+.. code-block:: powershell
+
+   Get-DnsClientServerAddress -AddressFamily IPv4 | ft InterfaceAlias,ServerAddresses
+   Resolve-DnsName www.google.com -Type A
+
+.. image:: imagenes/ad_rednat_ad8.png
+   :scale: 50%
+
+Los nombres de internet los resuelve gracias a los **reenviadores**: al promover, el asistente pone como reenviador el DNS que tenía la tarjeta (8.8.8.8). Lo puedes ver en **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **SRV-TUNOMBRE/Propiedades/Reenviadores**, o con ``Get-DnsServerForwarder``. Si no estuviera, añade 8.8.8.8.
+
+.. image:: imagenes/ad_rednat_ad9.png
+   :scale: 50%
 
 Vuelve a **WC1-tunombre**: ahora ``ping www.google.com`` sí tiene que funcionar, porque el servidor ya responde a las consultas DNS.
+
+.. image:: imagenes/ad_rednat_ad10.png
+   :scale: 50%
 
 La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado :ref:`Sacar un equipo del dominio`), así que no hace falta cambiarlo.
 
@@ -137,7 +325,93 @@ Hasta ahora hemos dado las IP a mano. Vamos a hacer que el servidor reparta la c
    * Servidores WINS: ninguno
    * Activar el ámbito ahora: sí
 
-#. Comprueba en **IPv4/Propiedades/Avanzadas/Enlaces** que el servidor solo da servicio por la tarjeta **RedInterna** (172.16.0.10): en la red NAT ya reparte IP el propio VirtualBox.
+#. En **IPv4/Propiedades/Opciones avanzadas/Enlaces** vienen marcadas las dos tarjetas: **desmarca RedNAT** para que el servidor solo dé servicio por **RedInterna** (172.16.0.10). En la red NAT ya reparte IP el propio VirtualBox, y no queremos que nuestro DHCP le conteste a nadie por ahí.
+
+   .. container:: visor-pasos
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh1.png
+            :alt: Paso 1: rol Servidor DHCP
+
+         **Paso 1:** En **Agregar roles y características** marca **Servidor DHCP**, acepta las características y pulsa **Instalar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh2.png
+            :alt: Paso 2: Completar configuración de DHCP
+
+         **Paso 2:** Al terminar, pulsa **Completar configuración de DHCP**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh3.png
+            :alt: Paso 3: grupos de seguridad y autorización
+
+         **Paso 3:** Con las credenciales de **TUNOMBRE\\Administrador** pulsa **Confirmar**: crea los grupos de seguridad y autoriza el servidor.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh4.png
+            :alt: Paso 4: Ámbito nuevo
+
+         **Paso 4:** En **Herramientas/DHCP**, botón derecho del ratón sobre **IPv4/Ámbito nuevo**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh5.png
+            :alt: Paso 5: nombre del ámbito
+
+         **Paso 5:** Nombre **RedInterna-tunombre**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh6.png
+            :alt: Paso 6: intervalo de direcciones
+
+         **Paso 6:** De **172.16.0.100** a **172.16.0.200**; la longitud **16** y la máscara **255.255.0.0** las pone solo. Sin exclusiones y con la duración que viene.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh7.png
+            :alt: Paso 7: enrutador
+
+         **Paso 7:** Deja **Configurar estas opciones ahora** y como enrutador escribe **172.16.0.10** y pulsa **Agregar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh8.png
+            :alt: Paso 8: dominio y DNS
+
+         **Paso 8:** El dominio **tunombre.empresa.local** y el DNS **172.16.0.10** ya vienen puestos. Sin WINS.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh9.png
+            :alt: Paso 9: activar el ámbito
+
+         **Paso 9:** **Activar este ámbito ahora** y **Finalizar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh10.png
+            :alt: Paso 10: ámbito activo
+
+         **Paso 10:** El ámbito aparece como **Activo**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh11.png
+            :alt: Paso 11: enlaces con las dos tarjetas
+
+         **Paso 11:** En **IPv4/Propiedades/Opciones avanzadas/Enlaces** vienen marcadas las dos tarjetas.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh12.png
+            :alt: Paso 12: enlace solo en RedInterna
+
+         **Paso 12:** Desmarca **RedNAT** y acepta.
 
 #. En **WC3-tunombre**, que tiene la red en automático, ejecuta:
 
@@ -146,20 +420,88 @@ Hasta ahora hemos dado las IP a mano. Vamos a hacer que el servidor reparta la c
      ipconfig /renew
      ipconfig /all
 
-   Tiene que tener una IP entre 172.16.0.100 y 172.16.0.200, y en **Servidor DHCP**, **Puerta de enlace** y **Servidores DNS**, 172.16.0.10.
+   Tiene que tener una IP entre 172.16.0.100 y 172.16.0.200, y en **Puerta de enlace predeterminada** y **Servidores DNS**, 172.16.0.10.
 
-#. Haz que WC3-tunombre reciba siempre la misma IP con una **reserva**: en la consola DHCP, en **Ámbito/Concesiones de direcciones**, botón derecho del ratón sobre la concesión de WC3-tunombre y **Agregar a reserva**. Si su IP no era la 172.16.0.100, edita la reserva en **Ámbito/Reservas** y pon la **172.16.0.100**. La reserva asocia la IP a la **dirección MAC** de la tarjeta (la *Dirección física* de ``ipconfig /all``). Vuelve a ejecutar ``ipconfig /renew`` en WC3-tunombre.
+#. Haz que WC3-tunombre reciba siempre la misma IP con una **reserva**. La reserva asocia la IP a la **dirección MAC** de la tarjeta.
+
+   .. container:: visor-pasos
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh13.png
+            :alt: Paso 1: concesión de WC3
+
+         **Paso 1:** En **Ámbito/Concesiones de direcciones** aparece la concesión de WC3. Todavía tiene el nombre que traía la plantilla (**DESKTOP-…**): le cambiaremos el nombre al unirlo al dominio.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh14.png
+            :alt: Paso 2: Agregar a reserva
+
+         **Paso 2:** Botón derecho del ratón sobre la concesión y **Agregar a reserva**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh15.png
+            :alt: Paso 3: concesión convertida en reserva
+
+         **Paso 3:** Acepta el aviso: la concesión ya es una reserva con la IP que tenía.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh16.png
+            :alt: Paso 4: IP de la reserva en gris
+
+         **Paso 4:** En las propiedades de la reserva (**Ámbito/Reservas**) la **Dirección IP** sale en gris: no se puede cambiar. Si la IP no es la 172.16.0.100, cancela, elimina la reserva y créala de nuevo.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh17.png
+            :alt: Paso 5: Reserva nueva
+
+         **Paso 5:** Botón derecho del ratón sobre **Reservas** y **Reserva nueva…**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh18.png
+            :alt: Paso 6: datos de la reserva
+
+         **Paso 6:** Nombre **WC3-tunombre**, IP **172.16.0.100** y la **dirección MAC** de WC3 (la *Dirección física* de ``ipconfig /all``, escrita sin guiones). Pulsa **Agregar** y después **Cerrar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh19.png
+            :alt: Paso 7: reserva creada
+
+         **Paso 7:** La reserva aparece en **Ámbito/Reservas**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh20.png
+            :alt: Paso 8: ipconfig /all en WC3
+
+         **Paso 8:** En WC3-tunombre vuelve a ejecutar ``ipconfig /renew`` e ``ipconfig /all``: ya tiene la **172.16.0.100**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_dh21.png
+            :alt: Paso 9: concesión con la reserva
+
+         **Paso 9:** En **Concesiones de direcciones** la concesión aparece como **Reserva (activa)**.
 
 .. raw:: html
 
    <details class="entrega" id="entrega-dhcp"><summary>Entrega: Ejercicio AD: DHCP en la red interna</summary>
 
-Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea:
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ad_rednat_entrega_dhcp.png
+   :scale: 50%
+
+Tiene que verse:
 
 * En el servidor, la consola DHCP con el ámbito **RedInterna-tunombre** y la reserva de **WC3-tunombre** en 172.16.0.100.
-* En WC3-tunombre, la salida de ``ipconfig /all`` con la IP 172.16.0.100, el servidor DHCP, la puerta de enlace y el DNS 172.16.0.10.
-
-Responde: ¿qué pasaría si dos servidores DHCP de la misma red repartieran direcciones del mismo intervalo?
+* En WC3-tunombre, la salida de ``ipconfig /all`` con la dirección física, DHCP habilitado, la IP 172.16.0.100 y la puerta de enlace y el DNS 172.16.0.10.
 
 .. raw:: html
 
@@ -204,7 +546,52 @@ Para crear las unidades organizativas, en **Administrador del servidor/Herramien
 
   * OU=Contratistas
 
-.. image:: imagenes/ADINT01.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo1.png
+         :alt: Paso 1: Nuevo/Unidad organizativa
+
+      **Paso 1:** Botón derecho del ratón sobre **tunombre.empresa.local/Nuevo/Unidad organizativa**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo2.png
+         :alt: Paso 2: UO Oficinas
+
+      **Paso 2:** Escribe el nombre (**Oficinas**) y deja marcado **Proteger contenedor contra eliminación accidental**. Para las UO de dentro, haz lo mismo sobre la UO padre.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo3.png
+         :alt: Paso 3: las UO con PowerShell
+
+      **Paso 3:** Si prefieres PowerShell, ``New-ADOrganizationalUnit`` crea cada UO indicando con ``-Path`` dónde va (mira el bloque de abajo). ``Get-ADOrganizationalUnit -Filter *`` las lista con sus nombres LDAP.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo4.png
+         :alt: Paso 4: estructura de UO
+
+      **Paso 4:** La estructura terminada.
+
+También puedes crearlas con PowerShell:
+
+.. code-block:: powershell
+
+   $d = "DC=tunombre,DC=empresa,DC=local"
+   New-ADOrganizationalUnit Oficinas -Path $d
+   "Madrid","Barcelona" | % {
+       New-ADOrganizationalUnit $_ -Path "OU=Oficinas,$d"
+       $c = $_
+       "Ventas","Marketing","Administración" | % { New-ADOrganizationalUnit $_ -Path "OU=$c,OU=Oficinas,$d" }
+   }
+   New-ADOrganizationalUnit Departamentos -Path $d
+   "Recursos Humanos","Finanzas","IT" | % { New-ADOrganizationalUnit $_ -Path "OU=Departamentos,$d" }
+   New-ADOrganizationalUnit Usuarios -Path $d
+   "Empleados","Contratistas" | % { New-ADOrganizationalUnit $_ -Path "OU=Usuarios,$d" }
+
 
 * La **OU Oficinas** se utiliza para agrupar las unidades organizativas por ubicación geográfica.
 
@@ -226,7 +613,8 @@ Crea el grupo de seguridad de ámbito global (ver :ref:`Grupos del dominio`) **E
 Dentro de cada unidad organizativa crea los siguientes usuarios. Para todos ellos:
 
 * Nombre de inicio de sesión del usuario: el nombre del usuario seguido de **@tunombre.empresa.local**, por ejemplo **E01_tunombre@tunombre.empresa.local**.
-* Contraseña: **@lumn0** seguido del código del usuario, por ejemplo **@lumn0E01**.
+* Contraseña: **@lumn0** seguido del código del usuario sin el cero, por ejemplo **@lumn0E1** (para E01_tunombre), **@lumn0E2**, **@lumn0C1** y **@lumn0C2**.
+* Desmarca **El usuario debe cambiar la contraseña en el siguiente inicio de sesión**.
 * La contraseña nunca expira.
 
 Los usuarios son:
@@ -243,7 +631,71 @@ Los usuarios son:
 
   * **C02_tunombre** perteneciente al grupo Contratistas
 
-.. image:: imagenes/ADINT02.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us1.png
+         :alt: Paso 1: grupo Empleados
+
+      **Paso 1:** Botón derecho del ratón sobre la UO **Empleados/Nuevo/Grupo**: nombre **Empleados**, ámbito **Global** y tipo **Seguridad**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us2.png
+         :alt: Paso 2: nuevo usuario
+
+      **Paso 2:** Botón derecho del ratón sobre la UO **Empleados/Nuevo/Usuario**: nombre de pila e inicio de sesión **E01_tunombre**; el dominio **@tunombre.empresa.local** ya viene puesto.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us3.png
+         :alt: Paso 3: contraseña
+
+      **Paso 3:** Contraseña **@lumn0E1**. Desmarca **El usuario debe cambiar la contraseña…** y marca **La contraseña nunca expira**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us4.png
+         :alt: Paso 4: la contraseña no cumple la directiva
+
+      **Paso 4:** Si pones **@lumn0E01** sale este error: la directiva de complejidad no deja que la contraseña contenga un trozo de 3 o más caracteres del nombre del usuario, y **E01** es un trozo de **E01_tunombre** (el guion bajo separa los trozos). Por eso quitamos el cero.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us5.png
+         :alt: Paso 5: Agregar a un grupo
+
+      **Paso 5:** Botón derecho del ratón sobre el usuario/**Agregar a un grupo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us6.png
+         :alt: Paso 6: grupo Empleados
+
+      **Paso 6:** Escribe **Empleados**, pulsa **Comprobar nombres** y **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_us7.png
+         :alt: Paso 7: usuarios con PowerShell
+
+      **Paso 7:** Con PowerShell puedes crear el resto y comprobar quién hay en cada grupo (bloque de abajo).
+
+.. code-block:: powershell
+
+   $d = "DC=tunombre,DC=empresa,DC=local"
+   New-ADGroup Contratistas -GroupScope Global -GroupCategory Security -Path "OU=Contratistas,OU=Usuarios,$d"
+   function U($c, $g) {
+       $n = "$($c)_tunombre"; $p = $c -replace "0",""
+       New-ADUser $n -SamAccountName $n -UserPrincipalName "$n@tunombre.empresa.local" `
+         -Path "OU=$g,OU=Usuarios,$d" -Enabled $true -PasswordNeverExpires $true `
+         -AccountPassword (ConvertTo-SecureString "@lumn0$p" -AsPlainText -Force)
+       Add-ADGroupMember $g $n
+   }
+   U E02 Empleados; U C01 Contratistas; U C02 Contratistas
+   Get-ADUser -Filter * -SearchBase "OU=Usuarios,$d" | ft Name,DistinguishedName
+
 
 .. raw:: html
 
@@ -251,7 +703,12 @@ Los usuarios son:
 
 Haz los apartados de enrutamiento, creación del dominio, unidades organizativas y usuarios y grupos.
 
-Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea:
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ad_rednat_entrega_ad.png
+   :scale: 50%
+
+Tiene que verse:
 
 * En el servidor, *Usuarios y equipos de Active Directory* con la estructura de UO y los usuarios de la UO Empleados (o Contratistas).
 * En **WC1-tunombre**, un ``ping www.google.com`` que funcione.
@@ -265,29 +722,100 @@ Unir los equipos al dominio
 
 Puedes ver cómo se unen los equipos al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4>`__
 
-Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tunombre.empresa.local. En cada uno de ellos:
+Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tunombre.empresa.local. Repite en cada uno de ellos estos pasos (se muestran con WC1-tunombre):
 
-1. Cambiamos el nombre de la máquina (**WC1-tunombre**, **WC2-tunombre** o **WC3-tunombre**).
+.. container:: visor-pasos
 
-#. Comprobamos que el servidor DNS es la IP de **SRV-tunombre** en la red interna (172.16.0.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS. Puedes comprobarlo con ``ping tunombre.empresa.local``.
+   .. container:: paso
 
-#. Haz clic derecho en el botón "Inicio" y selecciona "Sistema > Información" en el menú desplegable.
+      .. image:: imagenes/ad_rednat_un1.png
+         :alt: Paso 1: ping al dominio
 
-#. En la ventana de "Sistema", haz clic en "Configuración avanzada del sistema" en el panel izquierdo.
+      **Paso 1:** Comprueba que el cliente encuentra el dominio: ``ping tunombre.empresa.local`` tiene que responder desde **172.16.0.10**. Es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a su DNS.
 
-#. Se abrirá la ventana de "Propiedades del sistema". Haz clic en la pestaña "Nombre de equipo" y luego en el botón "Cambiar".
+   .. container:: paso
 
-#. En la siguiente ventana, verás la opción "Miembro de". Asegúrate de seleccionar la opción "Dominio" en lugar de "Grupo de trabajo".
+      .. image:: imagenes/ad_rednat_un2.png
+         :alt: Paso 2: menú de Inicio
 
-#. Escribe el nombre del dominio **tunombre.empresa.local**.
+      **Paso 2:** Botón derecho del ratón en **Inicio** y **Sistema**.
 
-   .. image:: imagenes/quitar_dominio.png
+   .. container:: paso
 
-#. Al aceptar te pedirá las credenciales de un usuario del dominio con permisos para unir equipos (por ejemplo **Administrador**).
+      .. image:: imagenes/ad_rednat_un3.png
+         :alt: Paso 3: Dominio o grupo de trabajo
 
-#. Haz clic en "OK" para guardar los cambios. Es posible que se te solicite reiniciar el equipo para aplicar los nuevos ajustes.
+      **Paso 3:** En **Sistema/Información**, baja hasta **Vínculos relacionados** y pulsa **Dominio o grupo de trabajo**.
 
-#. Para comprobarlo, en la pantalla de inicio de sesión elige "Otro usuario" y entra con una cuenta del dominio, por ejemplo **E01_tunombre@tunombre.empresa.local** (o **TUNOMBRE\\E01_tunombre**). En el servidor, los equipos aparecerán en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un4.png
+         :alt: Paso 4: Propiedades del sistema
+
+      **Paso 4:** Se abre **Propiedades del sistema** en la pestaña **Nombre de equipo**. Todos los clientes clonados se llaman igual (**DESKTOP-…**), por eso hay que cambiarles el nombre. Pulsa **Cambiar…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un5.png
+         :alt: Paso 5: nombre y dominio
+
+      **Paso 5:** En el mismo paso escribe el nombre (**WC1-tunombre**, **WC2-tunombre** o **WC3-tunombre**) y, en **Miembro del**, marca **Dominio** y escribe **tunombre.empresa.local**. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un6.png
+         :alt: Paso 6: credenciales del dominio
+
+      **Paso 6:** Te pide un usuario del dominio con permiso para unir equipos: **Administrador** y su contraseña.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un7.png
+         :alt: Paso 7: unido al dominio
+
+      **Paso 7:** El equipo se ha unido al dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un8.png
+         :alt: Paso 8: aviso del nombre DNS
+
+      **Paso 8:** Al cambiar el nombre y unirlo al dominio a la vez puede salir este aviso. No tiene importancia: el sufijo DNS se queda en **tunombre.empresa.local**. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un9.png
+         :alt: Paso 9: pendiente de reinicio
+
+      **Paso 9:** Ya aparece el nombre completo **WC1-tunombre.tunombre.empresa.local** y el dominio, pero los cambios se aplican al reiniciar. Pulsa **Cerrar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un10.png
+         :alt: Paso 10: Reiniciar ahora
+
+      **Paso 10:** Pulsa **Reiniciar ahora**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un11.png
+         :alt: Paso 11: equipo en Computers
+
+      **Paso 11:** En el servidor, en *Usuarios y equipos de Active Directory*, el equipo aparece en el contenedor **Computers** (en la imagen, ya con los tres clientes unidos).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un12.png
+         :alt: Paso 12: Otro usuario
+
+      **Paso 12:** Para comprobarlo, en la pantalla de inicio de sesión elige **Otro usuario**: debajo pone **Iniciar sesión en TUNOMBRE**. Entra con una cuenta del dominio, por ejemplo **E01_tunombre** (o **E01_tunombre@tunombre.empresa.local**, o **TUNOMBRE\\E01_tunombre**) y su contraseña **@lumn0E1**. La primera vez tarda porque crea el perfil del usuario.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_un13.png
+         :alt: Paso 13: whoami y hostname
+
+      **Paso 13:** En una terminal, ``whoami`` muestra el usuario del dominio (**tunombre\\e01_tunombre**) y ``hostname`` el nuevo nombre del equipo.
 
 Sacar un equipo del dominio
 ---------------------------
@@ -296,17 +824,98 @@ Puedes ver cómo se saca un equipo del dominio en el siguiente `vídeo <https://
 
 Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el nombre y lo volvemos a meter. Lo haremos con **WC2-tunombre**, que pasará a llamarse **WC4-tunombre**:
 
-1. Entra en **WC2-tunombre** con una cuenta de administrador local: cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.
+.. container:: visor-pasos
 
-#. En **Propiedades del sistema/Nombre de equipo/Cambiar**, en "Miembro de" selecciona **Grupo de trabajo** y escribe **WORKGROUP**. Te pedirá las credenciales de un usuario del dominio (por ejemplo **Administrador**). Reinicia el equipo.
+   .. container:: paso
 
-#. En el servidor, en **Usuarios y equipos de Active Directory**, mira el contenedor **Computers**. ¿Sigue estando **WC2-TUNOMBRE**? ¿Qué ha cambiado en su icono?
+      .. image:: imagenes/ad_rednat_sa1.png
+         :alt: Paso 1: cuenta local
 
-#. En el cliente, cambia el nombre del equipo a **WC4-tunombre** y reinicia.
+      **Paso 1:** Entra en **WC2-tunombre** con una cuenta de **administrador local** (aquí **tunombre**): cuando el equipo salga del dominio, las cuentas del dominio dejarán de funcionar en él.
 
-#. Vuelve a unirlo al dominio **tunombre.empresa.local** como en el apartado anterior y reinicia.
+   .. container:: paso
 
-#. En el servidor, comprueba que aparece **WC4-TUNOMBRE** en el contenedor **Computers** y, en el DNS (**Administrador del servidor/Herramientas/DNS**), en la zona **tunombre.empresa.local**, su registro con la IP 172.16.0.12: lo ha creado el propio cliente al unirse al dominio (actualización dinámica segura).
+      .. image:: imagenes/ad_rednat_sa2.png
+         :alt: Paso 2: Grupo de trabajo
+
+      **Paso 2:** Abre **Propiedades del sistema** (``sysdm.cpl``) / **Nombre de equipo** / **Cambiar…**. En **Miembro del** marca **Grupo de trabajo**, escribe **WORKGROUP** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa3.png
+         :alt: Paso 3: aviso del administrador local
+
+      **Paso 3:** Avisa de que después necesitarás la contraseña del administrador local. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa4.png
+         :alt: Paso 4: credenciales
+
+      **Paso 4:** Te pide un usuario del dominio con permiso para quitar el equipo: **Administrador**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa5.png
+         :alt: Paso 5: unido a WORKGROUP
+
+      **Paso 5:** El equipo ya está en el grupo de trabajo. Acepta, cierra y **reinicia**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa6.png
+         :alt: Paso 6: cuenta deshabilitada
+
+      **Paso 6:** En el servidor, en *Usuarios y equipos de Active Directory* / **Computers**, la cuenta **WC2-TUNOMBRE** sigue ahí: no se borra, se **deshabilita** (flecha hacia abajo en el icono).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa7.png
+         :alt: Paso 7: Habilitar cuenta
+
+      **Paso 7:** Con el botón derecho del ratón sobre ella sale **Habilitar cuenta**: confirma que está deshabilitada.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa8.png
+         :alt: Paso 8: solo la cuenta local
+
+      **Paso 8:** Al reiniciar el cliente solo aparece la cuenta local; ya no sale **Otro usuario** para entrar en el dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa9.png
+         :alt: Paso 9: WC4 y dominio
+
+      **Paso 9:** Entra con la cuenta local y, en el mismo paso, cambia el nombre a **WC4-tunombre** y vuelve a unirlo al dominio **tunombre.empresa.local** (como en el apartado anterior). Reinicia.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa10.png
+         :alt: Paso 10: WC4 en Computers
+
+      **Paso 10:** En **Computers** aparece **WC4-TUNOMBRE**: se ha creado una cuenta **nueva**; la de WC2-TUNOMBRE sigue deshabilitada.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa11.png
+         :alt: Paso 11: registro DNS de WC4
+
+      **Paso 11:** En el DNS (**Administrador del servidor/Herramientas/DNS**), en la zona **tunombre.empresa.local**, está el registro **WC4-tunombre** con la IP 172.16.0.12: lo ha creado el propio cliente al unirse al dominio (actualización dinámica segura). El registro de WC2-tunombre ya no está: el cliente lo borró al salir del dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa12.png
+         :alt: Paso 12: eliminar WC2
+
+      **Paso 12:** Quitar un equipo del dominio no borra su cuenta en el servidor: bórrala tú (botón derecho del ratón / **Eliminar** / **Sí**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sa13.png
+         :alt: Paso 13: Computers limpio
+
+      **Paso 13:** Quedan **WC1-TUNOMBRE**, **WC3-TUNOMBRE** y **WC4-TUNOMBRE**.
 
 Responde a las siguientes preguntas:
 
@@ -314,18 +923,10 @@ Responde a las siguientes preguntas:
 * Cuando el equipo ha vuelto al dominio con otro nombre, ¿ha reutilizado la cuenta antigua o se ha creado una nueva?
 * ¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?
 
-Cuando termines, borra la cuenta **WC2-TUNOMBRE** del contenedor **Computers** y su registro del DNS si sigue apareciendo: quitar un equipo del dominio no borra su cuenta en el servidor.
-
 Directivas de contraseñas
 -------------------------
 
-La directiva de contraseñas de todo el dominio está en la GPO **Default Domain Policy** (ver :ref:`Directivas de contraseñas del dominio`). Vamos a crear una directiva de contraseña específica (PSO, *Password Settings Object*) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el **Centro de administración de Active Directory** y selecciona **tunombre (local)/System/Password Settings Container**
-
-.. image:: imagenes/directivaPASS01.jpeg
-
-Nuevo/Configuración de contraseña
-
-.. image:: imagenes/directivaPASS02.jpeg
+La directiva de contraseñas de todo el dominio está en la GPO **Default Domain Policy** (ver :ref:`Directivas de contraseñas del dominio`). Vamos a crear una directiva de contraseña específica (PSO, *Password Settings Object*) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el **Centro de administración de Active Directory** (``dsac.exe``) y selecciona **tunombre (local)/System/Password Settings Container**.
 
 Los campos que nos pide la configuración de contraseña son:
 
@@ -335,27 +936,82 @@ Los campos que nos pide la configuración de contraseña son:
 
 * **Longitud mínima**: Especifica la longitud mínima que deben tener las contraseñas para cumplir con la política. Puedes establecer un valor numérico para indicar el número mínimo de caracteres requeridos.
 
-* **Complejidad de la contraseña**: Este campo te permite configurar si las contraseñas deben cumplir con requisitos de complejidad. Puedes habilitar o deshabilitar la complejidad y definir qué elementos se requieren, como letras mayúsculas, letras minúsculas, números y caracteres especiales.
+* **Complejidad de la contraseña**: Si está marcada, la contraseña tiene que tener caracteres de al menos tres de estos tipos: mayúsculas, minúsculas, números y símbolos, y no puede contener el nombre de la cuenta.
 
-* **Duración máxima de la contraseña**: Aquí puedes especificar el tiempo máximo que una contraseña puede estar en uso antes de que los usuarios deban cambiarla. Puedes establecer una cantidad de días después de los cuales se requiere un cambio de contraseña.
+* **Vigencia mínima y máxima**: La **mínima** es el número de días que hay que esperar para volver a cambiar la contraseña (así el usuario no puede cambiarla varias veces seguidas para volver a la de siempre). La **máxima** es el tiempo que una contraseña puede estar en uso antes de que el usuario tenga que cambiarla.
 
 * **Historial de contraseñas**: Este campo define el número de contraseñas anteriores que los usuarios no pueden reutilizar. Por ejemplo, si estableces un historial de contraseñas de 5, los usuarios no podrán usar ninguna de las últimas 5 contraseñas que hayan utilizado.
 
 * **Bloqueo** de cuenta por intentos fallidos: Puedes configurar el número máximo de intentos fallidos de inicio de sesión permitidos antes de que una cuenta de usuario se bloquee temporalmente. Esto ayuda a proteger las cuentas contra ataques de fuerza bruta.
 
-.. image:: imagenes/directivaPASS03.jpeg
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso1.png
+         :alt: Paso 1: Password Settings Container
+
+      **Paso 1:** En el **Centro de administración de Active Directory** pulsa el icono de **vista de árbol** (arriba a la izquierda), despliega **tunombre (local)**, luego **System** y selecciona **Password Settings Container**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso2.png
+         :alt: Paso 2: Nuevo, Configuración de contraseña
+
+      **Paso 2:** En el panel **Tareas** de la derecha, **Nuevo/Configuración de contraseña**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso3.png
+         :alt: Paso 3: campos de la PSO
+
+      **Paso 3:** Rellena los campos. En el ejemplo: nombre **PSO-tunombre**, precedencia **10**, longitud mínima **8**, historial de **5** contraseñas, complejidad, vigencia máxima de **90** días y bloqueo de la cuenta durante 30 minutos tras **5** intentos fallidos. Una PSO no cambia las contraseñas que ya existen: solo se comprueba cuando el usuario pone una nueva (las de los usuarios, como **@lumn0E1**, tienen 8 caracteres y cumplen).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso4.png
+         :alt: Paso 4: Agregar los grupos
+
+      **Paso 4:** En **Se aplica directamente a** pulsa **Agregar…**, escribe ``Empleados; Contratistas`` y pulsa **Comprobar nombres**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso5.png
+         :alt: Paso 5: grupos añadidos
+
+      **Paso 5:** Los dos grupos aparecen en la lista. Pulsa **Aceptar** para crear la PSO.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso6.png
+         :alt: Paso 6: PSO creada
+
+      **Paso 6:** La PSO aparece en el **Password Settings Container** con su precedencia. Al seleccionarla ves abajo un resumen; con doble clic abres todas sus propiedades.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pso7.png
+         :alt: Paso 7: comprobación en PowerShell
+
+      **Paso 7:** Comprueba en PowerShell qué directiva se le aplica de verdad a un usuario: ``Get-ADUserResultantPasswordPolicy E01_tunombre``. Si el usuario no tiene ninguna PSO, no devuelve nada y se le aplica la directiva del dominio.
+
+.. code-block:: powershell
+
+   Get-ADUserResultantPasswordPolicy E01_tunombre | fl Name,Precedence,MinPasswordLength,PasswordHistoryCount,MaxPasswordAge,LockoutThreshold,AppliesTo
 
 .. raw:: html
 
    <details class="entrega" id="entrega-directivas-de-contrasenas"><summary>Entrega: Ejercicio AD: Directivas de passwords</summary>
 
-Sube el **pantallazo**\ :sup:`1` de tu PSO en el *Centro de administración de Active Directory*, como este:
+Sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ADnat_entrega_pso.png
+.. image:: imagenes/ad_rednat_entrega_pso.png
+   :scale: 50%
 
-Tiene que verse el **Password Settings Container** del dominio **tunombre (local)**, tu PSO con su precedencia, y en la parte de abajo su configuración.
+Tiene que verse:
 
-Explica en la entrega los diferentes campos y los valores que les has asignado, y aplica la PSO sobre un grupo o sobre un usuario (en **Se aplica directamente a**).
+* En el *Centro de administración de Active Directory*, tu PSO en el **Password Settings Container** con su precedencia.
+* En PowerShell, la salida de ``Get-ADUserResultantPasswordPolicy`` para uno de tus usuarios, con los valores que has puesto y los grupos a los que se aplica (**AppliesTo**).
 
 .. raw:: html
 
@@ -366,7 +1022,34 @@ Instalar programas y cambiar el fondo de escritorio por GPO
 
 Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC1-tunombre** y **WC3-tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
 
-.. image:: imagenes/GPOINT01.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo1.png
+         :alt: Paso 1: Mover
+
+      **Paso 1:** En **Usuarios y equipos de Active Directory**, en **Computers**, selecciona **WC1-TUNOMBRE** y **WC3-TUNOMBRE** (con **Mayús** o **Ctrl**) y, con el botón derecho del ratón, pulsa **Mover…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo2.png
+         :alt: Paso 2: Oficinas/Barcelona/Administración
+
+      **Paso 2:** Despliega **Oficinas/Barcelona**, elige **Administración** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo3.png
+         :alt: Paso 3: equipos en Administración
+
+      **Paso 3:** Los dos equipos están ahora en **Oficinas/Barcelona/Administración**; en **Computers** solo queda **WC4-TUNOMBRE**.
+
+Con PowerShell puedes ver en qué UO está cada equipo:
+
+.. code-block:: powershell
+
+   Get-ADComputer -Filter * | ft Name,DistinguishedName
 
 .. raw:: html
 
@@ -374,9 +1057,13 @@ Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoL
 
 Haz que **WC1-tunombre** y **WC3-tunombre** aparezcan en **Oficinas/Barcelona/Administración** y deja **WC4-tunombre** en **Computers**. Sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ADnat_entrega_unir.jpg
+.. image:: imagenes/ad_rednat_entrega_unir.png
+   :scale: 50%
 
-Tiene que verse, en *Usuarios y equipos de Active Directory*, **WC4-TUNOMBRE** en Computers (en la imagen, WC6TUNOMBRE) y **WC1-TUNOMBRE** y **WC3-TUNOMBRE** en Oficinas/Barcelona/Administración (en la imagen, WC05TUNOMBRE y WC07TUNOMBRE).
+Tiene que verse:
+
+* En *Usuarios y equipos de Active Directory*, **WC1-TUNOMBRE** y **WC3-TUNOMBRE** en Oficinas/Barcelona/Administración.
+* En PowerShell, ``Get-ADComputer`` con WC1 y WC3 en ``OU=Administración,OU=Barcelona,OU=Oficinas`` y WC4 en ``CN=Computers``.
 
 .. raw:: html
 
@@ -384,25 +1071,145 @@ Tiene que verse, en *Usuarios y equipos de Active Directory*, **WC4-TUNOMBRE** e
 
 En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO llamada **FondoPantalla** y otra que se llame **Instalar VLC**.
 
-.. image:: imagenes/GPOINT02.png
+La instalación de software por directivas de grupo solo admite paquetes ``.msi`` [#msi]_, así que descargamos `VideoLAN <https://www.videolan.org/>`_ en formato MSI (en `download.videolan.org/pub/videolan/vlc/last/win64 <https://download.videolan.org/pub/videolan/vlc/last/win64/>`_). Lo guardamos, junto con la imagen del fondo de pantalla, en una carpeta dentro de **C:\\Windows\\SYSVOL\\sysvol\\tunombre.empresa.local** [#sysvol]_: esta carpeta se comparte de forma predeterminada en los controladores de dominio (como ``\\SRV-tunombre\SYSVOL``) y todos los usuarios y equipos del dominio pueden leerla.
 
-La instalación de software por directivas de grupo solo admite paquetes ``.msi`` [#msi]_, así que descargamos `VideoLAN <https://www.videolan.org/>`_ en formato MSI. Lo guardamos, junto con la imagen del fondo de pantalla, en la carpeta **C:\\Windows\\SYSVOL** [#sysvol]_: esta carpeta se comparte de forma predeterminada en los controladores de dominio, lo que permite a los clientes y a otros controladores de dominio acceder a los archivos de políticas de grupo y scripts de inicio y cierre.
+En el Objeto de **directiva de grupo (GPO) Instalar VLC**, en **Configuración del equipo/Directivas/Configuración de software/Instalación de software** creamos un nuevo paquete y especificamos la ubicación del paquete ``.msi`` con su **ruta de red** (``\\SRV-tunombre\SYSVOL\...``), nunca con la ruta local ``C:\...``: son los clientes los que tienen que poder descargarlo. Seleccionamos el método de implementación **asignada**: como la hemos puesto en *Configuración del equipo*, se instala automáticamente cuando el equipo arranca. (La instalación **publicada** solo está disponible en *Configuración de usuario*: el usuario puede elegir instalarla desde el Panel de control.)
 
-.. image:: imagenes/GPOINT03.png
-
-En el Objeto de **directiva de grupo (GPO) Instalar VLC**, en la pestaña de **Configuración/Configuración del equipo** vamos a Edición, en **Directivas Instalar VLC/Configuración del equipo/Directivas/Configuración de software/Instalación de software/** creamos un nuevo paquete y especificamos la ubicación del paquete ``.msi`` con su **ruta de red** (``\\SRV-tunombre\SYSVOL\...``), nunca con la ruta local ``C:\...``: son los clientes los que tienen que poder descargarlo. Seleccionamos el método de implementación **asignada**: como la hemos puesto en *Configuración del equipo*, se instala automáticamente cuando el equipo arranca. (La instalación **publicada** solo está disponible en *Configuración de usuario*: el usuario puede elegir instalarla desde el Panel de control.)
-
-.. image:: imagenes/GPOINT04.png
-
-Para cambiar el fondo de pantalla, editamos la directiva FondoPantalla y en **Configuración de usuario/Directivas/Plantillas administrativas/Escritorio/Active Desktop/Tapiz del escritorio** la habilitamos, indicando como nombre del tapiz la **ruta de red** de la imagen (una carpeta compartida a la que los usuarios tengan acceso de lectura).
-
-.. image:: imagenes/GPOINT05.png
+Para cambiar el fondo de pantalla, editamos la directiva FondoPantalla y en **Configuración de usuario/Directivas/Plantillas administrativas/Active Desktop/Active Desktop/Tapiz del escritorio** la habilitamos, indicando como nombre del tapiz la **ruta de red** de la imagen.
 
 Por último vamos a **Administración de directivas de grupo/**, buscamos **Oficinas/Barcelona/Administración** y vinculamos las **dos GPO existentes** (botón derecho del ratón -> Vincular un GPO existente).
 
-.. image:: imagenes/GPOINT06.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo4.png
+         :alt: Paso 1: Nuevo GPO
+
+      **Paso 1:** En **Administración de directivas de grupo**, despliega **Bosque/Dominios/tunombre.empresa.local**, botón derecho sobre **Objetos de directiva de grupo** y **Nuevo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo5.png
+         :alt: Paso 2: FondoPantalla
+
+      **Paso 2:** Llámala **FondoPantalla** y pulsa **Aceptar**. Repite para crear **Instalar VLC**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo6.png
+         :alt: Paso 3: las dos GPO
+
+      **Paso 3:** Las dos GPO aparecen en **Objetos de directiva de grupo**. Todavía no se aplican a nadie: hay que vincularlas a una UO.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo7.png
+         :alt: Paso 4: MSI y fondo en SYSVOL
+
+      **Paso 4:** Crea la carpeta **software** en ``C:\Windows\SYSVOL\sysvol\tunombre.empresa.local`` y guarda en ella el ``.msi`` de VLC y la imagen del fondo. Comprueba que se ven por la **ruta de red** ``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software`` (en el ejemplo, con ``dir`` en PowerShell).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo8.png
+         :alt: Paso 5: Editar Instalar VLC
+
+      **Paso 5:** Botón derecho sobre **Instalar VLC** / **Editar…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo9.png
+         :alt: Paso 6: Nuevo paquete
+
+      **Paso 6:** En **Configuración del equipo/Directivas/Configuración de software**, botón derecho sobre **Instalación de software** / **Nuevo/Paquete…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo10.png
+         :alt: Paso 7: ruta de red del MSI
+
+      **Paso 7:** Escribe en la barra de direcciones la **ruta de red** de la carpeta (no ``C:\...``) y elige el ``.msi``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo11.png
+         :alt: Paso 8: Asignada
+
+      **Paso 8:** Método de implementación **Asignada** y **Aceptar**. (**Publicada** sale en gris: solo existe en *Configuración de usuario*.)
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo12.png
+         :alt: Paso 9: paquete asignado
+
+      **Paso 9:** El paquete **VLC media player** queda **Asignado**, con origen en ``\\SRV-tunombre\SYSVOL\...``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo13.png
+         :alt: Paso 10: Tapiz del escritorio
+
+      **Paso 10:** Edita **FondoPantalla**. En **Configuración de usuario/Directivas/Plantillas administrativas/Active Desktop/Active Desktop** abre **Tapiz del escritorio**. (La carpeta que en inglés se llama *Desktop*, «Escritorio», aparece traducida como **Active Desktop**.)
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo14.png
+         :alt: Paso 11: ruta de la imagen
+
+      **Paso 11:** Márcala como **Habilitada**, escribe la ruta de red de la imagen (``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software\fondo.jpg``), elige el estilo (por ejemplo **Rellenar**) y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo15.png
+         :alt: Paso 12: bucle invertido
+
+      **Paso 12:** El tapiz es una directiva de **usuario**, pero en Administración solo hay **equipos** (los usuarios están en Usuarios/Empleados y Usuarios/Contratistas): así no se aplicaría a nadie. En la misma GPO, en **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Directiva de grupo**, abre **Configurar el modo de procesamiento de bucle invertido de la directiva de grupo de usuario**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo16.png
+         :alt: Paso 13: modo Combinar
+
+      **Paso 13:** Márcala como **Habilitada** con el modo **Combinar** y acepta. Con el *bucle invertido* (*loopback*), cualquier usuario que inicie sesión en un equipo de esa UO recibe también la configuración de usuario de las GPO vinculadas a la UO del equipo (**Combinar**: además de las suyas; **Sustituir**: en lugar de las suyas).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo17.png
+         :alt: Paso 14: Vincular un GPO existente
+
+      **Paso 14:** Botón derecho sobre **Oficinas/Barcelona/Administración** / **Vincular un GPO existente…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo18.png
+         :alt: Paso 15: seleccionar las dos GPO
+
+      **Paso 15:** Selecciona **FondoPantalla** e **Instalar VLC** (con **Ctrl**) y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo19.png
+         :alt: Paso 16: GPO vinculadas
+
+      **Paso 16:** Las dos GPO aparecen vinculadas a **Administración**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo20.png
+         :alt: Paso 17: cliente con VLC y fondo
+
+      **Paso 17:** En **WC1-tunombre** inicia sesión con **E01_tunombre**: tiene el fondo de la GPO y **VLC media player** instalado. La instalación de software se hace **al arrancar** el equipo: normalmente hacen falta **dos reinicios** (en el primero el equipo descubre la directiva y en el segundo instala el programa).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo21.png
+         :alt: Paso 18: gpresult
+
+      **Paso 18:** ``gpresult /r`` muestra las GPO de usuario aplicadas: **FondoPantalla** (gracias al bucle invertido). Las de equipo (Instalar VLC) solo se ven con ``gpresult /r`` desde una consola de administrador.
 
 Los cambios en las directivas de grupo pueden requerir que el cliente se reinicie para que tengan efecto. Si queremos aplicarlas nosotros mismos en los clientes, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta ``gpupdate /force``: esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo. Con ``gpresult /r`` puedes ver qué directivas se han aplicado.
+
+Si el reloj del cliente está muy desfasado respecto al del servidor (por ejemplo, después de tener la máquina virtual en pausa), el cliente no puede autenticarse en el dominio (Kerberos admite como mucho 5 minutos de diferencia) y no se aplican las directivas: reinicia el cliente para que coja la hora.
 
 .. raw:: html
 
@@ -410,15 +1217,13 @@ Los cambios en las directivas de grupo pueden requerir que el cliente se reinici
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ADnat_entrega_gpo.jpg
+.. image:: imagenes/ad_rednat_entrega_gpo.png
+   :scale: 50%
 
 Tiene que verse:
 
-* En el servidor, *Usuarios y equipos de Active Directory* con WC1-TUNOMBRE y WC3-TUNOMBRE en Oficinas/Barcelona/Administración.
-* En *Administración de directivas de grupo*, las GPO **FondoPantalla** e **Instalar VLC** vinculadas a Administración.
-* En el cliente, el fondo de escritorio de la GPO y VLC instalado.
-
-Ayuda: ``gpupdate /force``.
+* En el servidor, en *Administración de directivas de grupo*, las GPO **FondoPantalla** e **Instalar VLC** vinculadas a Administración.
+* En el cliente WC1-tunombre, con un usuario del dominio, el fondo de escritorio de la GPO, VLC instalado y ``gpresult /r`` con **FondoPantalla** aplicada.
 
 **Ejercicio voluntario**: muchos programas no se distribuyen en ``.msi`` sino en ``.exe`` (por ejemplo, instaladores NSIS). Para convertirlos se usan herramientas de empaquetado como **Advanced Installer**, **WiX Toolset** (libre: describe el instalador en ficheros XML ``.wxs``) o **InstallShield**. Al convertir, algunas funciones del instalador original pueden no pasar al ``.msi``. Bájate un programa que se instale con un ``.exe``, pásalo a ``.msi`` con una de estas herramientas u otra que encuentres, crea una directiva de grupo para que se instale y, cuando termines, enséñale el resultado al profesor.
 
@@ -449,28 +1254,180 @@ Crea las siguientes carpetas compartidas con los siguientes permisos:
 
 Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por ejemplo **\\\\SRV-tunombre\\empleados_compartida**.
 
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp1.png
+         :alt: Paso 1: crear las carpetas
+
+      **Paso 1:** Crea las carpetas. Con PowerShell, por ejemplo: ``foreach($c in "empleados\E01_tunombre","empleados\E02_tunombre",...){ mkdir C:\compartida\$c }`` y compruébalo con ``tree C:\compartida``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp2.png
+         :alt: Paso 2: Propiedades
+
+      **Paso 2:** Botón derecho sobre la carpeta **E01_tunombre** / **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp3.png
+         :alt: Paso 3: pestaña Compartir
+
+      **Paso 3:** Pestaña **Compartir** / **Uso compartido avanzado…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp4.png
+         :alt: Paso 4: Compartir esta carpeta
+
+      **Paso 4:** Marca **Compartir esta carpeta** (el nombre del recurso es el de la carpeta) y pulsa **Permisos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp5.png
+         :alt: Paso 5: permisos del recurso
+
+      **Paso 5:** Por defecto *Todos* solo tiene **Leer**, así que nadie podría escribir por red. Da **Control total** a *Todos*: quién puede hacer qué lo decidirán los permisos NTFS. Acepta las dos ventanas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp6.png
+         :alt: Paso 6: ruta de red
+
+      **Paso 6:** La carpeta ya está compartida en ``\\SRV-TUNOMBRE\E01_tunombre``. Ve a la pestaña **Seguridad**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp7.png
+         :alt: Paso 7: permisos NTFS heredados
+
+      **Paso 7:** En **Seguridad** están los permisos NTFS que la carpeta hereda de ``C:\``. El grupo **Usuarios** (en un controlador de dominio incluye a todos los usuarios del dominio) puede leer y crear carpetas: hay que quitarlo. Pulsa **Opciones avanzadas**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp8.png
+         :alt: Paso 8: Deshabilitar herencia
+
+      **Paso 8:** Pulsa **Deshabilitar herencia** y elige **Convertir los permisos heredados en permisos explícitos en este objeto**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp9.png
+         :alt: Paso 9: quitar Usuarios
+
+      **Paso 9:** Selecciona las dos entradas de **Usuarios** y pulsa **Quitar**. Quedan Administradores, SYSTEM y CREATOR OWNER. Pulsa **Agregar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp10.png
+         :alt: Paso 10: E01 Modificar
+
+      **Paso 10:** En **Seleccionar una entidad de seguridad** escribe **E01_tunombre** y marca **Modificar** (lectura y escritura, incluido borrar).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp11.png
+         :alt: Paso 11: permisos finales
+
+      **Paso 11:** Así quedan los permisos de **E01_tunombre**. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cp12.png
+         :alt: Paso 12: resto con PowerShell
+
+      **Paso 12:** Haz lo mismo con las otras cinco carpetas (las de grupo con **Lectura y ejecución**), o con el bloque de PowerShell de abajo. ``Get-SmbShare`` muestra los recursos compartidos e ``icacls`` los permisos NTFS.
+
+.. code-block:: powershell
+
+   $X="tunombre"
+   # quita la herencia, deja Administradores y SYSTEM, da el permiso a $quien y comparte con Control total para Todos
+   function Comparte($ruta,$quien,$permiso){
+     icacls $ruta /inheritance:r /grant "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "TUNOMBRE\${quien}:(OI)(CI)$permiso" | Out-Null
+     New-SmbShare -Name (Split-Path $ruta -Leaf) -Path $ruta -FullAccess Todos | Out-Null
+   }
+   Comparte C:\compartida\empleados\E02_$X "E02_$X" M
+   Comparte C:\compartida\empleados\empleados_compartida Empleados RX
+   Comparte C:\compartida\contratista\C01_$X "C01_$X" M
+   Comparte C:\compartida\contratista\C02_$X "C02_$X" M
+   Comparte C:\compartida\contratista\contratista_compartida Contratistas RX
+   Get-SmbShare | ft Name,Path
+
 Mapear unidades de red a las carpetas compartidas
 -------------------------------------------------
 
 Queremos que se monte de forma automática la carpeta contratista_compartida en la unidad G: con la etiqueta contratos a los usuarios que están dentro de la OU Contratistas, y la carpeta empleados_compartida en F: con la etiqueta comunicados a los usuarios que están dentro de la OU Empleados.
 
-En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO directamente en **"Usuarios / Empleados"** llamada **"Mapeo de unidades de empleados"**
+En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO directamente en **"Usuarios / Empleados"** llamada **"Mapeo de unidades de empleados"**. En el **Editor de administración de directivas de grupo**, en **Configuración de usuario / Preferencias / Configuración de Windows / Asignaciones de unidades**, con el botón derecho del ratón, **Nuevo / Unidad asignada**, con la acción **Crear**. Haz lo mismo para los contratistas con una GPO en **"Usuarios / Contratistas"**.
 
-.. image:: imagenes/GPOINT07.png
+.. container:: visor-pasos
 
-Con el botón derecho del ratón abrimos el **"Editor de administración de directivas de grupo / Configuración de usuario / Preferencias / Asignaciones de unidades -> nuevo / unidad asignada"**
+   .. container:: paso
 
-.. image:: imagenes/GPOINT08.png
+      .. image:: imagenes/ad_rednat_ma1.png
+         :alt: Paso 1: Crear un GPO y vincularlo
 
-Seleccionamos la Acción de Crear:
+      **Paso 1:** En **Administración de directivas de grupo**, botón derecho sobre **Usuarios/Empleados** / **Crear un GPO en este dominio y vincularlo aquí…**.
 
-.. image:: imagenes/GPOINT09.png
+   .. container:: paso
 
-Haz lo mismo para los contratistas con una GPO en **"Usuarios / Contratistas"**. En el cliente tenemos que:
+      .. image:: imagenes/ad_rednat_ma2.png
+         :alt: Paso 2: nombre de la GPO
 
-.. image:: imagenes/GPOINT10.png
+      **Paso 2:** Llámala **Mapeo de unidades de empleados**. Después, botón derecho sobre ella / **Editar…**.
 
-En el caso de que tengamos problemas, ``gpupdate /force`` fuerza una actualización de las políticas de grupo en el cliente.
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma3.png
+         :alt: Paso 3: Unidad asignada
+
+      **Paso 3:** En **Configuración de usuario/Preferencias/Configuración de Windows**, botón derecho sobre **Asignaciones de unidades** / **Nuevo/Unidad asignada**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma4.png
+         :alt: Paso 4: unidad F:
+
+      **Paso 4:** Acción **Crear**, ubicación ``\\SRV-tunombre\empleados_compartida``, **Reconectar**, etiqueta **comunicados** y, en **Usar**, la letra **F**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma5.png
+         :alt: Paso 5: unidad creada
+
+      **Paso 5:** La unidad **F:** aparece en la GPO (pestaña **Estándar**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma6.png
+         :alt: Paso 6: unidad G:
+
+      **Paso 6:** Repite con una GPO **Mapeo de unidades de contratistas** en **Usuarios/Contratistas**: ``\\SRV-tunombre\contratista_compartida``, etiqueta **contratos**, letra **G**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma7.png
+         :alt: Paso 7: dos GPO
+
+      **Paso 7:** Cada GPO queda vinculada a su UO.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma8.png
+         :alt: Paso 8: gpupdate y net use
+
+      **Paso 8:** En el cliente, con **E01_tunombre**: ``gpupdate /force`` y ``net use`` muestra la unidad **F:** conectada.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_ma9.png
+         :alt: Paso 9: Este equipo
+
+      **Paso 9:** En **Este equipo** aparece **comunicados (F:)** en *Ubicaciones de red*.
+
+En el caso de que tengamos problemas, ``gpupdate /force`` fuerza una actualización de las políticas de grupo en el cliente; si aun así no aparece la unidad, cierra la sesión y vuelve a entrar.
 
 .. raw:: html
 
@@ -480,27 +1437,30 @@ Inicia sesión en **WC1-tunombre** como **E01_tunombre** e intenta entrar en las
 
 Sube el **pantallazo**\ :sup:`1` en el que se vea que no puedes entrar en la carpeta de un contratista, como este:
 
-.. image:: imagenes/ADnat_entrega_compartidas_1.jpg
+.. image:: imagenes/ad_rednat_entrega_compartidas_1.png
+   :scale: 50%
 
-Tiene que verse el error de acceso a ``\\srv-tunombre\C01_tunombre`` y, en una terminal, ``ipconfig`` y ``hostname`` (WC1-tunombre) con el usuario E01_tunombre.
+Tiene que verse el error de acceso a ``\\SRV-tunombre\C01_tunombre`` y, en una terminal, ``hostname``, ``whoami`` e ``ipconfig`` (WC1-tunombre, E01_tunombre).
 
 Sube el **pantallazo**\ :sup:`2` en el que se vea que puedes crear la carpeta **hola** en tu carpeta, como este:
 
-.. image:: imagenes/ADnat_entrega_compartidas_2.jpg
+.. image:: imagenes/ad_rednat_entrega_compartidas_2.png
+   :scale: 50%
 
 Sube el **pantallazo**\ :sup:`3` en el que se vea que no puedes crear una carpeta en **empleados_compartida** (solo tienes permiso de lectura), como este:
 
-.. image:: imagenes/ADnat_entrega_compartidas_3.jpg
+.. image:: imagenes/ad_rednat_entrega_compartidas_3.png
+   :scale: 50%
 
 Sube el **pantallazo**\ :sup:`4` con la GPO de mapeo de unidades en el editor, como este:
 
-.. image:: imagenes/ADnat_entrega_compartidas_4.jpg
+.. image:: imagenes/ad_rednat_entrega_compartidas_4.png
+   :scale: 50%
 
 Sube el **pantallazo**\ :sup:`5` en el que se vea, en **Este equipo** del cliente, la unidad montada con la carpeta compartida, como este:
 
-.. image:: imagenes/ADnat_entrega_compartidas_5.jpg
-
-En las imágenes las unidades son H: e I:; en el enunciado actual son F: (comunicados) y G: (contratos).
+.. image:: imagenes/ad_rednat_entrega_compartidas_5.png
+   :scale: 50%
 
 .. raw:: html
 
@@ -518,15 +1478,31 @@ Vamos a hacer el mapeo de unidades en red con el siguiente script llamado **mont
 
 Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios y equipos del AD / Usuarios / Empleados / E02_tunombre / propiedades y en la pestaña de perfil** lo metemos en el Script de inicio de sesión (basta con escribir ``montar.bat``: se busca en NETLOGON)
 
-.. image:: imagenes/Perfil01.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sc1.png
+         :alt: Paso 1: montar.bat en NETLOGON
+
+      **Paso 1:** Crea **montar.bat** en NETLOGON, con el Bloc de notas o con PowerShell: ``Set-Content \\SRV-tunombre\NETLOGON\montar.bat "net use h: \\SRV-tunombre\E02_tunombre","net use i: \\SRV-tunombre\empleados_compartida"``. ``type`` muestra su contenido.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_sc2.png
+         :alt: Paso 2: Script de inicio de sesión
+
+      **Paso 2:** En las propiedades de **E02_tunombre**, pestaña **Perfil**, escribe ``montar.bat`` en **Script de inicio de sesión** y acepta.
+
 
 .. raw:: html
 
    <details class="entrega" id="entrega-script-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Script inicio de sesión</summary>
 
-Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea, en **Este equipo**, las unidades **H:** e **I:** que ha creado el script, además de la F: de la GPO.
+Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` en el que se vea, en **Este equipo**, las unidades **H:** e **I:** que ha creado el script, además de la F: de la GPO, como este:
 
-Responde: si el script montara también ``\\SRV-tunombre\contratista_compartida``, ¿se crearía la unidad? ¿Podría E02_tunombre ver su contenido? ¿Por qué?
+.. image:: imagenes/ad_rednat_entrega_script.png
+   :scale: 50%
 
 .. raw:: html
 
@@ -537,23 +1513,62 @@ Perfil móvil
 
 Un perfil móvil se guarda en una carpeta compartida del servidor, de modo que el usuario tiene el mismo escritorio, documentos y configuración inicie sesión desde el equipo que inicie (ver :ref:`Tipos de perfiles de usuario`).
 
-Vamos a crear un perfil móvil a los contratistas, para ello primero creamos la carpeta **C:\\Perfiles**, la compartimos con el nombre **Perfiles** y damos acceso de escritura y lectura a todos los usuarios.
+Vamos a crear un perfil móvil a los contratistas, para ello primero creamos la carpeta **C:\\Perfiles**, la compartimos con el nombre **Perfiles** y damos acceso de escritura y lectura a todos los usuarios. Con PowerShell:
 
-En **Usuarios y equipos de Active Directory**, en la ventana de propiedades de la cuenta, hacemos clic sobre la solapa Perfil. En ella, debemos dar valor al cuadro de texto Ruta de acceso al perfil. El contenido seguirá el siguiente formato: **\\\\SRV-tunombre\\Perfiles\\C01_tunombre**; de forma más general podríamos cambiar C01_tunombre por **%username%**
+.. code-block:: powershell
 
-.. image:: imagenes/Perfil02.png
+   mkdir C:\Perfiles
+   New-SmbShare -Name Perfiles -Path C:\Perfiles -FullAccess Todos
 
-Cuando se cierra la sesión, el perfil se actualizará en el servidor:
+En **Usuarios y equipos de Active Directory**, en la ventana de propiedades de la cuenta, hacemos clic sobre la solapa Perfil. En ella, debemos dar valor al cuadro de texto Ruta de acceso al perfil. El contenido seguirá el siguiente formato: **\\\\SRV-tunombre\\Perfiles\\C01_tunombre**; de forma más general podríamos cambiar C01_tunombre por **%username%**, que se sustituye por el nombre de cada usuario.
 
-.. image:: imagenes/Perfil03.png
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm1.png
+         :alt: Paso 1: Propiedades de los dos contratistas
+
+      **Paso 1:** En **Usuarios/Contratistas** selecciona **C01_tunombre** y **C02_tunombre** (manteniendo pulsada la tecla Mayús) y, con el botón derecho, **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm2.png
+         :alt: Paso 2: Ruta de acceso del perfil
+
+      **Paso 2:** En la pestaña **Perfil**, marca **Ruta de acceso del perfil** y escribe ``\\SRV-tunombre\Perfiles\%username%``. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm3.png
+         :alt: Paso 3: rutas resultantes
+
+      **Paso 3:** Cada usuario queda con su propia ruta: ``Get-ADUser -Filter * -SearchBase "OU=Contratistas,OU=Usuarios,DC=tunombre,DC=empresa,DC=local" -Properties ProfilePath | ft Name,ProfilePath``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm4.png
+         :alt: Paso 4: sesión en WC1
+
+      **Paso 4:** Inicia sesión en **WC1-tunombre** con **C01_tunombre**: crea una carpeta en el escritorio (aquí **creado_en_WC1**) y cierra la sesión. Fíjate en que la GPO de contratistas le monta **contratos (G:)**.
+
+Cuando se cierra la sesión, el perfil se copia al servidor en la carpeta **C01_tunombre.V6** (Windows añade el sufijo .V6). Al iniciar sesión en otro equipo, el perfil se descarga del servidor; la primera vez tarda un rato.
 
 .. raw:: html
 
    <details class="entrega" id="entrega-perfil-movil"><summary>Entrega: Ejercicio AD: Perfil móvil</summary>
 
-Hazlo con los usuarios **C01_tunombre** y **C02_tunombre**. Inicia sesión en **WC1-tunombre** con C01_tunombre, crea la carpeta **HOLA** en el escritorio, cierra la sesión, inicia sesión con el mismo usuario en **WC3-tunombre** y comprueba que ves la carpeta.
+Hazlo con los usuarios **C01_tunombre** y **C02_tunombre**. Inicia sesión en **WC1-tunombre** con C01_tunombre, crea la carpeta **creado_en_WC1** en el escritorio, cierra la sesión, inicia sesión con el mismo usuario en **WC3-tunombre** y comprueba que ves la carpeta.
 
-Sube el **pantallazo**\ :sup:`1` en el que se vea la carpeta compartida **Perfiles** con el perfil **C01_tunombre.V6**, como el de la imagen anterior.
+Sube el **pantallazo**\ :sup:`1` de **WC3-tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_entrega_perfil.png
+   :scale: 50%
+
+Tiene que verse:
+
+* La carpeta **creado_en_WC1** en el escritorio.
+* En una terminal, ``hostname; whoami; dir \\SRV-tunombre\Perfiles``: WC3-tunombre, tunombre\\c01_tunombre y la carpeta **C01_tunombre.V6**.
 
 .. raw:: html
 
@@ -562,33 +1577,83 @@ Sube el **pantallazo**\ :sup:`1` en el que se vea la carpeta compartida **Perfil
 Aplicar cuota
 -------------
 
-Vamos a limitar el espacio que puede ocupar cada perfil móvil en el servidor. Lo primero es agregar los roles y características necesarias: en **Administrador del servidor / Agregar roles y características**, en la lista de roles, dentro de **Servidor de archivos y almacenamiento / Servicios de archivos y de iSCSI / Administrador de recursos del servidor de archivos**
+Vamos a limitar el espacio que puede ocupar cada perfil móvil en el servidor. Lo primero es agregar los roles y características necesarias: en **Administrador del servidor / Agregar roles y características**, en la lista de roles, dentro de **Servidor de archivos y almacenamiento / Servicios de archivos y de iSCSI / Administrador de recursos del servidor de archivos**.
 
-.. image:: imagenes/CuotaAD01.png
+Después creamos una plantilla llamada **Límite 10MB tunombre**, con advertencias al 20 y 50 %, y la aplicamos a la carpeta en la que se encuentran los perfiles móviles marcando **Aplicar plantilla autom. y crear cuotas en subcarpetas nuevas y existentes**.
 
-Para activar las cuotas vamos a:
+.. container:: visor-pasos
 
-.. image:: imagenes/CuotaAD02.png
+   .. container:: paso
 
-Creamos una nueva plantilla llamada **Límite 10MB tunombre**, con Advertencia al 20 y 50%
+      .. image:: imagenes/ad_rednat_cu1.png
+         :alt: Paso 1: instalar FSRM
 
-.. image:: imagenes/CuotaAD03.png
+      **Paso 1:** Instala el rol, desde **Agregar roles y características** o con PowerShell: ``Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools``. Fíjate en que ni el administrador puede leer la carpeta del perfil: solo tiene permisos su usuario.
 
-Aplica la plantilla creada en la carpeta compartida en la que se encuentran los perfiles móviles; cuando lo apliques no olvides marcar **Aplica la plantilla aut. y crear cuotas en subcarpetas nuevas y existentes.**
+   .. container:: paso
 
-.. image:: imagenes/CuotaAD04.png
+      .. image:: imagenes/ad_rednat_cu2.png
+         :alt: Paso 2: Crear plantilla de cuota
 
-Inicia la sesión con algún usuario, copia algún archivo para que exceda la cuota, cuando cierres la sesión te dará un error en la sincronización del perfil, vuelve a iniciar sesión con el usuario y abre el visor de eventos:
+      **Paso 2:** Abre el **Administrador de recursos del servidor de archivos** (``fsrm.msc``). En **Administración de cuotas**, botón derecho sobre **Plantillas de cuota** / **Crear plantilla de cuota…**.
 
-.. image:: imagenes/CuotaAD05.png
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu3.png
+         :alt: Paso 3: umbral 20%
+
+      **Paso 3:** Pulsa **Agregar…** para crear un umbral al **20** %. Como no hay servidor de correo, desmarca las dos casillas de la pestaña **Mensaje de correo electrónico** y, en **Registro de eventos**, marca **Enviar advertencia al registro de eventos**. Repite con el **50** %.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu4.png
+         :alt: Paso 4: plantilla
+
+      **Paso 4:** Nombre **Límite 10MB tunombre**, límite **10 MB**, **Cuota máxima** y los dos umbrales. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu5.png
+         :alt: Paso 5: Crear cuota
+
+      **Paso 5:** Botón derecho sobre **Cuotas** / **Crear cuota…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu6.png
+         :alt: Paso 6: aplicar a Perfiles
+
+      **Paso 6:** Ruta ``C:\Perfiles``, marca **Aplicar plantilla autom. y crear cuotas en subcarpetas nuevas y existentes** y elige la plantilla **Límite 10MB tunombre**. Pulsa **Crear**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu7.png
+         :alt: Paso 7: cuotas creadas
+
+      **Paso 7:** Queda la cuota automática ``C:\Perfiles\*`` y una cuota para cada perfil que ya existía (pulsa **Actualizar**): el de C01_tunombre ocupa el 14 %.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_cu8.png
+         :alt: Paso 8: evento 1600
+
+      **Paso 8:** En el cliente, con C01_tunombre, crea un fichero de más de 10 MB en el escritorio y cierra la sesión: el perfil no se puede copiar al servidor. Al volver a entrar, en el **Visor de eventos** (``eventvwr.msc``), **Registros de Windows/Aplicación**, aparecen el aviso **1600** (*no dispone de suficiente espacio en disco*) y el error **1504**.
+
+Para crear el fichero grande sin buscar uno, en PowerShell: ``[IO.File]::WriteAllBytes("$env:USERPROFILE\Desktop\grande.bin",(New-Object byte[] 15MB))``. El Visor de eventos puede tardar un par de minutos en mostrar la lista la primera vez. Al terminar, borra el fichero y cierra la sesión para que el perfil vuelva a sincronizarse.
 
 .. raw:: html
 
    <details class="entrega" id="entrega-aplicar-cuota"><summary>Entrega: Ejercicio AD: Aplicar cuota</summary>
 
-Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) del **Administrador de recursos del servidor de archivos** en el que se vea la cuota de la carpeta de perfiles con la plantilla **Límite 10MB tunombre** y su **% de uso**.
+Sube el **pantallazo**\ :sup:`1` del **Administrador de recursos del servidor de archivos** en el que se vea la cuota de la carpeta de perfiles con la plantilla **Límite 10MB tunombre** y su **% de uso**, como este:
 
-Sube el **pantallazo**\ :sup:`2` del **Visor de eventos** en el que se vea el error al copiar el perfil cuando no hay espacio suficiente, como el de la imagen anterior.
+.. image:: imagenes/ad_rednat_entrega_cuota_1.png
+   :scale: 50%
+
+Sube el **pantallazo**\ :sup:`2` del **Visor de eventos** en el que se vea el error al copiar el perfil cuando no hay espacio suficiente, como este:
+
+.. image:: imagenes/ad_rednat_entrega_cuota_2.png
+   :scale: 50%
 
 .. raw:: html
 
@@ -599,19 +1664,141 @@ Perfil obligatorio
 
 Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el servidor, pero los cambios realizados por el usuario durante la sesión no se guardan entre sesiones.
 
-1. Personalizamos en el cliente el perfil móvil que hemos creado; este se guardará en el servidor en C:\\Perfiles\\C01_tunombre.v6
+1. Personalizamos en el cliente el perfil móvil que hemos creado (C01_tunombre); este se guardará en el servidor en C:\\Perfiles\\C01_tunombre.V6.
+#. Como solo C01_tunombre tiene permisos sobre su perfil, tomamos posesión de la carpeta y damos Control total a los administradores (en las propiedades, Seguridad / Opciones avanzadas / Cambiar propietario, marcando **Reemplazar propietario en subcontenedores y objetos**).
+#. Copiamos la carpeta C01_tunombre.V6 a **plantilla.V6** (dentro de C:\\Perfiles, que ya está compartida) y le damos a los usuarios autentificados solo permisos de lectura.
+#. Hacemos que los usuarios deseados (aquí, **C02_tunombre**) tengan esta carpeta como su perfil: **\\\\SRV-tunombre\\Perfiles\\plantilla** (la ruta se escribe **sin** el sufijo .V6, Windows lo añade solo).
+#. Abrimos el registro (regedit) y seleccionamos HKEY_USERS; en Archivo / Cargar subárbol elegimos el archivo NTUSER.DAT de plantilla.V6, le ponemos un nombre a la clave (por ejemplo, perfilobligatorio) y en sus permisos damos Control total **a la clave y a todas sus subclaves** a los usuarios que van a usar el perfil (por ejemplo, al grupo Contratistas). Finalmente, en Archivo, descargamos el subárbol.
+#. En plantilla.V6 renombramos NTUSER.DAT a **NTUSER.MAN**.
+#. Con una GPO hacemos que los clientes borren la copia local de los perfiles móviles al cerrar sesión.
 
-#. Desde propiedades de la carpeta del perfil vamos a Seguridad / Opciones avanzadas y cambiamos el propietario a Administrador, marcamos la opción de reemplazar en todas las subcarpetas
+Los pasos 2 a 4 con PowerShell:
 
-#. Copiamos la carpeta C01_tunombre.v6 a plantilla.v6 y la compartimos para todos solo con permisos de lectura
+.. code-block:: powershell
 
-#. Hacemos que los usuarios deseados tengan esta carpeta como su perfil: \\\\SRV-tunombre\\Perfiles\\plantilla (la ruta se escribe **sin** el sufijo .v6, Windows lo añade solo)
+   $X="tunombre"
+   takeown /f "C:\Perfiles\C01_$X.V6" /r /d S | Out-Null
+   icacls "C:\Perfiles\C01_$X.V6" /grant "*S-1-5-32-544:F" /t /q        # Administradores
+   Copy-Item "C:\Perfiles\C01_$X.V6" C:\Perfiles\plantilla.V6 -Recurse
+   icacls C:\Perfiles\plantilla.V6 /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-11:(OI)(CI)RX"
+   icacls C:\Perfiles\plantilla.V6\* /reset /t /q                    # que todo herede esos permisos
+   icacls "C:\Perfiles\C01_$X.V6" /setowner "TUNOMBRE\C01_$X" /t /q   # devolvemos el perfil a su dueño
+   Set-ADUser C02_$X -ProfilePath \\SRV-tunombre\Perfiles\plantilla
 
-#. Entramos en la carpeta plantilla.v6, activamos los elementos ocultos, y si en AppData hay carpetas llamadas Local o LocalLow las eliminamos (esas carpetas no se sincronizan con el servidor; Roaming, en cambio, hay que conservarla).
+(``*S-1-5-11`` son los **Usuarios autentificados** y ``*S-1-5-18`` es SYSTEM; con el SID no depende del idioma.)
 
-#. Abrimos el registro (regedit) y seleccionamos HKEY_USERS; en Archivo / Cargar subárbol elegimos el archivo NTUSER.DAT de plantilla.v6, le ponemos un nombre a la clave (por ejemplo, perfilobligatorio) y en sus permisos damos Control total con herencia a los usuarios que van a usar el perfil (por ejemplo, al grupo Contratistas). Finalmente, en Archivo, descargamos el subárbol.
+Las subclaves que regedit no puede cambiar (paso 7 del visor), con el subárbol cargado como **perfilobligatorio**:
 
-#. En plantilla.v6 renombramos NTUSER.DAT a **NTUSER.MAN**.
+.. code-block:: powershell
+
+   # Activa el privilegio de tomar posesión (SeTakeOwnershipPrivilege = 9)
+   Add-Type -TypeDefinition 'using System.Runtime.InteropServices;public class P{[DllImport("ntdll.dll")]public static extern int RtlAdjustPrivilege(int p,bool e,bool t,out bool o);}'
+   $o=$false; [P]::RtlAdjustPrivilege(9,$true,$false,[ref]$o) | Out-Null
+   $adm=New-Object Security.Principal.SecurityIdentifier "S-1-5-32-544"   # Administradores
+   $regla=New-Object Security.AccessControl.RegistryAccessRule("TUNOMBRE\Contratistas","FullControl","ContainerInherit","None","Allow")
+   # Subclaves en las que no está Contratistas
+   $k=gci Registry::HKEY_USERS\perfilobligatorio -Recurse -EA 0 | ? { try { -not ((Get-Acl $_.PSPath).Access.IdentityReference -match "Contratistas") } catch { $true } }
+   foreach($x in $k){
+     $s=$x.Name.Substring(11)                                             # quita "HKEY_USERS\"
+     $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","TakeOwnership")
+     $a=$r.GetAccessControl("None"); $a.SetOwner($adm); $r.SetAccessControl($a); $r.Close()
+     $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","ChangePermissions")
+     $a=$r.GetAccessControl(); $a.AddAccessRule($regla); $r.SetAccessControl($a); $r.Close()
+     $s
+   }
+
+La GPO del último paso con PowerShell:
+
+.. code-block:: powershell
+
+   New-GPO -Name "Perfiles tunombre" | New-GPLink -Target "DC=tunombre,DC=empresa,DC=local"
+   Set-GPRegistryValue -Name "Perfiles tunombre" -Key "HKLM\Software\Policies\Microsoft\Windows\System" -ValueName DeleteRoamingCache -Type DWord -Value 1
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po1.png
+         :alt: Paso 1: copiar y permisos
+
+      **Paso 1:** Con el primer bloque de PowerShell: toma de posesión, copia a **plantilla.V6** y permisos de lectura para **Usuarios autentificados**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po2.png
+         :alt: Paso 2: Cargar subárbol
+
+      **Paso 2:** Abre ``regedit``, selecciona **HKEY_USERS** y pulsa **Archivo/Cargar subárbol…**. Elige ``C:\Perfiles\plantilla.V6\NTUSER.DAT`` (es un archivo oculto: escribe la ruta en **Nombre**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po3.png
+         :alt: Paso 3: nombre de clave
+
+      **Paso 3:** Ponle de nombre **perfilobligatorio**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po4.png
+         :alt: Paso 4: subárbol cargado
+
+      **Paso 4:** El subárbol aparece dentro de HKEY_USERS. Botón derecho sobre él / **Permisos…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po5.png
+         :alt: Paso 5: Contratistas Control total
+
+      **Paso 5:** **Agregar…** el grupo **Contratistas** y márcale **Control total**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po6.png
+         :alt: Paso 6: reemplazar en las subclaves
+
+      **Paso 6:** Pulsa **Opciones avanzadas**, marca **Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto** y acepta. Saldrá el aviso «no pudo establecer la seguridad de… alguna de sus subclaves». **Sin este paso el usuario no puede leer su registro y la sesión se cierra nada más entrar.**
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po6c.png
+         :alt: Paso 7: subclaves protegidas
+
+      **Paso 7:** Las subclaves del aviso (unas 8: notificaciones de Windows y alguna más) no dejan cambiar sus permisos ni al administrador, y con ellas el Explorador se cierra al iniciar sesión (escritorio vacío). Con el subárbol todavía cargado, ejecuta el segundo bloque de PowerShell: toma posesión de ellas y les da Control total a Contratistas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po7.png
+         :alt: Paso 8: Descargar subárbol
+
+      **Paso 8:** Con **perfilobligatorio** seleccionado, **Archivo/Descargar subárbol…** (si dice que está en uso, cierra la ventana de PowerShell del paso anterior).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po8.png
+         :alt: Paso 9: NTUSER.MAN
+
+      **Paso 9:** Renombra ``NTUSER.DAT`` a ``NTUSER.MAN`` y borra los ``NTUSER.DAT.LOG*`` y ``NTUSER.DAT{…}`` que ha creado regedit al cargar el subárbol.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po6d.png
+         :alt: Paso 10: GPO eliminar caché
+
+      **Paso 10:** Con perfiles obligatorios hay que borrar la copia local del perfil al cerrar sesión; si no, a partir del segundo inicio el Explorador vuelve a cerrarse. Crea una GPO vinculada al dominio con **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Perfiles de usuario/Eliminar copias en caché de perfiles móviles** = **Habilitada** (o con el tercer bloque de PowerShell). En el cliente, ``gpupdate /force`` y reinicia.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po9.png
+         :alt: Paso 11: creo una carpeta
+
+      **Paso 11:** Inicia sesión en un cliente con **C02_tunombre**: tiene el escritorio de la plantilla (fondo y carpeta **creado_en_WC1** de C01). Crea una carpeta, por ejemplo **no_se_guarda**, y cierra sesión.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po10.png
+         :alt: Paso 12: la carpeta no está
+
+      **Paso 12:** Vuelve a iniciar sesión con C02_tunombre: la carpeta **no_se_guarda** ya no está, el perfil vuelve a ser el de la plantilla.
 
 .. raw:: html
 
@@ -619,9 +1806,10 @@ Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el ser
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ADnat_entrega_obligatorio.jpg
+.. image:: imagenes/ad_rednat_entrega_obligatorio.png
+   :scale: 50%
 
-Tiene que verse la carpeta compartida **Perfiles** con las carpetas de perfil y, en las propiedades del usuario, pestaña **Perfil**, la ruta al perfil obligatorio (en el enunciado actual, ``\\SRV-tunombre\Perfiles\plantilla``).
+Tiene que verse la carpeta **C:\\Perfiles** con las carpetas de perfil y, en las propiedades del usuario, pestaña **Perfil**, la ruta al perfil obligatorio ``\\SRV-tunombre\Perfiles\plantilla``.
 
 .. raw:: html
 
@@ -630,26 +1818,107 @@ Tiene que verse la carpeta compartida **Perfiles** con las carpetas de perfil y,
 Impresora en red
 ----------------
 
-Vamos a compartir una impresora en el servidor para que la usen los clientes del dominio. Como no tenemos una impresora real, usaremos una **impresora virtual** que "imprime" en PDF.
+Vamos a compartir una impresora en el servidor para que la usen los clientes del dominio. Como no tenemos una impresora real, crearemos una impresora que, en vez de imprimir en papel, guarda lo impreso en un fichero del servidor.
+
+Las impresoras virtuales actuales, como PDF24 o Microsoft Print to PDF, no se pueden compartir (en la pestaña **Compartir** pone «Este tipo de impresora no se puede compartir»). Por eso usamos un controlador PostScript genérico con un puerto local que es un fichero.
 
 1. Agrega el rol **Servidor de impresión**:
 
    * En **Administrador del servidor/Administrar/Agregar roles y características**, selecciona **Servicios de impresión y documentos** y, en servicios de rol, **Servidor de impresión**.
    * Haz clic en Siguiente hasta llegar a **Listo para instalar** y pulsa **Instalar**.
 
-#. Instala una impresora virtual en el servidor, por ejemplo `PDF24 Creator <https://tools.pdf24.org/en/creator>`_.
+#. Crea la carpeta ``C:\Impresora`` y agrega y comparte la impresora como en el visor.
 
-#. En **Panel de control/Hardware y sonido/Dispositivos e impresoras**, selecciona la impresora **PDF24** y, en el menú **Impresora**, elige **Compartir**:
+Con PowerShell:
 
-   .. image:: imagenes/ADnat_impresora_1.jpg
+.. code-block:: powershell
 
-#. En el cliente, la impresora aparece junto a las carpetas compartidas del servidor en ``\\SRV-tunombre``; haz doble clic sobre ella para instalarla:
+   Install-WindowsFeature Print-Server -IncludeManagementTools
+   mkdir C:\Impresora
+   Add-PrinterPort -Name "C:\Impresora\salida.ps"
+   Add-PrinterDriver -Name "Microsoft PS Class Driver"
+   Add-Printer -Name Impresora_tunombre -DriverName "Microsoft PS Class Driver" -PortName "C:\Impresora\salida.ps" -Shared -ShareName Impresora_tunombre -Location Aula
 
-   .. image:: imagenes/ADnat_impresora_2.jpg
+.. container:: visor-pasos
 
-#. Si no la encuentra, agrégala a mano en **Configuración/Bluetooth y dispositivos/Impresoras y escáneres/Agregar dispositivo/Agregar manualmente**, eligiendo **Seleccionar una impresora compartida por nombre** y escribiendo ``\\SRV-tunombre\PDF24``:
+   .. container:: paso
 
-   .. image:: imagenes/ADnat_impresora_3.jpg
+      .. image:: imagenes/ad_rednat_im1.png
+         :alt: Paso 1: Agregar impresora
+
+      **Paso 1:** Abre **Administración de impresión** (``printmanagement.msc``, o desde **Herramientas** del Administrador del servidor). En **Servidores de impresión/SRV-tunombre (local)**, botón derecho sobre **Impresoras** / **Agregar impresora…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im2.png
+         :alt: Paso 2: nuevo puerto local
+
+      **Paso 2:** Elige **Crear un nuevo puerto y agregar una nueva impresora** con **Local Port**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im3.png
+         :alt: Paso 3: nombre del puerto
+
+      **Paso 3:** Como nombre del puerto pon el fichero donde se guardará lo impreso: ``C:\Impresora\salida.ps`` (la carpeta tiene que existir).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im4.png
+         :alt: Paso 4: controlador
+
+      **Paso 4:** **Instalar un nuevo controlador**: fabricante **Microsoft**, impresora **Microsoft PS Class Driver** (genera PostScript y viene con Windows, así que los clientes no tienen que instalar nada).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im5.png
+         :alt: Paso 5: nombre y compartir
+
+      **Paso 5:** Nombre **Impresora_tunombre**, deja marcado **Compartir esta impresora** con el mismo nombre y pon una ubicación.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im6.png
+         :alt: Paso 6: resumen
+
+      **Paso 6:** Revisa el resumen, pulsa **Siguiente** y después **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im7.png
+         :alt: Paso 7: pausar
+
+      **Paso 7:** Para que el trabajo que mandes desde el cliente se quede en la cola y puedas verlo, botón derecho sobre **Impresora_tunombre** / **Pausar la impresión**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im8.png
+         :alt: Paso 8: cliente
+
+      **Paso 8:** En el cliente, con un usuario del dominio, abre ``\\SRV-tunombre``: la impresora aparece junto a las carpetas compartidas. Haz doble clic sobre ella para instalarla.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im9.png
+         :alt: Paso 9: página de prueba
+
+      **Paso 9:** Se abre su cola. En **Impresora/Propiedades**, pulsa **Imprimir página de prueba**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im10.png
+         :alt: Paso 10: trabajo en la cola
+
+      **Paso 10:** El trabajo queda en la cola (pausada) con el usuario como propietario.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_im11.png
+         :alt: Paso 11: salida.ps
+
+      **Paso 11:** En el servidor, al quitar la pausa, el trabajo se escribe en ``C:\Impresora\salida.ps``.
+
+Si el cliente no la encuentra, agrégala a mano en **Configuración/Bluetooth y dispositivos/Impresoras y escáneres/Agregar dispositivo/Agregar manualmente**, eligiendo **Seleccionar una impresora compartida por nombre** y escribiendo ``\\SRV-tunombre\Impresora_tunombre``.
 
 .. raw:: html
 
@@ -657,12 +1926,13 @@ Vamos a compartir una impresora en el servidor para que la usen los clientes del
 
 Manda a imprimir una página de prueba desde el cliente y sube el **pantallazo**\ :sup:`1`, como este:
 
-.. image:: imagenes/ADnat_entrega_impresora.jpg
+.. image:: imagenes/ad_rednat_entrega_impresora.png
+   :scale: 50%
 
 Tiene que verse:
 
-* En el servidor, la cola de la impresora **PDF24** compartida con el trabajo enviado por el usuario del dominio.
-* En el cliente, la impresora **PDF24 en SRV-tunombre**.
+* En el servidor, la cola de **Impresora_tunombre** con el trabajo enviado por el usuario del dominio.
+* En el cliente, la cola de **Impresora_tunombre en SRV-tunombre** con el mismo trabajo.
 
 .. raw:: html
 
@@ -723,4 +1993,40 @@ Si quieres unir también un cliente Ubuntu a este dominio, sigue los pasos del a
    <script>
    function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
    window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+   </script>
+
+.. raw:: html
+
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
    </script>

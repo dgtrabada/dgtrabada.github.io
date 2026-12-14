@@ -707,6 +707,13 @@ Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.ma
 
 * Comprueba que **ubuntu01** tiene la IP 10.0.2.20/24 con puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (en **Configuración/Red**), y que su nombre es ubuntu01 (``sudo hostnamectl set-hostname ubuntu01``).
 
+  Si la conexión se queda en *Conectando* y no coge la IP fija, es porque la máquina trae del instalador el fichero ``/etc/netplan/00-installer-config.yaml`` con ``dhcp4: true``, que se impone a lo que pones en Configuración. Apártalo y aplica la red:
+
+  .. code-block:: bash
+
+    sudo mv /etc/netplan/00-installer-config.yaml /root/
+    sudo netplan apply
+
 * Añade el servidor en ``/etc/hosts``:
 
   .. code-block:: bash
@@ -716,6 +723,14 @@ Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.ma
   .. note::
 
      En Ubuntu los nombres que terminan en **.local** se buscan primero por **mDNS** (Avahi, la resolución de nombres sin servidor de las redes domésticas) y no en el DNS, así que el nombre del controlador de dominio puede no resolverse aunque el DNS sea el servidor. Ponerlo en ``/etc/hosts``, que se consulta antes, lo evita. Por esto Microsoft desaconseja usar ``.local`` en los dominios reales: lo habitual es un subdominio de un dominio propio (por ejemplo ``ad.empresa.es``) o ``.internal``, reservado para redes privadas.
+
+* Pon **tunombre.local** como dominio de búsqueda de la conexión. Por el mismo motivo que en la nota anterior, Ubuntu no pregunta al DNS por los nombres ``.local``, y ``realm`` necesita preguntarle por el registro ``_ldap._tcp.tunombre.local`` para encontrar el controlador de dominio (sin esto, ``realm discover tunombre.local`` dice *No se ha encontrado el reino*):
+
+  .. code-block:: bash
+
+    sudo nmcli con mod netplan-enp0s3 ipv4.dns-search tunombre.local
+    sudo nmcli con up netplan-enp0s3
+    resolvectl query -t SRV _ldap._tcp.tunombre.local   # tiene que responder srv-tunombre.tunombre.local
 
 * Sincroniza la hora de los dos ordenadores: Kerberos rechaza la autenticación si los relojes difieren más de unos minutos.
 
@@ -735,7 +750,7 @@ Deshabilitamos la resolución inversa de DNS (rdns = false) en ``/etc/krb5.conf`
 
 .. code-block:: bash
 
-  head -3  /etc/krb5.conf
+  grep -A2 "\[libdefaults\]" /etc/krb5.conf
   [libdefaults]
         default_realm = TUNOMBRE.LOCAL
         rdns = false
@@ -744,6 +759,7 @@ Añadimos nuestro Ubuntu al dominio:
 
 .. code-block:: bash
 
+  realm discover tunombre.local   # comprobamos que encuentra el dominio
   sudo realm join --user=Administrador -v tunombre.local
   realm list   # comprobamos que estamos en el dominio
 
@@ -755,9 +771,139 @@ Para que se cree el home de forma automática cuando el usuario inicia sesión (
 
 En el servidor, el equipo **UBUNTU01** aparecerá en el contenedor **Computers** de *Usuarios y equipos de Active Directory*.
 
-Para entrar con un usuario del dominio, en la pantalla de inicio selecciona "¿No está en la lista?" y escribe el usuario con el dominio, por ejemplo **tunombreA1@tunombre.local**. También puedes conectarte por ssh desde otra máquina (``ssh 'tunombrea1@tunombre.local'@10.0.2.20``).
+Para entrar con un usuario del dominio, en la pantalla de inicio selecciona "¿No está en la lista?" y escribe el usuario con el dominio, por ejemplo **tunombreA1@tunombre.local**. También puedes conectarte por ssh desde otra máquina, por ejemplo desde PowerShell en WC1-tunombre: ``ssh tunombrea1@tunombre.local@10.0.2.20`` (desde bash también vale ``ssh 'tunombrea1@tunombre.local'@10.0.2.20``, pero en PowerShell las comillas dan error). Antes tienes que instalar el servidor ssh en ubuntu01, que Ubuntu Desktop no lo trae: ``sudo apt install openssh-server``.
 
 Ayuda: usa ``kinit Administrador@TUNOMBRE.LOCAL`` para comprobar que Kerberos funciona y ``id tunombreA1@tunombre.local`` para comprobar que el cliente ve los usuarios del dominio. Puedes verificar la configuración DNS en ``/etc/resolv.conf``.
+
+Sigue los pasos en el siguiente visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso1.png
+         :alt: Paso 1: Configuración, Red, IPv4
+
+      **Paso 1:** En **Configuración/Red**, en la rueda de la conexión cableada, pestaña **IPv4**: método **Manual**, dirección **10.0.2.20**, máscara **255.255.255.0**, puerta de enlace **10.0.2.1** y DNS **10.0.2.10**. Pulsa **Aplicar** y apaga y enciende la conexión.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso2.png
+         :alt: Paso 2: Nombre y /etc/hosts
+
+      **Paso 2:** Cambia el nombre con ``sudo hostnamectl set-hostname ubuntu01`` (cambia también ``Ubuntu16`` por ``ubuntu01`` en la línea ``127.0.1.1`` de ``/etc/hosts``) y añade el servidor al final de ``/etc/hosts``. El ``ping`` a **srv-tunombre.tunombre.local** tiene que responder.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso3.png
+         :alt: Paso 3: Instalar sssd, realmd y adcli
+
+      **Paso 3:** ``sudo apt install sssd-ad sssd-tools realmd adcli``. Si se queda *Esperando el bloqueo de la caché*, es que Ubuntu se está actualizando solo: espera a que termine.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso4.png
+         :alt: Paso 4: krb5-user: reino
+
+      **Paso 4:** ``sudo apt install krb5-user`` pregunta tres cosas. La primera, el reino: **TUNOMBRE.LOCAL**, en mayúsculas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso5.png
+         :alt: Paso 5: krb5-user: servidores
+
+      **Paso 5:** Los servidores de Kerberos del reino: **srv-tunombre.tunombre.local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso6.png
+         :alt: Paso 6: krb5-user: servidor administrativo
+
+      **Paso 6:** El servidor administrativo: otra vez **srv-tunombre.tunombre.local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso7.png
+         :alt: Paso 7: rdns = false
+
+      **Paso 7:** Añade ``rdns = false`` en la sección ``[libdefaults]`` de ``/etc/krb5.conf`` (por ejemplo con ``sudo nano /etc/krb5.conf``) y compruébalo con ``grep``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso8.png
+         :alt: Paso 8: Dominio de búsqueda
+
+      **Paso 8:** Con el dominio de búsqueda **tunombre.local** puesto, ``resolvectl`` encuentra el registro ``_ldap._tcp.tunombre.local``, que apunta al controlador de dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso9.png
+         :alt: Paso 9: realm discover
+
+      **Paso 9:** ``realm discover tunombre.local`` encuentra el dominio: es un **active-directory** y todavía no estamos dentro (*configured: no*).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso10.png
+         :alt: Paso 10: realm join
+
+      **Paso 10:** ``sudo realm join --user=Administrador -v tunombre.local`` pide la contraseña de Administrador del dominio (``@lumn0``). Crea la cuenta **UBUNTU01** en **Computers** y termina con *Successfully enrolled machine in realm*.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso11.png
+         :alt: Paso 11: realm list e id
+
+      **Paso 11:** ``realm list`` ya dice *configured: kerberos-member*, y ``id tunombreA1@tunombre.local`` muestra el usuario del dominio y sus grupos (*usuarios del dominio* y *a*).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso12.png
+         :alt: Paso 12: kinit
+
+      **Paso 12:** ``kinit Administrador@TUNOMBRE.LOCAL`` pide la contraseña y ``klist`` muestra el ticket de Kerberos: Kerberos funciona.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso13.png
+         :alt: Paso 13: pam-auth-update
+
+      **Paso 13:** En ``sudo pam-auth-update`` baja con las flechas hasta **Create home directory on login**, márcala con la barra espaciadora y pulsa **Aceptar** (tabulador e Intro).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso14.png
+         :alt: Paso 14: Computers en el servidor
+
+      **Paso 14:** En **SRV-tunombre**, en **Usuarios y equipos de Active Directory/Computers** (F5 para actualizar), aparece **UBUNTU01** junto a WC1-TUNOMBRE.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso15.png
+         :alt: Paso 15: ¿No está en la lista?
+
+      **Paso 15:** Cierra la sesión. En la pantalla de inicio pulsa **¿No está en la lista?**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso16.png
+         :alt: Paso 16: Usuario del dominio
+
+      **Paso 16:** Escribe **tunombreA1@tunombre.local**, pulsa Intro y luego su contraseña ``@lumn0A1``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso17.png
+         :alt: Paso 17: Sesión del usuario del dominio
+
+      **Paso 17:** Ya estás dentro con el usuario del dominio. Su home, ``/home/tunombrea1@tunombre.local``, se ha creado al entrar.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_ubuntu_paso18.png
+         :alt: Paso 18: ssh desde WC1
+
+      **Paso 18:** Desde PowerShell en **WC1-tunombre**: ``ssh tunombrea1@tunombre.local@10.0.2.20``, acepta la huella con **yes** y escribe la contraseña.
 
 .. raw:: html
 
@@ -791,7 +937,13 @@ Hasta ahora solo tenemos un dominio. Vamos a montar un segundo dominio, **tuapel
 Segundo servidor: tuapellido.local
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**, con IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8.
+* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**. Antes de arrancarlo, en **Configuración/Red** de VirtualBox desmarca **Cable conectado**: el clon arranca con el mismo nombre y la misma IP que la plantilla y chocaría con SRV-tunombre.
+* **Generaliza** el clon con **Sysprep**. Como SRV-tunombre y SRV-tuapellido salen de la misma plantilla, los dos tienen el mismo SID de equipo, y al promoverlos los dos dominios tendrían el mismo SID de dominio: con SIDs repetidos el asistente de la confianza falla con **Acceso denegado**. Ejecuta ``C:\Windows\System32\Sysprep\sysprep.exe``, elige **Iniciar la Configuración rápida (OOBE) del sistema**, marca **Generalizar** y en **Opciones de apagado** elige **Reiniciar**:
+
+  .. image:: imagenes/ad_confianza_sysprep.png
+     :scale: 50%
+
+  Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado**.
 * Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Creación de un dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**).
 * Cuando se reinicie, en **Usuarios y equipos de Active Directory** crea en **Users** el usuario **tuapellido1** con contraseña @lumn0T1 (la contraseña nunca expira).
 
@@ -810,6 +962,57 @@ La solución es un **reenviador condicional**: una regla del DNS que dice "las p
 
 1. En **SRV-tunombre**, en **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **Reenviadores condicionales/Nuevo reenviador condicional**: dominio DNS **tuapellido.local** y dirección IP del servidor maestro **10.0.2.30**.
 #. En **SRV-tuapellido**, lo mismo al revés: dominio DNS **tunombre.local** y servidor maestro **10.0.2.10**.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns0.png
+         :alt: Paso 1: nslookup falla
+
+      **Paso 1:** En **SRV-tunombre**, ``nslookup tuapellido.local`` falla: su DNS no sabe nada de ese dominio.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns1.png
+         :alt: Paso 2: Nuevo reenviador condicional
+
+      **Paso 2:** En **Herramientas/DNS**, botón derecho del ratón sobre **Reenviadores condicionales/Nuevo reenviador condicional**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns2.png
+         :alt: Paso 3: tuapellido.local y 10.0.2.30
+
+      **Paso 3:** Dominio DNS **tuapellido.local** y dirección IP **10.0.2.30**. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns3.png
+         :alt: Paso 4: Reenviador creado
+
+      **Paso 4:** El reenviador **tuapellido.local** aparece dentro de **Reenviadores condicionales**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns4.png
+         :alt: Paso 5: Reenviador en SRV-tuapellido
+
+      **Paso 5:** En **SRV-tuapellido**, lo mismo al revés: **tunombre.local** con **10.0.2.10**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns5.png
+         :alt: Paso 6: nslookup desde SRV-tunombre
+
+      **Paso 6:** En **SRV-tunombre**, ``nslookup tuapellido.local`` ya responde con **10.0.2.30**. Con ``Get-Date`` comprueba también la hora.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_dns6.png
+         :alt: Paso 7: nslookup desde SRV-tuapellido
+
+      **Paso 7:** En **SRV-tuapellido**, ``nslookup tunombre.local`` responde con **10.0.2.10**, y la hora coincide con la de SRV-tunombre.
 
 También se puede hacer con PowerShell:
 
@@ -832,13 +1035,141 @@ Crear la confianza
    * **Nombre de la confianza**: **tuapellido.local**.
    * **Tipo de confianza**: **Confianza de bosque**.
    * **Dirección de la confianza**: **Bidireccional**.
-   * **Lados de la confianza**: **Este dominio y el dominio especificado**. Te pedirá un usuario del otro dominio: **Administrador@tuapellido.local** y su contraseña.
-   * **Nivel de autenticación**: **Autenticación para todo el bosque** (en los dos bosques).
+   * **Partes de la relación de confianza**: **Ambos, este dominio y el dominio especificado**. Te pedirá un usuario del otro dominio: **Administrador@tuapellido.local** y su contraseña.
+   * **Nivel de autenticación de confianza saliente**: **Autenticación en todo el bosque**. Sale dos veces, una para el bosque local y otra para el bosque especificado.
    * **Confirmar confianza saliente** y **Confirmar confianza entrante**: **Sí, confirmar**.
 
-#. Al terminar, en la pestaña **Confianzas** aparece **tuapellido.local** en las confianzas salientes y en las entrantes. Selecciónala, pulsa **Propiedades** y luego **Validar**.
+#. Al terminar, en la pestaña **Confianzas** aparece **tuapellido.local** en las confianzas salientes y en las entrantes. Selecciónala, pulsa **Propiedades** y luego **Validar**. Te preguntará si quieres validar también la confianza entrante (**Sí**, con **Administrador@tuapellido.local**) y si quieres actualizar el enrutamiento de sufijos de nombre (**Sí**).
 
-Si el asistente da error, casi siempre es por el DNS (los reenviadores condicionales) o por la hora.
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf1.png
+         :alt: Paso 1: Propiedades de tunombre.local
+
+      **Paso 1:** En **Dominios y confianzas de Active Directory**, botón derecho del ratón sobre **tunombre.local/Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf2.png
+         :alt: Paso 2: Nueva confianza
+
+      **Paso 2:** Pestaña **Confianzas**, botón **Nueva confianza**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf3.png
+         :alt: Paso 3: Nombre de la confianza
+
+      **Paso 3:** Nombre de la confianza: **tuapellido.local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf4.png
+         :alt: Paso 4: Confianza de bosque
+
+      **Paso 4:** Tipo de confianza: **Confianza de bosque**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf5.png
+         :alt: Paso 5: Bidireccional
+
+      **Paso 5:** Dirección de la confianza: **Bidireccional**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf6.png
+         :alt: Paso 6: Ambos dominios
+
+      **Paso 6:** Partes de la relación de confianza: **Ambos, este dominio y el dominio especificado**. Así el asistente crea también la otra mitad en SRV-tuapellido.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf7.png
+         :alt: Paso 7: Credenciales del otro dominio
+
+      **Paso 7:** Usuario del otro dominio: **Administrador@tuapellido.local** y su contraseña.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf8.png
+         :alt: Paso 8: Autenticación bosque local
+
+      **Paso 8:** Nivel de autenticación de confianza saliente del **bosque local**: **Autenticación en todo el bosque**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf9.png
+         :alt: Paso 9: Autenticación bosque especificado
+
+      **Paso 9:** Lo mismo para el **bosque especificado**: **Autenticación en todo el bosque**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf10.png
+         :alt: Paso 10: Resumen
+
+      **Paso 10:** Resumen de la configuración. Pulsa **Siguiente** para crear la confianza.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf11.png
+         :alt: Paso 11: Confianza creada
+
+      **Paso 11:** Se creó correctamente la relación de confianza.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf12.png
+         :alt: Paso 12: Confirmar saliente
+
+      **Paso 12:** **Sí, confirmar la confianza saliente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf13.png
+         :alt: Paso 13: Confirmar entrante
+
+      **Paso 13:** **Sí, confirmar la confianza entrante**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf14.png
+         :alt: Paso 14: Finalización
+
+      **Paso 14:** «Se estableció y confirmó correctamente la relación de confianza». Pulsa **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf15.png
+         :alt: Paso 15: Confianzas salientes y entrantes
+
+      **Paso 15:** **tuapellido.local** aparece en las confianzas salientes y en las entrantes, de tipo **Bosque** y transitiva.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf16.png
+         :alt: Paso 16: Validar
+
+      **Paso 16:** Selecciona la saliente, pulsa **Propiedades** y luego **Validar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf17.png
+         :alt: Paso 17: Validar la entrante
+
+      **Paso 17:** **Sí, validar la confianza entrante**, con **Administrador@tuapellido.local** y su contraseña.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_cf18.png
+         :alt: Paso 18: Confianza validada
+
+      **Paso 18:** «Se ha validado la confianza. Está en su lugar y activa». Después pregunta si quieres actualizar el enrutamiento de sufijos de nombre: **Sí**.
+
+Si el asistente da error, casi siempre es por el DNS (los reenviadores condicionales) o por la hora. Si da **Acceso denegado**, revisa que hiciste el **Sysprep** de SRV-tuapellido: con el mismo SID de dominio en los dos lados no se puede crear la confianza.
 
 Compruébalo también con PowerShell en los dos servidores:
 
@@ -866,7 +1197,7 @@ El uso más habitual de una confianza es dar acceso a recursos a usuarios del ot
 
 1. En **SRV-tuapellido**, en **Usuarios y equipos de Active Directory**, crea en **Users** el grupo **G_Proyecto** (seguridad, ámbito **Global**) y mete en él a **tuapellido1**.
 
-#. En **SRV-tunombre**, crea en la UO **Grupos** el grupo **DL_Proyecto** (seguridad, ámbito **Dominio local**). En sus propiedades, pestaña **Miembros**, pulsa **Agregar** y luego **Ubicaciones**: elige **tuapellido.local** (te pedirá las credenciales de **TUAPELLIDO\\Administrador**). Escribe **G_Proyecto**, pulsa **Comprobar nombres** y acepta.
+#. En **SRV-tunombre**, crea en la UO **Grupos** el grupo **DL_Proyecto** (seguridad, ámbito **Dominio local**). En sus propiedades, pestaña **Miembros**, pulsa **Agregar** y luego **Ubicaciones**: elige **tuapellido.local** (puede que te pida las credenciales de **TUAPELLIDO\\Administrador**). Escribe **G_Proyecto**, pulsa **Comprobar nombres** y acepta.
 
 #. En **Usuarios y equipos de Active Directory** de SRV-tunombre, activa **Ver/Características avanzadas** y abre el contenedor **ForeignSecurityPrincipals**: aparece un objeto que representa a G_Proyecto. Es la forma que tiene un dominio de "apuntar" a un grupo o usuario de otro bosque.
 
@@ -875,24 +1206,121 @@ El uso más habitual de una confianza es dar acceso a recursos a usuarios del ot
    * Permisos del recurso compartido (**Uso compartido avanzado/Permisos**): **Todos** con **Control total**.
    * Permisos NTFS (pestaña **Seguridad**): añade **DL_Proyecto** con **Modificar**.
 
-#. En **WC1-tunombre**, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre ``\\srv-tunombre\Proyecto`` en el Explorador de archivos y crea el fichero **tuapellido1.txt**. Comprueba en una terminal a qué grupos pertenece:
+#. En **WC1-tunombre**, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre ``\\srv-tunombre\Proyecto`` en el Explorador de archivos y crea el fichero **tuapellido1.txt** (si el Explorador oculta las extensiones, escribe solo **tuapellido1**, o acabará llamándose tuapellido1.txt.txt). Comprueba en una terminal a qué grupos pertenece:
 
    .. code-block:: powershell
 
      whoami /groups | findstr Proyecto
 
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag1.png
+         :alt: Paso 1: Grupo DL_Proyecto
+
+      **Paso 1:** En **SRV-tunombre**, en la UO **Grupos**, nuevo grupo **DL_Proyecto**: ámbito **Dominio local**, tipo **Seguridad**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag2.png
+         :alt: Paso 2: Ubicación tuapellido.local
+
+      **Paso 2:** En **DL_Proyecto/Propiedades/Miembros/Agregar/Ubicaciones**, elige **tuapellido.local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag3.png
+         :alt: Paso 3: G_Proyecto
+
+      **Paso 3:** Escribe **G_Proyecto** y pulsa **Comprobar nombres**: queda subrayado.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag4.png
+         :alt: Paso 4: Miembros de DL_Proyecto
+
+      **Paso 4:** En **Miembros** aparece **G_Proyecto** de **tuapellido.local/Users**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag5.png
+         :alt: Paso 5: ForeignSecurityPrincipals
+
+      **Paso 5:** Con **Ver/Características avanzadas**, en **ForeignSecurityPrincipals** aparece un objeto con el SID de G_Proyecto (**TUAPELLIDO\\G_Proyecto**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag6.png
+         :alt: Paso 6: Carpeta C:\\Proyecto
+
+      **Paso 6:** En **SRV-tunombre** crea la carpeta **C:\\Proyecto** y abre sus **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag7.png
+         :alt: Paso 7: Pestaña Compartir
+
+      **Paso 7:** Pestaña **Compartir**, botón **Uso compartido avanzado**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag8.png
+         :alt: Paso 8: Compartir esta carpeta
+
+      **Paso 8:** Marca **Compartir esta carpeta** (nombre **Proyecto**) y pulsa **Permisos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag9.png
+         :alt: Paso 9: Todos: Control total
+
+      **Paso 9:** Permisos del recurso compartido: **Todos** con **Control total**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag10.png
+         :alt: Paso 10: DL_Proyecto: Modificar
+
+      **Paso 10:** Pestaña **Seguridad/Editar/Agregar**: **DL_Proyecto** con **Modificar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag11.png
+         :alt: Paso 11: Abrir el recurso
+
+      **Paso 11:** En **WC1-tunombre**, con la sesión de tuapellido1, abre ``\\srv-tunombre\Proyecto``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag12.png
+         :alt: Paso 12: Fichero creado
+
+      **Paso 12:** Crea el fichero **tuapellido1.txt**: tuapellido1 puede escribir gracias a DL_Proyecto.
+
 .. raw:: html
 
    <details class="entrega" id="entrega-relacion-de-confianza"><summary>Entrega: Ejercicio AD: Relación de confianza</summary>
 
-Sube el **pantallazo**\ :sup:`1` (todavía no hay imagen de ejemplo) en el que se vea, en **SRV-tunombre**:
+Sube el **pantallazo**\ :sup:`1` de **SRV-tunombre**, como este:
+
+.. image:: imagenes/ad_confianza_entrega1.png
+    :scale: 50%
+
+en el que se vea:
 
 * la pestaña **Confianzas** de tunombre.local con **tuapellido.local** en las confianzas salientes y en las entrantes,
 * la salida de ``Get-ADTrust -Filter * | Format-List Name, Direction, ForestTransitive``.
 
-Sube el **pantallazo**\ :sup:`2` (todavía no hay imagen de ejemplo) de **WC1-tunombre** con la sesión iniciada como **TUAPELLIDO\\tuapellido1** y la salida de ``whoami``, ``hostname`` y ``echo $env:LOGONSERVER``.
+Sube el **pantallazo**\ :sup:`2` de **WC1-tunombre** con la sesión iniciada como **TUAPELLIDO\\tuapellido1** y la salida de ``whoami``, ``hostname`` y ``echo $env:LOGONSERVER``, como este:
 
-Sube el **pantallazo**\ :sup:`3` (todavía no hay imagen de ejemplo) de **WC1-tunombre** con la sesión de **TUAPELLIDO\\tuapellido1** en el que se vea la carpeta ``\\srv-tunombre\Proyecto`` con el fichero **tuapellido1.txt** y la salida de ``whoami /groups | findstr Proyecto``.
+.. image:: imagenes/ad_confianza_entrega2.png
+    :scale: 50%
+
+Sube el **pantallazo**\ :sup:`3` de **WC1-tunombre** con la sesión de **TUAPELLIDO\\tuapellido1** en el que se vea la carpeta ``\\srv-tunombre\Proyecto`` con el fichero **tuapellido1.txt** y la salida de ``whoami /groups | findstr Proyecto``, como este:
+
+.. image:: imagenes/ad_confianza_entrega3.png
+    :scale: 50%
 
 .. raw:: html
 
@@ -901,17 +1329,54 @@ Sube el **pantallazo**\ :sup:`3` (todavía no hay imagen de ejemplo) de **WC1-tu
 Ejercicio voluntario: autenticación selectiva
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Con **Autenticación para todo el bosque**, cualquier usuario de tuapellido.local puede validarse en cualquier equipo de tunombre.local (otra cosa es que luego tenga permisos). Con **autenticación selectiva** solo puede hacerlo en los equipos que le indiquemos.
+Con **Autenticación en todo el bosque**, cualquier usuario de tuapellido.local puede validarse en cualquier equipo de tunombre.local (otra cosa es que luego tenga permisos). Con **autenticación selectiva** solo puede hacerlo en los equipos que le indiquemos.
 
 1. En **SRV-tunombre**, en **Dominios y confianzas de Active Directory**, abre **tunombre.local/Propiedades/Confianzas**, selecciona **tuapellido.local** en las **confianzas salientes** y pulsa **Propiedades**. En la pestaña **Autenticación** elige **Autenticación selectiva**.
 
-#. Intenta iniciar sesión en **WC1-tunombre** como **TUAPELLIDO\\tuapellido1**: ahora no puede.
+#. En **WC1-tunombre**, con la sesión de **TUAPELLIDO\\tuapellido1**, intenta conectarte a la carpeta compartida:
 
-#. En **Usuarios y equipos de Active Directory** de SRV-tunombre (con **Ver/Características avanzadas** activado), abre las propiedades de **WC1-tunombre**, pestaña **Seguridad**, **Agregar** (ubicación **tuapellido.local**) a **tuapellido1** y márcale el permiso **Permitido para autenticar**.
+   .. code-block:: powershell
 
-#. Vuelve a intentarlo: ahora tuapellido1 entra en WC1-tunombre, pero no puede abrir ``\\srv-tunombre\Proyecto``: la carpeta está en SRV-tunombre, y en ese equipo no tiene el permiso **Permitido para autenticar**.
+     klist purge
+     net use \\srv-tunombre\Proyecto
 
-Cuando termines, vuelve a poner **Autenticación para todo el bosque**.
+   Falla con el **error 1935**: el equipo está protegido por un **firewall de autenticación**. Si cierras la sesión y vuelves a entrar, puede que WC1-tunombre te deje entrar igualmente porque guarda en caché las credenciales del último inicio de sesión; el acceso por red, en cambio, sí se corta.
+
+#. En **Usuarios y equipos de Active Directory** de SRV-tunombre (con **Ver/Características avanzadas** activado), abre **Domain Controllers**, propiedades de **SRV-TUNOMBRE**, pestaña **Seguridad**, **Agregar** (ubicación **tuapellido.local**) a **tuapellido1** y márcale el permiso **Permiso para autenticar**.
+
+#. Repite en WC1-tunombre el ``klist purge`` y el ``net use``: ahora sí se conecta y ``dir \\srv-tunombre\Proyecto`` muestra el fichero.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_sel1.png
+         :alt: Paso 1: Autenticación selectiva
+
+      **Paso 1:** En las propiedades de la confianza saliente, pestaña **Autenticación**, elige **Autenticación selectiva**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_sel2.png
+         :alt: Paso 2: Error 1935
+
+      **Paso 2:** Desde WC1-tunombre, ``net use \\srv-tunombre\Proyecto`` da el **error 1935** (firewall de autenticación).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_sel3.png
+         :alt: Paso 3: Permiso para autenticar
+
+      **Paso 3:** En la pestaña **Seguridad** de **SRV-TUNOMBRE**, **tuapellido1** con **Permiso para autenticar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_sel4.png
+         :alt: Paso 4: Acceso permitido
+
+      **Paso 4:** Tras ``klist purge``, ``net use`` se conecta y ``dir`` muestra **tuapellido1.txt**.
+
+Cuando termines, vuelve a poner **Autenticación en todo el bosque** (o, en PowerShell, ``netdom trust tunombre.local /domain:tuapellido.local /SelectiveAuth:No``).
 
 .. rubric:: Footnotes
 
