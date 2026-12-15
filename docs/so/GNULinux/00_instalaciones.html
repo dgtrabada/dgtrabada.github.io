@@ -1201,15 +1201,89 @@ sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
 <li><p>Desde <a class="reference external" href="https://linuxmint.com/download.php">https://linuxmint.com/download.php</a> descárgate Linux Mint de 64 bits con el escritorio que prefieras: <strong>Cinnamon</strong>, <strong>MATE</strong> o <strong>Xfce</strong></p></li>
 <li><p>Crea una máquina virtual llamada <strong>MV Linux Mint</strong> con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB y un disco duro de 400 GB reservado dinámicamente. Esta vez, deja el adaptador de red en modo <strong>NAT</strong>: la máquina recibe la IP automáticamente por DHCP (la 10.0.2.15) y tiene internet sin tener que configurar nada</p></li>
 <li><p>Deja <strong>desactivado EFI</strong> (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en Ubuntu</p></li>
-<li><p>Inicia la ISO y, en el menú de arranque, elige la primera opción, <strong>Start Linux Mint</strong>, que arranca el modo live (la opción <em>OEM install</em> es para los fabricantes que venden ordenadores con Mint ya instalado, no la uses). Desde el escritorio live, abre <em>Install Linux Mint</em></p></li>
-<li><p>Configura el idioma y haz las particiones a mano: en <strong>Más opciones</strong>, deja ~80 GB para <code class="docutils literal notranslate"><span class="pre">/</span></code>, 2 GB para el <strong>área de intercambio</strong> (swap) y el resto para <code class="docutils literal notranslate"><span class="pre">/home</span></code></p>
-<a class="reference internal image-reference" href="../../_images/mint_particiones.png"><img alt="../../_images/mint_particiones.png" src="../../_images/mint_particiones.png" width="600" />
-</a>
-<p>Al continuar, el instalador puede mostrar algún aviso (por ejemplo, que no encuentra una <em>partición del sistema EFI</em>). Nuestra máquina virtual arranca sin EFI, así que no hace falta: pulsa <strong>Continuar</strong> y sigue con la instalación.</p>
-</li>
-<li><p>Crea la cuenta: nombre y nombre de usuario <strong>tunombre</strong>, nombre del equipo <strong>Mint22</strong> y contraseña <strong>alumno</strong></p>
-<a class="reference internal image-reference" href="../../_images/mint_cuenta.png"><img alt="../../_images/mint_cuenta.png" src="../../_images/mint_cuenta.png" width="600" />
-</a>
+<li><p>Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Start Linux Mint" src="../../_images/mint_inst01.png" />
+<p><strong>Paso 1:</strong> En el menú de arranque de la ISO, elige la primera opción, <strong>Start Linux Mint</strong>, que arranca el modo live. La opción <em>OEM install</em> es para los fabricantes que venden ordenadores con Mint ya instalado: no la uses.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Install Linux Mint" src="../../_images/mint_inst02.png" />
+<p><strong>Paso 2:</strong> En el escritorio live, abre <strong>Install Linux Mint</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Español" src="../../_images/mint_inst03.png" />
+<p><strong>Paso 3:</strong> Elige <strong>Español</strong> y pulsa <strong>Continuar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Teclado" src="../../_images/mint_inst04.png" />
+<p><strong>Paso 4:</strong> Distribución de teclado <strong>Spanish</strong>, variante <strong>Spanish</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Códecs multimedia" src="../../_images/mint_inst05.png" />
+<p><strong>Paso 5:</strong> Marca <strong>Instalar los códecs multimedia</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Más opciones" src="../../_images/mint_inst06.png" />
+<p><strong>Paso 6:</strong> En el tipo de instalación, elige <strong>Más opciones</strong> para hacer las particiones a mano.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Nueva tabla de particiones" src="../../_images/mint_inst07.png" />
+<p><strong>Paso 7:</strong> Selecciona <strong>/dev/sda</strong>, pulsa <strong>Nueva tabla de particiones…</strong> y, en el aviso, <strong>Continuar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Espacio libre" src="../../_images/mint_inst08.png" />
+<p><strong>Paso 8:</strong> Selecciona el <strong>espacio libre</strong> y pulsa <strong>+</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: Partición /" src="../../_images/mint_inst09.png" />
+<p><strong>Paso 9:</strong> Primera partición: <strong>80000</strong> MB, <strong>ext4</strong>, punto de montaje <code class="docutils literal notranslate"><span class="pre">/</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: Swap" src="../../_images/mint_inst10.png" />
+<p><strong>Paso 10:</strong> De nuevo sobre el espacio libre, <strong>+</strong>: <strong>2000</strong> MB como <strong>área de intercambio</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: Partición /home" src="../../_images/mint_inst11.png" />
+<p><strong>Paso 11:</strong> Con el resto del espacio libre: <strong>ext4</strong>, punto de montaje <code class="docutils literal notranslate"><span class="pre">/home</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: Tabla final" src="../../_images/mint_inst12.png" />
+<p><strong>Paso 12:</strong> Comprueba la tabla: <code class="docutils literal notranslate"><span class="pre">/</span></code>, swap y <code class="docutils literal notranslate"><span class="pre">/home</span></code>, con el cargador de arranque en <strong>/dev/sda</strong>. Pulsa <strong>Instalar ahora</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: Aviso EFI" src="../../_images/mint_inst13.png" />
+<p><strong>Paso 13:</strong> Aviso de que no encuentra una <em>partición del sistema EFI</em>: nuestra máquina virtual arranca sin EFI, así que no hace falta. Pulsa <strong>Continuar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: Aviso BIOS boot" src="../../_images/mint_inst14.png" />
+<p><strong>Paso 14:</strong> Aviso de que falta un <em>área reservada de la BIOS de arranque</em> de 1 MB: pulsa <strong>Continuar</strong>. GRUB se instala igualmente y el sistema arranca.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: Escribir los cambios" src="../../_images/mint_inst15.png" />
+<p><strong>Paso 15:</strong> Confirma que quieres escribir los cambios en el disco: <strong>Continuar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 16: Madrid" src="../../_images/mint_inst16.png" />
+<p><strong>Paso 16:</strong> Zona horaria <strong>Madrid</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 17: Cuenta" src="../../_images/mint_inst17.png" />
+<p><strong>Paso 17:</strong> Crea la cuenta: nombre y nombre de usuario <strong>tunombre</strong>, nombre del equipo <strong>Mint22</strong>, contraseña <strong>alumno</strong> y <strong>Solicitar contraseña para iniciar sesión</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 18: Copiando archivos" src="../../_images/mint_inst18.png" />
+<p><strong>Paso 18:</strong> Empieza la instalación. Con Internet descarga los paquetes de idioma y las actualizaciones, y puede tardar cerca de una hora.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 19: Reiniciar ahora" src="../../_images/mint_inst19.png" />
+<p><strong>Paso 19:</strong> Cuando termine, pulsa <strong>Reiniciar ahora</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 20: Quitar la ISO" src="../../_images/mint_inst20.png" />
+<p><strong>Paso 20:</strong> Quita la ISO de la unidad óptica (en VirtualBox, <strong>Dispositivos / Unidades ópticas / Eliminar disco de la unidad virtual</strong>) y pulsa <strong>Intro</strong>. Arrancará el sistema instalado con la pantalla de inicio de sesión de <strong>tunombre</strong>.</p>
+</div>
+</div>
 </li>
 <li><p>Una vez instalado, abre una terminal y ejecuta:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>swapon<span class="w"> </span>--show

@@ -811,18 +811,149 @@ Mint ha desarrollado su propio escritorio, **Cinnamon**, que es el principal, y 
 * Desde https://linuxmint.com/download.php descárgate Linux Mint de 64 bits con el escritorio que prefieras: **Cinnamon**, **MATE** o **Xfce**
 * Crea una máquina virtual llamada **MV Linux Mint** con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB y un disco duro de 400 GB reservado dinámicamente. Esta vez, deja el adaptador de red en modo **NAT**: la máquina recibe la IP automáticamente por DHCP (la 10.0.2.15) y tiene internet sin tener que configurar nada
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en Ubuntu
-* Inicia la ISO y, en el menú de arranque, elige la primera opción, **Start Linux Mint**, que arranca el modo live (la opción *OEM install* es para los fabricantes que venden ordenadores con Mint ya instalado, no la uses). Desde el escritorio live, abre *Install Linux Mint*
-* Configura el idioma y haz las particiones a mano: en **Más opciones**, deja ~80 GB para ``/``, 2 GB para el **área de intercambio** (swap) y el resto para ``/home``
+* Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
 
-  .. image:: imagenes/instalaciones/mint_particiones.png
-     :width: 600
+  .. container:: visor-pasos
 
-  Al continuar, el instalador puede mostrar algún aviso (por ejemplo, que no encuentra una *partición del sistema EFI*). Nuestra máquina virtual arranca sin EFI, así que no hace falta: pulsa **Continuar** y sigue con la instalación.
+     .. container:: paso
 
-* Crea la cuenta: nombre y nombre de usuario **tunombre**, nombre del equipo **Mint22** y contraseña **alumno**
+        .. image:: imagenes/instalaciones/mint_inst01.png
+           :alt: Paso 1: Start Linux Mint
 
-  .. image:: imagenes/instalaciones/mint_cuenta.png
-     :width: 600
+        **Paso 1:** En el menú de arranque de la ISO, elige la primera opción, **Start Linux Mint**, que arranca el modo live. La opción *OEM install* es para los fabricantes que venden ordenadores con Mint ya instalado: no la uses.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst02.png
+           :alt: Paso 2: Install Linux Mint
+
+        **Paso 2:** En el escritorio live, abre **Install Linux Mint**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst03.png
+           :alt: Paso 3: Español
+
+        **Paso 3:** Elige **Español** y pulsa **Continuar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst04.png
+           :alt: Paso 4: Teclado
+
+        **Paso 4:** Distribución de teclado **Spanish**, variante **Spanish**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst05.png
+           :alt: Paso 5: Códecs multimedia
+
+        **Paso 5:** Marca **Instalar los códecs multimedia**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst06.png
+           :alt: Paso 6: Más opciones
+
+        **Paso 6:** En el tipo de instalación, elige **Más opciones** para hacer las particiones a mano.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst07.png
+           :alt: Paso 7: Nueva tabla de particiones
+
+        **Paso 7:** Selecciona **/dev/sda**, pulsa **Nueva tabla de particiones…** y, en el aviso, **Continuar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst08.png
+           :alt: Paso 8: Espacio libre
+
+        **Paso 8:** Selecciona el **espacio libre** y pulsa **+**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst09.png
+           :alt: Paso 9: Partición /
+
+        **Paso 9:** Primera partición: **80000** MB, **ext4**, punto de montaje ``/``.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst10.png
+           :alt: Paso 10: Swap
+
+        **Paso 10:** De nuevo sobre el espacio libre, **+**: **2000** MB como **área de intercambio**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst11.png
+           :alt: Paso 11: Partición /home
+
+        **Paso 11:** Con el resto del espacio libre: **ext4**, punto de montaje ``/home``.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst12.png
+           :alt: Paso 12: Tabla final
+
+        **Paso 12:** Comprueba la tabla: ``/``, swap y ``/home``, con el cargador de arranque en **/dev/sda**. Pulsa **Instalar ahora**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst13.png
+           :alt: Paso 13: Aviso EFI
+
+        **Paso 13:** Aviso de que no encuentra una *partición del sistema EFI*: nuestra máquina virtual arranca sin EFI, así que no hace falta. Pulsa **Continuar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst14.png
+           :alt: Paso 14: Aviso BIOS boot
+
+        **Paso 14:** Aviso de que falta un *área reservada de la BIOS de arranque* de 1 MB: pulsa **Continuar**. GRUB se instala igualmente y el sistema arranca.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst15.png
+           :alt: Paso 15: Escribir los cambios
+
+        **Paso 15:** Confirma que quieres escribir los cambios en el disco: **Continuar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst16.png
+           :alt: Paso 16: Madrid
+
+        **Paso 16:** Zona horaria **Madrid**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst17.png
+           :alt: Paso 17: Cuenta
+
+        **Paso 17:** Crea la cuenta: nombre y nombre de usuario **tunombre**, nombre del equipo **Mint22**, contraseña **alumno** y **Solicitar contraseña para iniciar sesión**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst18.png
+           :alt: Paso 18: Copiando archivos
+
+        **Paso 18:** Empieza la instalación. Con Internet descarga los paquetes de idioma y las actualizaciones, y puede tardar cerca de una hora.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst19.png
+           :alt: Paso 19: Reiniciar ahora
+
+        **Paso 19:** Cuando termine, pulsa **Reiniciar ahora**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mint_inst20.png
+           :alt: Paso 20: Quitar la ISO
+
+        **Paso 20:** Quita la ISO de la unidad óptica (en VirtualBox, **Dispositivos / Unidades ópticas / Eliminar disco de la unidad virtual**) y pulsa **Intro**. Arrancará el sistema instalado con la pantalla de inicio de sesión de **tunombre**.
 
 * Una vez instalado, abre una terminal y ejecuta:
 

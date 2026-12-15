@@ -892,7 +892,7 @@ Segundo servidor: tuapellido.local
      :scale: 50%
 
   Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado** (o enciende o reanuda SRV-tunombre).
-* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Instalación de Active Directory y creación del dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**).
+* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Instalación de Active Directory y creación del dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**). En **Opciones de DNS** deja también sin marcar **Crear delegación DNS**: igual que tunombre.local, es un bosque nuevo y no hay ninguna zona superior en la que delegar.
 * Cuando se reinicie, en **Usuarios y equipos de Active Directory** crea en **Users** el usuario **tuapellido1** con contraseña @lumn0T1 (la contraseña nunca expira).
 
 Comprueba en los dos servidores que tienen la misma hora (``Get-Date``): la confianza usa **Kerberos**, que rechaza la autenticación si los relojes difieren más de 5 minutos.
@@ -907,7 +907,7 @@ Para crear la confianza, cada servidor tiene que encontrar al otro dominio **por
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns0.png
-         :alt: Paso 1: nslookup falla
+         :alt: Paso 1: SRV-tunombre: nslookup falla
 
       **Paso 1:** En **SRV-tunombre**, comprueba que no encuentra el otro dominio: ``nslookup`` falla porque su DNS no sabe nada de tuapellido.local.
 
@@ -918,35 +918,35 @@ Para crear la confianza, cada servidor tiene que encontrar al otro dominio **por
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns1.png
-         :alt: Paso 2: Nuevo reenviador condicional
+         :alt: Paso 2: SRV-tunombre: Nuevo reenviador condicional
 
-      **Paso 2:** En **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **Reenviadores condicionales/Nuevo reenviador condicional**.
+      **Paso 2:** En **SRV-tunombre**, en **Administrador del servidor/Herramientas/DNS**, botón derecho del ratón sobre **Reenviadores condicionales/Nuevo reenviador condicional**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns2.png
-         :alt: Paso 3: tuapellido.local y 10.0.2.30
+         :alt: Paso 3: SRV-tunombre: tuapellido.local y 10.0.2.30
 
-      **Paso 3:** Dominio DNS **tuapellido.local** y dirección IP del servidor maestro **10.0.2.30**. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.
+      **Paso 3:** En **SRV-tunombre**, dominio DNS **tuapellido.local** y dirección IP del servidor maestro **10.0.2.30**. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns3.png
-         :alt: Paso 4: Reenviador creado
+         :alt: Paso 4: SRV-tunombre: reenviador creado
 
-      **Paso 4:** El reenviador **tuapellido.local** aparece dentro de **Reenviadores condicionales**.
+      **Paso 4:** En **SRV-tunombre**, el reenviador **tuapellido.local** aparece dentro de **Reenviadores condicionales**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns4.png
-         :alt: Paso 5: Lo mismo en SRV-tuapellido
+         :alt: Paso 5: SRV-tuapellido: tunombre.local y 10.0.2.10
 
       **Paso 5:** En **SRV-tuapellido**, lo mismo al revés: dominio DNS **tunombre.local** y servidor maestro **10.0.2.10**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns5.png
-         :alt: Paso 6: nslookup en SRV-tunombre
+         :alt: Paso 6: SRV-tunombre: nslookup responde
 
       **Paso 6:** En **SRV-tunombre**, ``nslookup`` ya responde con **10.0.2.30**. Comprueba también la hora con ``Get-Date``.
 
@@ -958,7 +958,7 @@ Para crear la confianza, cada servidor tiene que encontrar al otro dominio **por
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_dns6.png
-         :alt: Paso 7: nslookup en SRV-tuapellido
+         :alt: Paso 7: SRV-tuapellido: nslookup responde
 
       **Paso 7:** En **SRV-tuapellido**, ``nslookup`` responde con **10.0.2.10**, y la hora coincide con la de SRV-tunombre.
 
@@ -1093,7 +1093,7 @@ En **SRV-tunombre** vamos a crear una **confianza de bosque bidireccional**: los
       .. image:: imagenes/ad_confianza_cf16.png
          :alt: Paso 16: Validar
 
-      **Paso 16:** Selecciona la saliente, pulsa **Propiedades** y luego **Validar**.
+      **Paso 16:** Selecciona la saliente, pulsa **Propiedades** y luego **Validar**. Si has cerrado la ventana y no encuentras **Validar**: en **Dominios y confianzas de Active Directory**, botón derecho del ratón sobre **tunombre.local/Propiedades/Confianzas**, selecciona **tuapellido.local** en **Dominios en los que confía este dominio (confianzas salientes)** y pulsa el botón **Propiedades** de debajo de esa lista. **Validar** está abajo, en la pestaña **General** de la ventana **Propiedades de tuapellido.local** (no en la de tunombre.local).
 
    .. container:: paso
 
@@ -1127,8 +1127,12 @@ En **WC1-tunombre** (equipo de tunombre.local), en la pantalla de inicio elige *
   whoami
   hostname
   echo $env:LOGONSERVER
+  $env:USERDNSDOMAIN
+  (Get-CimInstance Win32_ComputerSystem).Domain
 
 ``whoami`` muestra el usuario de **tuapellido**, ``hostname`` el equipo de **tunombre**, y ``LOGONSERVER`` el controlador de dominio que ha validado al usuario: **SRV-TUAPELLIDO**, el de su dominio. WC1-tunombre solo tiene como DNS a SRV-tunombre, que gracias al reenviador condicional le ha dicho dónde está el controlador de tuapellido.local.
+
+Las dos últimas líneas muestran la diferencia entre el usuario y el equipo: ``USERDNSDOMAIN`` es el dominio del **usuario** (**TUAPELLIDO.LOCAL**) y ``Win32_ComputerSystem`` el dominio al que pertenece el **equipo** (**tunombre.local**). El equipo sigue siendo de tunombre.local; la confianza solo permite que un usuario de tuapellido.local inicie sesión en él.
 
 Carpeta compartida para usuarios del otro dominio
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1241,7 +1245,7 @@ en el que se vea:
 * la pestaña **Confianzas** de tunombre.local con **tuapellido.local** en las confianzas salientes y en las entrantes,
 * la salida de ``Get-ADTrust -Filter * | Format-List Name, Direction, ForestTransitive``.
 
-Sube el **pantallazo**\ :sup:`2` de **WC1-tunombre** con la sesión iniciada como **TUAPELLIDO\\tuapellido1** y la salida de ``whoami``, ``hostname`` y ``echo $env:LOGONSERVER``, como este:
+Sube el **pantallazo**\ :sup:`2` de **WC1-tunombre** con la sesión iniciada como **TUAPELLIDO\\tuapellido1** y la salida de ``whoami``, ``hostname``, ``echo $env:LOGONSERVER``, ``$env:USERDNSDOMAIN`` y ``(Get-CimInstance Win32_ComputerSystem).Domain``, como este:
 
 .. image:: imagenes/ad_confianza_entrega2.png
     :scale: 50%

@@ -1143,7 +1143,7 @@ klist
 </a>
 <p>Al arrancar, completa la configuración inicial (región, licencia y contraseña del <strong>Administrador</strong>). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a <strong>SRV-tuapellido</strong> y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar <strong>Cable conectado</strong> (o enciende o reanuda SRV-tunombre).</p>
 </li>
-<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong> y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado <strong>Instalación de Active Directory y creación del dominio</strong> de este caso), pero con <strong>Agregar un nuevo bosque</strong> llamado <strong>tuapellido.local</strong> (nombre NetBIOS <strong>TUAPELLIDO</strong>).</p></li>
+<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong> y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado <strong>Instalación de Active Directory y creación del dominio</strong> de este caso), pero con <strong>Agregar un nuevo bosque</strong> llamado <strong>tuapellido.local</strong> (nombre NetBIOS <strong>TUAPELLIDO</strong>). En <strong>Opciones de DNS</strong> deja también sin marcar <strong>Crear delegación DNS</strong>: igual que tunombre.local, es un bosque nuevo y no hay ninguna zona superior en la que delegar.</p></li>
 <li><p>Cuando se reinicie, en <strong>Usuarios y equipos de Active Directory</strong> crea en <strong>Users</strong> el usuario <strong>tuapellido1</strong> con contraseña &#64;lumn0T1 (la contraseña nunca expira).</p></li>
 </ul>
 <p>Comprueba en los dos servidores que tienen la misma hora (<code class="docutils literal notranslate"><span class="pre">Get-Date</span></code>): la confianza usa <strong>Kerberos</strong>, que rechaza la autenticación si los relojes difieren más de 5 minutos.</p>
@@ -1153,30 +1153,30 @@ klist
 <p>Para crear la confianza, cada servidor tiene que encontrar al otro dominio <strong>por su nombre</strong>, y ahora no puede: SRV-tunombre es el DNS de tunombre.local y no sabe nada de tuapellido.local (y al revés). La solución es un <strong>reenviador condicional</strong>: una regla del DNS que dice &quot;las preguntas sobre el dominio X, pásaselas al servidor Y&quot;. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
-<img alt="Paso 1: nslookup falla" src="../../_images/ad_confianza_dns0.png" />
+<img alt="Paso 1: SRV-tunombre: nslookup falla" src="../../_images/ad_confianza_dns0.png" />
 <p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, comprueba que no encuentra el otro dominio: <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> falla porque su DNS no sabe nada de tuapellido.local.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>
 </pre></div>
 </div>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 2: Nuevo reenviador condicional" src="../../_images/ad_confianza_dns1.png" />
-<p><strong>Paso 2:</strong> En <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>.</p>
+<img alt="Paso 2: SRV-tunombre: Nuevo reenviador condicional" src="../../_images/ad_confianza_dns1.png" />
+<p><strong>Paso 2:</strong> En <strong>SRV-tunombre</strong>, en <strong>Administrador del servidor/Herramientas/DNS</strong>, botón derecho del ratón sobre <strong>Reenviadores condicionales/Nuevo reenviador condicional</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 3: tuapellido.local y 10.0.2.30" src="../../_images/ad_confianza_dns2.png" />
-<p><strong>Paso 3:</strong> Dominio DNS <strong>tuapellido.local</strong> y dirección IP del servidor maestro <strong>10.0.2.30</strong>. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.</p>
+<img alt="Paso 3: SRV-tunombre: tuapellido.local y 10.0.2.30" src="../../_images/ad_confianza_dns2.png" />
+<p><strong>Paso 3:</strong> En <strong>SRV-tunombre</strong>, dominio DNS <strong>tuapellido.local</strong> y dirección IP del servidor maestro <strong>10.0.2.30</strong>. Puede salir una cruz roja con «El servidor con esta dirección IP no es autoritativo para la zona requerida»: no pasa nada, acepta igualmente.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 4: Reenviador creado" src="../../_images/ad_confianza_dns3.png" />
-<p><strong>Paso 4:</strong> El reenviador <strong>tuapellido.local</strong> aparece dentro de <strong>Reenviadores condicionales</strong>.</p>
+<img alt="Paso 4: SRV-tunombre: reenviador creado" src="../../_images/ad_confianza_dns3.png" />
+<p><strong>Paso 4:</strong> En <strong>SRV-tunombre</strong>, el reenviador <strong>tuapellido.local</strong> aparece dentro de <strong>Reenviadores condicionales</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 5: Lo mismo en SRV-tuapellido" src="../../_images/ad_confianza_dns4.png" />
+<img alt="Paso 5: SRV-tuapellido: tunombre.local y 10.0.2.10" src="../../_images/ad_confianza_dns4.png" />
 <p><strong>Paso 5:</strong> En <strong>SRV-tuapellido</strong>, lo mismo al revés: dominio DNS <strong>tunombre.local</strong> y servidor maestro <strong>10.0.2.10</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 6: nslookup en SRV-tunombre" src="../../_images/ad_confianza_dns5.png" />
+<img alt="Paso 6: SRV-tunombre: nslookup responde" src="../../_images/ad_confianza_dns5.png" />
 <p><strong>Paso 6:</strong> En <strong>SRV-tunombre</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> ya responde con <strong>10.0.2.30</strong>. Comprueba también la hora con <code class="docutils literal notranslate"><span class="pre">Get-Date</span></code>.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tuapellido</span><span class="p">.</span><span class="n">local</span>
 <span class="nb">Get-Date</span>
@@ -1184,7 +1184,7 @@ klist
 </div>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: nslookup en SRV-tuapellido" src="../../_images/ad_confianza_dns6.png" />
+<img alt="Paso 7: SRV-tuapellido: nslookup responde" src="../../_images/ad_confianza_dns6.png" />
 <p><strong>Paso 7:</strong> En <strong>SRV-tuapellido</strong>, <code class="docutils literal notranslate"><span class="pre">nslookup</span></code> responde con <strong>10.0.2.10</strong>, y la hora coincide con la de SRV-tunombre.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">nslookup</span> <span class="n">tunombre</span><span class="p">.</span><span class="n">local</span>
 <span class="nb">Get-Date</span>
@@ -1266,7 +1266,7 @@ klist
 </div>
 <div class="paso docutils container">
 <img alt="Paso 16: Validar" src="../../_images/ad_confianza_cf16.png" />
-<p><strong>Paso 16:</strong> Selecciona la saliente, pulsa <strong>Propiedades</strong> y luego <strong>Validar</strong>.</p>
+<p><strong>Paso 16:</strong> Selecciona la saliente, pulsa <strong>Propiedades</strong> y luego <strong>Validar</strong>. Si has cerrado la ventana y no encuentras <strong>Validar</strong>: en <strong>Dominios y confianzas de Active Directory</strong>, botón derecho del ratón sobre <strong>tunombre.local/Propiedades/Confianzas</strong>, selecciona <strong>tuapellido.local</strong> en <strong>Dominios en los que confía este dominio (confianzas salientes)</strong> y pulsa el botón <strong>Propiedades</strong> de debajo de esa lista. <strong>Validar</strong> está abajo, en la pestaña <strong>General</strong> de la ventana <strong>Propiedades de tuapellido.local</strong> (no en la de tunombre.local).</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 17: Validar la entrante" src="../../_images/ad_confianza_cf17.png" />
@@ -1289,9 +1289,12 @@ klist
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span>
 <span class="n">hostname</span>
 <span class="nb">echo </span><span class="nv">$env:LOGONSERVER</span>
+<span class="nv">$env:USERDNSDOMAIN</span>
+<span class="p">(</span><span class="nb">Get-CimInstance</span> <span class="n">Win32_ComputerSystem</span><span class="p">).</span><span class="n">Domain</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">whoami</span></code> muestra el usuario de <strong>tuapellido</strong>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code> el equipo de <strong>tunombre</strong>, y <code class="docutils literal notranslate"><span class="pre">LOGONSERVER</span></code> el controlador de dominio que ha validado al usuario: <strong>SRV-TUAPELLIDO</strong>, el de su dominio. WC1-tunombre solo tiene como DNS a SRV-tunombre, que gracias al reenviador condicional le ha dicho dónde está el controlador de tuapellido.local.</p>
+<p>Las dos últimas líneas muestran la diferencia entre el usuario y el equipo: <code class="docutils literal notranslate"><span class="pre">USERDNSDOMAIN</span></code> es el dominio del <strong>usuario</strong> (<strong>TUAPELLIDO.LOCAL</strong>) y <code class="docutils literal notranslate"><span class="pre">Win32_ComputerSystem</span></code> el dominio al que pertenece el <strong>equipo</strong> (<strong>tunombre.local</strong>). El equipo sigue siendo de tunombre.local; la confianza solo permite que un usuario de tuapellido.local inicie sesión en él.</p>
 </section>
 <section id="carpeta-compartida-para-usuarios-del-otro-dominio">
 <h3>Carpeta compartida para usuarios del otro dominio<a class="headerlink" href="#carpeta-compartida-para-usuarios-del-otro-dominio" title="Link to this heading">#</a></h3>
@@ -1358,7 +1361,7 @@ klist
 <li><p>la pestaña <strong>Confianzas</strong> de tunombre.local con <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes,</p></li>
 <li><p>la salida de <code class="docutils literal notranslate"><span class="pre">Get-ADTrust</span> <span class="pre">-Filter</span> <span class="pre">*</span> <span class="pre">|</span> <span class="pre">Format-List</span> <span class="pre">Name,</span> <span class="pre">Direction,</span> <span class="pre">ForestTransitive</span></code>.</p></li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup> de <strong>WC1-tunombre</strong> con la sesión iniciada como <strong>TUAPELLIDO\tuapellido1</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span></code>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code> y <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">$env:LOGONSERVER</span></code>, como este:</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de <strong>WC1-tunombre</strong> con la sesión iniciada como <strong>TUAPELLIDO\tuapellido1</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span></code>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code>, <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">$env:LOGONSERVER</span></code>, <code class="docutils literal notranslate"><span class="pre">$env:USERDNSDOMAIN</span></code> y <code class="docutils literal notranslate"><span class="pre">(Get-CimInstance</span> <span class="pre">Win32_ComputerSystem).Domain</span></code>, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ad_confianza_entrega2.png"><img alt="../../_images/ad_confianza_entrega2.png" height="384" src="../../_images/ad_confianza_entrega2.png" width="512" />
 </a>
 <p>Sube el <strong>pantallazo</strong><sup>3</sup> de <strong>WC1-tunombre</strong> con la sesión de <strong>TUAPELLIDO\tuapellido1</strong> en el que se vea la carpeta <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> con el fichero <strong>tuapellido1.txt</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span> <span class="pre">/groups</span> <span class="pre">|</span> <span class="pre">findstr</span> <span class="pre">Proyecto</span></code>, como este:</p>
