@@ -4,8 +4,10 @@ Instalación de distribuciones
 
 En estos ejercicios vamos a instalar en máquinas virtuales varias distribuciones de GNU/Linux. En cada una veremos cómo se hace la instalación y las particiones, cómo se instalan programas (con el entorno gráfico y con la línea de comandos) y cómo se gestionan los usuarios y los permisos desde el entorno gráfico.
 
-Ubuntu
-======
+.. _ubuntu:
+
+Ejercicio: Ubuntu
+=================
 
 .. image:: imagenes/instalaciones/ubuntu_01.png
 
@@ -14,6 +16,10 @@ https://ubuntu.com/
 Ubuntu saca una versión **LTS** (*Long Term Support*) cada dos años, en abril de los años pares: 20.04, 22.04, 24.04, 26.04… (el número es *año.mes*). Las LTS tienen 5 años de actualizaciones gratuitas, ampliables a 10 con Ubuntu Pro (gratis para uso personal, hasta 5 equipos). Entre medias salen cada 6 meses versiones intermedias (26.10, 27.04…), que solo tienen 9 meses de soporte.
 
 Unos meses después de cada LTS sale la primera *point release*, por ejemplo la **26.04.1**: es la misma versión, pero con la ISO regenerada con las actualizaciones acumuladas, así que al instalar hay menos que descargar. A quien tiene la LTS anterior no se le ofrece actualizar hasta que sale la .1, y en producción se suele esperar a ella. Las siguientes (.2, .3…) salen más o menos cada 6 meses y, desde la .2, traen además un núcleo y una pila gráfica más nuevos (HWE).
+
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -30,25 +36,158 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
 * Descárgate el sistema operativo Ubuntu 26.04 LTS en formato ISO de su página oficial
 * Crea una máquina virtual llamada **MV Ubuntu 26.04** con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente. Al ser dinámico, el archivo ``.vdi`` solo ocupa en el anfitrión lo que se va escribiendo (unos 10-15 GB después de instalar), pero puede crecer hasta los 400 GB: si llenas el disco de la máquina virtual, puedes llenar también el del anfitrión
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), para que todos tengamos la misma instalación
-* Inicia la máquina con la ISO. En el menú de arranque (GRUB) elige **Try or Install Ubuntu** (si no tocas nada, se elige sola al acabar la cuenta atrás):
+* Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
 
-  .. image:: imagenes/instalaciones/ubuntu_grub.png
-     :width: 450
+.. container:: visor-pasos
 
-  Ubuntu arranca en **modo live** (*en vivo*), es decir, se ejecuta directamente desde la ISO cargándose en la memoria RAM, sin instalar nada ni tocar el disco duro. Sirve para probar la distribución y comprobar que el hardware funciona antes de instalarla, o para rescatar un equipo que no arranca. Todo lo que hagas en modo live se pierde al apagar.
+   .. container:: paso
 
-* Después de elegir el idioma, la accesibilidad y el teclado, el instalador pregunta qué quieres hacer con Ubuntu: elige **Instalar Ubuntu** (si eliges *Probar Ubuntu*, puedes instalarlo después con el icono de instalación del escritorio)
+      .. image:: imagenes/instalaciones/ubuntu_inst01.png
+         :alt: Paso 1: GRUB: Try or Install Ubuntu
 
-  .. image:: imagenes/instalaciones/ubuntu_probar_instalar.png
-     :width: 600
+      **Paso 1:** Inicia la máquina con la ISO. En el menú de arranque (GRUB) elige **Try or Install Ubuntu** (si no tocas nada, se elige sola al acabar la cuenta atrás). Ubuntu arranca en **modo live** (*en vivo*): se ejecuta directamente desde la ISO cargándose en la memoria RAM, sin instalar nada ni tocar el disco duro. Sirve para probar la distribución y comprobar que el hardware funciona antes de instalarla, o para rescatar un equipo que no arranca. Todo lo que hagas en modo live se pierde al apagar.
 
-* Elige **Instalación interactiva**, la **Selección predeterminada** de aplicaciones (lo esencial) y marca **Instalar software de terceros** (controladores de gráficos y wifi y formatos multimedia adicionales)
-* En **¿Cómo quieres instalar Ubuntu?** elige **Instalación manual**, para hacer nosotros las particiones (con *Borrar disco e instalar Ubuntu* el instalador las hace él solo):
+   .. container:: paso
 
-  .. image:: imagenes/instalaciones/ubuntu_instalacion_manual.png
-     :width: 600
+      .. image:: imagenes/instalaciones/ubuntu_inst02.png
+         :alt: Paso 2: Idioma: Español
 
-* Haz las siguientes particiones:
+      **Paso 2:** Elige el idioma **Español** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst03.png
+         :alt: Paso 3: Accesibilidad
+
+      **Paso 3:** En **Accesibilidad** no cambies nada y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst04.png
+         :alt: Paso 4: Teclado: Español
+
+      **Paso 4:** Elige la disposición de teclado **Español**, con la variante **Español**, y pulsa **Siguiente**. En el cuadro de abajo puedes probar que salen bien la ñ y los acentos.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst05.png
+         :alt: Paso 5: Conectarse a una red: Utilizar conexión por cable
+
+      **Paso 5:** En **Conectarse a una red** deja **Utilizar conexión por cable**. Aquí solo se decide si el instalador tiene Internet (para buscar actualizaciones y descargar paquetes); la IP fija la pondremos después de instalar.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst06.png
+         :alt: Paso 6: Actualización disponible para el instalador: Omitir
+
+      **Paso 6:** Si sale **Existe una actualización disponible para el instalador**, pulsa **Omitir**, para que todos hagamos la instalación con la misma versión.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst07.png
+         :alt: Paso 7: Instalar Ubuntu
+
+      **Paso 7:** En **¿Qué quiere hacer con Ubuntu?** elige **Instalar Ubuntu** (si eliges *Probar Ubuntu*, puedes instalarlo después con el icono de instalación del escritorio).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst08.png
+         :alt: Paso 8: Instalación interactiva
+
+      **Paso 8:** Elige **Instalación interactiva**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst09.png
+         :alt: Paso 9: Selección predeterminada
+
+      **Paso 9:** Elige la **Selección predeterminada** de aplicaciones (lo esencial).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst10.png
+         :alt: Paso 10: Programas privativos: marca las dos casillas
+
+      **Paso 10:** Marca las dos casillas: **Instalar software de terceros para gráficos y dispositivos de Wi-Fi** y **Descargar e instalar compatibilidad para más formatos multimedia**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst11.png
+         :alt: Paso 11: Instalación manual
+
+      **Paso 11:** En **¿Cómo quieres instalar Ubuntu?** elige **Instalación manual**, para hacer nosotros las particiones (con *Borrar disco e instalar Ubuntu* el instalador las hace él solo).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst12.png
+         :alt: Paso 12: Espacio libre y botón +
+
+      **Paso 12:** Selecciona el **Espacio libre** y pulsa **+** para crear una partición.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst13.png
+         :alt: Paso 13: Partición / de 60000 MB
+
+      **Paso 13:** Pon **60000** MB, **Ext4** y punto de montaje **/**, y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst14.png
+         :alt: Paso 14: sda1 y sda2, cargador de arranque en sda
+
+      **Paso 14:** Ya está **sda1**. Fíjate en que también ha aparecido **sda2** y en que en *Dispositivo donde instalar el cargador de arranque* se ha elegido **sda** (más abajo se explica por qué).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst15.png
+         :alt: Paso 15: Partición /home con el resto
+
+      **Paso 15:** Selecciona otra vez el **Espacio libre**, pulsa **+**, deja el tamaño que propone (el resto del disco), **Ext4** y punto de montaje **/home**, y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst16.png
+         :alt: Paso 16: Particiones terminadas
+
+      **Paso 16:** Comprueba que te ha quedado así y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst17.png
+         :alt: Paso 17: Cree su cuenta
+
+      **Paso 17:** Crea la cuenta con estos datos y deja marcado **Solicitar mi contraseña para acceder**: nombre y nombre de usuario **tunombre**, nombre del equipo **Ubuntu26** y contraseña **alumno** (avisa de que es una contraseña débil, pero deja continuar).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst18.png
+         :alt: Paso 18: Zona horaria Europe/Madrid
+
+      **Paso 18:** Escribe **Madrid** en **Ubicación** y elige **Madrid, Spain**: el huso horario queda en **Europe/Madrid**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst19.png
+         :alt: Paso 19: Listo para instalar
+
+      **Paso 19:** Revisa el resumen (instalación manual, sin cifrado, ``/`` en sda1 y ``/home`` en sda3) y pulsa **Instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst20.png
+         :alt: Paso 20: Copiando archivos
+
+      **Paso 20:** Espera a que termine la instalación. Si tiene Internet, al final descarga e instala las actualizaciones, y puede tardar más de media hora. Con el icono de la derecha puedes ver lo que va haciendo el instalador.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/ubuntu_inst21.png
+         :alt: Paso 21: Finalizó la instalación: Reiniciar ahora
+
+      **Paso 21:** Pulsa **Reiniciar ahora**. Hasta ahora estabas en el modo live: si pulsas *Continuar probando*, lo que hagas no se guarda. Si al reiniciar te pide que retires el medio de instalación, pulsa **Intro**.
+
+* Las particiones que hemos hecho:
 
   ===========  ===========  ===================
   Tamaño       Formato      Punto de montaje
@@ -56,11 +195,6 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
   60 GB        ext4         ``/``
   El resto     ext4         ``/home``
   ===========  ===========  ===================
-
-  Debería quedarte algo así:
-
-  .. image:: imagenes/instalaciones/ubuntu_particiones.png
-     :width: 600
 
   Fíjate en estos detalles:
 
@@ -72,16 +206,7 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
 
      Si hubiéramos elegido *Borrar disco e instalar Ubuntu*, el instalador nos preguntaría además si queremos **cifrar el disco** (con LUKS). Cifrar significa que todo lo que se guarda en el disco se escribe codificado, y para poder leerlo hay que meter una contraseña cada vez que arranca el equipo (o guardar la clave en el chip TPM de la placa base). Así, si alguien roba el ordenador o saca el disco, no puede leer los datos. Es muy recomendable en un portátil, pero en una máquina virtual de prácticas solo añade una contraseña más al arrancar, y si se olvida se pierde todo lo que hay en el disco.
 
-* Crea la cuenta con estos datos y deja marcado **Solicitar mi contraseña para acceder**:
-
-  * Su nombre y nombre de usuario: **tunombre**
-  * Nombre del equipo: **Ubuntu26**
-  * Contraseña: **alumno**
-
-  .. image:: imagenes/instalaciones/ubuntu_cuenta.png
-     :width: 600
-
-* Durante la instalación no se configura la red. Cuando termines, inicia Ubuntu y configúrala como siempre: pon la IP **10.4.X.Y/8** (máscara 255.0.0.0), puerta de enlace **10.0.0.2** y DNS **8.8.8.8**. Si haces los ejercicios con un portátil, deja la IP por **DHCP**.
+* En el instalador no se pone la IP. Cuando termines, inicia Ubuntu y configura la red como siempre: pon la IP **10.4.X.Y/8** (máscara 255.0.0.0), puerta de enlace **10.0.0.2** y DNS **8.8.8.8**. Si haces los ejercicios con un portátil, deja la IP por **DHCP**.
 
 * Fíjate en que no hemos hecho partición de intercambio (swap). Antes era obligatorio reservar una partición para la swap, pero desde hace años Ubuntu crea en su lugar un **archivo de intercambio** (``/swap.img``) dentro de ``/``. Un archivo es más cómodo que una partición: se puede agrandar, encoger o quitar sin tocar las particiones del disco. Abre una terminal y ejecuta:
 
@@ -280,8 +405,14 @@ Cuando termines los ejercicios y los haya corregido el profesor, borra las dos m
 
 .. |ubuntu_red| image:: imagenes/instalaciones/ubuntu_02.png
 
-Fedora
-======
+.. raw:: html
+
+   </details>
+
+.. _fedora:
+
+Ejercicio: Fedora
+=================
 
 .. image:: imagenes/instalaciones/fedora_01.png
    :width: 67
@@ -294,45 +425,164 @@ Fedora funciona como el «laboratorio» de RHEL: las novedades aparecen primero 
 
 Fedora tiene varias ediciones. La de escritorio es **Fedora Workstation**, con el escritorio GNOME, y es la que vamos a instalar. Desde Fedora 42 también hay una edición oficial con KDE Plasma (*Fedora KDE Plasma Desktop*).
 
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
+
 .. rubric:: Ejercicio 01
 
-* Desde https://fedoraproject.org/workstation/download/ descárgate **Fedora Workstation 44** para la arquitectura x86_64
-* Crea una máquina virtual llamada **MV Fedora 44** con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente
+* Desde https://fedoraproject.org/workstation/download/ descárgate **Fedora Workstation 45** para la arquitectura x86_64
+* Crea una máquina virtual llamada **MV Fedora 45** con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en Ubuntu
-* Inicia la máquina con la ISO y arranca en **modo live**, como en Ubuntu
-* El modo live arranca en inglés y con el teclado estadounidense, así que lo primero es **poner el teclado en español** (si no, no te saldrán bien la ñ, los acentos ni algunos símbolos):
+* Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
 
-  * Abre **Settings** (*Configuración*) y ve a **Keyboard** (*Teclado*)
-  * En **Input Sources** (*Fuentes de entrada*) pulsa **+ Add Input Source**, elige **Spanish** y después **Spanish** otra vez
-  * Quita **English (US)** con el menú de tres puntos que tiene a la derecha, para que solo quede el español
+.. container:: visor-pasos
 
-* Desde el escritorio live, abre el instalador
-* El instalador tiene cuatro pasos: **Bienvenido/a** (el idioma), **Método de instalación**, **Configuración de almacenamiento** y **Revisar e instalar**
-* En el método de instalación deja **Utilizar todo el disco**: esta vez no haremos las particiones a mano, sino que dejaremos que el instalador decida, para compararlo después con lo que hicimos en Ubuntu
-* En **Revisar e instalar** verás las particiones que va a crear el instalador. Fíjate bien, porque luego te preguntaremos por ellas:
+   .. container:: paso
 
-  .. image:: imagenes/instalaciones/fedora_revisar.png
-     :width: 600
+      .. image:: imagenes/instalaciones/fedora_inst01.png
+         :alt: Paso 1: GRUB: Start Fedora-Workstation-Live
 
-* Pulsa **Borrar los datos e instalar**; cuando termine, quita la ISO del disco virtual y reinicia la máquina
+      **Paso 1:** Inicia la máquina con la ISO. En el menú de arranque (GRUB) elige **Start Fedora-Workstation-Live** para arrancar en **modo live**, como en Ubuntu. La opción que sale marcada, *Test this media & start*, comprueba antes que la ISO no está dañada y tarda un poco más; si no tocas nada, se elige sola.
 
-  .. warning::
+   .. container:: paso
 
-     Cuando termine la instalación, **reinicia la máquina**. Hasta entonces sigues en el **modo live**: Fedora se está ejecutando desde la ISO y en la memoria RAM, así que todo lo que hagas ahí (crear carpetas, configurar la red, instalar programas…) **se pierde al apagar**. Los ejercicios se hacen en el sistema instalado en el disco, después de reiniciar.
+      .. image:: imagenes/instalaciones/fedora_inst02.png
+         :alt: Paso 2: Welcome to Fedora Linux: Install Fedora Linux
 
-     Antes de reiniciar, **quita la ISO de la unidad de CD virtual** (en el menú de la máquina virtual, Dispositivos / Unidades ópticas, quitando el disco de la unidad). Si no la quitas, la máquina volverá a arrancar desde la ISO y te encontrarás otra vez en el modo live en lugar de en el Fedora que acabas de instalar.
+      **Paso 2:** Al arrancar el escritorio live sale **Welcome to Fedora Linux**: pulsa **Install Fedora Linux…** (con *Not Now* te quedas en el escritorio live, y puedes abrir el instalador después desde su icono).
 
-* Al arrancar por primera vez, Fedora te pide que termines la configuración. Desactiva u omite todos los pasos hasta llegar a **Acerca de usted**, donde se crea la cuenta: pon **tunombre** como nombre completo y como nombre de usuario
+   .. container:: paso
 
-  .. image:: imagenes/instalaciones/fedora_cuenta.png
-     :width: 600
+      .. image:: imagenes/instalaciones/fedora_inst03.png
+         :alt: Paso 3: Bienvenido/a: Español (España) y Modificar distribución de teclado
 
-* Pon la contraseña **alumno**
+      **Paso 3:** El instalador tiene cuatro pasos: **Bienvenido/a**, **Método de instalación**, **Configuración de almacenamiento** y **Revisar e instalar**. En **Bienvenido/a** elige el idioma **Español (España)**. Fíjate en que el teclado sigue siendo **us** (estadounidense): si no lo cambias, no te saldrán bien la ñ, los acentos ni algunos símbolos. Pulsa **Modificar distribución de teclado del sistema**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst04.png
+         :alt: Paso 4: Keyboard: Add Input Source
+
+      **Paso 4:** Se abre la configuración del teclado del modo live, en inglés. En **Input Sources** pulsa **+ Add Input Source**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst05.png
+         :alt: Paso 5: Add Input Source: Spanish (Spain)
+
+      **Paso 5:** Elige **Spanish (Spain)**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst06.png
+         :alt: Paso 6: Spanish y Add
+
+      **Paso 6:** Elige **Spanish** y pulsa **Add**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst07.png
+         :alt: Paso 7: English (US): Remove
+
+      **Paso 7:** En el menú de tres puntos de **English (US)** pulsa **Remove**, para que solo quede el español.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst08.png
+         :alt: Paso 8: Solo Spanish: cerrar
+
+      **Paso 8:** Ya solo queda **Spanish**. Cierra la ventana con la **X**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst09.png
+         :alt: Paso 9: Método de instalación: Utilizar todo el disco
+
+      **Paso 9:** Vuelve al instalador, que ahora pone **es** en el teclado, y pulsa **Siguiente**. En **Método de instalación** deja **Utilizar todo el disco** y pulsa **Siguiente**: esta vez no haremos las particiones a mano, sino que dejaremos que el instalador decida, para compararlo después con lo que hicimos en Ubuntu.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst10.png
+         :alt: Paso 10: Configuración de almacenamiento: sin cifrar
+
+      **Paso 10:** En **Configuración de almacenamiento** deja sin marcar **Cifrar mis datos** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst11.png
+         :alt: Paso 11: Revisar e instalar
+
+      **Paso 11:** En **Revisar e instalar** verás las particiones que va a crear el instalador. Fíjate bien, porque luego te preguntaremos por ellas. Pulsa **Borrar los datos e instalar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst12.png
+         :alt: Paso 12: Instalando
+
+      **Paso 12:** Espera a que termine la instalación (unos 10 minutos).
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst13.png
+         :alt: Paso 13: Instalado correctamente: Reiniciar
+
+      **Paso 13:** Antes de pulsar **Reiniciar**, **quita la ISO de la unidad de CD virtual** (en el menú de la máquina virtual, Dispositivos / Unidades ópticas, quitando el disco de la unidad). Si no la quitas, la máquina volverá a arrancar desde la ISO y te encontrarás otra vez en el modo live en lugar de en el Fedora que acabas de instalar. Hasta que reinicies sigues en el **modo live**: todo lo que hagas ahí (crear carpetas, configurar la red, instalar programas…) **se pierde al apagar**. Los ejercicios se hacen en el sistema instalado en el disco.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst14.png
+         :alt: Paso 14: Configuración: Iniciar configuración
+
+      **Paso 14:** Al arrancar por primera vez, Fedora te pide que termines la configuración. Pulsa **Iniciar configuración**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst15.png
+         :alt: Paso 15: Privacidad: desactiva los servicios de ubicación
+
+      **Paso 15:** En **Privacidad** desactiva **Servicios de ubicación** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst16.png
+         :alt: Paso 16: Zona horaria: Madrid, España
+
+      **Paso 16:** En **Zona horaria** busca **Madrid** y elige **Madrid, España**. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst17.png
+         :alt: Paso 17: Repositorios de terceros: Activar repositorios de terceros
+
+      **Paso 17:** En **Repositorios de terceros** pulsa **Activar repositorios de terceros** y después **Siguiente**. Así se activa, entre otros, **Flathub**, que nos hará falta más adelante para instalar el Gestor de extensiones.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst18.png
+         :alt: Paso 18: Acerca de usted: tunombre
+
+      **Paso 18:** En **Acerca de usted** se crea la cuenta: pon **tunombre** como nombre completo; el nombre de usuario se rellena solo con **tunombre**. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst19.png
+         :alt: Paso 19: Contraseña: alumno
+
+      **Paso 19:** Pon la contraseña **alumno** dos veces. Avisa de que es una contraseña débil, pero deja continuar. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/instalaciones/fedora_inst20.png
+         :alt: Paso 20: Terminado: Empezar a usar Fedora Linux
+
+      **Paso 20:** Pulsa **Empezar a usar Fedora Linux**.
+
 * Cambia el **fondo de escritorio**, como hiciste en Ubuntu: con el botón derecho del ratón sobre el escritorio (**Cambiar fondo…**) o desde **Configuración / Apariencia**
 * Crea una carpeta en el escritorio con tu nombre. Verás que **no aparece en el escritorio**: el GNOME de Fedora no muestra iconos en el escritorio (Ubuntu sí, porque trae activada una extensión que lo hace). La carpeta existe, pero solo la puedes ver con el navegador de archivos, en **Archivos / Escritorio** (``/home/tunombre/Escritorio``)
 * Para que aparezcan los iconos en el escritorio, instala una **extensión de GNOME**. Las extensiones son pequeños complementos que añaden funciones al escritorio, y son la razón por la que Ubuntu y Fedora se ven distintas aunque las dos usen GNOME:
 
-  * Abre **Software** e instala **Gestor de extensiones** (*Extension Manager*). Viene de **Flathub** (un repositorio de aplicaciones que Fedora no trae activado), así que **antes de buscarlo hay que activar Flathub**: pulsa **Activar** en el aviso de repositorios de terceros que sale al abrir Software, o actívalo desde el menú de Software (**☰ / Repositorios de software**). También puedes hacerlo desde una terminal:
+  * Abre **Software** e instala **Gestor de extensiones** (*Extension Manager*). Viene de **Flathub** (un repositorio de aplicaciones que Fedora no trae activado), que ya activaste en la configuración inicial al pulsar **Activar repositorios de terceros**. Si no lo hiciste, **antes de buscarlo hay que activar Flathub**: pulsa **Activar** en el aviso de repositorios de terceros que sale al abrir Software, o actívalo desde el menú de Software (**☰ / Repositorios de software**). También puedes hacerlo desde una terminal:
 
     .. code-block:: bash
 
@@ -392,8 +642,14 @@ Cuando termines, sube el **pantallazo**\ :sup:`4`, con los usuarios que aparecen
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.
 
-openSUSE
-========
+.. raw:: html
+
+   </details>
+
+.. _opensuse:
+
+Ejercicio: openSUSE
+===================
 
 .. image:: imagenes/instalaciones/opensuse_01.png
 
@@ -409,6 +665,10 @@ openSUSE tiene dos versiones:
 Igual que Fedora, usa paquetes **RPM**, pero los gestiona con **zypper** en lugar de dnf.
 
 `Vídeo de instalación <https://mediateca.educa.madrid.org/video/tacs4pwtd47zyrc7>`__
+
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -525,8 +785,14 @@ Responde a las siguientes preguntas:
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.
 
-Linux Mint
-==========
+.. raw:: html
+
+   </details>
+
+.. _linux-mint:
+
+Ejercicio: Linux Mint
+=====================
 
 .. image:: imagenes/instalaciones/mint_01.png
 
@@ -535,6 +801,10 @@ https://linuxmint.com/
 Linux Mint nació en 2006 en Irlanda como una distribución **basada en Ubuntu**, con la idea de ser más sencilla y más parecida a Windows para quien viene de él: un menú de inicio, una barra de tareas abajo y los programas habituales ya instalados. Cada versión de Mint se construye sobre una versión LTS de Ubuntu, así que comparte con ella los repositorios y APT, y tiene soporte hasta 2029 o más. También existe **LMDE** (*Linux Mint Debian Edition*), una variante basada directamente en Debian, por si algún día Ubuntu dejara de servirles de base.
 
 Mint ha desarrollado su propio escritorio, **Cinnamon**, que es el principal, y también ofrece **MATE** (la continuación del antiguo GNOME 2) y **Xfce** (el más ligero, para equipos con pocos recursos).
+
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -614,8 +884,14 @@ Sube el **pantallazo**\ :sup:`3`, en el que se vean las miniaplicaciones del esc
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.
 
-MX Linux
-========
+.. raw:: html
+
+   </details>
+
+.. _mx-linux:
+
+Ejercicio: MX Linux
+===================
 
 .. image:: imagenes/instalaciones/mx_01.png
 
@@ -624,6 +900,10 @@ https://mxlinux.org/
 MX Linux nació en 2014 de la colaboración entre dos distribuciones: **antiX**, una distribución muy ligera, y la comunidad de **MEPIS**, una distribución que se había dejado de desarrollar. Está basada en **Debian estable** (la versión actual, MX-25, se basa en Debian 13 *Trixie*), es ligera y rápida incluso en equipos antiguos, y trae sus propias herramientas de configuración, las **MX Herramientas**. Desde hace años es una de las distribuciones más visitadas en DistroWatch. Tiene ediciones con los escritorios Xfce (la principal), KDE Plasma y Fluxbox.
 
 Una de sus particularidades es el sistema de inicio (*init*), el primer programa que arranca el núcleo y que se encarga de poner en marcha todos los demás servicios del sistema. Casi todas las distribuciones actuales usan **systemd**, pero MX se hizo conocida por seguir usando el clásico **SysVinit**. Desde MX-25 usa systemd por defecto, aunque sigue habiendo imágenes con SysVinit para quien lo prefiera.
+
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -698,10 +978,20 @@ Sube el **pantallazo**\ :sup:`2`, en el que se vean los dos programas instalados
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.
 
-Distrowatch
-===========
+.. raw:: html
+
+   </details>
+
+.. _distrowatch:
+
+Ejercicio: Distrowatch
+======================
 
 https://distrowatch.com/ es una web que recoge información de cientos de distribuciones de GNU/Linux (y de otros sistemas libres, como los BSD): en qué distribución se basa cada una, qué escritorios ofrece, qué gestor de paquetes y qué sistema de inicio usa, cada cuánto saca versiones… y publica las novedades de cada una. Es muy conocida por su **clasificación** (*Page Hit Ranking*), pero hay que tener en cuenta que cuenta las **visitas a la página de cada distribución en DistroWatch**, no los usuarios reales que la usan.
+
+.. raw:: html
+
+   <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -737,6 +1027,10 @@ Crea dos usuarios llamados **tunombre_01** y **tunombre_02** y sube el **pantall
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.
 
+.. raw:: html
+
+   </details>
+
 Cuestionario de instalaciones
 =============================
 
@@ -746,3 +1040,47 @@ Para repasar lo que has visto en las instalaciones, haz el :doc:`00_cuestionario
    :hidden:
 
    00_cuestionario_instalaciones.rst
+
+.. raw:: html
+
+   <style>
+   details.enunciado{border:1px solid #ddd;border-radius:6px;margin:0 0 1em;padding:.3em 1em}
+   details.enunciado>summary{cursor:pointer;padding:.2em 0;color:#666}
+   details.enunciado[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>
+
+.. raw:: html
+
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
+   </script>
