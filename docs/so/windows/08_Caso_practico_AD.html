@@ -1298,56 +1298,68 @@ klist
 </section>
 <section id="carpeta-compartida-para-usuarios-del-otro-dominio">
 <h3>Carpeta compartida para usuarios del otro dominio<a class="headerlink" href="#carpeta-compartida-para-usuarios-del-otro-dominio" title="Link to this heading">#</a></h3>
-<p>El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en <strong>SRV-tunombre</strong> una carpeta compartida en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia <strong>AGDLP</strong>: las <strong>cuentas</strong> (A) van en un grupo <strong>global</strong> (G) de su dominio; ese grupo global se mete en un grupo de <strong>dominio local</strong> (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los <strong>permisos</strong> (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.</p>
-<p>Primero, en <strong>SRV-tuapellido</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, crea en <strong>Users</strong> el grupo <strong>G_Proyecto</strong> (seguridad, ámbito <strong>Global</strong>) y mete en él a <strong>tuapellido1</strong>. Después sigue los pasos en el siguiente visor:</p>
+<p>El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en <strong>SRV-tunombre</strong> una carpeta compartida, <strong>C:\Proyecto</strong> (lo veremos en el visor, a partir del paso 9), en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia <strong>AGDLP</strong>: las <strong>cuentas</strong> (A) van en un grupo <strong>global</strong> (G) de su dominio; ese grupo global se mete en un grupo de <strong>dominio local</strong> (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los <strong>permisos</strong> (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.</p>
+<p>Primero se crea el grupo global en <strong>SRV-tuapellido</strong> (pasos 1 a 3) y después el resto en <strong>SRV-tunombre</strong>. Sigue los pasos en el siguiente visor:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
-<img alt="Paso 1: DL_Proyecto" src="../../_images/ad_confianza_ag1.png" />
-<p><strong>Paso 1:</strong> En <strong>SRV-tunombre</strong>, en la UO <strong>Grupos</strong>, crea el grupo <strong>DL_Proyecto</strong>: ámbito <strong>Dominio local</strong>, tipo <strong>Seguridad</strong>.</p>
+<img alt="Paso 1: SRV-tuapellido: Nuevo grupo en Users" src="../../_images/ad_confianza_gp1.png" />
+<p><strong>Paso 1:</strong> En <strong>SRV-tuapellido</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, botón derecho del ratón sobre <strong>Users/Nuevo/Grupo</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 2: Ubicaciones: tuapellido.local" src="../../_images/ad_confianza_ag2.png" />
-<p><strong>Paso 2:</strong> En <strong>DL_Proyecto/Propiedades</strong>, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y luego <strong>Ubicaciones</strong>: elige <strong>tuapellido.local</strong> (puede que te pida las credenciales de <strong>TUAPELLIDO\Administrador</strong>).</p>
+<img alt="Paso 2: SRV-tuapellido: G_Proyecto global" src="../../_images/ad_confianza_gp2.png" />
+<p><strong>Paso 2:</strong> En <strong>SRV-tuapellido</strong>, nombre <strong>G_Proyecto</strong>, ámbito <strong>Global</strong> y tipo <strong>Seguridad</strong>. Tiene que ser <strong>Global</strong>: desde el otro bosque no se encuentran los grupos de dominio local.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 3: G_Proyecto" src="../../_images/ad_confianza_ag3.png" />
-<p><strong>Paso 3:</strong> Escribe <strong>G_Proyecto</strong> y pulsa <strong>Comprobar nombres</strong>: queda subrayado. Acepta.</p>
+<img alt="Paso 3: SRV-tuapellido: tuapellido1 en G_Proyecto" src="../../_images/ad_confianza_gp3.png" />
+<p><strong>Paso 3:</strong> En <strong>SRV-tuapellido</strong>, en <strong>G_Proyecto/Propiedades</strong>, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y añade a <strong>tuapellido1</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 4: Miembros de DL_Proyecto" src="../../_images/ad_confianza_ag4.png" />
-<p><strong>Paso 4:</strong> En <strong>Miembros</strong> aparece <strong>G_Proyecto</strong> de <strong>tuapellido.local/Users</strong>.</p>
+<img alt="Paso 4: DL_Proyecto" src="../../_images/ad_confianza_ag1.png" />
+<p><strong>Paso 4:</strong> En <strong>SRV-tunombre</strong>, en la UO <strong>Grupos</strong>, crea el grupo <strong>DL_Proyecto</strong>: ámbito <strong>Dominio local</strong>, tipo <strong>Seguridad</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 5: ForeignSecurityPrincipals" src="../../_images/ad_confianza_ag5.png" />
-<p><strong>Paso 5:</strong> Activa <strong>Ver/Características avanzadas</strong> y abre el contenedor <strong>ForeignSecurityPrincipals</strong>: aparece un objeto con el SID de G_Proyecto (<strong>TUAPELLIDO\G_Proyecto</strong>). Es la forma que tiene un dominio de &quot;apuntar&quot; a un grupo o usuario de otro bosque.</p>
+<img alt="Paso 5: Ubicaciones: tuapellido.local" src="../../_images/ad_confianza_ag2.png" />
+<p><strong>Paso 5:</strong> En <strong>DL_Proyecto/Propiedades</strong>, pestaña <strong>Miembros</strong>, pulsa <strong>Agregar</strong> y luego <strong>Ubicaciones</strong>: elige <strong>tuapellido.local</strong> (puede que te pida las credenciales de <strong>TUAPELLIDO\Administrador</strong>).</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 6: Carpeta C:\Proyecto" src="../../_images/ad_confianza_ag6.png" />
-<p><strong>Paso 6:</strong> En <strong>SRV-tunombre</strong> crea la carpeta <strong>C:\Proyecto</strong> y abre sus <strong>Propiedades</strong>.</p>
+<img alt="Paso 6: G_Proyecto" src="../../_images/ad_confianza_ag3.png" />
+<p><strong>Paso 6:</strong> Escribe <strong>G_Proyecto</strong> y pulsa <strong>Comprobar nombres</strong>: queda subrayado. Acepta.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 7: Uso compartido avanzado" src="../../_images/ad_confianza_ag7.png" />
-<p><strong>Paso 7:</strong> Pestaña <strong>Compartir</strong>, botón <strong>Uso compartido avanzado</strong>.</p>
+<img alt="Paso 7: Miembros de DL_Proyecto" src="../../_images/ad_confianza_ag4.png" />
+<p><strong>Paso 7:</strong> En <strong>Miembros</strong> aparece <strong>G_Proyecto</strong> de <strong>tuapellido.local/Users</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 8: Compartir como Proyecto" src="../../_images/ad_confianza_ag8.png" />
-<p><strong>Paso 8:</strong> Marca <strong>Compartir esta carpeta</strong> (nombre <strong>Proyecto</strong>) y pulsa <strong>Permisos</strong>.</p>
+<img alt="Paso 8: ForeignSecurityPrincipals" src="../../_images/ad_confianza_ag5.png" />
+<p><strong>Paso 8:</strong> Activa <strong>Ver/Características avanzadas</strong> y abre el contenedor <strong>ForeignSecurityPrincipals</strong>: aparece un objeto con el SID de G_Proyecto (<strong>TUAPELLIDO\G_Proyecto</strong>). Es la forma que tiene un dominio de &quot;apuntar&quot; a un grupo o usuario de otro bosque. Si la consola ya estaba abierta, pulsa <strong>F5</strong> para actualizarla. Si aun así el contenedor sale vacío, no te preocupes: es solo para verlo, y lo que importa es que en el paso 15 tuapellido1 pueda escribir en la carpeta.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 9: Todos: Control total" src="../../_images/ad_confianza_ag9.png" />
-<p><strong>Paso 9:</strong> Permisos del recurso compartido: <strong>Todos</strong> con <strong>Control total</strong>. Quien puede hacer qué lo decide el permiso NTFS del paso siguiente.</p>
+<img alt="Paso 9: Carpeta C:\Proyecto" src="../../_images/ad_confianza_ag6.png" />
+<p><strong>Paso 9:</strong> En <strong>SRV-tunombre</strong> crea la carpeta <strong>C:\Proyecto</strong> y abre sus <strong>Propiedades</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 10: DL_Proyecto: Modificar" src="../../_images/ad_confianza_ag10.png" />
-<p><strong>Paso 10:</strong> Pestaña <strong>Seguridad/Editar/Agregar</strong>: <strong>DL_Proyecto</strong> con <strong>Modificar</strong>.</p>
+<img alt="Paso 10: Uso compartido avanzado" src="../../_images/ad_confianza_ag7.png" />
+<p><strong>Paso 10:</strong> Pestaña <strong>Compartir</strong>, botón <strong>Uso compartido avanzado</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 11: \\srv-tunombre\Proyecto" src="../../_images/ad_confianza_ag11.png" />
-<p><strong>Paso 11:</strong> En <strong>WC1-tunombre</strong>, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> en el Explorador de archivos.</p>
+<img alt="Paso 11: Compartir como Proyecto" src="../../_images/ad_confianza_ag8.png" />
+<p><strong>Paso 11:</strong> Marca <strong>Compartir esta carpeta</strong> (nombre <strong>Proyecto</strong>) y pulsa <strong>Permisos</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 12: tuapellido1.txt" src="../../_images/ad_confianza_ag12.png" />
-<p><strong>Paso 12:</strong> Crea el fichero <strong>tuapellido1.txt</strong> (si el Explorador oculta las extensiones, escribe solo <strong>tuapellido1</strong>, o acabará llamándose tuapellido1.txt.txt): tuapellido1 puede escribir gracias a DL_Proyecto. Comprueba en una terminal a qué grupos pertenece:</p>
+<img alt="Paso 12: Todos: Control total" src="../../_images/ad_confianza_ag9.png" />
+<p><strong>Paso 12:</strong> Permisos del recurso compartido: <strong>Todos</strong> con <strong>Control total</strong>. Quien puede hacer qué lo decide el permiso NTFS del paso siguiente.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: DL_Proyecto: Modificar" src="../../_images/ad_confianza_ag10.png" />
+<p><strong>Paso 13:</strong> Pestaña <strong>Seguridad/Editar/Agregar</strong>: <strong>DL_Proyecto</strong> con <strong>Modificar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: \\srv-tunombre\Proyecto" src="../../_images/ad_confianza_ag11.png" />
+<p><strong>Paso 14:</strong> En <strong>WC1-tunombre</strong>, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre <code class="docutils literal notranslate"><span class="pre">\\srv-tunombre\Proyecto</span></code> en el Explorador de archivos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: tuapellido1.txt" src="../../_images/ad_confianza_ag12.png" />
+<p><strong>Paso 15:</strong> Crea el fichero <strong>tuapellido1.txt</strong> (si el Explorador oculta las extensiones, escribe solo <strong>tuapellido1</strong>, o acabará llamándose tuapellido1.txt.txt): tuapellido1 puede escribir gracias a DL_Proyecto. Comprueba en una terminal a qué grupos pertenece:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">whoami</span> <span class="p">/</span><span class="n">groups</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">Proyecto</span>
 </pre></div>
 </div>
@@ -1358,8 +1370,8 @@ klist
 </a>
 <p>en el que se vea:</p>
 <ul class="simple">
-<li><p>la pestaña <strong>Confianzas</strong> de tunombre.local con <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes,</p></li>
-<li><p>la salida de <code class="docutils literal notranslate"><span class="pre">Get-ADTrust</span> <span class="pre">-Filter</span> <span class="pre">*</span> <span class="pre">|</span> <span class="pre">Format-List</span> <span class="pre">Name,</span> <span class="pre">Direction,</span> <span class="pre">ForestTransitive</span></code>.</p></li>
+<li><p>la pestaña <strong>Confianzas</strong> de tunombre.local con <strong>tuapellido.local</strong> en las confianzas salientes y en las entrantes (en el <strong>Administrador del servidor</strong>, <strong>Herramientas/Dominios y confianzas de Active Directory</strong>, botón derecho del ratón sobre <strong>tunombre.local</strong>/<strong>Propiedades</strong>/pestaña <strong>Confianzas</strong>),</p></li>
+<li><p>el comando y la salida de <code class="docutils literal notranslate"><span class="pre">Get-ADTrust</span> <span class="pre">-Filter</span> <span class="pre">*</span> <span class="pre">|</span> <span class="pre">Format-List</span> <span class="pre">Name,</span> <span class="pre">Direction,</span> <span class="pre">ForestTransitive</span></code> en PowerShell.</p></li>
 </ul>
 <p>Sube el <strong>pantallazo</strong><sup>2</sup> de <strong>WC1-tunombre</strong> con la sesión iniciada como <strong>TUAPELLIDO\tuapellido1</strong> y la salida de <code class="docutils literal notranslate"><span class="pre">whoami</span></code>, <code class="docutils literal notranslate"><span class="pre">hostname</span></code>, <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">$env:LOGONSERVER</span></code>, <code class="docutils literal notranslate"><span class="pre">$env:USERDNSDOMAIN</span></code> y <code class="docutils literal notranslate"><span class="pre">(Get-CimInstance</span> <span class="pre">Win32_ComputerSystem).Domain</span></code>, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ad_confianza_entrega2.png"><img alt="../../_images/ad_confianza_entrega2.png" height="384" src="../../_images/ad_confianza_entrega2.png" width="512" />

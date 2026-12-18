@@ -27,6 +27,11 @@ Cuestionario instalaciones
         ( ) Todas
       - 5. ¿Qué gestor de paquetes usa openSUSE desde la línea de comandos?
         = zypper
+      - 6. ¿Qué es el sistema de inicio (init)?
+        (x) El primer programa que arranca el núcleo y que pone en marcha los demás servicios
+        ( ) El gestor de arranque, como GRUB
+        ( ) La BIOS de la máquina
+        ( ) El instalador de la distribución
 
    2. Versiones:
       - 1. ¿Qué significa el número de la versión 26.04 de Ubuntu?
@@ -66,6 +71,13 @@ Cuestionario instalaciones
         (x) Quitar la ISO de la unidad óptica
         ( ) Cambiar la red a NAT
         ( ) Borrar el disco duro virtual
+      - 4. ¿Cómo se llama el nuevo instalador de openSUSE Leap 16, que funciona como una página web?
+        = Agama
+      - 5. ¿Qué es el modo Inmutable de openSUSE Leap 16?
+        (x) Un sistema de solo lectura que se actualiza entero de una vez
+        ( ) Una versión sin entorno gráfico
+        ( ) Una versión que no recibe actualizaciones
+        ( ) El modo live del instalador
 
    4. El área de intercambio (swap):
       - 1. ¿Qué tipo de swap crea Ubuntu por defecto?
@@ -85,6 +97,11 @@ Cuestionario instalaciones
         ( ) Solo lo puede usar el administrador
       - 4. ¿Qué comando muestra qué swap está usando el sistema y de qué tipo es?
         = swapon --show
+      - 5. Al instalar MX Linux hicimos una partición swap. ¿Por qué no marcamos el archivo de intercambio ni zram?
+        (x) Porque ya teníamos una partición swap
+        ( ) Porque MX no permite usarlos
+        ( ) Porque solo funcionan con EFI
+        ( ) Porque ocupan toda la RAM
 
    5. Gestión de paquetes y usuarios:
       - 1. ¿Qué hace sudo apt update?

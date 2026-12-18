@@ -1137,95 +1137,116 @@ Las dos últimas líneas muestran la diferencia entre el usuario y el equipo: ``
 Carpeta compartida para usuarios del otro dominio
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en **SRV-tunombre** una carpeta compartida en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia **AGDLP**: las **cuentas** (A) van en un grupo **global** (G) de su dominio; ese grupo global se mete en un grupo de **dominio local** (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los **permisos** (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.
+El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en **SRV-tunombre** una carpeta compartida, **C:\\Proyecto** (lo veremos en el visor, a partir del paso 9), en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia **AGDLP**: las **cuentas** (A) van en un grupo **global** (G) de su dominio; ese grupo global se mete en un grupo de **dominio local** (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los **permisos** (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.
 
-Primero, en **SRV-tuapellido**, en **Usuarios y equipos de Active Directory**, crea en **Users** el grupo **G_Proyecto** (seguridad, ámbito **Global**) y mete en él a **tuapellido1**. Después sigue los pasos en el siguiente visor:
+Primero se crea el grupo global en **SRV-tuapellido** (pasos 1 a 3) y después el resto en **SRV-tunombre**. Sigue los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
    .. container:: paso
 
-      .. image:: imagenes/ad_confianza_ag1.png
-         :alt: Paso 1: DL_Proyecto
+      .. image:: imagenes/ad_confianza_gp1.png
+         :alt: Paso 1: SRV-tuapellido: Nuevo grupo en Users
 
-      **Paso 1:** En **SRV-tunombre**, en la UO **Grupos**, crea el grupo **DL_Proyecto**: ámbito **Dominio local**, tipo **Seguridad**.
+      **Paso 1:** En **SRV-tuapellido**, en **Usuarios y equipos de Active Directory**, botón derecho del ratón sobre **Users/Nuevo/Grupo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_gp2.png
+         :alt: Paso 2: SRV-tuapellido: G_Proyecto global
+
+      **Paso 2:** En **SRV-tuapellido**, nombre **G_Proyecto**, ámbito **Global** y tipo **Seguridad**. Tiene que ser **Global**: desde el otro bosque no se encuentran los grupos de dominio local.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_gp3.png
+         :alt: Paso 3: SRV-tuapellido: tuapellido1 en G_Proyecto
+
+      **Paso 3:** En **SRV-tuapellido**, en **G_Proyecto/Propiedades**, pestaña **Miembros**, pulsa **Agregar** y añade a **tuapellido1**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_confianza_ag1.png
+         :alt: Paso 4: DL_Proyecto
+
+      **Paso 4:** En **SRV-tunombre**, en la UO **Grupos**, crea el grupo **DL_Proyecto**: ámbito **Dominio local**, tipo **Seguridad**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag2.png
-         :alt: Paso 2: Ubicaciones: tuapellido.local
+         :alt: Paso 5: Ubicaciones: tuapellido.local
 
-      **Paso 2:** En **DL_Proyecto/Propiedades**, pestaña **Miembros**, pulsa **Agregar** y luego **Ubicaciones**: elige **tuapellido.local** (puede que te pida las credenciales de **TUAPELLIDO\\Administrador**).
+      **Paso 5:** En **DL_Proyecto/Propiedades**, pestaña **Miembros**, pulsa **Agregar** y luego **Ubicaciones**: elige **tuapellido.local** (puede que te pida las credenciales de **TUAPELLIDO\\Administrador**).
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag3.png
-         :alt: Paso 3: G_Proyecto
+         :alt: Paso 6: G_Proyecto
 
-      **Paso 3:** Escribe **G_Proyecto** y pulsa **Comprobar nombres**: queda subrayado. Acepta.
+      **Paso 6:** Escribe **G_Proyecto** y pulsa **Comprobar nombres**: queda subrayado. Acepta.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag4.png
-         :alt: Paso 4: Miembros de DL_Proyecto
+         :alt: Paso 7: Miembros de DL_Proyecto
 
-      **Paso 4:** En **Miembros** aparece **G_Proyecto** de **tuapellido.local/Users**.
+      **Paso 7:** En **Miembros** aparece **G_Proyecto** de **tuapellido.local/Users**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag5.png
-         :alt: Paso 5: ForeignSecurityPrincipals
+         :alt: Paso 8: ForeignSecurityPrincipals
 
-      **Paso 5:** Activa **Ver/Características avanzadas** y abre el contenedor **ForeignSecurityPrincipals**: aparece un objeto con el SID de G_Proyecto (**TUAPELLIDO\\G_Proyecto**). Es la forma que tiene un dominio de "apuntar" a un grupo o usuario de otro bosque.
+      **Paso 8:** Activa **Ver/Características avanzadas** y abre el contenedor **ForeignSecurityPrincipals**: aparece un objeto con el SID de G_Proyecto (**TUAPELLIDO\\G_Proyecto**). Es la forma que tiene un dominio de "apuntar" a un grupo o usuario de otro bosque. Si la consola ya estaba abierta, pulsa **F5** para actualizarla. Si aun así el contenedor sale vacío, no te preocupes: es solo para verlo, y lo que importa es que en el paso 15 tuapellido1 pueda escribir en la carpeta.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag6.png
-         :alt: Paso 6: Carpeta C:\Proyecto
+         :alt: Paso 9: Carpeta C:\Proyecto
 
-      **Paso 6:** En **SRV-tunombre** crea la carpeta **C:\\Proyecto** y abre sus **Propiedades**.
+      **Paso 9:** En **SRV-tunombre** crea la carpeta **C:\\Proyecto** y abre sus **Propiedades**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag7.png
-         :alt: Paso 7: Uso compartido avanzado
+         :alt: Paso 10: Uso compartido avanzado
 
-      **Paso 7:** Pestaña **Compartir**, botón **Uso compartido avanzado**.
+      **Paso 10:** Pestaña **Compartir**, botón **Uso compartido avanzado**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag8.png
-         :alt: Paso 8: Compartir como Proyecto
+         :alt: Paso 11: Compartir como Proyecto
 
-      **Paso 8:** Marca **Compartir esta carpeta** (nombre **Proyecto**) y pulsa **Permisos**.
+      **Paso 11:** Marca **Compartir esta carpeta** (nombre **Proyecto**) y pulsa **Permisos**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag9.png
-         :alt: Paso 9: Todos: Control total
+         :alt: Paso 12: Todos: Control total
 
-      **Paso 9:** Permisos del recurso compartido: **Todos** con **Control total**. Quien puede hacer qué lo decide el permiso NTFS del paso siguiente.
+      **Paso 12:** Permisos del recurso compartido: **Todos** con **Control total**. Quien puede hacer qué lo decide el permiso NTFS del paso siguiente.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag10.png
-         :alt: Paso 10: DL_Proyecto: Modificar
+         :alt: Paso 13: DL_Proyecto: Modificar
 
-      **Paso 10:** Pestaña **Seguridad/Editar/Agregar**: **DL_Proyecto** con **Modificar**.
+      **Paso 13:** Pestaña **Seguridad/Editar/Agregar**: **DL_Proyecto** con **Modificar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag11.png
-         :alt: Paso 11: \\srv-tunombre\Proyecto
+         :alt: Paso 14: \\srv-tunombre\Proyecto
 
-      **Paso 11:** En **WC1-tunombre**, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre ``\\srv-tunombre\Proyecto`` en el Explorador de archivos.
+      **Paso 14:** En **WC1-tunombre**, cierra la sesión de tuapellido1 y vuelve a entrar (los grupos se cargan al iniciar sesión). Abre ``\\srv-tunombre\Proyecto`` en el Explorador de archivos.
 
    .. container:: paso
 
       .. image:: imagenes/ad_confianza_ag12.png
-         :alt: Paso 12: tuapellido1.txt
+         :alt: Paso 15: tuapellido1.txt
 
-      **Paso 12:** Crea el fichero **tuapellido1.txt** (si el Explorador oculta las extensiones, escribe solo **tuapellido1**, o acabará llamándose tuapellido1.txt.txt): tuapellido1 puede escribir gracias a DL_Proyecto. Comprueba en una terminal a qué grupos pertenece:
+      **Paso 15:** Crea el fichero **tuapellido1.txt** (si el Explorador oculta las extensiones, escribe solo **tuapellido1**, o acabará llamándose tuapellido1.txt.txt): tuapellido1 puede escribir gracias a DL_Proyecto. Comprueba en una terminal a qué grupos pertenece:
 
       .. code-block:: powershell
 
@@ -1242,8 +1263,8 @@ Sube el **pantallazo**\ :sup:`1` de **SRV-tunombre**, como este:
 
 en el que se vea:
 
-* la pestaña **Confianzas** de tunombre.local con **tuapellido.local** en las confianzas salientes y en las entrantes,
-* la salida de ``Get-ADTrust -Filter * | Format-List Name, Direction, ForestTransitive``.
+* la pestaña **Confianzas** de tunombre.local con **tuapellido.local** en las confianzas salientes y en las entrantes (en el **Administrador del servidor**, **Herramientas/Dominios y confianzas de Active Directory**, botón derecho del ratón sobre **tunombre.local**/**Propiedades**/pestaña **Confianzas**),
+* el comando y la salida de ``Get-ADTrust -Filter * | Format-List Name, Direction, ForestTransitive`` en PowerShell.
 
 Sube el **pantallazo**\ :sup:`2` de **WC1-tunombre** con la sesión iniciada como **TUAPELLIDO\\tuapellido1** y la salida de ``whoami``, ``hostname``, ``echo $env:LOGONSERVER``, ``$env:USERDNSDOMAIN`` y ``(Get-CimInstance Win32_ComputerSystem).Domain``, como este:
 

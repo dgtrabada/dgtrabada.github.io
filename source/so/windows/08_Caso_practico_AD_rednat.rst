@@ -24,7 +24,7 @@ Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servid
 
 El servidor debe tener **IP fija** en las dos tarjetas: va a ser el controlador de dominio, el DNS y la puerta de enlace de la red interna, y los clientes lo tienen que localizar siempre en la misma dirección.
 
-En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``ncpa.cpl``), cambia el nombre de las dos tarjetas a **RedNAT** y **RedInterna**: así sabrás en todo momento cuál es cada una cuando el asistente de enrutamiento te pida elegir.
+Configura las dos tarjetas del servidor siguiendo los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
@@ -33,7 +33,7 @@ En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``nc
       .. image:: imagenes/ad_rednat_red1.png
          :alt: Paso 1: tarjetas RedNAT y RedInterna
 
-      **Paso 1:** En ``ncpa.cpl``, con **F2** o botón derecho del ratón/**Cambiar nombre**, llama **RedNAT** y **RedInterna** a las dos tarjetas.
+      **Paso 1:** En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``ncpa.cpl``), cambia el nombre de las dos tarjetas a **RedNAT** y **RedInterna** (selecciona la tarjeta y pulsa **F2**, o botón derecho del ratón/**Cambiar nombre**): así sabrás en todo momento cuál es cada una cuando el asistente de enrutamiento te pida elegir.
 
    .. container:: paso
 
@@ -48,6 +48,11 @@ En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``nc
          :alt: Paso 3: ipconfig del servidor
 
       **Paso 3:** Comprueba con ``ipconfig`` las dos IP y que la puerta de enlace de **RedNAT** es la **10.0.2.1**. Con ``ping 8.8.8.8`` comprueba que el servidor sale a internet.
+
+      .. code-block:: powershell
+
+         ipconfig | findstr "Adaptador IPv4 Puerta"
+         ping -n 2 8.8.8.8
 
 En los clientes con IP fija, en **Ethernet/Propiedades/Protocolo de Internet versión 4** pon su IP, la puerta de enlace y el DNS del servidor. Por ejemplo, en **WC1-tunombre**:
 
@@ -101,21 +106,7 @@ Para que los clientes de la red interna tengan internet, el servidor tiene que h
 
    En una red real **no se suele enrutar con Windows Server**, y menos con el controlador de dominio. Lo habitual es que la salida a internet la dé un router o un cortafuegos dedicado (un equipo de red, o una distribución como pfSense u OPNsense, o un GNU/Linux con nftables como en el :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`), y que el controlador de dominio se limite a dar el directorio y el DNS: cuantos menos servicios tenga, menos superficie de ataque y menos cosas que se caen a la vez. Aquí lo hacemos con el servidor para no añadir otra máquina y para ver cómo funciona el rol de Acceso remoto.
 
-Para configurar el servicio de enrutamiento vamos a:
-
-* Panel / Agregar roles y características
-
-  Seleccionamos nuestro servidor **SRV-tunombre**
-
-En Roles de servidor marcamos la casilla de:
-
-* [x] Remote Access / **Acceso remoto**
-
-En servicios de rol seleccionamos:
-
-* [x] DirectAccess and VPN(RAS)
-
-* [x] Routing
+Para instalar el rol de enrutamiento sigue los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
@@ -124,7 +115,7 @@ En servicios de rol seleccionamos:
       .. image:: imagenes/ad_rednat_rol1.png
          :alt: Paso 1: rol Acceso remoto
 
-      **Paso 1:** En **Roles de servidor** marca **Acceso remoto**.
+      **Paso 1:** En **Administrador del servidor/Panel/Agregar roles y características**, elige **Instalación basada en características o en roles** y el servidor **SRV-tunombre**. En **Roles de servidor** marca **Acceso remoto**.
 
    .. container:: paso
 
@@ -140,13 +131,7 @@ En servicios de rol seleccionamos:
 
       **Paso 3:** Cuando en la bandera de notificaciones ponga **Instalación correcta**, **reinicia el servidor**: si no, la consola de Enrutamiento y acceso remoto puede no llegar a abrirse.
 
-Para configurar el servicio de **enrutamiento** vamos a **Administrador del servidor/Herramientas/Enrutamiento y acceso remoto**, seleccionamos nuestro servidor **SRV-tunombre**, pulsamos con el botón derecho del ratón y configuramos y habilitamos el enrutamiento y acceso remoto seleccionando:
-
-* [x] Traducción de direcciones de red (NAT)
-
-Como interfaz pública seleccionamos la tarjeta **RedNAT** (10.0.2.10): es la que da salida a internet.
-
-Cuando el asistente pregunte por los servicios de nombres y direcciones (DNS/DHCP), elegimos configurarlos más adelante: el DNS lo instalará Active Directory y el DHCP lo configuraremos en su propio apartado.
+Para configurar el **enrutamiento** con NAT sigue los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
@@ -176,14 +161,14 @@ Cuando el asistente pregunte por los servicios de nombres y direcciones (DNS/DHC
       .. image:: imagenes/ad_rednat_rr4.png
          :alt: Paso 4: interfaz pública RedNAT
 
-      **Paso 4:** Como interfaz pública elige **RedNAT** (10.0.2.10). Aquí se ve por qué renombramos las tarjetas.
+      **Paso 4:** Como interfaz pública elige **RedNAT** (10.0.2.10): es la que da salida a internet. Aquí se ve por qué renombramos las tarjetas.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_rr5.png
          :alt: Paso 5: configurar más adelante DNS y DHCP
 
-      **Paso 5:** Elige **Configurar más adelante los servicios de nombres y direcciones**.
+      **Paso 5:** Elige **Configurar más adelante los servicios de nombres y direcciones**: el DNS lo instalará Active Directory y el DHCP lo configuraremos en su propio apartado.
 
    .. container:: paso
 
@@ -218,20 +203,10 @@ En **WC1-tunombre** comprueba que ya sale a internet con ``ping 8.8.8.8``. En ca
 .. image:: imagenes/ad_rednat_rr10.png
    :scale: 50%
 
-Instalación y configuración de Active Directory y DNS
------------------------------------------------------
+Instalación de Active Directory y del dominio tunombre.empresa.local
+--------------------------------------------------------------------
 
-* En **SRV-tunombre** vamos a **Administrador del servidor/Panel/Agregar roles y características/Instalación basada en características o en roles**, seleccionamos un servidor del grupo de servidores, escogemos **SRV-tunombre** y marcamos la casilla **Servicios de dominio de Active Directory**.
-
-Creación de un dominio
-----------------------
-
-* Partiendo de la ventana Resultados de la instalación de Active Directory, pulsa en **Promover este servidor a controlador de dominio**. (Si se había cerrado la ventana anterior es posible acceder a ella pulsando en el icono de advertencia de la barra de herramientas del Administrador del servidor.)
-* De momento, el servidor SRV-tunombre no pertenece a ningún dominio. Tampoco existe un bosque al que agregar un nuevo dominio. Por lo tanto, el primer paso para formar el dominio **tunombre.empresa.local** es crear un nuevo bosque: selecciona la opción **Agregar un nuevo bosque**, escribe el nombre del dominio **tunombre.empresa.local** y pulsa Siguiente.
-* En capacidades del controlador del dominio, el **Servidor de Sistema de nombres de dominio (DNS)** y el **Catálogo global (GC)** deben estar marcados. Como contraseña de **restauración de servicios de directorio (DSRM)** [#DSRM]_ pon **@lumn0**.
-* En **Opciones de DNS** y en **Comprobación de requisitos previos** aparece la advertencia "No se puede crear una delegación para este servidor DNS…". Es normal: no tenemos ningún servidor DNS con la zona **empresa.local** en el que delegar el subdominio tunombre.empresa.local. Deja sin marcar **Crear delegación DNS**.
-* Verifica el nombre NetBIOS [#NetBIOS]_ **TUNOMBRE** y pulsa Siguiente. El asistente lo propone a partir de la primera parte del nombre del dominio; un nombre NetBIOS tiene como mucho 15 caracteres, y con un nombre largo el asistente lo recortaría.
-* Si todo ha sido configurado correctamente, haz clic en **Instalar**. El servidor se reiniciará.
+Igual que en el caso anterior, en **SRV-tunombre** instala el rol **Servicios de dominio de Active Directory** y promueve el servidor a controlador de dominio de un bosque nuevo, esta vez con el dominio **tunombre.empresa.local**. Sigue los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
@@ -240,14 +215,14 @@ Creación de un dominio
       .. image:: imagenes/ad_rednat_ad1.png
          :alt: Paso 1: rol Servicios de dominio de Active Directory
 
-      **Paso 1:** En **Roles de servidor** marca **Servicios de dominio de Active Directory** y acepta las características que te pide añadir. Sigue hasta **Instalar**.
+      **Paso 1:** En **Administrador del servidor/Panel/Agregar roles y características**, elige **Instalación basada en características o en roles** y el servidor **SRV-tunombre**. En **Roles de servidor** marca **Servicios de dominio de Active Directory** y acepta las características que te pide añadir. Sigue hasta **Instalar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_ad2.png
          :alt: Paso 2: Promover este servidor a controlador de dominio
 
-      **Paso 2:** Al terminar, pulsa **Promover este servidor a controlador de dominio**.
+      **Paso 2:** Al terminar, pulsa **Promover este servidor a controlador de dominio**. Si has cerrado la ventana, está en el icono de advertencia (la bandera) del Administrador del servidor.
 
    .. container:: paso
 
@@ -261,28 +236,28 @@ Creación de un dominio
       .. image:: imagenes/ad_rednat_ad4.png
          :alt: Paso 4: DNS, catálogo global y contraseña DSRM
 
-      **Paso 4:** **DNS** y **Catálogo global** marcados; contraseña DSRM **@lumn0**.
+      **Paso 4:** **DNS** y **Catálogo global** marcados; contraseña DSRM [#DSRM]_ **@lumn0**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_ad5.png
          :alt: Paso 5: advertencia de la delegación DNS
 
-      **Paso 5:** La advertencia de la delegación DNS es normal. Deja sin marcar **Crear delegación DNS**.
+      **Paso 5:** La advertencia de la delegación DNS es normal: no hay ningún servidor DNS con la zona **empresa.local** en el que delegar tunombre.empresa.local. Deja sin marcar **Crear delegación DNS**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_ad6.png
          :alt: Paso 6: nombre NetBIOS TUNOMBRE
 
-      **Paso 6:** Nombre NetBIOS **TUNOMBRE**. En **Rutas de acceso** y **Revisar opciones** deja lo que viene.
+      **Paso 6:** Nombre NetBIOS [#NetBIOS]_ **TUNOMBRE**: el asistente lo saca de la primera parte del dominio (como mucho 15 caracteres). En **Rutas de acceso** y **Revisar opciones** deja lo que viene.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_ad7.png
          :alt: Paso 7: comprobación de requisitos previos
 
-      **Paso 7:** En la comprobación de requisitos previos vuelve a salir la advertencia de la delegación. Pulsa **Instalar**: el servidor se reinicia solo. Después entrarás como **TUNOMBRE\Administrador**.
+      **Paso 7:** En la comprobación de requisitos previos vuelve a salir la advertencia de la delegación. Pulsa **Instalar**: el servidor se reinicia solo. Después entrarás como **TUNOMBRE\\Administrador**.
 
 Cuando se reinicie, comprueba que el DNS de las dos tarjetas del servidor es él mismo (127.0.0.1): ahora el servidor es el DNS del dominio, y ya resuelve nombres de internet:
 
@@ -311,109 +286,95 @@ DHCP en la red interna
 
 Hasta ahora hemos dado las IP a mano. Vamos a hacer que el servidor reparta la configuración de red en la red interna, como hace el router de casa:
 
-1. En **Administrador del servidor/Agregar roles y características** marca **Servidor DHCP** e instálalo.
+Instala el rol **Servidor DHCP** y crea un ámbito para la red interna. Sigue los pasos en el siguiente visor:
 
-#. Al terminar, en la bandera de notificaciones del Administrador del servidor pulsa **Completar configuración de DHCP**. El asistente crea los grupos de seguridad del DHCP y **autoriza** el servidor en Active Directory: en un dominio, un servidor DHCP que no está autorizado no reparte direcciones (así se evita que cualquiera monte un DHCP pirata en la red).
+.. container:: visor-pasos
 
-#. En **Administrador del servidor/Herramientas/DHCP**, despliega **srv-tunombre.tunombre.empresa.local**, botón derecho del ratón sobre **IPv4/Ámbito nuevo**:
+   .. container:: paso
 
-   * Nombre: **RedInterna-tunombre**
-   * Intervalo de direcciones: de **172.16.0.100** a **172.16.0.200**, longitud 16 (máscara 255.255.0.0)
-   * Exclusiones: ninguna. Duración de la concesión: la que viene (8 días)
-   * Enrutador (puerta de enlace predeterminada): **172.16.0.10**
-   * Dominio primario y servidores DNS: **tunombre.empresa.local** y **172.16.0.10**
-   * Servidores WINS: ninguno
-   * Activar el ámbito ahora: sí
+      .. image:: imagenes/ad_rednat_dh1.png
+         :alt: Paso 1: rol Servidor DHCP
 
-#. En **IPv4/Propiedades/Opciones avanzadas/Enlaces** vienen marcadas las dos tarjetas: **desmarca RedNAT** para que el servidor solo dé servicio por **RedInterna** (172.16.0.10). En la red NAT ya reparte IP el propio VirtualBox, y no queremos que nuestro DHCP le conteste a nadie por ahí.
+      **Paso 1:** En **Administrador del servidor/Agregar roles y características** marca **Servidor DHCP**, acepta las características y pulsa **Instalar**.
 
-   .. container:: visor-pasos
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh2.png
+         :alt: Paso 2: Completar configuración de DHCP
 
-         .. image:: imagenes/ad_rednat_dh1.png
-            :alt: Paso 1: rol Servidor DHCP
+      **Paso 2:** Al terminar, en la bandera de notificaciones pulsa **Completar configuración de DHCP**. Si no aparece (o cerraste el aviso), pulsa la **bandera** de la parte de arriba del Administrador del servidor: ahí sigue el enlace mientras no se complete.
 
-         **Paso 1:** En **Agregar roles y características** marca **Servidor DHCP**, acepta las características y pulsa **Instalar**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh3.png
+         :alt: Paso 3: grupos de seguridad y autorización
 
-         .. image:: imagenes/ad_rednat_dh2.png
-            :alt: Paso 2: Completar configuración de DHCP
+      **Paso 3:** Con las credenciales de **TUNOMBRE\\Administrador** pulsa **Confirmar**: crea los grupos de seguridad y **autoriza** el servidor en Active Directory. En un dominio, un DHCP sin autorizar no reparte direcciones; así se evita que cualquiera monte un DHCP pirata en la red.
 
-         **Paso 2:** Al terminar, pulsa **Completar configuración de DHCP**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh4.png
+         :alt: Paso 4: Ámbito nuevo
 
-         .. image:: imagenes/ad_rednat_dh3.png
-            :alt: Paso 3: grupos de seguridad y autorización
+      **Paso 4:** En **Herramientas/DHCP**, despliega **srv-tunombre.tunombre.empresa.local** y, con el botón derecho del ratón sobre **IPv4**, elige **Ámbito nuevo**.
 
-         **Paso 3:** Con las credenciales de **TUNOMBRE\\Administrador** pulsa **Confirmar**: crea los grupos de seguridad y autoriza el servidor.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh5.png
+         :alt: Paso 5: nombre del ámbito
 
-         .. image:: imagenes/ad_rednat_dh4.png
-            :alt: Paso 4: Ámbito nuevo
+      **Paso 5:** Nombre **RedInterna-tunombre**.
 
-         **Paso 4:** En **Herramientas/DHCP**, botón derecho del ratón sobre **IPv4/Ámbito nuevo**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh6.png
+         :alt: Paso 6: intervalo de direcciones
 
-         .. image:: imagenes/ad_rednat_dh5.png
-            :alt: Paso 5: nombre del ámbito
+      **Paso 6:** De **172.16.0.100** a **172.16.0.200**; la longitud **16** y la máscara **255.255.0.0** las pone solo.
 
-         **Paso 5:** Nombre **RedInterna-tunombre**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh7.png
+         :alt: Paso 7: enrutador
 
-         .. image:: imagenes/ad_rednat_dh6.png
-            :alt: Paso 6: intervalo de direcciones
+      **Paso 7:** Antes salen dos pantallas en las que no hay que cambiar nada, solo pulsar **Siguiente**: en **Agregar exclusiones y retraso** no añadas ninguna exclusión (sirven para que el DHCP no reparta IP del intervalo que ya tienen equipos con IP fija) y en **Duración de la concesión** deja los **8 días**. Después deja **Configurar estas opciones ahora** y como enrutador escribe **172.16.0.10** y pulsa **Agregar**.
 
-         **Paso 6:** De **172.16.0.100** a **172.16.0.200**; la longitud **16** y la máscara **255.255.0.0** las pone solo. Sin exclusiones y con la duración que viene.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh8.png
+         :alt: Paso 8: dominio y DNS
 
-         .. image:: imagenes/ad_rednat_dh7.png
-            :alt: Paso 7: enrutador
+      **Paso 8:** El dominio **tunombre.empresa.local** y el DNS **172.16.0.10** ya vienen puestos.
 
-         **Paso 7:** Deja **Configurar estas opciones ahora** y como enrutador escribe **172.16.0.10** y pulsa **Agregar**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh9.png
+         :alt: Paso 9: activar el ámbito
 
-         .. image:: imagenes/ad_rednat_dh8.png
-            :alt: Paso 8: dominio y DNS
+      **Paso 9:** Antes sale **Servidores WINS**: no pongas ninguno y pulsa **Siguiente** (WINS es el antiguo servicio de nombres NetBIOS, ya no se usa). Después elige **Activar este ámbito ahora** y pulsa **Finalizar**.
 
-         **Paso 8:** El dominio **tunombre.empresa.local** y el DNS **172.16.0.10** ya vienen puestos. Sin WINS.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh10.png
+         :alt: Paso 10: ámbito activo
 
-         .. image:: imagenes/ad_rednat_dh9.png
-            :alt: Paso 9: activar el ámbito
+      **Paso 10:** El ámbito aparece como **Activo**.
 
-         **Paso 9:** **Activar este ámbito ahora** y **Finalizar**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh11.png
+         :alt: Paso 11: enlaces con las dos tarjetas
 
-         .. image:: imagenes/ad_rednat_dh10.png
-            :alt: Paso 10: ámbito activo
+      **Paso 11:** En **IPv4/Propiedades/Opciones avanzadas/Enlaces** vienen marcadas las dos tarjetas.
 
-         **Paso 10:** El ámbito aparece como **Activo**.
+   .. container:: paso
 
-      .. container:: paso
+      .. image:: imagenes/ad_rednat_dh12.png
+         :alt: Paso 12: enlace solo en RedInterna
 
-         .. image:: imagenes/ad_rednat_dh11.png
-            :alt: Paso 11: enlaces con las dos tarjetas
+      **Paso 12:** Desmarca **RedNAT** y acepta: el servidor solo dará servicio por **RedInterna** (172.16.0.10). En la red NAT ya reparte IP VirtualBox y no queremos que nuestro DHCP conteste por ahí.
 
-         **Paso 11:** En **IPv4/Propiedades/Opciones avanzadas/Enlaces** vienen marcadas las dos tarjetas.
-
-      .. container:: paso
-
-         .. image:: imagenes/ad_rednat_dh12.png
-            :alt: Paso 12: enlace solo en RedInterna
-
-         **Paso 12:** Desmarca **RedNAT** y acepta.
-
-#. En **WC3-tunombre**, que tiene la red en automático, ejecuta:
+1. En **WC3-tunombre**, que tiene la red en automático, ejecuta:
 
    .. code-block:: powershell
 
@@ -501,7 +462,7 @@ Sube el **pantallazo**\ :sup:`1`, como este:
 Tiene que verse:
 
 * En el servidor, la consola DHCP con el ámbito **RedInterna-tunombre** y la reserva de **WC3-tunombre** en 172.16.0.100.
-* En WC3-tunombre, la salida de ``ipconfig /all`` con la dirección física, DHCP habilitado, la IP 172.16.0.100 y la puerta de enlace y el DNS 172.16.0.10.
+* En WC3-tunombre, el comando ``ipconfig /all`` y su salida, con la dirección física, DHCP habilitado, la IP 172.16.0.100 y la puerta de enlace y el DNS 172.16.0.10.
 
 .. raw:: html
 
@@ -565,33 +526,16 @@ Para crear las unidades organizativas, en **Administrador del servidor/Herramien
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_uo3.png
-         :alt: Paso 3: las UO con PowerShell
+         :alt: Paso 3: UO dentro de otra UO
 
-      **Paso 3:** Si prefieres PowerShell, ``New-ADOrganizationalUnit`` crea cada UO indicando con ``-Path`` dónde va (mira el bloque de abajo). ``Get-ADOrganizationalUnit -Filter *`` las lista con sus nombres LDAP.
+      **Paso 3:** Para crear una UO dentro de otra, haz botón derecho del ratón sobre la UO padre: por ejemplo, para Madrid y Barcelona, sobre **Oficinas/Nuevo/Unidad organizativa**; y para Ventas, Marketing y Administración, sobre **Madrid** o **Barcelona**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_uo4.png
          :alt: Paso 4: estructura de UO
 
-      **Paso 4:** La estructura terminada.
-
-También puedes crearlas con PowerShell:
-
-.. code-block:: powershell
-
-   $d = "DC=tunombre,DC=empresa,DC=local"
-   New-ADOrganizationalUnit Oficinas -Path $d
-   "Madrid","Barcelona" | % {
-       New-ADOrganizationalUnit $_ -Path "OU=Oficinas,$d"
-       $c = $_
-       "Ventas","Marketing","Administración" | % { New-ADOrganizationalUnit $_ -Path "OU=$c,OU=Oficinas,$d" }
-   }
-   New-ADOrganizationalUnit Departamentos -Path $d
-   "Recursos Humanos","Finanzas","IT" | % { New-ADOrganizationalUnit $_ -Path "OU=Departamentos,$d" }
-   New-ADOrganizationalUnit Usuarios -Path $d
-   "Empleados","Contratistas" | % { New-ADOrganizationalUnit $_ -Path "OU=Usuarios,$d" }
-
+      **Paso 4:** La estructura terminada. Despliega las UO con la flechita de la izquierda para comprobar que cada una está dentro de la que le corresponde.
 
 * La **OU Oficinas** se utiliza para agrupar las unidades organizativas por ubicación geográfica.
 
@@ -603,7 +547,69 @@ También puedes crearlas con PowerShell:
 
 La notación ``OU=…`` es la de LDAP (ver :ref:`Nombres LDAP de los objetos`). Por ejemplo, la UO Administración de Barcelona es ``OU=Administración,OU=Barcelona,OU=Oficinas,DC=tunombre,DC=empresa,DC=local``.
 
-**Ayuda**: en el caso de querer borrar una OU que está protegida contra el borrado accidental, en propiedades, en la pestaña Objeto, desmarca dicha protección. En el caso de no ver esta pestaña, haz clic en Ver en la barra de menú y selecciona Características avanzadas.
+Borrar una UO protegida
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Al crear las UO dejamos marcado **Proteger contenedor contra eliminación accidental**, así que no se pueden borrar sin más. Para verlo, crea una UO llamada **Prueba** y bórrala siguiendo el visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo5.png
+         :alt: Paso 1: UO Prueba
+
+      **Paso 1:** Botón derecho del ratón sobre **tunombre.empresa.local/Nuevo/Unidad organizativa**. Llámala **Prueba** y deja marcado **Proteger contenedor contra eliminación accidental**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo6.png
+         :alt: Paso 2: Eliminar
+
+      **Paso 2:** Botón derecho del ratón sobre **Prueba/Eliminar** y confirma con **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo7.png
+         :alt: Paso 3: no se puede eliminar
+
+      **Paso 3:** No deja: *No tiene suficientes privilegios para eliminar Prueba, o bien este objeto está protegido contra eliminación accidental*. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo8.png
+         :alt: Paso 4: Características avanzadas
+
+      **Paso 4:** La protección se quita en la pestaña **Objeto** de las propiedades, que solo aparece con **Ver/Características avanzadas** activado. Al activarlo también se ven contenedores del sistema que normalmente están ocultos (LostAndFound, Program Data, System…).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo9.png
+         :alt: Paso 5: pestaña Objeto
+
+      **Paso 5:** Botón derecho del ratón sobre **Prueba/Propiedades**, pestaña **Objeto**: ahí está marcado **Proteger objeto contra eliminación accidental**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo10.png
+         :alt: Paso 6: quitar la protección
+
+      **Paso 6:** Desmárcalo y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo11.png
+         :alt: Paso 7: eliminar de nuevo
+
+      **Paso 7:** Vuelve a hacer botón derecho del ratón sobre **Prueba/Eliminar** y confirma con **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_uo12.png
+         :alt: Paso 8: Prueba eliminada
+
+      **Paso 8:** Ahora sí se elimina: **Prueba** ya no aparece. Si quieres, desactiva otra vez **Ver/Características avanzadas**.
+
 
 Usuarios y grupos
 -----------------
@@ -678,24 +684,16 @@ Los usuarios son:
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_us7.png
-         :alt: Paso 7: usuarios con PowerShell
+         :alt: Paso 7: UO Contratistas
 
-      **Paso 7:** Con PowerShell puedes crear el resto y comprobar quién hay en cada grupo (bloque de abajo).
+      **Paso 7:** Repite los pasos 2, 3, 5 y 6 con **E02_tunombre**. Después crea el grupo **Contratistas** en la UO Contratistas, como en el paso 1, y en ella los usuarios **C01_tunombre** y **C02_tunombre** (contraseñas **@lumn0C1** y **@lumn0C2**), que meterás en el grupo Contratistas.
 
-.. code-block:: powershell
+   .. container:: paso
 
-   $d = "DC=tunombre,DC=empresa,DC=local"
-   New-ADGroup Contratistas -GroupScope Global -GroupCategory Security -Path "OU=Contratistas,OU=Usuarios,$d"
-   function U($c, $g) {
-       $n = "$($c)_tunombre"; $p = $c -replace "0",""
-       New-ADUser $n -SamAccountName $n -UserPrincipalName "$n@tunombre.empresa.local" `
-         -Path "OU=$g,OU=Usuarios,$d" -Enabled $true -PasswordNeverExpires $true `
-         -AccountPassword (ConvertTo-SecureString "@lumn0$p" -AsPlainText -Force)
-       Add-ADGroupMember $g $n
-   }
-   U E02 Empleados; U C01 Contratistas; U C02 Contratistas
-   Get-ADUser -Filter * -SearchBase "OU=Usuarios,$d" | ft Name,DistinguishedName
+      .. image:: imagenes/ad_rednat_us8.png
+         :alt: Paso 8: miembros del grupo
 
+      **Paso 8:** Para comprobar quién hay en cada grupo, haz doble clic sobre el grupo y abre la pestaña **Miembros**.
 
 .. raw:: html
 
@@ -1083,129 +1081,157 @@ Por último vamos a **Administración de directivas de grupo/**, buscamos **Ofic
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_gpo4.png
-         :alt: Paso 1: Nuevo GPO
+      .. image:: imagenes/ad_rednat_gpo_herramientas.png
+         :alt: Paso 1: Herramientas
 
-      **Paso 1:** En **Administración de directivas de grupo**, despliega **Bosque/Dominios/tunombre.empresa.local**, botón derecho sobre **Objetos de directiva de grupo** y **Nuevo**.
+      **Paso 1:** En el **Administrador del servidor**, menú **Herramientas** / **Administración de directivas de grupo** (también puedes ejecutar ``gpmc.msc``).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo4.png
+         :alt: Paso 2: Nuevo GPO
+
+      **Paso 2:** En **Administración de directivas de grupo**, despliega **Bosque/Dominios/tunombre.empresa.local**, botón derecho sobre **Objetos de directiva de grupo** y **Nuevo**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo5.png
-         :alt: Paso 2: FondoPantalla
+         :alt: Paso 3: FondoPantalla
 
-      **Paso 2:** Llámala **FondoPantalla** y pulsa **Aceptar**. Repite para crear **Instalar VLC**.
+      **Paso 3:** Llámala **FondoPantalla** y pulsa **Aceptar**. Repite para crear **Instalar VLC**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo6.png
-         :alt: Paso 3: las dos GPO
+         :alt: Paso 4: las dos GPO
 
-      **Paso 3:** Las dos GPO aparecen en **Objetos de directiva de grupo**. Todavía no se aplican a nadie: hay que vincularlas a una UO.
+      **Paso 4:** Las dos GPO aparecen en **Objetos de directiva de grupo**. Todavía no se aplican a nadie: hay que vincularlas a una UO.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo7.png
-         :alt: Paso 4: MSI y fondo en SYSVOL
+         :alt: Paso 5: MSI y fondo en SYSVOL
 
-      **Paso 4:** Crea la carpeta **software** en ``C:\Windows\SYSVOL\sysvol\tunombre.empresa.local`` y guarda en ella el ``.msi`` de VLC y la imagen del fondo. Comprueba que se ven por la **ruta de red** ``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software`` (en el ejemplo, con ``dir`` en PowerShell).
+      **Paso 5:** Crea la carpeta **software** en ``C:\Windows\SYSVOL\sysvol\tunombre.empresa.local`` y guarda en ella el ``.msi`` de VLC y la imagen del fondo. Comprueba que se ven por la **ruta de red** ``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software`` escribiéndola en la barra de direcciones del **Explorador de archivos**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo8.png
-         :alt: Paso 5: Editar Instalar VLC
+         :alt: Paso 6: Editar Instalar VLC
 
-      **Paso 5:** Botón derecho sobre **Instalar VLC** / **Editar…**.
+      **Paso 6:** Botón derecho sobre **Instalar VLC** / **Editar…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo_arbol.png
+         :alt: Paso 7: Instalación de software
+
+      **Paso 7:** Se abre el **Editor de administración de directivas de grupo**, con dos grandes carpetas: **Configuración del equipo** y **Configuración de usuario**. Despliega **Configuración del equipo/Directivas/Configuración de software** hasta ver **Instalación de software**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo9.png
-         :alt: Paso 6: Nuevo paquete
+         :alt: Paso 8: Nuevo paquete
 
-      **Paso 6:** En **Configuración del equipo/Directivas/Configuración de software**, botón derecho sobre **Instalación de software** / **Nuevo/Paquete…**.
+      **Paso 8:** En **Configuración del equipo/Directivas/Configuración de software**, botón derecho sobre **Instalación de software** / **Nuevo/Paquete…**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo10.png
-         :alt: Paso 7: ruta de red del MSI
+         :alt: Paso 9: ruta de red del MSI
 
-      **Paso 7:** Escribe en la barra de direcciones la **ruta de red** de la carpeta (no ``C:\...``) y elige el ``.msi``.
+      **Paso 9:** Escribe en la barra de direcciones la **ruta de red** de la carpeta (no ``C:\...``) y elige el ``.msi``.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo11.png
-         :alt: Paso 8: Asignada
+         :alt: Paso 10: Asignada
 
-      **Paso 8:** Método de implementación **Asignada** y **Aceptar**. (**Publicada** sale en gris: solo existe en *Configuración de usuario*.)
+      **Paso 10:** Método de implementación **Asignada** y **Aceptar**. (**Publicada** sale en gris: solo existe en *Configuración de usuario*.)
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo12.png
-         :alt: Paso 9: paquete asignado
+         :alt: Paso 11: paquete asignado
 
-      **Paso 9:** El paquete **VLC media player** queda **Asignado**, con origen en ``\\SRV-tunombre\SYSVOL\...``.
+      **Paso 11:** El paquete **VLC media player** queda **Asignado**, con origen en ``\\SRV-tunombre\SYSVOL\...``.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo13.png
-         :alt: Paso 10: Tapiz del escritorio
+         :alt: Paso 12: Tapiz del escritorio
 
-      **Paso 10:** Edita **FondoPantalla**. En **Configuración de usuario/Directivas/Plantillas administrativas/Active Desktop/Active Desktop** abre **Tapiz del escritorio**. (La carpeta que en inglés se llama *Desktop*, «Escritorio», aparece traducida como **Active Desktop**.)
+      **Paso 12:** Edita **FondoPantalla**. En **Configuración de usuario/Directivas/Plantillas administrativas/Active Desktop/Active Desktop** abre **Tapiz del escritorio**. (La carpeta que en inglés se llama *Desktop*, «Escritorio», aparece traducida como **Active Desktop**.)
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo14.png
-         :alt: Paso 11: ruta de la imagen
+         :alt: Paso 13: ruta de la imagen
 
-      **Paso 11:** Márcala como **Habilitada**, escribe la ruta de red de la imagen (``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software\fondo.jpg``), elige el estilo (por ejemplo **Rellenar**) y pulsa **Aceptar**.
+      **Paso 13:** Márcala como **Habilitada**, escribe la ruta de red de la imagen (``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software\fondo.jpg``), elige el estilo (por ejemplo **Rellenar**) y pulsa **Aceptar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo15.png
-         :alt: Paso 12: bucle invertido
+         :alt: Paso 14: bucle invertido
 
-      **Paso 12:** El tapiz es una directiva de **usuario**, pero en Administración solo hay **equipos** (los usuarios están en Usuarios/Empleados y Usuarios/Contratistas): así no se aplicaría a nadie. En la misma GPO, en **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Directiva de grupo**, abre **Configurar el modo de procesamiento de bucle invertido de la directiva de grupo de usuario**.
+      **Paso 14:** El tapiz es una directiva de **usuario**, pero en Administración solo hay **equipos** (los usuarios están en Usuarios/Empleados y Usuarios/Contratistas): así no se aplicaría a nadie. En la misma GPO, en **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Directiva de grupo**, abre **Configurar el modo de procesamiento de bucle invertido de la directiva de grupo de usuario**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo16.png
-         :alt: Paso 13: modo Combinar
+         :alt: Paso 15: modo Combinar
 
-      **Paso 13:** Márcala como **Habilitada** con el modo **Combinar** y acepta. Con el *bucle invertido* (*loopback*), cualquier usuario que inicie sesión en un equipo de esa UO recibe también la configuración de usuario de las GPO vinculadas a la UO del equipo (**Combinar**: además de las suyas; **Sustituir**: en lugar de las suyas).
+      **Paso 15:** Márcala como **Habilitada** con el modo **Combinar** y acepta. Con el *bucle invertido* (*loopback*), cualquier usuario que inicie sesión en un equipo de esa UO recibe también la configuración de usuario de las GPO vinculadas a la UO del equipo (**Combinar**: además de las suyas; **Sustituir**: en lugar de las suyas).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo17.png
-         :alt: Paso 14: Vincular un GPO existente
+         :alt: Paso 16: Vincular un GPO existente
 
-      **Paso 14:** Botón derecho sobre **Oficinas/Barcelona/Administración** / **Vincular un GPO existente…**.
+      **Paso 16:** Botón derecho sobre **Oficinas/Barcelona/Administración** / **Vincular un GPO existente…**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo18.png
-         :alt: Paso 15: seleccionar las dos GPO
+         :alt: Paso 17: seleccionar las dos GPO
 
-      **Paso 15:** Selecciona **FondoPantalla** e **Instalar VLC** (con **Ctrl**) y pulsa **Aceptar**.
+      **Paso 17:** Selecciona **FondoPantalla** e **Instalar VLC** (con **Ctrl**) y pulsa **Aceptar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo19.png
-         :alt: Paso 16: GPO vinculadas
+         :alt: Paso 18: GPO vinculadas
 
-      **Paso 16:** Las dos GPO aparecen vinculadas a **Administración**.
+      **Paso 18:** Las dos GPO aparecen vinculadas a **Administración**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo_espera.png
+         :alt: Paso 19: Espera al arrancar
+
+      **Paso 19:** Reinicia **WC1-tunombre**. Al arrancar, antes de la pantalla de inicio de sesión, se queda un rato en **Espera**: es cuando el equipo instala el ``.msi`` de VLC (la instalación por GPO de *Configuración del equipo* se hace al arrancar, no con la sesión iniciada).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo_login.png
+         :alt: Paso 20: inicio de sesión con E01_tunombre
+
+      **Paso 20:** Elige **Otro usuario** y entra como **TUNOMBRE\\E01_tunombre** con su contraseña **@lumn0E1**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo20.png
-         :alt: Paso 17: cliente con VLC y fondo
+         :alt: Paso 21: cliente con VLC y fondo
 
-      **Paso 17:** En **WC1-tunombre** inicia sesión con **E01_tunombre**: tiene el fondo de la GPO y **VLC media player** instalado. La instalación de software se hace **al arrancar** el equipo: normalmente hacen falta **dos reinicios** (en el primero el equipo descubre la directiva y en el segundo instala el programa).
+      **Paso 21:** El escritorio de **E01_tunombre** tiene el fondo de la GPO y el acceso directo de **VLC media player**. Si no aparece VLC, reinicia otra vez: a veces hacen falta **dos reinicios** (en el primero el equipo descubre la directiva y en el segundo instala el programa).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo21.png
-         :alt: Paso 18: gpresult
+         :alt: Paso 22: gpresult
 
-      **Paso 18:** ``gpresult /r`` muestra las GPO de usuario aplicadas: **FondoPantalla** (gracias al bucle invertido). Las de equipo (Instalar VLC) solo se ven con ``gpresult /r`` desde una consola de administrador.
+      **Paso 22:** ``gpresult /r`` muestra las GPO de usuario aplicadas: **FondoPantalla** (gracias al bucle invertido). Las de equipo (Instalar VLC) solo se ven con ``gpresult /r`` desde una consola de administrador.
 
 Los cambios en las directivas de grupo pueden requerir que el cliente se reinicie para que tengan efecto. Si queremos aplicarlas nosotros mismos en los clientes, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta ``gpupdate /force``: esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo. Con ``gpresult /r`` puedes ver qué directivas se han aplicado.
 

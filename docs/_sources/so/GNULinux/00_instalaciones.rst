@@ -31,8 +31,6 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
 
 .. rubric:: Ejercicio 02. Instalación
 
-`Vídeo de instalación <https://mediateca.educa.madrid.org/video/c7t44r5l635cmax9>`__
-
 * Descárgate el sistema operativo Ubuntu 26.04 LTS en formato ISO de su página oficial
 * Crea una máquina virtual llamada **MV Ubuntu 26.04** con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente. Al ser dinámico, el archivo ``.vdi`` solo ocupa en el anfitrión lo que se va escribiendo (unos 10-15 GB después de instalar), pero puede crecer hasta los 400 GB: si llenas el disco de la máquina virtual, puedes llenar también el del anfitrión
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), para que todos tengamos la misma instalación
@@ -236,7 +234,7 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
 
    Antes de seguir, apaga la máquina y exporta **MV Ubuntu 26.04** a un archivo **OVA** (Archivo / Exportar servicio virtualizado) y guárdalo en un **USB externo**, no en el ordenador de clase, para no llenar su disco duro. Así tendrás la máquina recién instalada y podrás importarla cuando la necesites.
 
-   Después crea una clonación enlazada de **MV Ubuntu 26.04** y continúa los ejercicios con el clon enlazado.
+   Después crea una clonación enlazada de **MV Ubuntu 26.04** y continúa los ejercicios con el clon enlazado. Una clonación enlazada no copia el disco: lo comparte con la máquina original y solo guarda los cambios, así que ocupa muy poco, pero no funciona sin la original.
 
 .. rubric:: Ejercicio 03. Programas
 
@@ -664,23 +662,109 @@ openSUSE tiene dos versiones:
 
 Igual que Fedora, usa paquetes **RPM**, pero los gestiona con **zypper** en lugar de dnf.
 
-`Vídeo de instalación <https://mediateca.educa.madrid.org/video/tacs4pwtd47zyrc7>`__
-
 .. raw:: html
 
    <details class="enunciado"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
-* Desde https://get.opensuse.org/leap/ descárgate **openSUSE Leap 16.0** para la arquitectura x86_64
-* Crea una máquina virtual llamada **MV openSUSE 16.0** con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente
+* Desde https://get.opensuse.org/leap/ descárgate **openSUSE Leap 16.1** (el *Offline Image*) para la arquitectura x86_64
+* Crea una máquina virtual llamada **MV openSUSE 16.1** con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en Ubuntu
-* Inicia la ISO y procede a la instalación desde el menú que aparece en el arranque
-* Acepta la licencia, pon el teclado en español y configura la IP
-* Selecciona el escritorio **KDE Plasma**
-* Deja la propuesta de particionamiento que hace openSUSE; en mi caso sería:
+* Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):
 
-  .. image:: imagenes/instalaciones/opensuse_02.jpg
+  .. container:: visor-pasos
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst01.png
+           :alt: Paso 1: Install Leap 16.1
+
+        **Paso 1:** En el menú de arranque de la ISO, baja con las flechas a **Install Leap 16.1 (x86_64)** y pulsa Intro. Si no haces nada, a los pocos segundos arranca **Boot from Hard Disk**, que en un disco vacío da error: pulsa Intro para volver al menú.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst02.png
+           :alt: Paso 2: Idioma del instalador
+
+        **Paso 2:** Arranca **Agama**, el nuevo instalador, que funciona como una página web. Arriba a la derecha pulsa **English us** para cambiar el idioma.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst03.png
+           :alt: Paso 3: Español y teclado Spanish
+
+        **Paso 3:** Idioma **Español** y teclado **Spanish** (escribe *Spanish* para filtrar la lista). Pulsa **Accept**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst04.png
+           :alt: Paso 4: Modo Estándar y licencia
+
+        **Paso 4:** Selecciona **Leap 16.1** y el modo **Estándar** (el modo *Inmutable* es un sistema de solo lectura que se actualiza entero de una vez). Marca que aceptas la licencia y pulsa **Seleccionar Estándar Leap 16.1**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst05.png
+           :alt: Paso 5: Resumen de la instalación
+
+        **Paso 5:** Agama no va pantalla a pantalla: muestra un **resumen** con todo lo que va a hacer, y entras en cada apartado para cambiarlo. Entra en **Idioma y región**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst06.png
+           :alt: Paso 6: Zona horaria Madrid
+
+        **Paso 6:** Zona horaria **Europa / Madrid** (escribe *Madrid* para filtrar) y **Aceptar**. Vuelve al resumen pulsando **Instalación**, arriba.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst07.png
+           :alt: Paso 7: Software: seleccionar escritorio
+
+        **Paso 7:** En **Software**, por defecto no hay ningún escritorio: pulsa **Seleccione un escritorio**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst08.png
+           :alt: Paso 8: KDE Plasma
+
+        **Paso 8:** Marca **KDE Applications and Plasma Desktop** y **Aceptar**. Se añaden solos los patrones de ofimática y multimedia.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst09.png
+           :alt: Paso 9: Autenticación
+
+        **Paso 9:** En el resumen, **Autenticación** sale en rojo porque todavía no hay ningún usuario: entra.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst10.png
+           :alt: Paso 10: Usuario tunombre
+
+        **Paso 10:** Marca **Definir un usuario administrador**: nombre completo y nombre de usuario **tunombre** y contraseña **alumno**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst11.png
+           :alt: Paso 11: Root inhabilitado
+
+        **Paso 11:** Avisa de que la contraseña tiene menos de 8 caracteres, pero deja seguir. La cuenta de **root** queda **inhabilitada**: se administra con ``sudo`` desde tunombre, como en Ubuntu. Pulsa **Aceptar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst12.png
+           :alt: Paso 12: Almacenamiento: acciones
+
+        **Paso 12:** Entra en **Almacenamiento**: deja la propuesta de openSUSE, que usa todo el disco **sda**. En **Acciones** se ve lo que va a hacer.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst13.png
+           :alt: Paso 13: Almacenamiento: diseño final
+
+        **Paso 13:** En la pestaña **Diseño final** se ve la tabla de particiones que quedará en el disco.
 
 * Mirando tus particiones, responde a las siguientes preguntas:
 
@@ -691,8 +775,59 @@ Igual que Fedora, usa paquetes **RPM**, pero los gestiona con **zypper** en luga
 
 .. rubric:: Ejercicio 02
 
-* Una vez hayas respondido a las preguntas, continúa con la instalación
-* Crea el usuario local **tunombre** con contraseña **alumno** y deshabilita el inicio de sesión automático
+* Una vez hayas respondido a las preguntas, vuelve al resumen de la instalación y sigue con el visor:
+
+  .. container:: visor-pasos
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst14.png
+           :alt: Paso 1: Instalar ahora
+
+        **Paso 1:** Con todo configurado, el resumen ya no tiene nada en rojo: pulsa **Instalar ahora**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst15.png
+           :alt: Paso 2: Confirmar e instalar
+
+        **Paso 2:** Pulsa **Confirmar e instalar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst16.png
+           :alt: Paso 3: Instalación en progreso
+
+        **Paso 3:** Empieza la instalación: prepara el sistema, instala los paquetes (unos 5000) y lo configura.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst17.png
+           :alt: Paso 4: Instalación completada
+
+        **Paso 4:** Cuando termine, pulsa **Reiniciar**. No quites la ISO antes de pulsarlo: el instalador se ejecuta desde ella.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst18.png
+           :alt: Paso 5: GRUB de openSUSE
+
+        **Paso 5:** Arranca el GRUB del sistema instalado (si vuelve a salir el menú de la ISO, elige **Boot from Hard Disk** y quita la ISO de la unidad óptica). La opción **Start bootloader from a read-only snapshot** permite arrancar una instantánea anterior de btrfs.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst19.png
+           :alt: Paso 6: Inicio de sesión
+
+        **Paso 6:** Entra como **tunombre** con la contraseña **alumno**: no hay inicio de sesión automático.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/suse_inst20.png
+           :alt: Paso 7: Bienvenida
+
+        **Paso 7:** Sale la bienvenida de openSUSE: ciérrala.
+
 * Cambia el fondo del escritorio y crea una carpeta llamada tu_nombre
 * Crea un acceso directo del Monitor del sistema en el escritorio
 * Añade un acceso directo de Firefox en el panel
@@ -1038,50 +1173,168 @@ Una de sus particularidades es el sistema de inicio (*init*), el primer programa
 
 .. rubric:: Ejercicio 01
 
-* Desde https://mxlinux.org/download-links/ descárgate **MX-25** con el escritorio **Xfce** para 64 bits
+* Desde https://mxlinux.org/download-links/ descárgate **MX-25.3** con el escritorio **Xfce** para 64 bits
 * Crea una máquina virtual llamada **MV MX Linux** con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB y un disco duro de 400 GB reservado dinámicamente. Deja el adaptador de red en modo **NAT**, como en Linux Mint
 * Deja **desactivado EFI** (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en el resto de distribuciones
-* Inicia la máquina con la ISO y arranca en **modo live**. En el escritorio verás el icono del instalador, **Installer**
-* Al abrir el instalador, lo primero es **poner el teclado en español**: pulsa **Change Keyboard Settings**, añade **es Spanish** con el botón **+** y súbelo para que quede el primero de la lista
-
-  .. image:: imagenes/instalaciones/mx_teclado.png
-     :width: 600
-
-* En **Select type of installation** marca **Customize the disk layout**, para hacer las particiones a mano
-
-  .. image:: imagenes/instalaciones/mx_tipo_instalacion.png
-     :width: 600
-
-* Haz las siguientes particiones. En la columna **Use For** se indica para qué se usa cada una: fíjate en que la de 2 GB tiene que ser **swap**
+* Sigue los pasos en el siguiente visor (mueve la barra o usa los botones). Las particiones que vas a hacer son estas:
 
   ===========  ===========  ===================
-  Tamaño       Formato      Use For
+  Tamaño       Formato      Usar para
   ===========  ===========  ===================
   80 GB        ext4         ``/``
-  2 GB         swap         swap
+  2 GB         swap         SWAP
   El resto     ext4         ``/home``
   ===========  ===========  ===================
 
-  .. image:: imagenes/instalaciones/mx_particiones.png
-     :width: 600
+  .. container:: visor-pasos
 
-* Durante la instalación, el instalador de MX te ofrece además crear un **archivo de intercambio** (*swap file*) o usar **zram**: son las otras dos formas de swap que hemos visto en Ubuntu y en Fedora. Como ya tienes una partición swap, **no marques ninguna de las dos**
+     .. container:: paso
 
-  .. image:: imagenes/instalaciones/mx_swap.png
-     :width: 600
+        .. image:: imagenes/instalaciones/mx_inst01.png
+           :alt: Paso 1: Menú de arranque
 
-* En el nombre del equipo pon **mx** y en el dominio **tunombre.dom**
+        **Paso 1:** En el menú de arranque de la ISO pulsa **F2** para cambiar el idioma.
 
-  .. image:: imagenes/instalaciones/mx_equipo.png
-     :width: 600
+     .. container:: paso
 
-* En la localización elige **España - español de España** y la zona horaria **Europe / Madrid**
-* Crea el usuario **tunombre** con la contraseña **alumno** y **no** actives la cuenta de root (*Root (administrator) Account*): en MX las tareas de administración se hacen con ``sudo`` desde el usuario normal
+        .. image:: imagenes/instalaciones/mx_inst02.png
+           :alt: Paso 2: Español
 
-  .. image:: imagenes/instalaciones/mx_usuario.png
-     :width: 600
+        **Paso 2:** Baja con las flechas hasta **Español** y pulsa Intro. Así el sistema live, el instalador y el teclado quedan en español.
 
-* Cuando termine la instalación, quita la ISO de la unidad de CD virtual y reinicia la máquina
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst03.png
+           :alt: Paso 3: Arrancar el modo live
+
+        **Paso 3:** Con el menú ya en español, deja seleccionada la primera opción y pulsa Intro (arranca con **SysVinit**; la segunda opción arranca con **systemd**). Se inicia el **modo live** con el usuario **demo**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst04.png
+           :alt: Paso 4: Instalar MX Linux
+
+        **Paso 4:** En la ventana **Bienvenido a MX** pulsa **Instalar MX Linux**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst05.png
+           :alt: Paso 5: Teclado
+
+        **Paso 5:** Comprueba que en **Distribución** pone **es,us**: el teclado en español sale solo porque elegiste Español con F2. Si no fuera así, pulsa **Cambiar la Configuración del Teclado** y pon **es Spanish** la primera. Pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst06.png
+           :alt: Paso 6: Personaliza el diseño del disco
+
+        **Paso 6:** Marca **Personaliza el diseño del disco**, para hacer las particiones a mano, y pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst07.png
+           :alt: Paso 7: Primera partición
+
+        **Paso 7:** Selecciona el disco **sda** y pulsa el botón **+**: se crea la tabla de particiones (**MBR**) y la partición **sda1**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst08.png
+           :alt: Paso 8: Raíz de 80 GB
+
+        **Paso 8:** Haz doble clic en el tamaño de **sda1** y escribe **81920** (el tamaño va en MB: 80 GB). En **Usar para** escribe o elige **/**. El formato **ext4** y la etiqueta salen solos.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst09.png
+           :alt: Paso 9: Swap de 2 GB
+
+        **Paso 9:** Selecciona **sda1** y pulsa **+** para crear **sda2** a continuación. Pon **2048** MB y en **Usar para** elige **SWAP**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst10.png
+           :alt: Paso 10: /home con el resto
+
+        **Paso 10:** Selecciona **sda2**, pulsa **+** y crea **sda3** con el resto del disco: escribe **325630** (unos 318 GB). Cuando ya no queda espacio libre, el botón **+** se queda gris. En **Usar para** elige **/home**, deja **ext4** y pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst11.png
+           :alt: Paso 11: Confirmación
+
+        **Paso 11:** Revisa la lista de acciones (la tabla DOS/MBR y las tres particiones) y pulsa **Inicio**. A partir de aquí se borra el disco.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst12.png
+           :alt: Paso 12: GRUB
+
+        **Paso 12:** La copia empieza mientras sigues contestando. Deja el gestor de arranque **GRUB** en el **MBR** del disco **sda** y pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst13.png
+           :alt: Paso 13: Swap: archivo y zram
+
+        **Paso 13:** El instalador ofrece crear un **archivo de intercambio** (*swap file*) o usar **zram**: son las otras dos formas de swap que vimos en Ubuntu y en Fedora. Como ya tienes una partición swap, **no marques ninguna de las dos** y pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst14.png
+           :alt: Paso 14: Nombre del equipo
+
+        **Paso 14:** En **Nombre del ordenador** deja **mx** y en **Dominio del ordenador** pon **tunombre.dom**. Pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst15.png
+           :alt: Paso 15: Localización y reloj
+
+        **Paso 15:** Comprueba que la localización es **España - español de España** y la zona horaria **Europe / Madrid**. Pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst16.png
+           :alt: Paso 16: Usuario
+
+        **Paso 16:** Crea el usuario **tunombre** con la contraseña **alumno** y **no** marques **Cuenta de Root (administrador)**: en MX las tareas de administración se hacen con ``sudo`` desde el usuario normal. Pulsa **Siguiente**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst17.png
+           :alt: Paso 17: Instalación completada
+
+        **Paso 17:** Mientras termina la copia se muestran consejos. Cuando salga **Instalación completada**, pulsa **Finalizar**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst18.png
+           :alt: Paso 18: Apagar
+
+        **Paso 18:** Pulsa el botón verde de arriba a la izquierda y elige **Apagar**. Al apagarse, MX expulsa la ISO de la unidad de CD virtual (compruébalo en Configuración / Almacenamiento: tiene que estar **Vacío**). Después arranca la máquina.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst19.png
+           :alt: Paso 19: GRUB del sistema instalado
+
+        **Paso 19:** Ya arranca desde el disco: el menú de GRUB muestra **MX 25.3 Infinity**. Pulsa Intro o espera unos segundos.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst20.png
+           :alt: Paso 20: Inicio de sesión
+
+        **Paso 20:** Entra con el usuario **tunombre** y la contraseña **alumno**.
+
+     .. container:: paso
+
+        .. image:: imagenes/instalaciones/mx_inst21.png
+           :alt: Paso 21: Escritorio
+
+        **Paso 21:** Se abre el escritorio Xfce con la ventana **Bienvenido a MX**, desde la que tienes acceso al manual, las MX Herramientas y las aplicaciones populares.
+
 * Una vez instalado, cambia el fondo del escritorio y crea una carpeta con tu_nombre
 * Crea un acceso directo de la Información rápida del sistema: en Inicio / MX Herramientas / Información rápida del sistema, botón derecho del ratón y **Añadir al escritorio**
 * Sube el **pantallazo**\ :sup:`1`, en el que se vean la carpeta que has creado y un informe rápido del sistema:
@@ -1161,6 +1414,12 @@ Cuando termines los ejercicios y los haya corregido el profesor, borra la máqui
 .. raw:: html
 
    </details>
+
+Vídeos de instalación
+=====================
+
+* `Ubuntu 26.04 <https://mediateca.educa.madrid.org/video/c7t44r5l635cmax9>`__
+* `openSUSE Leap 16.0 <https://mediateca.educa.madrid.org/video/tacs4pwtd47zyrc7>`__ (con la Leap 16.1 cambian algunas pantallas: sigue el visor del ejercicio)
 
 Cuestionario de instalaciones
 =============================

@@ -592,6 +592,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-linux-mint">Ejercicio: Linux Mint</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-mx-linux">Ejercicio: MX Linux</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-distrowatch">Ejercicio: Distrowatch</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#videos-de-instalacion">Vídeos de instalación</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cuestionario-de-instalaciones">Cuestionario de instalaciones</a></li>
 </ul>
             </nav>
@@ -624,7 +625,6 @@
 </li>
 </ul>
 <p class="rubric">Ejercicio 02. Instalación</p>
-<p><a class="reference external" href="https://mediateca.educa.madrid.org/video/c7t44r5l635cmax9">Vídeo de instalación</a></p>
 <ul class="simple">
 <li><p>Descárgate el sistema operativo Ubuntu 26.04 LTS en formato ISO de su página oficial</p></li>
 <li><p>Crea una máquina virtual llamada <strong>MV Ubuntu 26.04</strong> con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente. Al ser dinámico, el archivo <code class="docutils literal notranslate"><span class="pre">.vdi</span></code> solo ocupa en el anfitrión lo que se va escribiendo (unos 10-15 GB después de instalar), pero puede crecer hasta los 400 GB: si llenas el disco de la máquina virtual, puedes llenar también el del anfitrión</p></li>
@@ -772,7 +772,7 @@ ping<span class="w"> </span>-c2<span class="w"> </span><span class="m">8</span>.
 <div class="admonition important">
 <p class="admonition-title">Importante</p>
 <p>Antes de seguir, apaga la máquina y exporta <strong>MV Ubuntu 26.04</strong> a un archivo <strong>OVA</strong> (Archivo / Exportar servicio virtualizado) y guárdalo en un <strong>USB externo</strong>, no en el ordenador de clase, para no llenar su disco duro. Así tendrás la máquina recién instalada y podrás importarla cuando la necesites.</p>
-<p>Después crea una clonación enlazada de <strong>MV Ubuntu 26.04</strong> y continúa los ejercicios con el clon enlazado.</p>
+<p>Después crea una clonación enlazada de <strong>MV Ubuntu 26.04</strong> y continúa los ejercicios con el clon enlazado. Una clonación enlazada no copia el disco: lo comparte con la máquina original y solo guarda los cambios, así que ocupa muy poco, pero no funciona sin la original.</p>
 </div>
 <p class="rubric">Ejercicio 03. Programas</p>
 <p><strong>Cambiar el fondo de escritorio</strong></p>
@@ -1088,17 +1088,66 @@ swapon<span class="w"> </span>--show
 <li><p><strong>Tumbleweed</strong>: de actualización continua (<em>rolling release</em>), es decir, no tiene versiones, sino que se va actualizando siempre a lo último.</p></li>
 </ul>
 <p>Igual que Fedora, usa paquetes <strong>RPM</strong>, pero los gestiona con <strong>zypper</strong> en lugar de dnf.</p>
-<p><a class="reference external" href="https://mediateca.educa.madrid.org/video/tacs4pwtd47zyrc7">Vídeo de instalación</a></p>
 <details class="enunciado"><summary>Ver el enunciado</summary><p class="rubric">Ejercicio 01</p>
 <ul>
-<li><p>Desde <a class="reference external" href="https://get.opensuse.org/leap/">https://get.opensuse.org/leap/</a> descárgate <strong>openSUSE Leap 16.0</strong> para la arquitectura x86_64</p></li>
-<li><p>Crea una máquina virtual llamada <strong>MV openSUSE 16.0</strong> con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente</p></li>
+<li><p>Desde <a class="reference external" href="https://get.opensuse.org/leap/">https://get.opensuse.org/leap/</a> descárgate <strong>openSUSE Leap 16.1</strong> (el <em>Offline Image</em>) para la arquitectura x86_64</p></li>
+<li><p>Crea una máquina virtual llamada <strong>MV openSUSE 16.1</strong> con las mismas características que la de Ubuntu: 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB, un adaptador de red en modo puente y un disco duro de 400 GB reservado dinámicamente</p></li>
 <li><p>Deja <strong>desactivado EFI</strong> (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en Ubuntu</p></li>
-<li><p>Inicia la ISO y procede a la instalación desde el menú que aparece en el arranque</p></li>
-<li><p>Acepta la licencia, pon el teclado en español y configura la IP</p></li>
-<li><p>Selecciona el escritorio <strong>KDE Plasma</strong></p></li>
-<li><p>Deja la propuesta de particionamiento que hace openSUSE; en mi caso sería:</p>
-<img alt="../../_images/opensuse_02.jpg" src="../../_images/opensuse_02.jpg" />
+<li><p>Sigue los pasos en el siguiente visor (mueve la barra o usa los botones):</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Install Leap 16.1" src="../../_images/suse_inst01.png" />
+<p><strong>Paso 1:</strong> En el menú de arranque de la ISO, baja con las flechas a <strong>Install Leap 16.1 (x86_64)</strong> y pulsa Intro. Si no haces nada, a los pocos segundos arranca <strong>Boot from Hard Disk</strong>, que en un disco vacío da error: pulsa Intro para volver al menú.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Idioma del instalador" src="../../_images/suse_inst02.png" />
+<p><strong>Paso 2:</strong> Arranca <strong>Agama</strong>, el nuevo instalador, que funciona como una página web. Arriba a la derecha pulsa <strong>English us</strong> para cambiar el idioma.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Español y teclado Spanish" src="../../_images/suse_inst03.png" />
+<p><strong>Paso 3:</strong> Idioma <strong>Español</strong> y teclado <strong>Spanish</strong> (escribe <em>Spanish</em> para filtrar la lista). Pulsa <strong>Accept</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Modo Estándar y licencia" src="../../_images/suse_inst04.png" />
+<p><strong>Paso 4:</strong> Selecciona <strong>Leap 16.1</strong> y el modo <strong>Estándar</strong> (el modo <em>Inmutable</em> es un sistema de solo lectura que se actualiza entero de una vez). Marca que aceptas la licencia y pulsa <strong>Seleccionar Estándar Leap 16.1</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Resumen de la instalación" src="../../_images/suse_inst05.png" />
+<p><strong>Paso 5:</strong> Agama no va pantalla a pantalla: muestra un <strong>resumen</strong> con todo lo que va a hacer, y entras en cada apartado para cambiarlo. Entra en <strong>Idioma y región</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Zona horaria Madrid" src="../../_images/suse_inst06.png" />
+<p><strong>Paso 6:</strong> Zona horaria <strong>Europa / Madrid</strong> (escribe <em>Madrid</em> para filtrar) y <strong>Aceptar</strong>. Vuelve al resumen pulsando <strong>Instalación</strong>, arriba.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Software: seleccionar escritorio" src="../../_images/suse_inst07.png" />
+<p><strong>Paso 7:</strong> En <strong>Software</strong>, por defecto no hay ningún escritorio: pulsa <strong>Seleccione un escritorio</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: KDE Plasma" src="../../_images/suse_inst08.png" />
+<p><strong>Paso 8:</strong> Marca <strong>KDE Applications and Plasma Desktop</strong> y <strong>Aceptar</strong>. Se añaden solos los patrones de ofimática y multimedia.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: Autenticación" src="../../_images/suse_inst09.png" />
+<p><strong>Paso 9:</strong> En el resumen, <strong>Autenticación</strong> sale en rojo porque todavía no hay ningún usuario: entra.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: Usuario tunombre" src="../../_images/suse_inst10.png" />
+<p><strong>Paso 10:</strong> Marca <strong>Definir un usuario administrador</strong>: nombre completo y nombre de usuario <strong>tunombre</strong> y contraseña <strong>alumno</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: Root inhabilitado" src="../../_images/suse_inst11.png" />
+<p><strong>Paso 11:</strong> Avisa de que la contraseña tiene menos de 8 caracteres, pero deja seguir. La cuenta de <strong>root</strong> queda <strong>inhabilitada</strong>: se administra con <code class="docutils literal notranslate"><span class="pre">sudo</span></code> desde tunombre, como en Ubuntu. Pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: Almacenamiento: acciones" src="../../_images/suse_inst12.png" />
+<p><strong>Paso 12:</strong> Entra en <strong>Almacenamiento</strong>: deja la propuesta de openSUSE, que usa todo el disco <strong>sda</strong>. En <strong>Acciones</strong> se ve lo que va a hacer.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: Almacenamiento: diseño final" src="../../_images/suse_inst13.png" />
+<p><strong>Paso 13:</strong> En la pestaña <strong>Diseño final</strong> se ve la tabla de particiones que quedará en el disco.</p>
+</div>
+</div>
 </li>
 <li><p>Mirando tus particiones, responde a las siguientes preguntas:</p>
 <ul class="simple">
@@ -1111,8 +1160,38 @@ swapon<span class="w"> </span>--show
 </ul>
 <p class="rubric">Ejercicio 02</p>
 <ul>
-<li><p>Una vez hayas respondido a las preguntas, continúa con la instalación</p></li>
-<li><p>Crea el usuario local <strong>tunombre</strong> con contraseña <strong>alumno</strong> y deshabilita el inicio de sesión automático</p></li>
+<li><p>Una vez hayas respondido a las preguntas, vuelve al resumen de la instalación y sigue con el visor:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Instalar ahora" src="../../_images/suse_inst14.png" />
+<p><strong>Paso 1:</strong> Con todo configurado, el resumen ya no tiene nada en rojo: pulsa <strong>Instalar ahora</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Confirmar e instalar" src="../../_images/suse_inst15.png" />
+<p><strong>Paso 2:</strong> Pulsa <strong>Confirmar e instalar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Instalación en progreso" src="../../_images/suse_inst16.png" />
+<p><strong>Paso 3:</strong> Empieza la instalación: prepara el sistema, instala los paquetes (unos 5000) y lo configura.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Instalación completada" src="../../_images/suse_inst17.png" />
+<p><strong>Paso 4:</strong> Cuando termine, pulsa <strong>Reiniciar</strong>. No quites la ISO antes de pulsarlo: el instalador se ejecuta desde ella.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: GRUB de openSUSE" src="../../_images/suse_inst18.png" />
+<p><strong>Paso 5:</strong> Arranca el GRUB del sistema instalado (si vuelve a salir el menú de la ISO, elige <strong>Boot from Hard Disk</strong> y quita la ISO de la unidad óptica). La opción <strong>Start bootloader from a read-only snapshot</strong> permite arrancar una instantánea anterior de btrfs.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Inicio de sesión" src="../../_images/suse_inst19.png" />
+<p><strong>Paso 6:</strong> Entra como <strong>tunombre</strong> con la contraseña <strong>alumno</strong>: no hay inicio de sesión automático.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Bienvenida" src="../../_images/suse_inst20.png" />
+<p><strong>Paso 7:</strong> Sale la bienvenida de openSUSE: ciérrala.</p>
+</div>
+</div>
+</li>
 <li><p>Cambia el fondo del escritorio y crea una carpeta llamada tu_nombre</p></li>
 <li><p>Crea un acceso directo del Monitor del sistema en el escritorio</p></li>
 <li><p>Añade un acceso directo de Firefox en el panel</p></li>
@@ -1340,24 +1419,15 @@ getent<span class="w"> </span>group<span class="w"> </span>grupob
 <p>Una de sus particularidades es el sistema de inicio (<em>init</em>), el primer programa que arranca el núcleo y que se encarga de poner en marcha todos los demás servicios del sistema. Casi todas las distribuciones actuales usan <strong>systemd</strong>, pero MX se hizo conocida por seguir usando el clásico <strong>SysVinit</strong>. Desde MX-25 usa systemd por defecto, aunque sigue habiendo imágenes con SysVinit para quien lo prefiera.</p>
 <details class="enunciado"><summary>Ver el enunciado</summary><p class="rubric">Ejercicio 01</p>
 <ul>
-<li><p>Desde <a class="reference external" href="https://mxlinux.org/download-links/">https://mxlinux.org/download-links/</a> descárgate <strong>MX-25</strong> con el escritorio <strong>Xfce</strong> para 64 bits</p></li>
+<li><p>Desde <a class="reference external" href="https://mxlinux.org/download-links/">https://mxlinux.org/download-links/</a> descárgate <strong>MX-25.3</strong> con el escritorio <strong>Xfce</strong> para 64 bits</p></li>
 <li><p>Crea una máquina virtual llamada <strong>MV MX Linux</strong> con 6 GB de RAM, 4 procesadores, una memoria de vídeo de 128 MB y un disco duro de 400 GB reservado dinámicamente. Deja el adaptador de red en modo <strong>NAT</strong>, como en Linux Mint</p></li>
 <li><p>Deja <strong>desactivado EFI</strong> (Configuración / Sistema / Placa base / [  ] Habilitar EFI), igual que en el resto de distribuciones</p></li>
-<li><p>Inicia la máquina con la ISO y arranca en <strong>modo live</strong>. En el escritorio verás el icono del instalador, <strong>Installer</strong></p></li>
-<li><p>Al abrir el instalador, lo primero es <strong>poner el teclado en español</strong>: pulsa <strong>Change Keyboard Settings</strong>, añade <strong>es Spanish</strong> con el botón <strong>+</strong> y súbelo para que quede el primero de la lista</p>
-<a class="reference internal image-reference" href="../../_images/mx_teclado.png"><img alt="../../_images/mx_teclado.png" src="../../_images/mx_teclado.png" width="600" />
-</a>
-</li>
-<li><p>En <strong>Select type of installation</strong> marca <strong>Customize the disk layout</strong>, para hacer las particiones a mano</p>
-<a class="reference internal image-reference" href="../../_images/mx_tipo_instalacion.png"><img alt="../../_images/mx_tipo_instalacion.png" src="../../_images/mx_tipo_instalacion.png" width="600" />
-</a>
-</li>
-<li><p>Haz las siguientes particiones. En la columna <strong>Use For</strong> se indica para qué se usa cada una: fíjate en que la de 2 GB tiene que ser <strong>swap</strong></p>
+<li><p>Sigue los pasos en el siguiente visor (mueve la barra o usa los botones). Las particiones que vas a hacer son estas:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Tamaño</p></th>
 <th class="head"><p>Formato</p></th>
-<th class="head"><p>Use For</p></th>
+<th class="head"><p>Usar para</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1367,7 +1437,7 @@ getent<span class="w"> </span>group<span class="w"> </span>grupob
 </tr>
 <tr class="row-odd"><td><p>2 GB</p></td>
 <td><p>swap</p></td>
-<td><p>swap</p></td>
+<td><p>SWAP</p></td>
 </tr>
 <tr class="row-even"><td><p>El resto</p></td>
 <td><p>ext4</p></td>
@@ -1376,23 +1446,93 @@ getent<span class="w"> </span>group<span class="w"> </span>grupob
 </tbody>
 </table>
 </div>
-<a class="reference internal image-reference" href="../../_images/mx_particiones.png"><img alt="../../_images/mx_particiones.png" src="../../_images/mx_particiones.png" width="600" />
-</a>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Menú de arranque" src="../../_images/mx_inst01.png" />
+<p><strong>Paso 1:</strong> En el menú de arranque de la ISO pulsa <strong>F2</strong> para cambiar el idioma.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Español" src="../../_images/mx_inst02.png" />
+<p><strong>Paso 2:</strong> Baja con las flechas hasta <strong>Español</strong> y pulsa Intro. Así el sistema live, el instalador y el teclado quedan en español.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Arrancar el modo live" src="../../_images/mx_inst03.png" />
+<p><strong>Paso 3:</strong> Con el menú ya en español, deja seleccionada la primera opción y pulsa Intro (arranca con <strong>SysVinit</strong>; la segunda opción arranca con <strong>systemd</strong>). Se inicia el <strong>modo live</strong> con el usuario <strong>demo</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Instalar MX Linux" src="../../_images/mx_inst04.png" />
+<p><strong>Paso 4:</strong> En la ventana <strong>Bienvenido a MX</strong> pulsa <strong>Instalar MX Linux</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Teclado" src="../../_images/mx_inst05.png" />
+<p><strong>Paso 5:</strong> Comprueba que en <strong>Distribución</strong> pone <strong>es,us</strong>: el teclado en español sale solo porque elegiste Español con F2. Si no fuera así, pulsa <strong>Cambiar la Configuración del Teclado</strong> y pon <strong>es Spanish</strong> la primera. Pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Personaliza el diseño del disco" src="../../_images/mx_inst06.png" />
+<p><strong>Paso 6:</strong> Marca <strong>Personaliza el diseño del disco</strong>, para hacer las particiones a mano, y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Primera partición" src="../../_images/mx_inst07.png" />
+<p><strong>Paso 7:</strong> Selecciona el disco <strong>sda</strong> y pulsa el botón <strong>+</strong>: se crea la tabla de particiones (<strong>MBR</strong>) y la partición <strong>sda1</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Raíz de 80 GB" src="../../_images/mx_inst08.png" />
+<p><strong>Paso 8:</strong> Haz doble clic en el tamaño de <strong>sda1</strong> y escribe <strong>81920</strong> (el tamaño va en MB: 80 GB). En <strong>Usar para</strong> escribe o elige <strong>/</strong>. El formato <strong>ext4</strong> y la etiqueta salen solos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: Swap de 2 GB" src="../../_images/mx_inst09.png" />
+<p><strong>Paso 9:</strong> Selecciona <strong>sda1</strong> y pulsa <strong>+</strong> para crear <strong>sda2</strong> a continuación. Pon <strong>2048</strong> MB y en <strong>Usar para</strong> elige <strong>SWAP</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: /home con el resto" src="../../_images/mx_inst10.png" />
+<p><strong>Paso 10:</strong> Selecciona <strong>sda2</strong>, pulsa <strong>+</strong> y crea <strong>sda3</strong> con el resto del disco: escribe <strong>325630</strong> (unos 318 GB). Cuando ya no queda espacio libre, el botón <strong>+</strong> se queda gris. En <strong>Usar para</strong> elige <strong>/home</strong>, deja <strong>ext4</strong> y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: Confirmación" src="../../_images/mx_inst11.png" />
+<p><strong>Paso 11:</strong> Revisa la lista de acciones (la tabla DOS/MBR y las tres particiones) y pulsa <strong>Inicio</strong>. A partir de aquí se borra el disco.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: GRUB" src="../../_images/mx_inst12.png" />
+<p><strong>Paso 12:</strong> La copia empieza mientras sigues contestando. Deja el gestor de arranque <strong>GRUB</strong> en el <strong>MBR</strong> del disco <strong>sda</strong> y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: Swap: archivo y zram" src="../../_images/mx_inst13.png" />
+<p><strong>Paso 13:</strong> El instalador ofrece crear un <strong>archivo de intercambio</strong> (<em>swap file</em>) o usar <strong>zram</strong>: son las otras dos formas de swap que vimos en Ubuntu y en Fedora. Como ya tienes una partición swap, <strong>no marques ninguna de las dos</strong> y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: Nombre del equipo" src="../../_images/mx_inst14.png" />
+<p><strong>Paso 14:</strong> En <strong>Nombre del ordenador</strong> deja <strong>mx</strong> y en <strong>Dominio del ordenador</strong> pon <strong>tunombre.dom</strong>. Pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: Localización y reloj" src="../../_images/mx_inst15.png" />
+<p><strong>Paso 15:</strong> Comprueba que la localización es <strong>España - español de España</strong> y la zona horaria <strong>Europe / Madrid</strong>. Pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 16: Usuario" src="../../_images/mx_inst16.png" />
+<p><strong>Paso 16:</strong> Crea el usuario <strong>tunombre</strong> con la contraseña <strong>alumno</strong> y <strong>no</strong> marques <strong>Cuenta de Root (administrador)</strong>: en MX las tareas de administración se hacen con <code class="docutils literal notranslate"><span class="pre">sudo</span></code> desde el usuario normal. Pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 17: Instalación completada" src="../../_images/mx_inst17.png" />
+<p><strong>Paso 17:</strong> Mientras termina la copia se muestran consejos. Cuando salga <strong>Instalación completada</strong>, pulsa <strong>Finalizar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 18: Apagar" src="../../_images/mx_inst18.png" />
+<p><strong>Paso 18:</strong> Pulsa el botón verde de arriba a la izquierda y elige <strong>Apagar</strong>. Al apagarse, MX expulsa la ISO de la unidad de CD virtual (compruébalo en Configuración / Almacenamiento: tiene que estar <strong>Vacío</strong>). Después arranca la máquina.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 19: GRUB del sistema instalado" src="../../_images/mx_inst19.png" />
+<p><strong>Paso 19:</strong> Ya arranca desde el disco: el menú de GRUB muestra <strong>MX 25.3 Infinity</strong>. Pulsa Intro o espera unos segundos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 20: Inicio de sesión" src="../../_images/mx_inst20.png" />
+<p><strong>Paso 20:</strong> Entra con el usuario <strong>tunombre</strong> y la contraseña <strong>alumno</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 21: Escritorio" src="../../_images/mx_inst21.png" />
+<p><strong>Paso 21:</strong> Se abre el escritorio Xfce con la ventana <strong>Bienvenido a MX</strong>, desde la que tienes acceso al manual, las MX Herramientas y las aplicaciones populares.</p>
+</div>
+</div>
 </li>
-<li><p>Durante la instalación, el instalador de MX te ofrece además crear un <strong>archivo de intercambio</strong> (<em>swap file</em>) o usar <strong>zram</strong>: son las otras dos formas de swap que hemos visto en Ubuntu y en Fedora. Como ya tienes una partición swap, <strong>no marques ninguna de las dos</strong></p>
-<a class="reference internal image-reference" href="../../_images/mx_swap.png"><img alt="../../_images/mx_swap.png" src="../../_images/mx_swap.png" width="600" />
-</a>
-</li>
-<li><p>En el nombre del equipo pon <strong>mx</strong> y en el dominio <strong>tunombre.dom</strong></p>
-<a class="reference internal image-reference" href="../../_images/mx_equipo.png"><img alt="../../_images/mx_equipo.png" src="../../_images/mx_equipo.png" width="600" />
-</a>
-</li>
-<li><p>En la localización elige <strong>España - español de España</strong> y la zona horaria <strong>Europe / Madrid</strong></p></li>
-<li><p>Crea el usuario <strong>tunombre</strong> con la contraseña <strong>alumno</strong> y <strong>no</strong> actives la cuenta de root (<em>Root (administrator) Account</em>): en MX las tareas de administración se hacen con <code class="docutils literal notranslate"><span class="pre">sudo</span></code> desde el usuario normal</p>
-<a class="reference internal image-reference" href="../../_images/mx_usuario.png"><img alt="../../_images/mx_usuario.png" src="../../_images/mx_usuario.png" width="600" />
-</a>
-</li>
-<li><p>Cuando termine la instalación, quita la ISO de la unidad de CD virtual y reinicia la máquina</p></li>
 <li><p>Una vez instalado, cambia el fondo del escritorio y crea una carpeta con tu_nombre</p></li>
 <li><p>Crea un acceso directo de la Información rápida del sistema: en Inicio / MX Herramientas / Información rápida del sistema, botón derecho del ratón y <strong>Añadir al escritorio</strong></p></li>
 <li><p>Sube el <strong>pantallazo</strong><sup>1</sup>, en el que se vean la carpeta que has creado y un informe rápido del sistema:</p>
@@ -1462,6 +1602,13 @@ getent<span class="w"> </span>group<span class="w"> </span>grupob
 <p>Crea dos usuarios llamados <strong>tunombre_01</strong> y <strong>tunombre_02</strong> y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vean los dos usuarios.</p>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra la máquina virtual para dejar espacio en el disco duro.</p>
 </details></section>
+<section id="videos-de-instalacion">
+<h2>Vídeos de instalación<a class="headerlink" href="#videos-de-instalacion" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://mediateca.educa.madrid.org/video/c7t44r5l635cmax9">Ubuntu 26.04</a></p></li>
+<li><p><a class="reference external" href="https://mediateca.educa.madrid.org/video/tacs4pwtd47zyrc7">openSUSE Leap 16.0</a> (con la Leap 16.1 cambian algunas pantallas: sigue el visor del ejercicio)</p></li>
+</ul>
+</section>
 <section id="cuestionario-de-instalaciones">
 <h2>Cuestionario de instalaciones<a class="headerlink" href="#cuestionario-de-instalaciones" title="Link to this heading">#</a></h2>
 <p>Para repasar lo que has visto en las instalaciones, haz el <a class="reference internal" href="00_cuestionario_instalaciones.html"><span class="doc">Cuestionario instalaciones</span></a>.</p>
@@ -1559,6 +1706,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-linux-mint">Ejercicio: Linux Mint</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-mx-linux">Ejercicio: MX Linux</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-distrowatch">Ejercicio: Distrowatch</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#videos-de-instalacion">Vídeos de instalación</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cuestionario-de-instalaciones">Cuestionario de instalaciones</a></li>
 </ul>
   </nav></div>
