@@ -605,6 +605,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloqueo-y-desbloqueo-de-cuentas">Bloqueo y desbloqueo de cuentas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delegacion-de-control">Delegación de control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#redireccion-de-carpetas">Redirección de carpetas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#auditoria-de-acceso-a-archivos">Auditoría de acceso a archivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sesiones-y-archivos-abiertos">Sesiones y archivos abiertos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
@@ -1465,6 +1468,147 @@
 <ul class="simple">
 <li><p><strong>E01_tunombre</strong> seleccionado en <strong>Usuarios/Empleados</strong>.</p></li>
 <li><p>El mensaje <em>Acceso denegado</em> al restablecer su contraseña con <strong>E02_tunombre</strong>.</p></li>
+</ul>
+</details></section>
+<section id="redireccion-de-carpetas">
+<h2>Redirección de carpetas<a class="headerlink" href="#redireccion-de-carpetas" title="Link to this heading">#</a></h2>
+<p>La <strong>redirección de carpetas</strong> guarda carpetas del perfil del usuario (Documentos, Escritorio, Imágenes…) en una carpeta compartida del servidor en lugar de en el equipo. Así los documentos están en el servidor, se incluyen en sus copias de seguridad y el usuario los encuentra en cualquier equipo del dominio. A diferencia del perfil móvil, no se copian al iniciar y cerrar la sesión: se trabaja directamente sobre el servidor (Windows guarda además una copia sin conexión).</p>
+<p>Vamos a redirigir <strong>Documentos</strong> de los empleados a su carpeta personal compartida (<code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\E01_tunombre</span></code>, <code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\E02_tunombre</span></code>).</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear la GPO" src="../../_images/ad_rednat_redir1.png" />
+<p><strong>Paso 1:</strong> En <strong>Administración de directivas de grupo</strong> (<code class="docutils literal notranslate"><span class="pre">gpmc.msc</span></code>), haz clic derecho sobre la UO <strong>Usuarios/Empleados</strong> y elige <strong>Crear un GPO en este dominio y vincularlo aquí…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: nombre" src="../../_images/ad_rednat_redir2.png" />
+<p><strong>Paso 2:</strong> Llámala <strong>Redirigir carpetas de empleados</strong> y acepta.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: editar" src="../../_images/ad_rednat_redir3.png" />
+<p><strong>Paso 3:</strong> Haz clic derecho sobre la GPO y elige <strong>Editar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Documentos" src="../../_images/ad_rednat_redir4.png" />
+<p><strong>Paso 4:</strong> Ve a <strong>Configuración de usuario / Directivas / Configuración de Windows / Redirección de carpetas</strong>, haz clic derecho sobre <strong>Documentos</strong> y elige <strong>Propiedades</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: destino" src="../../_images/ad_rednat_redir5.png" />
+<p><strong>Paso 5:</strong> En la pestaña <strong>Destino</strong> elige <strong>Básico: redirigir la carpeta de todos a la misma ubicación</strong> y <strong>Redirigir a la ubicación siguiente</strong>. En <strong>Ruta de acceso raíz</strong> escribe <code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\%USERNAME%\Documentos</span></code>: cada empleado guarda sus documentos dentro de su carpeta personal compartida (<code class="docutils literal notranslate"><span class="pre">%USERNAME%</span></code> se sustituye por el nombre de cada usuario).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: configuración" src="../../_images/ad_rednat_redir6.png" />
+<p><strong>Paso 6:</strong> En la pestaña <strong>Configuración</strong>, desmarca <strong>Otorgar al usuario derechos exclusivos en Documentos</strong>: la carpeta personal ya tiene sus permisos (el usuario no podría cambiarlos y la redirección fallaría). Deja marcado <strong>Mover el contenido de Documentos a la nueva ubicación</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: advertencia" src="../../_images/ad_rednat_redir7.png" />
+<p><strong>Paso 7:</strong> Avisa de que la directiva no se aplicará a sistemas antiguos (Windows XP, 2000…). Pulsa <strong>Sí</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: gpupdate" src="../../_images/ad_rednat_redir8.png" />
+<p><strong>Paso 8:</strong> En <strong>WC1-tunombre</strong>, inicia sesión con <strong>E01_tunombre</strong> y ejecuta <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code>. La redirección de carpetas solo se aplica al iniciar sesión, así que pregunta si quieres cerrar la sesión: responde <strong>S</strong> y vuelve a entrar con <strong>E01_tunombre</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: ubicación" src="../../_images/ad_rednat_redir9.png" />
+<p><strong>Paso 9:</strong> En el <strong>Explorador de archivos</strong>, <strong>Documentos</strong> tiene un icono verde de sincronización. Crea un documento de texto <strong>prueba_tunombre</strong>. Después, clic derecho sobre <strong>Documentos</strong> / <strong>Propiedades</strong> / pestaña <strong>Ubicación</strong>: la carpeta está en <code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\E01_tunombre\Documentos</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: en el servidor" src="../../_images/ad_rednat_redir10.png" />
+<p><strong>Paso 10:</strong> En el servidor, el documento está en <code class="docutils literal notranslate"><span class="pre">C:\compartida\empleados\E01_tunombre\Documentos</span></code>.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-redireccion-de-carpetas"><summary>Entrega: Ejercicio AD: Redirección de carpetas</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de WC1-tunombre, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_redireccion.png"><img alt="../../_images/ad_rednat_entrega_redireccion.png" height="384" src="../../_images/ad_rednat_entrega_redireccion.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El documento <strong>prueba_tunombre</strong> en <strong>Documentos</strong>.</p></li>
+<li><p>Las <strong>Propiedades de Documentos</strong>, pestaña <strong>Ubicación</strong>, con la ruta <code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\E01_tunombre\Documentos</span></code>.</p></li>
+</ul>
+</details></section>
+<section id="auditoria-de-acceso-a-archivos">
+<h2>Auditoría de acceso a archivos<a class="headerlink" href="#auditoria-de-acceso-a-archivos" title="Link to this heading">#</a></h2>
+<p>La <strong>auditoría</strong> registra en el Visor de eventos quién ha hecho qué con un archivo o carpeta: abrirlo, modificarlo, borrarlo… Hacen falta dos cosas: activar la auditoría del sistema de archivos con una GPO y decir en la carpeta (pestaña <strong>Seguridad / Opciones avanzadas / Auditoría</strong>) qué usuarios y qué accesos se auditan. Solo se debe auditar lo necesario, porque cada acceso auditado añade eventos al registro de seguridad.</p>
+<p>Vamos a auditar quién borra archivos en la carpeta personal de <strong>E01_tunombre</strong>.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear la GPO" src="../../_images/ad_rednat_audit1.png" />
+<p><strong>Paso 1:</strong> La auditoría se activa en el equipo que guarda los archivos, que en nuestro caso es el controlador de dominio. En <strong>Administración de directivas de grupo</strong>, haz clic derecho sobre <strong>Domain Controllers</strong> y elige <strong>Crear un GPO en este dominio y vincularlo aquí…</strong>. Llámala <strong>Auditoria de archivos</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: editar" src="../../_images/ad_rednat_audit2.png" />
+<p><strong>Paso 2:</strong> Haz clic derecho sobre la GPO y elige <strong>Editar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Acceso a objetos" src="../../_images/ad_rednat_audit3.png" />
+<p><strong>Paso 3:</strong> Ve a <strong>Configuración del equipo / Directivas / Configuración de Windows / Configuración de seguridad / Configuración de directiva de auditoría avanzada / Directivas de auditoría / Acceso a objetos</strong> y haz doble clic en <strong>Auditar sistema de archivos</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Correcto" src="../../_images/ad_rednat_audit4.png" />
+<p><strong>Paso 4:</strong> Marca <strong>Configurar los siguientes eventos de auditoría</strong> y <strong>Correcto</strong> (registra los accesos que se permiten). Acepta y cierra el editor.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: gpupdate" src="../../_images/ad_rednat_audit5.png" />
+<p><strong>Paso 5:</strong> En una terminal del servidor, <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code> aplica la GPO. <code class="docutils literal notranslate"><span class="pre">auditpol</span> <span class="pre">/get</span> <span class="pre">/subcategory:&quot;Sistema</span> <span class="pre">de</span> <span class="pre">archivos&quot;</span></code> muestra que ya se auditan los <strong>Aciertos</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Seguridad" src="../../_images/ad_rednat_audit6.png" />
+<p><strong>Paso 6:</strong> Con esto Windows aún no registra nada: hay que decir <strong>qué</strong> carpeta y <strong>qué</strong> accesos se auditan. En el Explorador, abre las <strong>Propiedades</strong> de <code class="docutils literal notranslate"><span class="pre">C:\compartida\empleados\E01_tunombre</span></code>, pestaña <strong>Seguridad</strong>, y pulsa <strong>Opciones avanzadas</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: entrada de auditoría" src="../../_images/ad_rednat_audit7.png" />
+<p><strong>Paso 7:</strong> En la pestaña <strong>Auditoría</strong> pulsa <strong>Agregar</strong>. En <strong>Seleccionar una entidad de seguridad</strong> elige <strong>E01_tunombre</strong>, tipo <strong>Correcto</strong>. Pulsa <strong>Mostrar permisos avanzados</strong>, <strong>Borrar todo</strong> y marca solo <strong>Eliminar subcarpetas y archivos</strong> y <strong>Eliminar</strong>. Acepta.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: auditoría" src="../../_images/ad_rednat_audit8.png" />
+<p><strong>Paso 8:</strong> La entrada queda en la lista. Acepta las ventanas.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: borrar" src="../../_images/ad_rednat_audit9.png" />
+<p><strong>Paso 9:</strong> En <strong>WC1-tunombre</strong>, con <strong>E01_tunombre</strong>, borra el documento <strong>prueba_tunombre</strong> de <strong>Documentos</strong> (está redirigido a esa carpeta del servidor).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: filtrar 4663" src="../../_images/ad_rednat_audit10.png" />
+<p><strong>Paso 10:</strong> En el servidor, abre el <strong>Visor de eventos</strong> (<code class="docutils literal notranslate"><span class="pre">eventvwr.msc</span></code>), <strong>Registros de Windows / Seguridad</strong>. Hay muchos eventos: pulsa <strong>Filtrar registro actual…</strong> y escribe <strong>4663</strong> (<em>Se intentó tener acceso a un objeto</em>).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: quién y qué" src="../../_images/ad_rednat_audit11.png" />
+<p><strong>Paso 11:</strong> El evento muestra <strong>quién</strong> (<em>Nombre de cuenta</em>: E01_tunombre) y <strong>qué</strong> (<em>Nombre del objeto</em>: la ruta de <strong>prueba_tunombre.txt</strong>). Para que se vea mejor, arrastra hacia arriba la separación entre la lista y el detalle.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: DELETE" src="../../_images/ad_rednat_audit12.png" />
+<p><strong>Paso 12:</strong> Más abajo, <strong>Accesos: DELETE</strong>: lo ha borrado.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-auditoria"><summary>Entrega: Ejercicio AD: Auditoría de acceso a archivos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del Visor de eventos, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_auditoria.png"><img alt="../../_images/ad_rednat_entrega_auditoria.png" height="384" src="../../_images/ad_rednat_entrega_auditoria.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El evento <strong>4663</strong>.</p></li>
+<li><p>El nombre de cuenta <strong>E01_tunombre</strong>.</p></li>
+<li><p>El nombre del objeto: <code class="docutils literal notranslate"><span class="pre">C:\compartida\empleados\E01_tunombre\Documentos\prueba_tunombre.txt</span></code>.</p></li>
+</ul>
+</details></section>
+<section id="sesiones-y-archivos-abiertos">
+<h2>Sesiones y archivos abiertos<a class="headerlink" href="#sesiones-y-archivos-abiertos" title="Link to this heading">#</a></h2>
+<p>Desde el servidor podemos ver quién está usando las carpetas compartidas. Es útil, por ejemplo, antes de apagar el servidor o cuando un archivo está bloqueado porque otro usuario lo tiene abierto. Con el botón derecho se puede cerrar una sesión o un archivo abierto (el usuario puede perder lo que no haya guardado).</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Sesiones" src="../../_images/ad_rednat_smb1.png" />
+<p><strong>Paso 1:</strong> En el servidor, abre <strong>Administración de equipos</strong> (<code class="docutils literal notranslate"><span class="pre">compmgmt.msc</span></code>) y ve a <strong>Herramientas del sistema / Carpetas compartidas / Sesiones</strong>: aparecen los usuarios conectados a las carpetas compartidas, desde qué equipo (la IP de WC1-tunombre), cuántos archivos tienen abiertos y cuánto tiempo llevan conectados.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Archivos abiertos" src="../../_images/ad_rednat_smb2.png" />
+<p><strong>Paso 2:</strong> En <strong>Archivos abiertos</strong> se ven los archivos y carpetas abiertos y quién los tiene abiertos: E01_tunombre tiene abierta su carpeta <strong>Documentos</strong>, que está redirigida.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-sesiones"><summary>Entrega: Ejercicio AD: Sesiones y archivos abiertos</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>Administración de equipos</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_sesiones.png"><img alt="../../_images/ad_rednat_entrega_sesiones.png" height="384" src="../../_images/ad_rednat_entrega_sesiones.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><strong>Carpetas compartidas / Sesiones</strong>.</p></li>
+<li><p><strong>E01_tunombre</strong> conectado desde la IP de WC1-tunombre.</p></li>
 </ul>
 </details></section>
 <section id="instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">
@@ -2434,6 +2578,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloqueo-y-desbloqueo-de-cuentas">Bloqueo y desbloqueo de cuentas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delegacion-de-control">Delegación de control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#redireccion-de-carpetas">Redirección de carpetas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#auditoria-de-acceso-a-archivos">Auditoría de acceso a archivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sesiones-y-archivos-abiertos">Sesiones y archivos abiertos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
