@@ -1191,6 +1191,149 @@ Tiene que verse:
 
    </details>
 
+Bloqueo y desbloqueo de cuentas
+-------------------------------
+
+La PSO que acabamos de crear bloquea la cuenta durante 30 minutos tras **5** intentos fallidos. Mientras está bloqueada, el usuario no puede entrar **ni siquiera con la contraseña correcta**. Así se frenan los ataques de fuerza bruta, que prueban contraseñas una detrás de otra. Si un usuario se queda bloqueado, no hace falta esperar: un administrador puede desbloquear la cuenta.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_bloqueo1.png
+         :alt: Paso 1: cuenta bloqueada
+
+      **Paso 1:** En **WC1-tunombre**, intenta iniciar sesión con **E01_tunombre** escribiendo mal la contraseña **5 veces** (Windows hace esperar un poco entre intento e intento). Después escribe la buena, **@lumn0E1**: aparece *La cuenta a que se hace referencia está bloqueada y no se puede utilizar*.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_bloqueo2.png
+         :alt: Paso 2: pestaña Cuenta
+
+      **Paso 2:** En el servidor, en **Usuarios y equipos de Active Directory**, abre las propiedades de **E01_tunombre** (**Usuarios/Empleados**) y ve a la pestaña **Cuenta**: aparece *Desbloquear cuenta. Esta cuenta está bloqueada en este controlador de dominio de Active Directory*.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_bloqueo3.png
+         :alt: Paso 3: Desbloquear cuenta
+
+      **Paso 3:** Marca **Desbloquear cuenta** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_bloqueo4.png
+         :alt: Paso 4: sesión iniciada
+
+      **Paso 4:** Vuelve a **WC1-tunombre**: ahora **E01_tunombre** entra con su contraseña. En una terminal, ``whoami & hostname`` muestra el usuario y el equipo.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-bloqueo-de-cuentas"><summary>Entrega: Ejercicio AD: Bloqueo y desbloqueo de cuentas</summary>
+
+Sube el **pantallazo**\ :sup:`1` del servidor, como este:
+
+.. image:: imagenes/ad_rednat_entrega_bloqueo.png
+   :scale: 50%
+
+Tiene que verse:
+
+* Las propiedades de **E01_tunombre**, en la pestaña **Cuenta**.
+* El mensaje *Desbloquear cuenta. Esta cuenta está bloqueada en este controlador de dominio de Active Directory*.
+
+.. raw:: html
+
+   </details>
+
+Delegación de control
+---------------------
+
+Delegar el control es dar a un usuario normal permiso para hacer **una tarea concreta** de administración **solo sobre una UO**, sin hacerlo administrador del dominio. Por ejemplo, que el responsable de los contratistas pueda restablecer sus contraseñas, pero no las de los empleados. El asistente **Delegar control** no crea nada nuevo: añade permisos en la pestaña **Seguridad** de la UO.
+
+Para probarlo desde **WC1-tunombre** hace falta la consola **Usuarios y equipos de Active Directory**, que en Windows 11 no viene instalada. Inicia sesión en WC1 como **Administrador** del dominio y, en **Configuración › Sistema › Características opcionales › Ver características**, busca e instala **RSAT: Herramientas de Active Directory Domain Services…**. Necesita Internet y puede tardar bastante.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg1.png
+         :alt: Paso 1: Delegar control
+
+      **Paso 1:** En el servidor, en **Usuarios y equipos de Active Directory**, haz clic derecho sobre la UO **Usuarios/Contratistas** y elige **Delegar control…**. En la bienvenida del asistente pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg2.png
+         :alt: Paso 2: usuario
+
+      **Paso 2:** Pulsa **Agregar…**, escribe **E02_tunombre**, **Comprobar nombres** y **Aceptar**. Después, **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg3.png
+         :alt: Paso 3: tarea
+
+      **Paso 3:** Marca solo **Restablecer contraseñas de usuario y forzar el cambio de contraseña** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg4.png
+         :alt: Paso 4: resumen
+
+      **Paso 4:** El resumen muestra la UO, el usuario y la tarea delegada. Pulsa **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg5.png
+         :alt: Paso 5: Características avanzadas
+
+      **Paso 5:** Para ver qué ha hecho el asistente, activa **Ver › Características avanzadas**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg6.png
+         :alt: Paso 6: permiso
+
+      **Paso 6:** En las **Propiedades** de **Contratistas**, pestaña **Seguridad**, pulsa **Opciones avanzadas**: aparece **E02_tunombre** con el permiso **Restablecer contraseña** sobre los objetos usuario de la UO. El asistente solo ha añadido permisos en la UO.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg7.png
+         :alt: Paso 7: Restablecer contraseña
+
+      **Paso 7:** En **WC1-tunombre**, inicia sesión con **E02_tunombre** y abre **Usuarios y equipos de Active Directory** (``dsa.msc``). En **Usuarios/Contratistas**, haz clic derecho sobre **C01_tunombre** y elige **Restablecer contraseña…**. Pon **@lumn0C1** (la misma que tenía) y **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg8.png
+         :alt: Paso 8: permitido
+
+      **Paso 8:** El cambio funciona: E02 puede restablecer contraseñas de la UO **Contratistas**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_deleg9.png
+         :alt: Paso 9: denegado
+
+      **Paso 9:** Haz lo mismo con **E01_tunombre**, en **Usuarios/Empleados**: *Acceso denegado*, porque la delegación es solo sobre **Contratistas**.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-delegacion-de-control"><summary>Entrega: Ejercicio AD: Delegación de control</summary>
+
+Sube el **pantallazo**\ :sup:`1` de WC1-tunombre, como este:
+
+.. image:: imagenes/ad_rednat_entrega_delegacion.png
+   :scale: 50%
+
+Tiene que verse:
+
+* **E01_tunombre** seleccionado en **Usuarios/Empleados**.
+* El mensaje *Acceso denegado* al restablecer su contraseña con **E02_tunombre**.
+
+.. raw:: html
+
+   </details>
+
 Instalar programas y cambiar el fondo de escritorio por GPO
 -----------------------------------------------------------
 

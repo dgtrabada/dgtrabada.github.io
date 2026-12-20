@@ -603,6 +603,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlar-el-inicio-de-sesion">Controlar el inicio de sesión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloqueo-y-desbloqueo-de-cuentas">Bloqueo y desbloqueo de cuentas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delegacion-de-control">Delegación de control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
@@ -1382,6 +1384,87 @@
 <ul class="simple">
 <li><p>En el <em>Centro de administración de Active Directory</em>, tu PSO en el <strong>Password Settings Container</strong> con su precedencia.</p></li>
 <li><p>En PowerShell, la salida de <code class="docutils literal notranslate"><span class="pre">Get-ADUserResultantPasswordPolicy</span></code> para uno de tus usuarios, con los valores que has puesto y los grupos a los que se aplica (<strong>AppliesTo</strong>).</p></li>
+</ul>
+</details></section>
+<section id="bloqueo-y-desbloqueo-de-cuentas">
+<h2>Bloqueo y desbloqueo de cuentas<a class="headerlink" href="#bloqueo-y-desbloqueo-de-cuentas" title="Link to this heading">#</a></h2>
+<p>La PSO que acabamos de crear bloquea la cuenta durante 30 minutos tras <strong>5</strong> intentos fallidos. Mientras está bloqueada, el usuario no puede entrar <strong>ni siquiera con la contraseña correcta</strong>. Así se frenan los ataques de fuerza bruta, que prueban contraseñas una detrás de otra. Si un usuario se queda bloqueado, no hace falta esperar: un administrador puede desbloquear la cuenta.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: cuenta bloqueada" src="../../_images/ad_rednat_bloqueo1.png" />
+<p><strong>Paso 1:</strong> En <strong>WC1-tunombre</strong>, intenta iniciar sesión con <strong>E01_tunombre</strong> escribiendo mal la contraseña <strong>5 veces</strong> (Windows hace esperar un poco entre intento e intento). Después escribe la buena, <strong>&#64;lumn0E1</strong>: aparece <em>La cuenta a que se hace referencia está bloqueada y no se puede utilizar</em>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: pestaña Cuenta" src="../../_images/ad_rednat_bloqueo2.png" />
+<p><strong>Paso 2:</strong> En el servidor, en <strong>Usuarios y equipos de Active Directory</strong>, abre las propiedades de <strong>E01_tunombre</strong> (<strong>Usuarios/Empleados</strong>) y ve a la pestaña <strong>Cuenta</strong>: aparece <em>Desbloquear cuenta. Esta cuenta está bloqueada en este controlador de dominio de Active Directory</em>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Desbloquear cuenta" src="../../_images/ad_rednat_bloqueo3.png" />
+<p><strong>Paso 3:</strong> Marca <strong>Desbloquear cuenta</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: sesión iniciada" src="../../_images/ad_rednat_bloqueo4.png" />
+<p><strong>Paso 4:</strong> Vuelve a <strong>WC1-tunombre</strong>: ahora <strong>E01_tunombre</strong> entra con su contraseña. En una terminal, <code class="docutils literal notranslate"><span class="pre">whoami</span> <span class="pre">&amp;</span> <span class="pre">hostname</span></code> muestra el usuario y el equipo.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-bloqueo-de-cuentas"><summary>Entrega: Ejercicio AD: Bloqueo y desbloqueo de cuentas</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> del servidor, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_bloqueo.png"><img alt="../../_images/ad_rednat_entrega_bloqueo.png" height="384" src="../../_images/ad_rednat_entrega_bloqueo.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Las propiedades de <strong>E01_tunombre</strong>, en la pestaña <strong>Cuenta</strong>.</p></li>
+<li><p>El mensaje <em>Desbloquear cuenta. Esta cuenta está bloqueada en este controlador de dominio de Active Directory</em>.</p></li>
+</ul>
+</details></section>
+<section id="delegacion-de-control">
+<h2>Delegación de control<a class="headerlink" href="#delegacion-de-control" title="Link to this heading">#</a></h2>
+<p>Delegar el control es dar a un usuario normal permiso para hacer <strong>una tarea concreta</strong> de administración <strong>solo sobre una UO</strong>, sin hacerlo administrador del dominio. Por ejemplo, que el responsable de los contratistas pueda restablecer sus contraseñas, pero no las de los empleados. El asistente <strong>Delegar control</strong> no crea nada nuevo: añade permisos en la pestaña <strong>Seguridad</strong> de la UO.</p>
+<p>Para probarlo desde <strong>WC1-tunombre</strong> hace falta la consola <strong>Usuarios y equipos de Active Directory</strong>, que en Windows 11 no viene instalada. Inicia sesión en WC1 como <strong>Administrador</strong> del dominio y, en <strong>Configuración › Sistema › Características opcionales › Ver características</strong>, busca e instala <strong>RSAT: Herramientas de Active Directory Domain Services…</strong>. Necesita Internet y puede tardar bastante.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Delegar control" src="../../_images/ad_rednat_deleg1.png" />
+<p><strong>Paso 1:</strong> En el servidor, en <strong>Usuarios y equipos de Active Directory</strong>, haz clic derecho sobre la UO <strong>Usuarios/Contratistas</strong> y elige <strong>Delegar control…</strong>. En la bienvenida del asistente pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: usuario" src="../../_images/ad_rednat_deleg2.png" />
+<p><strong>Paso 2:</strong> Pulsa <strong>Agregar…</strong>, escribe <strong>E02_tunombre</strong>, <strong>Comprobar nombres</strong> y <strong>Aceptar</strong>. Después, <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: tarea" src="../../_images/ad_rednat_deleg3.png" />
+<p><strong>Paso 3:</strong> Marca solo <strong>Restablecer contraseñas de usuario y forzar el cambio de contraseña</strong> y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: resumen" src="../../_images/ad_rednat_deleg4.png" />
+<p><strong>Paso 4:</strong> El resumen muestra la UO, el usuario y la tarea delegada. Pulsa <strong>Finalizar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Características avanzadas" src="../../_images/ad_rednat_deleg5.png" />
+<p><strong>Paso 5:</strong> Para ver qué ha hecho el asistente, activa <strong>Ver › Características avanzadas</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: permiso" src="../../_images/ad_rednat_deleg6.png" />
+<p><strong>Paso 6:</strong> En las <strong>Propiedades</strong> de <strong>Contratistas</strong>, pestaña <strong>Seguridad</strong>, pulsa <strong>Opciones avanzadas</strong>: aparece <strong>E02_tunombre</strong> con el permiso <strong>Restablecer contraseña</strong> sobre los objetos usuario de la UO. El asistente solo ha añadido permisos en la UO.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: Restablecer contraseña" src="../../_images/ad_rednat_deleg7.png" />
+<p><strong>Paso 7:</strong> En <strong>WC1-tunombre</strong>, inicia sesión con <strong>E02_tunombre</strong> y abre <strong>Usuarios y equipos de Active Directory</strong> (<code class="docutils literal notranslate"><span class="pre">dsa.msc</span></code>). En <strong>Usuarios/Contratistas</strong>, haz clic derecho sobre <strong>C01_tunombre</strong> y elige <strong>Restablecer contraseña…</strong>. Pon <strong>&#64;lumn0C1</strong> (la misma que tenía) y <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: permitido" src="../../_images/ad_rednat_deleg8.png" />
+<p><strong>Paso 8:</strong> El cambio funciona: E02 puede restablecer contraseñas de la UO <strong>Contratistas</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: denegado" src="../../_images/ad_rednat_deleg9.png" />
+<p><strong>Paso 9:</strong> Haz lo mismo con <strong>E01_tunombre</strong>, en <strong>Usuarios/Empleados</strong>: <em>Acceso denegado</em>, porque la delegación es solo sobre <strong>Contratistas</strong>.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-delegacion-de-control"><summary>Entrega: Ejercicio AD: Delegación de control</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de WC1-tunombre, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_delegacion.png"><img alt="../../_images/ad_rednat_entrega_delegacion.png" height="384" src="../../_images/ad_rednat_entrega_delegacion.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><strong>E01_tunombre</strong> seleccionado en <strong>Usuarios/Empleados</strong>.</p></li>
+<li><p>El mensaje <em>Acceso denegado</em> al restablecer su contraseña con <strong>E02_tunombre</strong>.</p></li>
 </ul>
 </details></section>
 <section id="instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">
@@ -2349,6 +2432,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlar-el-inicio-de-sesion">Controlar el inicio de sesión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloqueo-y-desbloqueo-de-cuentas">Bloqueo y desbloqueo de cuentas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delegacion-de-control">Delegación de control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
