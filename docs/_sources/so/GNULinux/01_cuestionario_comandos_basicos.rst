@@ -258,6 +258,10 @@ Cuestionario comandos básicos
         (x) ls -ai
         ( ) ls -al
         ( ) ls -as
+      - 6. Tenemos A.dat, su enlace duro B.dat y su enlace simbólico C.dat. Si borramos A.dat, ¿qué pasa?
+        (x) B.dat sigue mostrando el contenido; C.dat queda roto
+        ( ) B.dat queda roto; C.dat sigue mostrando el contenido
+        ( ) Se borran también B.dat y C.dat
 
    9. Buscar, alias y otros:
       - 1. ¿Por qué locate es mucho más rápido que find?

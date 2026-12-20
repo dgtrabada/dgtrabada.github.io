@@ -105,3 +105,37 @@ Crea el archivo **1.tar.gz** a partir de la carpeta **1** y lista los archivos u
    tar -tvzf 1.tar.gz
 
 Haz un **pantallazo** de la salida.
+
+Ejercicio 8: más opciones de find
+=================================
+
+Crea esta carpeta con ficheros de prueba (``truncate -s`` crea un fichero del tamaño indicado):
+
+.. code-block:: bash
+
+   mkdir -p buscar/documentos/viejos buscar/fotos buscar/videos buscar/scripts
+   cd buscar
+   touch "documentos/examen final.txt" documentos/apuntes.txt documentos/viejos/ejercicio1.txt documentos/.notas.txt .oculto
+   truncate -s 2M videos/pelicula.avi; truncate -s 200K videos/clase1.mp4; truncate -s 50K videos/anuncio.mp4
+   truncate -s 3M fotos/orla.jpg; truncate -s 20K fotos/avatar.png
+   echo echo hola > scripts/saludo.sh; chmod +x scripts/saludo.sh; touch scripts/notas.sh
+
+Desde la carpeta **buscar**, escribe un comando ``find`` que muestre:
+
+#. Los directorios que hay en la carpeta actual, sin entrar en las subcarpetas.
+#. Los ficheros que tienen espacios en el nombre.
+#. Los ficheros ocultos.
+#. Los ficheros que empiezan por vocal, en mayúscula o minúscula.
+#. Los ficheros de más de 1 MB.
+#. Las películas: ficheros ``.avi`` o ``.mp4`` de más de 150 KB.
+#. Los ficheros ejecutables.
+#. Los ficheros vacíos.
+
+Sube un **pantallazo** con los ocho comandos y su salida, como este (los comandos están borrosos):
+
+.. image:: imagenes/cb_ej08_find.png
+
+Tiene que verse:
+
+* Tu usuario en el prompt (**tunombre**).
+* Los ocho comandos, cada uno con la misma salida que en la imagen.

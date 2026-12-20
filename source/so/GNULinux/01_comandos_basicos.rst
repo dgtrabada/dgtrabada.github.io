@@ -148,6 +148,11 @@ Ficheros y directorios
     find . -not -name "*dat"
     find . -type f -size +20M         # para buscar por tamaño
     find /home -size 1M               # exactamente de 1MB. +1M busca los mayores y con -1M los menores de 1MB
+    find . -maxdepth 1 -type d        # solo en el directorio actual, sin entrar en subdirectorios (d directorios, f ficheros)
+    find . -name "*.jpg" -o -name "*.png"   # -o: cumple una condición u otra
+    find . \( -name "*.jpg" -o -name "*.png" \) -size +100k   # los paréntesis agrupan; van con \ para que no los interprete el shell
+    find ~ -type f -executable        # ficheros ejecutables
+    find . -type f -empty             # ficheros vacíos
   
 
 Alias

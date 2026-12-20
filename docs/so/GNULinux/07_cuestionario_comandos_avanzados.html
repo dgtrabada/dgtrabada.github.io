@@ -1249,6 +1249,104 @@ usuario3 bash</pre>
      <span class="qp-nota"></span>
    </div>
 
+   <div class="qp-card">
+     <p class="qp-enunciado">13. find con tuberías. En la carpeta actual, find . -type f muestra:</p>
+     <pre class="qp-pre">./fotos/orla.jpg
+./fotos/avatar.png
+./documentos/examen final.txt
+./documentos/apuntes.txt
+./documentos/viejos/ejercicio1.txt
+./videos/anuncio.mp4
+./videos/clase1.mp4
+./videos/pelicula.avi</pre>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">1. ¿Qué comando cuenta los ficheros que hay en la carpeta actual y sus subcarpetas?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_49" value="0">find . -type f | wc -l</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="1">find . -type f -wc</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="2">wc -l find . -type f</label>
+       </div>
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">2. ¿Qué muestra find . -name "*.mp4" | wc -l?</p>
+       <input type="text" data-a="2">
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">3. ¿Y find . -type f | grep documentos | wc -l?</p>
+       <input type="text" data-a="3">
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">4. ¿Cuál es la primera línea de find . -type f | sort?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_50" value="0">./documentos/apuntes.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="1">./fotos/orla.jpg</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="2">./videos/pelicula.avi</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Qué comando cuenta los ficheros .conf que hay en /etc, sin entrar en sus subcarpetas?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_51" value="0">find /etc -maxdepth 1 -name "*.conf" | wc -l</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="1">find /etc -name "*.conf" | wc -l</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="2">find /etc -maxdepth 1 -name "*.conf" -wc</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">14. sort por campos. Tenemos el archivo alumnos.dat (apellido1:apellido2:nombre:edad):</p>
+     <pre class="qp-pre">$ cat alumnos.dat
+garcia:lopez:ana:23
+perez:ruiz:luis:19
+martin:gil:eva:23
+lopez:sanz:juan:31
+ruiz:diaz:marta:19</pre>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">1. ¿Cómo lo ordenamos por el segundo apellido?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_52" value="0">sort -t: -k2 alumnos.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="1">sort -k2 alumnos.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="2">sort -d: -f2 alumnos.dat</label>
+       </div>
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">2. ¿Qué nombre aparece en la primera línea de sort -t: -k2 alumnos.dat?</p>
+       <input type="text" data-a="marta">
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">3. ¿Cómo lo ordenamos por edad, de mayor a menor?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_53" value="0">sort -t: -k4 -rn alumnos.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="1">sort -rn alumnos.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="2">sort -t: -f4 -rn alumnos.dat</label>
+       </div>
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">4. ¿Qué nombre aparece en la primera línea de sort -t: -k4 -rn alumnos.dat?</p>
+       <input type="text" data-a="juan">
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Cómo mostramos los alumnos de 23 años ordenados por nombre?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_54" value="0">grep ":23$" alumnos.dat | sort -t: -k3</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="1">sort -t: -k3 ":23$" alumnos.dat</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="2">grep ":23$" | sort -t: -k3 alumnos.dat</label>
+       </div>
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">6. ¿Cuántas líneas muestra cut -d: -f4 alumnos.dat | sort -n | uniq?</p>
+       <input type="text" data-a="3">
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
 
    <script>
    // baraja las opciones de cada pregunta al cargar la página

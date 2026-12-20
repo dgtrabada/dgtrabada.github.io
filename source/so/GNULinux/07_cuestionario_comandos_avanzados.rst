@@ -322,3 +322,56 @@ Cuestionario comandos avanzados
         (x) Solo la tercera línea (u3 | U3)
         ( ) Todas las líneas
         ( ) Nada, son iguales
+
+   13. find con tuberías. En la carpeta actual, find . -type f muestra:
+      fichero:
+         ./fotos/orla.jpg
+         ./fotos/avatar.png
+         ./documentos/examen final.txt
+         ./documentos/apuntes.txt
+         ./documentos/viejos/ejercicio1.txt
+         ./videos/anuncio.mp4
+         ./videos/clase1.mp4
+         ./videos/pelicula.avi
+      - 1. ¿Qué comando cuenta los ficheros que hay en la carpeta actual y sus subcarpetas?
+        (x) find . -type f | wc -l
+        ( ) find . -type f -wc
+        ( ) wc -l find . -type f
+      - 2. ¿Qué muestra find . -name "*.mp4" | wc -l?
+        = 2
+      - 3. ¿Y find . -type f | grep documentos | wc -l?
+        = 3
+      - 4. ¿Cuál es la primera línea de find . -type f | sort?
+        (x) ./documentos/apuntes.txt
+        ( ) ./fotos/orla.jpg
+        ( ) ./videos/pelicula.avi
+      - 5. ¿Qué comando cuenta los ficheros .conf que hay en /etc, sin entrar en sus subcarpetas?
+        (x) find /etc -maxdepth 1 -name "*.conf" | wc -l
+        ( ) find /etc -name "*.conf" | wc -l
+        ( ) find /etc -maxdepth 1 -name "*.conf" -wc
+
+   14. sort por campos. Tenemos el archivo alumnos.dat (apellido1:apellido2:nombre:edad):
+      fichero: alumnos.dat
+         garcia:lopez:ana:23
+         perez:ruiz:luis:19
+         martin:gil:eva:23
+         lopez:sanz:juan:31
+         ruiz:diaz:marta:19
+      - 1. ¿Cómo lo ordenamos por el segundo apellido?
+        (x) sort -t: -k2 alumnos.dat
+        ( ) sort -k2 alumnos.dat
+        ( ) sort -d: -f2 alumnos.dat
+      - 2. ¿Qué nombre aparece en la primera línea de sort -t: -k2 alumnos.dat?
+        = marta
+      - 3. ¿Cómo lo ordenamos por edad, de mayor a menor?
+        (x) sort -t: -k4 -rn alumnos.dat
+        ( ) sort -rn alumnos.dat
+        ( ) sort -t: -f4 -rn alumnos.dat
+      - 4. ¿Qué nombre aparece en la primera línea de sort -t: -k4 -rn alumnos.dat?
+        = juan
+      - 5. ¿Cómo mostramos los alumnos de 23 años ordenados por nombre?
+        (x) grep ":23$" alumnos.dat | sort -t: -k3
+        ( ) sort -t: -k3 ":23$" alumnos.dat
+        ( ) grep ":23$" | sort -t: -k3 alumnos.dat
+      - 6. ¿Cuántas líneas muestra cut -d: -f4 alumnos.dat | sort -n | uniq?
+        = 3

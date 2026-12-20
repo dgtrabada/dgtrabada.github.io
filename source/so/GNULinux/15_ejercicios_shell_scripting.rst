@@ -244,6 +244,33 @@ suma_par_impar.sh
         .. literalinclude:: scripts/suma_par_impar.sh
            :language: shell
 
+capicua.sh
+""""""""""
+
+.. tabs::
+
+    .. tab:: capicua.sh
+
+        Crea un script llamado **capicua.sh** que pida números y diga si son capicúas (se leen igual al derecho que al revés). Termina cuando se escribe **0**. Si lo escrito no es un número, avisa y vuelve a pedirlo.
+
+        .. code-block:: bash
+
+           $ ./capicua.sh
+           Dime un número (0 para salir): 12321
+           12321 es capicúa
+           Dime un número (0 para salir): 1234
+           1234 no es capicúa
+           Dime un número (0 para salir): 12a
+           Escribe solo números
+           Dime un número (0 para salir): 0
+
+        Pista: ``echo 1234 | rev`` le da la vuelta a una cadena, y ``[[ "$num" =~ ^[0-9]+$ ]]`` comprueba que solo tenga cifras.
+
+    .. tab:: Solución
+
+        .. literalinclude:: scripts/capicua.sh
+           :language: shell
+
 imag.sh
 """""""
 
@@ -948,6 +975,44 @@ analizar_web.sh
         .. literalinclude:: scripts/analizar_web.sh
            :language: shell
 
+parking.sh
+""""""""""
+
+.. tabs::
+
+    .. tab:: parking.sh
+
+        Crea un script llamado **parking.sh** que lleve el control de los coches de un parking en el fichero **parking.txt**. Pide matrículas hasta que se pulsa Intro sin escribir nada:
+
+        * La matrícula tiene que tener el formato español actual: 4 cifras y 3 letras sin vocales (``1234BCD``). Admite minúsculas y las pasa a mayúsculas. Si no es correcta, avisa.
+        * Si el coche no está en **parking.txt**, entra: añade una línea con la matrícula, la fecha y la hora.
+        * Si ya está, sale: muestra cuándo entró y borra su línea.
+        * Al terminar, dice cuántos coches quedan dentro.
+
+        .. code-block:: bash
+
+           $ ./parking.sh
+           Matrícula: 1234bcd
+           1234BCD entra
+           Matrícula: 5678XYZ
+           5678XYZ entra
+           Matrícula: 12BCD
+           Matrícula incorrecta (formato 1234BCD)
+           Matrícula: 1234BCD
+           1234BCD sale. Entró el 20/12/2026 a las 14:44
+           Matrícula:
+           Coches dentro: 1
+
+           $ cat parking.txt
+           5678XYZ:20/12/2026 a las 14:44
+
+        Pista: ``${mat^^}`` pasa la variable a mayúsculas, ``grep -q`` solo dice si encuentra algo (por su código de salida) y ``sed -i "/^$mat:/d" parking.txt`` borra la línea del fichero.
+
+    .. tab:: Solución
+
+        .. literalinclude:: scripts/parking.sh
+           :language: shell
+
 rep.sh
 """"""
 
@@ -1488,6 +1553,36 @@ cuentas_inactivas.sh
     .. tab:: Solución
 
         .. literalinclude:: scripts/cuentas_inactivas.sh
+           :language: shell
+
+vigila_fotos.sh
+"""""""""""""""
+
+.. tabs::
+
+    .. tab:: vigila_fotos.sh
+
+        En la empresa no se permite que los usuarios guarden fotos grandes en el servidor. Crea un script llamado **vigila_fotos.sh** que busque las fotos (``.jpg``, ``.jpeg`` o ``.png``, en mayúsculas o minúsculas) de más de un tamaño dentro de una carpeta y retire las que no sean de **root**:
+
+        1) La carpeta y el tamaño se pasan como parámetros; por defecto, ``/home`` y ``1M``.
+        #) Cada foto se mueve a ``/root/fotos_retiradas/<usuario>/``, donde ``<usuario>`` es su propietario.
+        #) Por cada foto se añade una línea a ``/root/fotos_retiradas/fotos.log`` con la fecha, el usuario y el nombre de la foto.
+        #) Tiene que funcionar con nombres que tengan espacios.
+
+        .. code-block:: bash
+
+           sudo ./vigila_fotos.sh /home 1M
+           Retirada /home/tunombre/viaje/playa 1.jpg de tunombre
+           Registro en /root/fotos_retiradas/fotos.log
+
+           sudo cat /root/fotos_retiradas/fotos.log
+           20/12/2026 14:40 usuario:tunombre foto:playa 1.jpg
+
+        Pista: ``find`` con ``-printf "%u:%p\n"`` escribe el propietario y la ruta de cada fichero; léelo con ``while IFS=: read usuario foto``. Para crear fotos de prueba sin buscar imágenes: ``truncate -s 2M "playa 1.jpg"``.
+
+    .. tab:: Solución
+
+        .. literalinclude:: scripts/vigila_fotos.sh
            :language: shell
 
 

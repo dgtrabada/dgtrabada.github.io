@@ -715,6 +715,105 @@ Tiene que verse:
 
    </details>
 
+Plantilla de usuario
+~~~~~~~~~~~~~~~~~~~~
+
+Cuando hay que crear muchos usuarios parecidos, se crea un **usuario modelo** (plantilla) con lo que tienen en común y los demás se crean con **Copiar…**. La copia se crea en la misma UO y hereda, entre otros, los **grupos** (pestaña *Miembro de*), el **departamento** y la **organización**, las opciones de la cuenta y la ruta del perfil. **No** se copian el nombre, la contraseña, la descripción ni el **puesto**. La plantilla se deja **deshabilitada** para que nadie pueda iniciar sesión con ella; para que se vea la primera en la lista, su nombre empieza por guion bajo.
+
+Vamos a crear la plantilla **_Modelo_Contratista** y, a partir de ella, el usuario **C03_tunombre**:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla1.png
+         :alt: Paso 1: nuevo usuario modelo
+
+      **Paso 1:** Botón derecho del ratón sobre la UO **Contratistas/Nuevo/Usuario**: nombre de pila e inicio de sesión **_Modelo_Contratista**. El nombre anterior a Windows 2000 admite como mucho 20 caracteres; si te pasas, se corta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla2.png
+         :alt: Paso 2: cuenta deshabilitada
+
+      **Paso 2:** Ponle una contraseña que cumpla la complejidad (por ejemplo **@lumn0M1**), desmarca **El usuario debe cambiar la contraseña…** y marca **La contraseña nunca expira** y **La cuenta está deshabilitada**. Pulsa **Siguiente** y **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla3.png
+         :alt: Paso 3: pestaña Organización
+
+      **Paso 3:** Abre las propiedades de **_Modelo_Contratista**. En **General** pon la descripción *Plantilla para crear contratistas*. En la pestaña **Organización** escribe el puesto **Contratista externo**, el departamento **Contratas** y la organización **Empresa tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla4.png
+         :alt: Paso 4: grupo Contratistas
+
+      **Paso 4:** En la pestaña **Miembro de** pulsa **Agregar…**, escribe **Contratistas**, pulsa **Comprobar nombres** y **Aceptar**. Pulsa **Aceptar** en las propiedades.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla5.png
+         :alt: Paso 5: Copiar
+
+      **Paso 5:** Botón derecho del ratón sobre **_Modelo_Contratista/Copiar…**. La flecha hacia abajo del icono indica que la cuenta está deshabilitada.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla6.png
+         :alt: Paso 6: nombre del usuario nuevo
+
+      **Paso 6:** Se abre **Copiar objeto: Usuario**, que crea el usuario en la misma UO. Nombre de pila e inicio de sesión **C03_tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla7.png
+         :alt: Paso 7: contraseña y habilitar la cuenta
+
+      **Paso 7:** Contraseña **@lumn0C3**. Las opciones vienen copiadas de la plantilla: **desmarca La cuenta está deshabilitada**, porque si no el usuario no podrá entrar. Pulsa **Siguiente** y **Finalizar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla8.png
+         :alt: Paso 8: Organización copiada
+
+      **Paso 8:** Abre las propiedades de **C03_tunombre**. En **Organización** están el departamento y la organización de la plantilla, pero el **puesto** está vacío: no se copia.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_plantilla9.png
+         :alt: Paso 9: grupo copiado
+
+      **Paso 9:** En **Miembro de** aparece **Contratistas**: el usuario ya está en el grupo sin haberlo añadido a mano.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-plantilla-de-usuario"><summary>Entrega: Ejercicio AD: Plantilla de usuario</summary>
+
+Sube el **pantallazo**\ :sup:`1` de las propiedades de **C03_tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_plantilla8.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El título *Propiedades de C03_tunombre*.
+* En la pestaña **Organización**, el departamento **Contratas** y la organización **Empresa tunombre** copiados de la plantilla.
+
+Sube el **pantallazo**\ :sup:`2` de las propiedades de **C03_tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_plantilla9.png
+   :scale: 50%
+
+Tiene que verse:
+
+* En la pestaña **Miembro de**, el grupo **Contratistas**.
+
+.. raw:: html
+
+   </details>
+
 Unir los equipos al dominio
 ---------------------------
 
@@ -920,6 +1019,83 @@ Responde a las siguientes preguntas:
 * ¿Qué ha pasado con la cuenta de **WC2-TUNOMBRE** al sacar el equipo del dominio? ¿Se ha borrado?
 * Cuando el equipo ha vuelto al dominio con otro nombre, ¿ha reutilizado la cuenta antigua o se ha creado una nueva?
 * ¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?
+
+Controlar el inicio de sesión
+-----------------------------
+
+En la pestaña **Cuenta** de las propiedades de un usuario podemos limitar **cuándo** puede iniciar sesión (**Horas de inicio de sesión**) y **desde qué equipos** (**Iniciar sesión en**). Lo comprueba el controlador de dominio cada vez que el usuario intenta entrar, así que no hace falta reiniciar los clientes. Las horas se comparan con el **reloj del controlador de dominio**: si el servidor no está en hora, el resultado no es el esperado.
+
+Vamos a hacer que **E02_tunombre** solo pueda entrar de lunes a viernes de 8:00 a 15:00 y, después, solo desde **WC3-tunombre**:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login1.png
+         :alt: Paso 1: pestaña Cuenta
+
+      **Paso 1:** En el servidor, en **Usuarios y equipos de Active Directory**, abre las propiedades de **E02_tunombre** (en **Usuarios/Empleados**) y ve a la pestaña **Cuenta**. Ahí están los botones **Horas de inicio de sesión…** e **Iniciar sesión en…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login2.png
+         :alt: Paso 2: Horas de inicio de sesión
+
+      **Paso 2:** Pulsa **Horas de inicio de sesión…**. Pulsa **Todo** y marca **Inicio de sesión denegado**; después selecciona con el ratón de **lunes a viernes** de **8:00 a 15:00** y marca **Inicio de sesión permitido**. Abajo tiene que poner *De lunes a viernes de 8:00 a 15:00 horas*. Pulsa **Aceptar** y **Aceptar** en las propiedades.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login3.png
+         :alt: Paso 3: error por horario
+
+      **Paso 3:** Fuera de ese horario (por ejemplo, por la tarde o en fin de semana), intenta entrar en **WC1-tunombre** como **TUNOMBRE\\E02_tunombre**: sale *Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora*. (Si haces la práctica por la mañana, deja permitido otro tramo, por ejemplo solo de 0:00 a 6:00.)
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login4.png
+         :alt: Paso 4: Iniciar sesión en
+
+      **Paso 4:** Vuelve a **Horas de inicio de sesión…**, pulsa **Todo** e **Inicio de sesión permitido** para quitar la restricción de horario. Ahora pulsa **Iniciar sesión en…**, marca **Los siguientes equipos**, escribe **WC3-tunombre**, pulsa **Agregar** y **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login5.png
+         :alt: Paso 5: error por equipo
+
+      **Paso 5:** En **WC1-tunombre**, **E02_tunombre** ya no puede entrar: *La configuración de tu cuenta no deja que uses este equipo. Prueba con otro equipo*.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_login6.png
+         :alt: Paso 6: E02 en WC3
+
+      **Paso 6:** En **WC3-tunombre** sí puede iniciar sesión. Cuando termines, vuelve a dejar **Iniciar sesión en…** en **Todos los equipos** para no tener problemas en las prácticas siguientes.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-controlar-el-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Controlar el inicio de sesión</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con el error de horario, como este:
+
+.. image:: imagenes/ad_rednat_login3.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El mensaje *Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora*.
+
+Sube el **pantallazo**\ :sup:`2` de **WC1-tunombre** con el error de equipo, como este:
+
+.. image:: imagenes/ad_rednat_login5.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El mensaje *La configuración de tu cuenta no deja que uses este equipo*.
+
+.. raw:: html
+
+   </details>
 
 Directivas de contraseñas
 -------------------------
@@ -1257,6 +1433,178 @@ Tiene que verse:
 
    </details>
 
+Restringir programas por GPO
+----------------------------
+
+Con las **Directivas de restricción de software** (SRP, *Software Restriction Policies*) podemos impedir que unos usuarios ejecuten ciertos programas. Se pueden crear reglas por **ruta de acceso**, por **hash** del ejecutable, por **certificado** o por **zona de red**. Una regla de ruta con solo el nombre del ejecutable (``notepad.exe``) vale para ese fichero esté en la carpeta que esté. Las SRP son antiguas pero siguen funcionando; la alternativa moderna es **AppLocker** (Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de control de aplicaciones), que solo se aplica en ediciones Enterprise y Education.
+
+Vamos a impedir que los **contratistas** usen el **Bloc de notas**:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad1.png
+         :alt: Paso 1: crear la GPO en Contratistas
+
+      **Paso 1:** En **Administración de directivas de grupo**, botón derecho sobre la UO **Usuarios/Contratistas** → **Crear un GPO en este dominio y vincularlo aquí…**. Es una directiva de **usuario**, así que la vinculamos a la UO donde están los usuarios.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad2.png
+         :alt: Paso 2: nombre de la GPO
+
+      **Paso 2:** Llámala **Bloquear Bloc de notas** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad3.png
+         :alt: Paso 3: editar la GPO
+
+      **Paso 3:** Despliega **Contratistas**, botón derecho sobre el vínculo **Bloquear Bloc de notas** → **Editar…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad4.png
+         :alt: Paso 4: nuevas directivas de restricción
+
+      **Paso 4:** Ve a **Configuración de usuario/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de restricción de software**. Selecciónala, botón derecho → **Nuevas directivas de restricción de software**. A la derecha avisa de que, tras crearlas, hace falta reiniciar (o volver a iniciar sesión) para que se apliquen.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad5.png
+         :alt: Paso 5: regla de nueva ruta de acceso
+
+      **Paso 5:** Selecciona **Reglas adicionales** y, con el botón derecho en la parte derecha, elige **Regla de nueva ruta de acceso…**. Las dos reglas que ya aparecen dejan como *Ilimitado* las carpetas de Windows y de Archivos de programa.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad6.png
+         :alt: Paso 6: notepad.exe No permitido
+
+      **Paso 6:** En **Ruta de acceso** escribe **notepad.exe**, deja **Nivel de seguridad** en **No permitido**, pon una descripción y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad7.png
+         :alt: Paso 7: regla creada
+
+      **Paso 7:** La regla **notepad.exe** aparece con nivel **No permitido**. Cierra el editor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_notepad8.png
+         :alt: Paso 8: Bloc de notas bloqueado
+
+      **Paso 8:** En **WC1-tunombre** inicia sesión como **TUNOMBRE\\C01_tunombre**, cierra la sesión y vuelve a entrar (en el primer inicio la directiva se descarga, pero todavía no está activa). Pulsa **Windows + R**, escribe **notepad** y pulsa **Aceptar**: sale *El administrador del sistema bloqueó esta aplicación*. Con ``gpresult /r`` verás **Bloquear Bloc de notas** entre las GPO aplicadas. Un empleado (**E01_tunombre**) sí puede abrir el Bloc de notas, porque la GPO solo está vinculada a Contratistas.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-restringir-programas"><summary>Entrega: Ejercicio AD: Restringir programas por GPO</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con **C01_tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_notepad8.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El mensaje *El administrador del sistema bloqueó esta aplicación* al ejecutar ``notepad``.
+
+.. raw:: html
+
+   </details>
+
+Derechos de usuario por GPO
+---------------------------
+
+Los **derechos de usuario** dicen qué puede hacer cada usuario o grupo **en un equipo**: iniciar sesión en él (localmente o por escritorio remoto), apagarlo, cambiar la hora, hacer copias de seguridad, etc. Están en **Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas locales/Asignación de derechos de usuario**, así que la GPO se vincula a la UO donde están los **equipos**, no los usuarios. Los derechos de tipo **Denegar…** tienen prioridad sobre los que permiten.
+
+A diferencia de **Iniciar sesión en…** (ver :ref:`Controlar el inicio de sesión`), que se pone usuario a usuario, con una GPO podemos quitar un derecho a todo un grupo en todos los equipos de una UO. Vamos a impedir que los **contratistas** inicien sesión en los equipos de **Administración** (WC1 y WC3):
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos1.png
+         :alt: Paso 1: crear la GPO en Administración
+
+      **Paso 1:** En **Administración de directivas de grupo**, botón derecho sobre la UO **Oficinas/Barcelona/Administración** → **Crear un GPO en este dominio y vincularlo aquí…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos2.png
+         :alt: Paso 2: nombre de la GPO
+
+      **Paso 2:** Llámala **Derechos de usuario** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos3.png
+         :alt: Paso 3: editar la GPO
+
+      **Paso 3:** En la lista de GPO vinculadas a Administración, botón derecho sobre **Derechos de usuario** → **Editar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos4.png
+         :alt: Paso 4: Asignación de derechos de usuario
+
+      **Paso 4:** Ve a **Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas locales/Asignación de derechos de usuario**. Fíjate en la lista de derechos y haz doble clic en **Denegar el inicio de sesión local**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos5.png
+         :alt: Paso 5: agregar el grupo Contratistas
+
+      **Paso 5:** Marca **Definir esta configuración de directiva**, pulsa **Agregar usuario o grupo…**, escribe **TUNOMBRE\\Contratistas** (o búscalo con **Examinar…**) y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos6.png
+         :alt: Paso 6: grupo añadido
+
+      **Paso 6:** El grupo **TUNOMBRE\\Contratistas** aparece en la lista. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos7.png
+         :alt: Paso 7: directiva definida
+
+      **Paso 7:** **Denegar el inicio de sesión local** queda con **TUNOMBRE\\Contratistas**. Cierra el editor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos8.png
+         :alt: Paso 8: inicio de sesión denegado
+
+      **Paso 8:** Es una directiva de equipo: reinicia **WC1-tunombre** (o ejecuta ``gpupdate /force`` en él) e intenta entrar como **TUNOMBRE\\C01_tunombre**: sale *El método de inicio de sesión que intentas usar no está permitido*. Con **TUNOMBRE\\E01_tunombre** sí puedes entrar.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_derechos9.png
+         :alt: Paso 9: deshabilitar el vínculo
+
+      **Paso 9:** Cuando termines, deshabilita la GPO para que los contratistas puedan usar WC1 y WC3 en las prácticas siguientes: botón derecho sobre el vínculo **Derechos de usuario** → desmarca **Vínculo habilitado** y acepta. En la columna **Vínculo habilitado** tiene que poner **No**. Reinicia WC1 para que deje de aplicarla.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-derechos-de-usuario"><summary>Entrega: Ejercicio AD: Derechos de usuario por GPO</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_derechos8.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El usuario **TUNOMBRE\\C01_tunombre**.
+* El mensaje *El método de inicio de sesión que intentas usar no está permitido*.
+
+.. raw:: html
+
+   </details>
+
 Configuración de carpetas compartidas
 -------------------------------------
 
@@ -1287,7 +1635,7 @@ Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por e
       .. image:: imagenes/ad_rednat_cp1.png
          :alt: Paso 1: crear las carpetas
 
-      **Paso 1:** Crea las carpetas. Con PowerShell, por ejemplo: ``foreach($c in "empleados\E01_tunombre","empleados\E02_tunombre",...){ mkdir C:\compartida\$c }`` y compruébalo con ``tree C:\compartida``.
+      **Paso 1:** Crea las carpetas con el **Explorador de archivos**: en ``C:\`` crea ``compartida`` y dentro ``empleados`` y ``contratista``; en cada una, **botón derecho** sobre una zona vacía / **Nuevo** / **Carpeta** y crea sus tres carpetas.
 
    .. container:: paso
 
@@ -1362,24 +1710,16 @@ Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por e
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_cp12.png
-         :alt: Paso 12: resto con PowerShell
+         :alt: Paso 12: recursos compartidos
 
-      **Paso 12:** Haz lo mismo con las otras cinco carpetas (las de grupo con **Lectura y ejecución**), o con el bloque de PowerShell de abajo. ``Get-SmbShare`` muestra los recursos compartidos e ``icacls`` los permisos NTFS.
+      **Paso 12:** Haz lo mismo con las otras cinco carpetas. Para comprobar que están compartidas, abre **Carpetas compartidas** (``fsmgmt.msc``) / **Recursos compartidos**: deben aparecer las seis con su ruta.
 
-.. code-block:: powershell
+   .. container:: paso
 
-   $X="tunombre"
-   # quita la herencia, deja Administradores y SYSTEM, da el permiso a $quien y comparte con Control total para Todos
-   function Comparte($ruta,$quien,$permiso){
-     icacls $ruta /inheritance:r /grant "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "TUNOMBRE\${quien}:(OI)(CI)$permiso" | Out-Null
-     New-SmbShare -Name (Split-Path $ruta -Leaf) -Path $ruta -FullAccess Todos | Out-Null
-   }
-   Comparte C:\compartida\empleados\E02_$X "E02_$X" M
-   Comparte C:\compartida\empleados\empleados_compartida Empleados RX
-   Comparte C:\compartida\contratista\C01_$X "C01_$X" M
-   Comparte C:\compartida\contratista\C02_$X "C02_$X" M
-   Comparte C:\compartida\contratista\contratista_compartida Contratistas RX
-   Get-SmbShare | ft Name,Path
+      .. image:: imagenes/ad_rednat_cp13.png
+         :alt: Paso 13: permisos de un grupo
+
+      **Paso 13:** En las carpetas de grupo (**empleados_compartida** y **contratista_compartida**) agrega el grupo (**Empleados** o **Contratistas**) con **Lectura y ejecución** en lugar de Modificar: sus miembros pueden leer pero no escribir.
 
 Mapear unidades de red a las carpetas compartidas
 -------------------------------------------------
@@ -1614,7 +1954,7 @@ Después creamos una plantilla llamada **Límite 10MB tunombre**, con advertenci
       .. image:: imagenes/ad_rednat_cu1.png
          :alt: Paso 1: instalar FSRM
 
-      **Paso 1:** Instala el rol, desde **Agregar roles y características** o con PowerShell: ``Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools``. Fíjate en que ni el administrador puede leer la carpeta del perfil: solo tiene permisos su usuario.
+      **Paso 1:** En el **Administrador del servidor**, **Administrar** / **Agregar roles y características**. Avanza hasta **Roles de servidor**, despliega **Servicios de archivos y almacenamiento** / **Servicios de iSCSI y archivo**, marca **Administrador de recursos del servidor de archivos** (acepta agregar las herramientas que te propone) e instálalo.
 
    .. container:: paso
 
@@ -1965,6 +2305,272 @@ Tiene que verse:
    </details>
 
 Si quieres unir también un cliente Ubuntu a este dominio, sigue los pasos del apartado :ref:`Unir un cliente Ubuntu al dominio` del caso básico, con una tarjeta en la red interna (por ejemplo 172.16.0.20/16, o por DHCP) y cambiando tunombre.local por tunombre.empresa.local.
+
+Copias de seguridad de Windows Server
+-------------------------------------
+
+**Copias de seguridad de Windows Server** (``wbadmin.msc``) es una característica que no viene instalada. Permite copiar:
+
+* **Servidor completo**: todos los volúmenes y el **estado del sistema**. Con ella se puede reconstruir el servidor entero arrancando desde el DVD de instalación (*Reparar el equipo*).
+* **Volúmenes**: un disco entero, por ejemplo C:. La copia se hace por bloques y después se pueden recuperar archivos sueltos.
+* **Archivos y carpetas** sueltos.
+* **Estado del sistema**: el registro, los ficheros de arranque y, en un controlador de dominio, la base de datos de Active Directory (``NTDS.dit``) y SYSVOL.
+
+El destino tiene que ser otro disco (o una carpeta compartida de otro equipo), nunca el mismo volumen que se copia. Se puede hacer una copia **una vez** o **programarla** (por ejemplo, cada noche).
+
+Para recuperar Active Directory desde el estado del sistema hay que arrancar el controlador de dominio en **modo de restauración de servicios de directorio** (DSRM, con la contraseña que pusimos al promover el servidor\ [#DSRM]_). Para recuperar un objeto borrado por error es mucho más sencillo usar la **Papelera de reciclaje de Active Directory**, que veremos en el apartado siguiente.
+
+Vamos a copiar el disco C: del servidor en un disco nuevo, borrar un fichero de la carpeta compartida de los contratistas y recuperarlo desde la copia:
+
+#. Con **SRV-tunombre** apagado, en VirtualBox ve a **Configuración/Almacenamiento**, en el **Controlador SATA** pulsa **Añadir disco duro**, **Crear** un disco VDI de **40 GB** (reservado dinámicamente) y selecciónalo. Tiene que caber lo que ocupa C: (unos 22 GB).
+
+#. Arranca el servidor y, como administrador, crea el fichero de prueba con un texto cualquiera:
+
+   .. code-block:: powershell
+
+      Set-Content C:\compartida\contratista\contratista_compartida\presupuesto_tunombre.txt "Presupuesto 2027 de tunombre"
+
+#. Haz la copia y recupera el fichero:
+
+   .. container:: visor-pasos
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia1.png
+            :alt: Paso 1: disco Copias (E:)
+
+         **Paso 1:** En **Administración de discos** (``diskmgmt.msc``) te pedirá inicializar el disco nuevo: elige **GPT**. Después, botón derecho sobre el espacio **No asignado** → **Nuevo volumen simple…**, formato **NTFS**, etiqueta **Copias** y letra **E:**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia2.png
+            :alt: Paso 2: instalar la característica
+
+         **Paso 2:** En el **Administrador del servidor**, **Administrar/Agregar roles y características**. Pulsa **Siguiente** hasta **Características**, marca **Copias de seguridad de Windows Server** e **Instala**. No hace falta reiniciar.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia3.png
+            :alt: Paso 3: hacer copia de seguridad una vez
+
+         **Paso 3:** Abre **Herramientas/Copias de seguridad de Windows Server** (``wbadmin.msc``), selecciona **Copia de seguridad local** (tarda un poco en cargar) y, en **Acciones**, pulsa **Hacer copia de seguridad una vez…**. En la primera pantalla deja **Opciones diferentes** y pulsa **Siguiente**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia4.png
+            :alt: Paso 4: personalizada
+
+         **Paso 4:** Elige **Personalizada**. La copia de **Servidor completo** ocupa casi 22 GB e incluye el estado del sistema; aquí solo necesitamos los datos.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia5.png
+            :alt: Paso 5: Disco local (C:)
+
+         **Paso 5:** Pulsa **Agregar elementos**, marca **Disco local (C:)** y pulsa **Aceptar**. Si despliegas C: podrías marcar solo la carpeta ``compartida``, pero en nuestras máquinas la copia de una carpeta suelta se queda indefinidamente en *Examinando el sistema de archivos…*; la del volumen entero no tiene ese problema.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia6.png
+            :alt: Paso 6: destino Copias (E:)
+
+         **Paso 6:** Deja **Unidades locales** y, como destino, **Copias (E:)**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia7.png
+            :alt: Paso 7: confirmación
+
+         **Paso 7:** Comprueba que se va a copiar **Disco local (C:)** en **Copias (E:)** y pulsa **Copia de seguridad**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia8.png
+            :alt: Paso 8: copia completada
+
+         **Paso 8:** Espera a que el estado sea **Completada** (unos 20 minutos para 20 GB). Pulsa **Cerrar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia9.png
+            :alt: Paso 9: borrar el fichero
+
+         **Paso 9:** En el Explorador, ve a ``C:\compartida\contratista\contratista_compartida``, selecciona **presupuesto_tunombre** y bórralo con **Mayús + Supr**, para que no vaya a la papelera.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia10.png
+            :alt: Paso 10: recuperar
+
+         **Paso 10:** En ``wbadmin.msc`` pulsa **Recuperar…**. La copia está en **Este servidor (SRV-TUNOMBRE)**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia11.png
+            :alt: Paso 11: fecha de la copia
+
+         **Paso 11:** Las fechas que tienen copias salen en negrita. Elige la de hoy y la hora de la copia.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia12.png
+            :alt: Paso 12: archivos y carpetas
+
+         **Paso 12:** Elige **Archivos y carpetas**. Con **Volúmenes** se restauraría el disco C: entero.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia13.png
+            :alt: Paso 13: seleccionar el fichero
+
+         **Paso 13:** Despliega **SRV-tunombre/Disco local (C:)/compartida/contratista**, selecciona **contratista_compartida** y, a la derecha, el fichero **presupuesto_tunombre.txt**, que está en la copia aunque ya lo hayamos borrado del disco.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia14.png
+            :alt: Paso 14: ubicación original
+
+         **Paso 14:** Recupéralo en la **Ubicación original**, conservando los permisos (la casilla de las listas de control de acceso). Pulsa **Siguiente** y **Recuperar**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia15.png
+            :alt: Paso 15: recuperación completada
+
+         **Paso 15:** La recuperación termina enseguida con el estado **Completada**.
+
+      .. container:: paso
+
+         .. image:: imagenes/ad_rednat_copia16.png
+            :alt: Paso 16: el fichero ha vuelto
+
+         **Paso 16:** El fichero **presupuesto_tunombre** vuelve a estar en la carpeta, con su fecha de modificación original.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-copias-de-seguridad"><summary>Entrega: Ejercicio AD: Copias de seguridad de Windows Server</summary>
+
+Sube el **pantallazo**\ :sup:`1` de ``wbadmin.msc``, como este:
+
+.. image:: imagenes/ad_rednat_entrega_copia.png
+   :scale: 50%
+
+Tiene que verse:
+
+* En **Mensajes**, la **Copia de seguridad** y la **Recuperación de archivos** con la descripción **Correcta**.
+* En **Última copia de seguridad**, el estado **Correcta**.
+
+Sube el **pantallazo**\ :sup:`2` de la carpeta ``C:\compartida\contratista\contratista_compartida``, como este:
+
+.. image:: imagenes/ad_rednat_copia16.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El fichero **presupuesto_tunombre** recuperado.
+
+.. raw:: html
+
+   </details>
+
+Papelera de reciclaje de Active Directory
+-----------------------------------------
+
+Cuando se borra un objeto de Active Directory (un usuario, un grupo, una UO…) no desaparece en ese momento: pasa al contenedor oculto **Deleted Objects** y se elimina del todo cuando pasa su tiempo de vida (180 días por defecto). Si la **Papelera de reciclaje de Active Directory** está deshabilitada, que es lo que viene por defecto, el objeto borrado pierde casi todos sus atributos (grupos, departamento, descripción…) y recuperarlo es complicado. Con la papelera habilitada, el objeto conserva todos sus atributos y se restaura con dos clics, sin parar el servidor ni usar una copia de seguridad.
+
+La papelera se habilita para todo el bosque y **no se puede deshabilitar**. Se maneja desde el **Centro de administración de Active Directory** (``dsac.exe``); en **Usuarios y equipos de Active Directory** no se ve.
+
+Vamos a habilitarla, borrar el usuario **C03_tunombre** y restaurarlo:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera1.png
+         :alt: Paso 1: habilitar papelera de reciclaje
+
+      **Paso 1:** Abre **Herramientas/Centro de administración de Active Directory**. Botón derecho sobre **tunombre (local)** → **Habilitar papelera de reciclaje…** (también está en el panel **Tareas**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera2.png
+         :alt: Paso 2: confirmación
+
+      **Paso 2:** Avisa de que, una vez habilitada, no se puede deshabilitar. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera3.png
+         :alt: Paso 3: actualizar la consola
+
+      **Paso 3:** Pide que actualices la consola. Con varios controladores de dominio habría que esperar a que todos repliquen el cambio. Pulsa **Aceptar** y luego el botón de **actualizar** (las flechas de arriba a la derecha).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera4.png
+         :alt: Paso 4: aparece Deleted Objects
+
+      **Paso 4:** Aparece el contenedor **Deleted Objects** y la tarea **Habilitar papelera de reciclaje…** queda en gris.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera5.png
+         :alt: Paso 5: eliminar C03_tunombre
+
+      **Paso 5:** Entra en **Usuarios/Contratistas**, botón derecho sobre **C03_tunombre** → **Eliminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera6.png
+         :alt: Paso 6: confirmar la eliminación
+
+      **Paso 6:** Confirma con **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera7.png
+         :alt: Paso 7: C03 ya no está
+
+      **Paso 7:** En **Contratistas** quedan 4 objetos: **C03_tunombre** ya no está.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera8.png
+         :alt: Paso 8: restaurar desde Deleted Objects
+
+      **Paso 8:** Vuelve a **tunombre (local)** y entra en **Deleted Objects**. Ahí está **C03_tunombre**, con la fecha en que se borró y la UO en la que estaba. Selecciónalo y, en **Tareas**, pulsa **Restaurar** (con **Restaurar en…** lo llevarías a otra UO).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera9.png
+         :alt: Paso 9: C03 ha vuelto
+
+      **Paso 9:** **C03_tunombre** desaparece de Deleted Objects y vuelve a **Usuarios/Contratistas** (actualiza la consola si no lo ves).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_papelera10.png
+         :alt: Paso 10: conserva sus grupos
+
+      **Paso 10:** Abre sus **Propiedades**: conserva el departamento y la compañía de la plantilla y, en **Miembro de**, sigue en el grupo **Contratistas**. También conserva su contraseña (``@lumn0C3``).
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-papelera-de-reciclaje-de-ad"><summary>Entrega: Ejercicio AD: Papelera de reciclaje de Active Directory</summary>
+
+Sube el **pantallazo**\ :sup:`1` de las propiedades de **C03_tunombre** restaurado, como este:
+
+.. image:: imagenes/ad_rednat_papelera10.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El nombre **C03_tunombre**.
+* En **Miembro de**, el grupo **Contratistas**.
+
+.. raw:: html
+
+   </details>
 
 .. rubric:: Notas
 

@@ -337,6 +337,20 @@ Comandos avanzados
    2 B
    1 A
 
+   # -t indica el separador de campos y -k el campo por el que se ordena
+   $ cat equipos.dat
+   pc03:aula2:8
+   pc01:aula1:16
+   pc02:aula3:4
+   $ sort -t: -k2 equipos.dat      # por el segundo campo (aula)
+   pc01:aula1:16
+   pc03:aula2:8
+   pc02:aula3:4
+   $ sort -t: -k3 -n equipos.dat   # por el tercer campo, numéricamente
+   pc02:aula3:4
+   pc03:aula2:8
+   pc01:aula1:16
+
 * **wc** te dice el nº de lineas, palabras y caracteres que tiene el archivo
 
   .. code-block:: bash

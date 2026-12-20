@@ -595,11 +595,17 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#borrar-una-uo-protegida">Borrar una UO protegida</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plantilla-de-usuario">Plantilla de usuario</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-los-equipos-al-dominio">Unir los equipos al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlar-el-inicio-de-sesion">Controlar el inicio de sesión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapear-unidades-de-red-a-las-carpetas-compartidas">Mapear unidades de red a las carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#script-al-inicio-de-la-sesion">Script al inicio de la sesión</a></li>
@@ -607,6 +613,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aplicar-cuota">Aplicar cuota</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perfil-obligatorio">Perfil obligatorio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#impresora-en-red">Impresora en red</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
 </ul>
             </nav>
         </div>
@@ -1093,7 +1101,65 @@
 <li><p>En el servidor, <em>Usuarios y equipos de Active Directory</em> con la estructura de UO y los usuarios de la UO Empleados (o Contratistas).</p></li>
 <li><p>En <strong>WC1-tunombre</strong>, un <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">www.google.com</span></code> que funcione.</p></li>
 </ul>
+</details><section id="plantilla-de-usuario">
+<h3>Plantilla de usuario<a class="headerlink" href="#plantilla-de-usuario" title="Link to this heading">#</a></h3>
+<p>Cuando hay que crear muchos usuarios parecidos, se crea un <strong>usuario modelo</strong> (plantilla) con lo que tienen en común y los demás se crean con <strong>Copiar…</strong>. La copia se crea en la misma UO y hereda, entre otros, los <strong>grupos</strong> (pestaña <em>Miembro de</em>), el <strong>departamento</strong> y la <strong>organización</strong>, las opciones de la cuenta y la ruta del perfil. <strong>No</strong> se copian el nombre, la contraseña, la descripción ni el <strong>puesto</strong>. La plantilla se deja <strong>deshabilitada</strong> para que nadie pueda iniciar sesión con ella; para que se vea la primera en la lista, su nombre empieza por guion bajo.</p>
+<p>Vamos a crear la plantilla <strong>_Modelo_Contratista</strong> y, a partir de ella, el usuario <strong>C03_tunombre</strong>:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: nuevo usuario modelo" src="../../_images/ad_rednat_plantilla1.png" />
+<p><strong>Paso 1:</strong> Botón derecho del ratón sobre la UO <strong>Contratistas/Nuevo/Usuario</strong>: nombre de pila e inicio de sesión <strong>_Modelo_Contratista</strong>. El nombre anterior a Windows 2000 admite como mucho 20 caracteres; si te pasas, se corta.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: cuenta deshabilitada" src="../../_images/ad_rednat_plantilla2.png" />
+<p><strong>Paso 2:</strong> Ponle una contraseña que cumpla la complejidad (por ejemplo <strong>&#64;lumn0M1</strong>), desmarca <strong>El usuario debe cambiar la contraseña…</strong> y marca <strong>La contraseña nunca expira</strong> y <strong>La cuenta está deshabilitada</strong>. Pulsa <strong>Siguiente</strong> y <strong>Finalizar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: pestaña Organización" src="../../_images/ad_rednat_plantilla3.png" />
+<p><strong>Paso 3:</strong> Abre las propiedades de <strong>_Modelo_Contratista</strong>. En <strong>General</strong> pon la descripción <em>Plantilla para crear contratistas</em>. En la pestaña <strong>Organización</strong> escribe el puesto <strong>Contratista externo</strong>, el departamento <strong>Contratas</strong> y la organización <strong>Empresa tunombre</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: grupo Contratistas" src="../../_images/ad_rednat_plantilla4.png" />
+<p><strong>Paso 4:</strong> En la pestaña <strong>Miembro de</strong> pulsa <strong>Agregar…</strong>, escribe <strong>Contratistas</strong>, pulsa <strong>Comprobar nombres</strong> y <strong>Aceptar</strong>. Pulsa <strong>Aceptar</strong> en las propiedades.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Copiar" src="../../_images/ad_rednat_plantilla5.png" />
+<p><strong>Paso 5:</strong> Botón derecho del ratón sobre <strong>_Modelo_Contratista/Copiar…</strong>. La flecha hacia abajo del icono indica que la cuenta está deshabilitada.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: nombre del usuario nuevo" src="../../_images/ad_rednat_plantilla6.png" />
+<p><strong>Paso 6:</strong> Se abre <strong>Copiar objeto: Usuario</strong>, que crea el usuario en la misma UO. Nombre de pila e inicio de sesión <strong>C03_tunombre</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: contraseña y habilitar la cuenta" src="../../_images/ad_rednat_plantilla7.png" />
+<p><strong>Paso 7:</strong> Contraseña <strong>&#64;lumn0C3</strong>. Las opciones vienen copiadas de la plantilla: <strong>desmarca La cuenta está deshabilitada</strong>, porque si no el usuario no podrá entrar. Pulsa <strong>Siguiente</strong> y <strong>Finalizar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Organización copiada" src="../../_images/ad_rednat_plantilla8.png" />
+<p><strong>Paso 8:</strong> Abre las propiedades de <strong>C03_tunombre</strong>. En <strong>Organización</strong> están el departamento y la organización de la plantilla, pero el <strong>puesto</strong> está vacío: no se copia.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: grupo copiado" src="../../_images/ad_rednat_plantilla9.png" />
+<p><strong>Paso 9:</strong> En <strong>Miembro de</strong> aparece <strong>Contratistas</strong>: el usuario ya está en el grupo sin haberlo añadido a mano.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-plantilla-de-usuario"><summary>Entrega: Ejercicio AD: Plantilla de usuario</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de las propiedades de <strong>C03_tunombre</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_plantilla8.png"><img alt="../../_images/ad_rednat_plantilla8.png" height="384" src="../../_images/ad_rednat_plantilla8.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El título <em>Propiedades de C03_tunombre</em>.</p></li>
+<li><p>En la pestaña <strong>Organización</strong>, el departamento <strong>Contratas</strong> y la organización <strong>Empresa tunombre</strong> copiados de la plantilla.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de las propiedades de <strong>C03_tunombre</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_plantilla9.png"><img alt="../../_images/ad_rednat_plantilla9.png" height="384" src="../../_images/ad_rednat_plantilla9.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En la pestaña <strong>Miembro de</strong>, el grupo <strong>Contratistas</strong>.</p></li>
+</ul>
 </details></section>
+</section>
 <section id="unir-los-equipos-al-dominio">
 <h2>Unir los equipos al dominio<a class="headerlink" href="#unir-los-equipos-al-dominio" title="Link to this heading">#</a></h2>
 <p>Puedes ver cómo se unen los equipos al dominio en el siguiente <a class="reference external" href="https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4">vídeo</a></p>
@@ -1218,6 +1284,51 @@
 <li><p>¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?</p></li>
 </ul>
 </section>
+<section id="controlar-el-inicio-de-sesion">
+<h2>Controlar el inicio de sesión<a class="headerlink" href="#controlar-el-inicio-de-sesion" title="Link to this heading">#</a></h2>
+<p>En la pestaña <strong>Cuenta</strong> de las propiedades de un usuario podemos limitar <strong>cuándo</strong> puede iniciar sesión (<strong>Horas de inicio de sesión</strong>) y <strong>desde qué equipos</strong> (<strong>Iniciar sesión en</strong>). Lo comprueba el controlador de dominio cada vez que el usuario intenta entrar, así que no hace falta reiniciar los clientes. Las horas se comparan con el <strong>reloj del controlador de dominio</strong>: si el servidor no está en hora, el resultado no es el esperado.</p>
+<p>Vamos a hacer que <strong>E02_tunombre</strong> solo pueda entrar de lunes a viernes de 8:00 a 15:00 y, después, solo desde <strong>WC3-tunombre</strong>:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: pestaña Cuenta" src="../../_images/ad_rednat_login1.png" />
+<p><strong>Paso 1:</strong> En el servidor, en <strong>Usuarios y equipos de Active Directory</strong>, abre las propiedades de <strong>E02_tunombre</strong> (en <strong>Usuarios/Empleados</strong>) y ve a la pestaña <strong>Cuenta</strong>. Ahí están los botones <strong>Horas de inicio de sesión…</strong> e <strong>Iniciar sesión en…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Horas de inicio de sesión" src="../../_images/ad_rednat_login2.png" />
+<p><strong>Paso 2:</strong> Pulsa <strong>Horas de inicio de sesión…</strong>. Pulsa <strong>Todo</strong> y marca <strong>Inicio de sesión denegado</strong>; después selecciona con el ratón de <strong>lunes a viernes</strong> de <strong>8:00 a 15:00</strong> y marca <strong>Inicio de sesión permitido</strong>. Abajo tiene que poner <em>De lunes a viernes de 8:00 a 15:00 horas</em>. Pulsa <strong>Aceptar</strong> y <strong>Aceptar</strong> en las propiedades.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: error por horario" src="../../_images/ad_rednat_login3.png" />
+<p><strong>Paso 3:</strong> Fuera de ese horario (por ejemplo, por la tarde o en fin de semana), intenta entrar en <strong>WC1-tunombre</strong> como <strong>TUNOMBRE\E02_tunombre</strong>: sale <em>Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora</em>. (Si haces la práctica por la mañana, deja permitido otro tramo, por ejemplo solo de 0:00 a 6:00.)</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Iniciar sesión en" src="../../_images/ad_rednat_login4.png" />
+<p><strong>Paso 4:</strong> Vuelve a <strong>Horas de inicio de sesión…</strong>, pulsa <strong>Todo</strong> e <strong>Inicio de sesión permitido</strong> para quitar la restricción de horario. Ahora pulsa <strong>Iniciar sesión en…</strong>, marca <strong>Los siguientes equipos</strong>, escribe <strong>WC3-tunombre</strong>, pulsa <strong>Agregar</strong> y <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: error por equipo" src="../../_images/ad_rednat_login5.png" />
+<p><strong>Paso 5:</strong> En <strong>WC1-tunombre</strong>, <strong>E02_tunombre</strong> ya no puede entrar: <em>La configuración de tu cuenta no deja que uses este equipo. Prueba con otro equipo</em>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: E02 en WC3" src="../../_images/ad_rednat_login6.png" />
+<p><strong>Paso 6:</strong> En <strong>WC3-tunombre</strong> sí puede iniciar sesión. Cuando termines, vuelve a dejar <strong>Iniciar sesión en…</strong> en <strong>Todos los equipos</strong> para no tener problemas en las prácticas siguientes.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-controlar-el-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Controlar el inicio de sesión</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>WC1-tunombre</strong> con el error de horario, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_login3.png"><img alt="../../_images/ad_rednat_login3.png" height="384" src="../../_images/ad_rednat_login3.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El mensaje <em>Tu cuenta tiene restricciones de tiempo que no te dejan iniciar la sesión ahora</em>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de <strong>WC1-tunombre</strong> con el error de equipo, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_login5.png"><img alt="../../_images/ad_rednat_login5.png" height="384" src="../../_images/ad_rednat_login5.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El mensaje <em>La configuración de tu cuenta no deja que uses este equipo</em>.</p></li>
+</ul>
+</details></section>
 <section id="directivas-de-contrasenas">
 <h2>Directivas de contraseñas<a class="headerlink" href="#directivas-de-contrasenas" title="Link to this heading">#</a></h2>
 <p>La directiva de contraseñas de todo el dominio está en la GPO <strong>Default Domain Policy</strong> (ver <a class="reference internal" href="07_AD_DS.html#directivas-de-contrasenas-del-dominio"><span class="std std-ref">Directivas de contraseñas del dominio</span></a>). Vamos a crear una directiva de contraseña específica (PSO, <em>Password Settings Object</em>) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el <strong>Centro de administración de Active Directory</strong> (<code class="docutils literal notranslate"><span class="pre">dsac.exe</span></code>) y selecciona <strong>tunombre (local)/System/Password Settings Container</strong>.</p>
@@ -1409,6 +1520,103 @@
 </ul>
 <p><strong>Ejercicio voluntario</strong>: muchos programas no se distribuyen en <code class="docutils literal notranslate"><span class="pre">.msi</span></code> sino en <code class="docutils literal notranslate"><span class="pre">.exe</span></code> (por ejemplo, instaladores NSIS). Para convertirlos se usan herramientas de empaquetado como <strong>Advanced Installer</strong>, <strong>WiX Toolset</strong> (libre: describe el instalador en ficheros XML <code class="docutils literal notranslate"><span class="pre">.wxs</span></code>) o <strong>InstallShield</strong>. Al convertir, algunas funciones del instalador original pueden no pasar al <code class="docutils literal notranslate"><span class="pre">.msi</span></code>. Bájate un programa que se instale con un <code class="docutils literal notranslate"><span class="pre">.exe</span></code>, pásalo a <code class="docutils literal notranslate"><span class="pre">.msi</span></code> con una de estas herramientas u otra que encuentres, crea una directiva de grupo para que se instale y, cuando termines, enséñale el resultado al profesor.</p>
 </details></section>
+<section id="restringir-programas-por-gpo">
+<h2>Restringir programas por GPO<a class="headerlink" href="#restringir-programas-por-gpo" title="Link to this heading">#</a></h2>
+<p>Con las <strong>Directivas de restricción de software</strong> (SRP, <em>Software Restriction Policies</em>) podemos impedir que unos usuarios ejecuten ciertos programas. Se pueden crear reglas por <strong>ruta de acceso</strong>, por <strong>hash</strong> del ejecutable, por <strong>certificado</strong> o por <strong>zona de red</strong>. Una regla de ruta con solo el nombre del ejecutable (<code class="docutils literal notranslate"><span class="pre">notepad.exe</span></code>) vale para ese fichero esté en la carpeta que esté. Las SRP son antiguas pero siguen funcionando; la alternativa moderna es <strong>AppLocker</strong> (Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de control de aplicaciones), que solo se aplica en ediciones Enterprise y Education.</p>
+<p>Vamos a impedir que los <strong>contratistas</strong> usen el <strong>Bloc de notas</strong>:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear la GPO en Contratistas" src="../../_images/ad_rednat_notepad1.png" />
+<p><strong>Paso 1:</strong> En <strong>Administración de directivas de grupo</strong>, botón derecho sobre la UO <strong>Usuarios/Contratistas</strong> → <strong>Crear un GPO en este dominio y vincularlo aquí…</strong>. Es una directiva de <strong>usuario</strong>, así que la vinculamos a la UO donde están los usuarios.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: nombre de la GPO" src="../../_images/ad_rednat_notepad2.png" />
+<p><strong>Paso 2:</strong> Llámala <strong>Bloquear Bloc de notas</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: editar la GPO" src="../../_images/ad_rednat_notepad3.png" />
+<p><strong>Paso 3:</strong> Despliega <strong>Contratistas</strong>, botón derecho sobre el vínculo <strong>Bloquear Bloc de notas</strong> → <strong>Editar…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: nuevas directivas de restricción" src="../../_images/ad_rednat_notepad4.png" />
+<p><strong>Paso 4:</strong> Ve a <strong>Configuración de usuario/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de restricción de software</strong>. Selecciónala, botón derecho → <strong>Nuevas directivas de restricción de software</strong>. A la derecha avisa de que, tras crearlas, hace falta reiniciar (o volver a iniciar sesión) para que se apliquen.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: regla de nueva ruta de acceso" src="../../_images/ad_rednat_notepad5.png" />
+<p><strong>Paso 5:</strong> Selecciona <strong>Reglas adicionales</strong> y, con el botón derecho en la parte derecha, elige <strong>Regla de nueva ruta de acceso…</strong>. Las dos reglas que ya aparecen dejan como <em>Ilimitado</em> las carpetas de Windows y de Archivos de programa.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: notepad.exe No permitido" src="../../_images/ad_rednat_notepad6.png" />
+<p><strong>Paso 6:</strong> En <strong>Ruta de acceso</strong> escribe <strong>notepad.exe</strong>, deja <strong>Nivel de seguridad</strong> en <strong>No permitido</strong>, pon una descripción y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: regla creada" src="../../_images/ad_rednat_notepad7.png" />
+<p><strong>Paso 7:</strong> La regla <strong>notepad.exe</strong> aparece con nivel <strong>No permitido</strong>. Cierra el editor.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Bloc de notas bloqueado" src="../../_images/ad_rednat_notepad8.png" />
+<p><strong>Paso 8:</strong> En <strong>WC1-tunombre</strong> inicia sesión como <strong>TUNOMBRE\C01_tunombre</strong>, cierra la sesión y vuelve a entrar (en el primer inicio la directiva se descarga, pero todavía no está activa). Pulsa <strong>Windows + R</strong>, escribe <strong>notepad</strong> y pulsa <strong>Aceptar</strong>: sale <em>El administrador del sistema bloqueó esta aplicación</em>. Con <code class="docutils literal notranslate"><span class="pre">gpresult</span> <span class="pre">/r</span></code> verás <strong>Bloquear Bloc de notas</strong> entre las GPO aplicadas. Un empleado (<strong>E01_tunombre</strong>) sí puede abrir el Bloc de notas, porque la GPO solo está vinculada a Contratistas.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-restringir-programas"><summary>Entrega: Ejercicio AD: Restringir programas por GPO</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>WC1-tunombre</strong> con <strong>C01_tunombre</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_notepad8.png"><img alt="../../_images/ad_rednat_notepad8.png" height="384" src="../../_images/ad_rednat_notepad8.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El mensaje <em>El administrador del sistema bloqueó esta aplicación</em> al ejecutar <code class="docutils literal notranslate"><span class="pre">notepad</span></code>.</p></li>
+</ul>
+</details></section>
+<section id="derechos-de-usuario-por-gpo">
+<h2>Derechos de usuario por GPO<a class="headerlink" href="#derechos-de-usuario-por-gpo" title="Link to this heading">#</a></h2>
+<p>Los <strong>derechos de usuario</strong> dicen qué puede hacer cada usuario o grupo <strong>en un equipo</strong>: iniciar sesión en él (localmente o por escritorio remoto), apagarlo, cambiar la hora, hacer copias de seguridad, etc. Están en <strong>Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas locales/Asignación de derechos de usuario</strong>, así que la GPO se vincula a la UO donde están los <strong>equipos</strong>, no los usuarios. Los derechos de tipo <strong>Denegar…</strong> tienen prioridad sobre los que permiten.</p>
+<p>A diferencia de <strong>Iniciar sesión en…</strong> (ver <a class="reference internal" href="#controlar-el-inicio-de-sesion"><span class="std std-ref">Controlar el inicio de sesión</span></a>), que se pone usuario a usuario, con una GPO podemos quitar un derecho a todo un grupo en todos los equipos de una UO. Vamos a impedir que los <strong>contratistas</strong> inicien sesión en los equipos de <strong>Administración</strong> (WC1 y WC3):</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear la GPO en Administración" src="../../_images/ad_rednat_derechos1.png" />
+<p><strong>Paso 1:</strong> En <strong>Administración de directivas de grupo</strong>, botón derecho sobre la UO <strong>Oficinas/Barcelona/Administración</strong> → <strong>Crear un GPO en este dominio y vincularlo aquí…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: nombre de la GPO" src="../../_images/ad_rednat_derechos2.png" />
+<p><strong>Paso 2:</strong> Llámala <strong>Derechos de usuario</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: editar la GPO" src="../../_images/ad_rednat_derechos3.png" />
+<p><strong>Paso 3:</strong> En la lista de GPO vinculadas a Administración, botón derecho sobre <strong>Derechos de usuario</strong> → <strong>Editar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Asignación de derechos de usuario" src="../../_images/ad_rednat_derechos4.png" />
+<p><strong>Paso 4:</strong> Ve a <strong>Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas locales/Asignación de derechos de usuario</strong>. Fíjate en la lista de derechos y haz doble clic en <strong>Denegar el inicio de sesión local</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: agregar el grupo Contratistas" src="../../_images/ad_rednat_derechos5.png" />
+<p><strong>Paso 5:</strong> Marca <strong>Definir esta configuración de directiva</strong>, pulsa <strong>Agregar usuario o grupo…</strong>, escribe <strong>TUNOMBRE\Contratistas</strong> (o búscalo con <strong>Examinar…</strong>) y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: grupo añadido" src="../../_images/ad_rednat_derechos6.png" />
+<p><strong>Paso 6:</strong> El grupo <strong>TUNOMBRE\Contratistas</strong> aparece en la lista. Pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: directiva definida" src="../../_images/ad_rednat_derechos7.png" />
+<p><strong>Paso 7:</strong> <strong>Denegar el inicio de sesión local</strong> queda con <strong>TUNOMBRE\Contratistas</strong>. Cierra el editor.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: inicio de sesión denegado" src="../../_images/ad_rednat_derechos8.png" />
+<p><strong>Paso 8:</strong> Es una directiva de equipo: reinicia <strong>WC1-tunombre</strong> (o ejecuta <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code> en él) e intenta entrar como <strong>TUNOMBRE\C01_tunombre</strong>: sale <em>El método de inicio de sesión que intentas usar no está permitido</em>. Con <strong>TUNOMBRE\E01_tunombre</strong> sí puedes entrar.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: deshabilitar el vínculo" src="../../_images/ad_rednat_derechos9.png" />
+<p><strong>Paso 9:</strong> Cuando termines, deshabilita la GPO para que los contratistas puedan usar WC1 y WC3 en las prácticas siguientes: botón derecho sobre el vínculo <strong>Derechos de usuario</strong> → desmarca <strong>Vínculo habilitado</strong> y acepta. En la columna <strong>Vínculo habilitado</strong> tiene que poner <strong>No</strong>. Reinicia WC1 para que deje de aplicarla.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-derechos-de-usuario"><summary>Entrega: Ejercicio AD: Derechos de usuario por GPO</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>WC1-tunombre</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_derechos8.png"><img alt="../../_images/ad_rednat_derechos8.png" height="384" src="../../_images/ad_rednat_derechos8.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El usuario <strong>TUNOMBRE\C01_tunombre</strong>.</p></li>
+<li><p>El mensaje <em>El método de inicio de sesión que intentas usar no está permitido</em>.</p></li>
+</ul>
+</details></section>
 <section id="configuracion-de-carpetas-compartidas">
 <h2>Configuración de carpetas compartidas<a class="headerlink" href="#configuracion-de-carpetas-compartidas" title="Link to this heading">#</a></h2>
 <p>Al compartir una carpeta intervienen dos juegos de permisos (ver <a class="reference internal" href="03b_permisos_ntfs.html#permisos-ntfs-y-carpetas-compartidas"><span class="std std-ref">Permisos NTFS y carpetas compartidas</span></a>): los <strong>permisos del recurso compartido</strong>, que solo son tres (<strong>Control total</strong>, <strong>Cambiar</strong> y <strong>Leer</strong>) y solo se aplican al acceder por red, y los <strong>permisos NTFS</strong> de la carpeta. Cuando un usuario accede por red se aplica el más restrictivo de los dos.</p>
@@ -1426,7 +1634,7 @@
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: crear las carpetas" src="../../_images/ad_rednat_cp1.png" />
-<p><strong>Paso 1:</strong> Crea las carpetas. Con PowerShell, por ejemplo: <code class="docutils literal notranslate"><span class="pre">foreach($c</span> <span class="pre">in</span> <span class="pre">&quot;empleados\E01_tunombre&quot;,&quot;empleados\E02_tunombre&quot;,...){</span> <span class="pre">mkdir</span> <span class="pre">C:\compartida\$c</span> <span class="pre">}</span></code> y compruébalo con <code class="docutils literal notranslate"><span class="pre">tree</span> <span class="pre">C:\compartida</span></code>.</p>
+<p><strong>Paso 1:</strong> Crea las carpetas con el <strong>Explorador de archivos</strong>: en <code class="docutils literal notranslate"><span class="pre">C:\</span></code> crea <code class="docutils literal notranslate"><span class="pre">compartida</span></code> y dentro <code class="docutils literal notranslate"><span class="pre">empleados</span></code> y <code class="docutils literal notranslate"><span class="pre">contratista</span></code>; en cada una, <strong>botón derecho</strong> sobre una zona vacía / <strong>Nuevo</strong> / <strong>Carpeta</strong> y crea sus tres carpetas.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Propiedades" src="../../_images/ad_rednat_cp2.png" />
@@ -1469,23 +1677,13 @@
 <p><strong>Paso 11:</strong> Así quedan los permisos de <strong>E01_tunombre</strong>. Acepta.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 12: resto con PowerShell" src="../../_images/ad_rednat_cp12.png" />
-<p><strong>Paso 12:</strong> Haz lo mismo con las otras cinco carpetas (las de grupo con <strong>Lectura y ejecución</strong>), o con el bloque de PowerShell de abajo. <code class="docutils literal notranslate"><span class="pre">Get-SmbShare</span></code> muestra los recursos compartidos e <code class="docutils literal notranslate"><span class="pre">icacls</span></code> los permisos NTFS.</p>
+<img alt="Paso 12: recursos compartidos" src="../../_images/ad_rednat_cp12.png" />
+<p><strong>Paso 12:</strong> Haz lo mismo con las otras cinco carpetas. Para comprobar que están compartidas, abre <strong>Carpetas compartidas</strong> (<code class="docutils literal notranslate"><span class="pre">fsmgmt.msc</span></code>) / <strong>Recursos compartidos</strong>: deben aparecer las seis con su ruta.</p>
 </div>
+<div class="paso docutils container">
+<img alt="Paso 13: permisos de un grupo" src="../../_images/ad_rednat_cp13.png" />
+<p><strong>Paso 13:</strong> En las carpetas de grupo (<strong>empleados_compartida</strong> y <strong>contratista_compartida</strong>) agrega el grupo (<strong>Empleados</strong> o <strong>Contratistas</strong>) con <strong>Lectura y ejecución</strong> en lugar de Modificar: sus miembros pueden leer pero no escribir.</p>
 </div>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nv">$X</span><span class="p">=</span><span class="s2">&quot;tunombre&quot;</span>
-<span class="c"># quita la herencia, deja Administradores y SYSTEM, da el permiso a $quien y comparte con Control total para Todos</span>
-<span class="k">function</span> <span class="n">Comparte</span><span class="p">(</span><span class="nv">$ruta</span><span class="p">,</span><span class="nv">$quien</span><span class="p">,</span><span class="nv">$permiso</span><span class="p">){</span>
-  <span class="n">icacls</span> <span class="nv">$ruta</span> <span class="p">/</span><span class="n">inheritance</span><span class="p">:</span><span class="nb">r </span><span class="p">/</span><span class="n">grant</span> <span class="s2">&quot;*S-1-5-32-544:(OI)(CI)F&quot;</span> <span class="s2">&quot;*S-1-5-18:(OI)(CI)F&quot;</span> <span class="s2">&quot;TUNOMBRE\${quien}:(OI)(CI)$permiso&quot;</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-  <span class="nb">New-SmbShare</span> <span class="n">-Name</span> <span class="p">(</span><span class="nb">Split-Path</span> <span class="nv">$ruta</span> <span class="n">-Leaf</span><span class="p">)</span> <span class="n">-Path</span> <span class="nv">$ruta</span> <span class="n">-FullAccess</span> <span class="n">Todos</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<span class="p">}</span>
-<span class="n">Comparte</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">empleados</span><span class="p">\</span><span class="n">E02_</span><span class="nv">$X</span> <span class="s2">&quot;E02_$X&quot;</span> <span class="n">M</span>
-<span class="n">Comparte</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">empleados</span><span class="p">\</span><span class="n">empleados_compartida</span> <span class="n">Empleados</span> <span class="n">RX</span>
-<span class="n">Comparte</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">contratista</span><span class="p">\</span><span class="n">C01_</span><span class="nv">$X</span> <span class="s2">&quot;C01_$X&quot;</span> <span class="n">M</span>
-<span class="n">Comparte</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">contratista</span><span class="p">\</span><span class="n">C02_</span><span class="nv">$X</span> <span class="s2">&quot;C02_$X&quot;</span> <span class="n">M</span>
-<span class="n">Comparte</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">contratista</span><span class="p">\</span><span class="n">contratista_compartida</span> <span class="n">Contratistas</span> <span class="n">RX</span>
-<span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">ft </span><span class="n">Name</span><span class="p">,</span><span class="n">Path</span>
-</pre></div>
 </div>
 </section>
 <section id="mapear-unidades-de-red-a-las-carpetas-compartidas">
@@ -1616,7 +1814,7 @@ net use i: \\SRV-tunombre\empleados_compartida
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: instalar FSRM" src="../../_images/ad_rednat_cu1.png" />
-<p><strong>Paso 1:</strong> Instala el rol, desde <strong>Agregar roles y características</strong> o con PowerShell: <code class="docutils literal notranslate"><span class="pre">Install-WindowsFeature</span> <span class="pre">FS-Resource-Manager</span> <span class="pre">-IncludeManagementTools</span></code>. Fíjate en que ni el administrador puede leer la carpeta del perfil: solo tiene permisos su usuario.</p>
+<p><strong>Paso 1:</strong> En el <strong>Administrador del servidor</strong>, <strong>Administrar</strong> / <strong>Agregar roles y características</strong>. Avanza hasta <strong>Roles de servidor</strong>, despliega <strong>Servicios de archivos y almacenamiento</strong> / <strong>Servicios de iSCSI y archivo</strong>, marca <strong>Administrador de recursos del servidor de archivos</strong> (acepta agregar las herramientas que te propone) e instálalo.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: Crear plantilla de cuota" src="../../_images/ad_rednat_cu2.png" />
@@ -1834,7 +2032,167 @@ net use i: \\SRV-tunombre\empleados_compartida
 <li><p>En el cliente, la cola de <strong>Impresora_tunombre en SRV-tunombre</strong> con el mismo trabajo.</p></li>
 </ul>
 </details><p>Si quieres unir también un cliente Ubuntu a este dominio, sigue los pasos del apartado <a class="reference internal" href="08_Caso_practico_AD.html#unir-un-cliente-ubuntu-al-dominio"><span class="std std-ref">Unir un cliente Ubuntu al dominio</span></a> del caso básico, con una tarjeta en la red interna (por ejemplo 172.16.0.20/16, o por DHCP) y cambiando tunombre.local por tunombre.empresa.local.</p>
-<p class="rubric">Notas</p>
+</section>
+<section id="copias-de-seguridad-de-windows-server">
+<h2>Copias de seguridad de Windows Server<a class="headerlink" href="#copias-de-seguridad-de-windows-server" title="Link to this heading">#</a></h2>
+<p><strong>Copias de seguridad de Windows Server</strong> (<code class="docutils literal notranslate"><span class="pre">wbadmin.msc</span></code>) es una característica que no viene instalada. Permite copiar:</p>
+<ul class="simple">
+<li><p><strong>Servidor completo</strong>: todos los volúmenes y el <strong>estado del sistema</strong>. Con ella se puede reconstruir el servidor entero arrancando desde el DVD de instalación (<em>Reparar el equipo</em>).</p></li>
+<li><p><strong>Volúmenes</strong>: un disco entero, por ejemplo C:. La copia se hace por bloques y después se pueden recuperar archivos sueltos.</p></li>
+<li><p><strong>Archivos y carpetas</strong> sueltos.</p></li>
+<li><p><strong>Estado del sistema</strong>: el registro, los ficheros de arranque y, en un controlador de dominio, la base de datos de Active Directory (<code class="docutils literal notranslate"><span class="pre">NTDS.dit</span></code>) y SYSVOL.</p></li>
+</ul>
+<p>El destino tiene que ser otro disco (o una carpeta compartida de otro equipo), nunca el mismo volumen que se copia. Se puede hacer una copia <strong>una vez</strong> o <strong>programarla</strong> (por ejemplo, cada noche).</p>
+<p>Para recuperar Active Directory desde el estado del sistema hay que arrancar el controlador de dominio en <strong>modo de restauración de servicios de directorio</strong> (DSRM, con la contraseña que pusimos al promover el servidor<a class="footnote-reference brackets" href="#dsrm" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>). Para recuperar un objeto borrado por error es mucho más sencillo usar la <strong>Papelera de reciclaje de Active Directory</strong>, que veremos en el apartado siguiente.</p>
+<p>Vamos a copiar el disco C: del servidor en un disco nuevo, borrar un fichero de la carpeta compartida de los contratistas y recuperarlo desde la copia:</p>
+<ol class="arabic">
+<li><p>Con <strong>SRV-tunombre</strong> apagado, en VirtualBox ve a <strong>Configuración/Almacenamiento</strong>, en el <strong>Controlador SATA</strong> pulsa <strong>Añadir disco duro</strong>, <strong>Crear</strong> un disco VDI de <strong>40 GB</strong> (reservado dinámicamente) y selecciónalo. Tiene que caber lo que ocupa C: (unos 22 GB).</p></li>
+<li><p>Arranca el servidor y, como administrador, crea el fichero de prueba con un texto cualquiera:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Set-Content</span> <span class="n">C</span><span class="p">:\</span><span class="n">compartida</span><span class="p">\</span><span class="n">contratista</span><span class="p">\</span><span class="n">contratista_compartida</span><span class="p">\</span><span class="n">presupuesto_tunombre</span><span class="p">.</span><span class="n">txt</span> <span class="s2">&quot;Presupuesto 2027 de tunombre&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Haz la copia y recupera el fichero:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: disco Copias (E:)" src="../../_images/ad_rednat_copia1.png" />
+<p><strong>Paso 1:</strong> En <strong>Administración de discos</strong> (<code class="docutils literal notranslate"><span class="pre">diskmgmt.msc</span></code>) te pedirá inicializar el disco nuevo: elige <strong>GPT</strong>. Después, botón derecho sobre el espacio <strong>No asignado</strong> → <strong>Nuevo volumen simple…</strong>, formato <strong>NTFS</strong>, etiqueta <strong>Copias</strong> y letra <strong>E:</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: instalar la característica" src="../../_images/ad_rednat_copia2.png" />
+<p><strong>Paso 2:</strong> En el <strong>Administrador del servidor</strong>, <strong>Administrar/Agregar roles y características</strong>. Pulsa <strong>Siguiente</strong> hasta <strong>Características</strong>, marca <strong>Copias de seguridad de Windows Server</strong> e <strong>Instala</strong>. No hace falta reiniciar.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: hacer copia de seguridad una vez" src="../../_images/ad_rednat_copia3.png" />
+<p><strong>Paso 3:</strong> Abre <strong>Herramientas/Copias de seguridad de Windows Server</strong> (<code class="docutils literal notranslate"><span class="pre">wbadmin.msc</span></code>), selecciona <strong>Copia de seguridad local</strong> (tarda un poco en cargar) y, en <strong>Acciones</strong>, pulsa <strong>Hacer copia de seguridad una vez…</strong>. En la primera pantalla deja <strong>Opciones diferentes</strong> y pulsa <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: personalizada" src="../../_images/ad_rednat_copia4.png" />
+<p><strong>Paso 4:</strong> Elige <strong>Personalizada</strong>. La copia de <strong>Servidor completo</strong> ocupa casi 22 GB e incluye el estado del sistema; aquí solo necesitamos los datos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Disco local (C:)" src="../../_images/ad_rednat_copia5.png" />
+<p><strong>Paso 5:</strong> Pulsa <strong>Agregar elementos</strong>, marca <strong>Disco local (C:)</strong> y pulsa <strong>Aceptar</strong>. Si despliegas C: podrías marcar solo la carpeta <code class="docutils literal notranslate"><span class="pre">compartida</span></code>, pero en nuestras máquinas la copia de una carpeta suelta se queda indefinidamente en <em>Examinando el sistema de archivos…</em>; la del volumen entero no tiene ese problema.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: destino Copias (E:)" src="../../_images/ad_rednat_copia6.png" />
+<p><strong>Paso 6:</strong> Deja <strong>Unidades locales</strong> y, como destino, <strong>Copias (E:)</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: confirmación" src="../../_images/ad_rednat_copia7.png" />
+<p><strong>Paso 7:</strong> Comprueba que se va a copiar <strong>Disco local (C:)</strong> en <strong>Copias (E:)</strong> y pulsa <strong>Copia de seguridad</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: copia completada" src="../../_images/ad_rednat_copia8.png" />
+<p><strong>Paso 8:</strong> Espera a que el estado sea <strong>Completada</strong> (unos 20 minutos para 20 GB). Pulsa <strong>Cerrar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: borrar el fichero" src="../../_images/ad_rednat_copia9.png" />
+<p><strong>Paso 9:</strong> En el Explorador, ve a <code class="docutils literal notranslate"><span class="pre">C:\compartida\contratista\contratista_compartida</span></code>, selecciona <strong>presupuesto_tunombre</strong> y bórralo con <strong>Mayús + Supr</strong>, para que no vaya a la papelera.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: recuperar" src="../../_images/ad_rednat_copia10.png" />
+<p><strong>Paso 10:</strong> En <code class="docutils literal notranslate"><span class="pre">wbadmin.msc</span></code> pulsa <strong>Recuperar…</strong>. La copia está en <strong>Este servidor (SRV-TUNOMBRE)</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: fecha de la copia" src="../../_images/ad_rednat_copia11.png" />
+<p><strong>Paso 11:</strong> Las fechas que tienen copias salen en negrita. Elige la de hoy y la hora de la copia.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: archivos y carpetas" src="../../_images/ad_rednat_copia12.png" />
+<p><strong>Paso 12:</strong> Elige <strong>Archivos y carpetas</strong>. Con <strong>Volúmenes</strong> se restauraría el disco C: entero.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: seleccionar el fichero" src="../../_images/ad_rednat_copia13.png" />
+<p><strong>Paso 13:</strong> Despliega <strong>SRV-tunombre/Disco local (C:)/compartida/contratista</strong>, selecciona <strong>contratista_compartida</strong> y, a la derecha, el fichero <strong>presupuesto_tunombre.txt</strong>, que está en la copia aunque ya lo hayamos borrado del disco.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: ubicación original" src="../../_images/ad_rednat_copia14.png" />
+<p><strong>Paso 14:</strong> Recupéralo en la <strong>Ubicación original</strong>, conservando los permisos (la casilla de las listas de control de acceso). Pulsa <strong>Siguiente</strong> y <strong>Recuperar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: recuperación completada" src="../../_images/ad_rednat_copia15.png" />
+<p><strong>Paso 15:</strong> La recuperación termina enseguida con el estado <strong>Completada</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 16: el fichero ha vuelto" src="../../_images/ad_rednat_copia16.png" />
+<p><strong>Paso 16:</strong> El fichero <strong>presupuesto_tunombre</strong> vuelve a estar en la carpeta, con su fecha de modificación original.</p>
+</div>
+</div>
+</li>
+</ol>
+<details class="entrega" id="entrega-copias-de-seguridad"><summary>Entrega: Ejercicio AD: Copias de seguridad de Windows Server</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <code class="docutils literal notranslate"><span class="pre">wbadmin.msc</span></code>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_copia.png"><img alt="../../_images/ad_rednat_entrega_copia.png" height="384" src="../../_images/ad_rednat_entrega_copia.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En <strong>Mensajes</strong>, la <strong>Copia de seguridad</strong> y la <strong>Recuperación de archivos</strong> con la descripción <strong>Correcta</strong>.</p></li>
+<li><p>En <strong>Última copia de seguridad</strong>, el estado <strong>Correcta</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de la carpeta <code class="docutils literal notranslate"><span class="pre">C:\compartida\contratista\contratista_compartida</span></code>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_copia16.png"><img alt="../../_images/ad_rednat_copia16.png" height="384" src="../../_images/ad_rednat_copia16.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El fichero <strong>presupuesto_tunombre</strong> recuperado.</p></li>
+</ul>
+</details></section>
+<section id="papelera-de-reciclaje-de-active-directory">
+<h2>Papelera de reciclaje de Active Directory<a class="headerlink" href="#papelera-de-reciclaje-de-active-directory" title="Link to this heading">#</a></h2>
+<p>Cuando se borra un objeto de Active Directory (un usuario, un grupo, una UO…) no desaparece en ese momento: pasa al contenedor oculto <strong>Deleted Objects</strong> y se elimina del todo cuando pasa su tiempo de vida (180 días por defecto). Si la <strong>Papelera de reciclaje de Active Directory</strong> está deshabilitada, que es lo que viene por defecto, el objeto borrado pierde casi todos sus atributos (grupos, departamento, descripción…) y recuperarlo es complicado. Con la papelera habilitada, el objeto conserva todos sus atributos y se restaura con dos clics, sin parar el servidor ni usar una copia de seguridad.</p>
+<p>La papelera se habilita para todo el bosque y <strong>no se puede deshabilitar</strong>. Se maneja desde el <strong>Centro de administración de Active Directory</strong> (<code class="docutils literal notranslate"><span class="pre">dsac.exe</span></code>); en <strong>Usuarios y equipos de Active Directory</strong> no se ve.</p>
+<p>Vamos a habilitarla, borrar el usuario <strong>C03_tunombre</strong> y restaurarlo:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: habilitar papelera de reciclaje" src="../../_images/ad_rednat_papelera1.png" />
+<p><strong>Paso 1:</strong> Abre <strong>Herramientas/Centro de administración de Active Directory</strong>. Botón derecho sobre <strong>tunombre (local)</strong> → <strong>Habilitar papelera de reciclaje…</strong> (también está en el panel <strong>Tareas</strong>).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: confirmación" src="../../_images/ad_rednat_papelera2.png" />
+<p><strong>Paso 2:</strong> Avisa de que, una vez habilitada, no se puede deshabilitar. Pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: actualizar la consola" src="../../_images/ad_rednat_papelera3.png" />
+<p><strong>Paso 3:</strong> Pide que actualices la consola. Con varios controladores de dominio habría que esperar a que todos repliquen el cambio. Pulsa <strong>Aceptar</strong> y luego el botón de <strong>actualizar</strong> (las flechas de arriba a la derecha).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: aparece Deleted Objects" src="../../_images/ad_rednat_papelera4.png" />
+<p><strong>Paso 4:</strong> Aparece el contenedor <strong>Deleted Objects</strong> y la tarea <strong>Habilitar papelera de reciclaje…</strong> queda en gris.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: eliminar C03_tunombre" src="../../_images/ad_rednat_papelera5.png" />
+<p><strong>Paso 5:</strong> Entra en <strong>Usuarios/Contratistas</strong>, botón derecho sobre <strong>C03_tunombre</strong> → <strong>Eliminar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: confirmar la eliminación" src="../../_images/ad_rednat_papelera6.png" />
+<p><strong>Paso 6:</strong> Confirma con <strong>Sí</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: C03 ya no está" src="../../_images/ad_rednat_papelera7.png" />
+<p><strong>Paso 7:</strong> En <strong>Contratistas</strong> quedan 4 objetos: <strong>C03_tunombre</strong> ya no está.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: restaurar desde Deleted Objects" src="../../_images/ad_rednat_papelera8.png" />
+<p><strong>Paso 8:</strong> Vuelve a <strong>tunombre (local)</strong> y entra en <strong>Deleted Objects</strong>. Ahí está <strong>C03_tunombre</strong>, con la fecha en que se borró y la UO en la que estaba. Selecciónalo y, en <strong>Tareas</strong>, pulsa <strong>Restaurar</strong> (con <strong>Restaurar en…</strong> lo llevarías a otra UO).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: C03 ha vuelto" src="../../_images/ad_rednat_papelera9.png" />
+<p><strong>Paso 9:</strong> <strong>C03_tunombre</strong> desaparece de Deleted Objects y vuelve a <strong>Usuarios/Contratistas</strong> (actualiza la consola si no lo ves).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: conserva sus grupos" src="../../_images/ad_rednat_papelera10.png" />
+<p><strong>Paso 10:</strong> Abre sus <strong>Propiedades</strong>: conserva el departamento y la compañía de la plantilla y, en <strong>Miembro de</strong>, sigue en el grupo <strong>Contratistas</strong>. También conserva su contraseña (<code class="docutils literal notranslate"><span class="pre">&#64;lumn0C3</span></code>).</p>
+</div>
+</div>
+<details class="entrega" id="entrega-papelera-de-reciclaje-de-ad"><summary>Entrega: Ejercicio AD: Papelera de reciclaje de Active Directory</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de las propiedades de <strong>C03_tunombre</strong> restaurado, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_papelera10.png"><img alt="../../_images/ad_rednat_papelera10.png" height="384" src="../../_images/ad_rednat_papelera10.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El nombre <strong>C03_tunombre</strong>.</p></li>
+<li><p>En <strong>Miembro de</strong>, el grupo <strong>Contratistas</strong>.</p></li>
+</ul>
+</details><p class="rubric">Notas</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="rednat" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
@@ -1842,7 +2200,8 @@ net use i: \\SRV-tunombre\empleados_compartida
 <img alt="../../_images/redNAT.png" src="../../_images/redNAT.png" />
 </aside>
 <aside class="footnote brackets" id="dsrm" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">2</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
 <p>La contraseña de <strong>DSRM</strong> (<em>Directory Services Restore Mode</em>, modo de restauración de servicios de directorio) es la del administrador local que se utiliza para arrancar el controlador de dominio en modo de recuperación cuando Active Directory no está disponible. No es la contraseña del administrador del dominio.</p>
 </aside>
 <aside class="footnote brackets" id="netbios" role="doc-footnote">
@@ -1982,11 +2341,17 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#borrar-una-uo-protegida">Borrar una UO protegida</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usuarios-y-grupos">Usuarios y grupos</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plantilla-de-usuario">Plantilla de usuario</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-los-equipos-al-dominio">Unir los equipos al dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sacar-un-equipo-del-dominio">Sacar un equipo del dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlar-el-inicio-de-sesion">Controlar el inicio de sesión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directivas-de-contrasenas">Directivas de contraseñas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapear-unidades-de-red-a-las-carpetas-compartidas">Mapear unidades de red a las carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#script-al-inicio-de-la-sesion">Script al inicio de la sesión</a></li>
@@ -1994,6 +2359,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aplicar-cuota">Aplicar cuota</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perfil-obligatorio">Perfil obligatorio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#impresora-en-red">Impresora en red</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
 </ul>
   </nav></div>
 
