@@ -1125,7 +1125,7 @@ Los campos que nos pide la configuración de contraseña son:
       .. image:: imagenes/ad_rednat_pso1.png
          :alt: Paso 1: Password Settings Container
 
-      **Paso 1:** En el **Centro de administración de Active Directory** pulsa el icono de **vista de árbol** (arriba a la izquierda), despliega **tunombre (local)**, luego **System** y selecciona **Password Settings Container**.
+      **Paso 1:** En el **Administrador del servidor**, menú **Herramientas/Centro de administración de Active Directory**. Pulsa el icono de **vista de árbol** (arriba a la izquierda), despliega **tunombre (local)**, luego **System** y selecciona **Password Settings Container**.
 
    .. container:: paso
 
@@ -1249,7 +1249,7 @@ Delegación de control
 
 Delegar el control es dar a un usuario normal permiso para hacer **una tarea concreta** de administración **solo sobre una UO**, sin hacerlo administrador del dominio. Por ejemplo, que el responsable de los contratistas pueda restablecer sus contraseñas, pero no las de los empleados. El asistente **Delegar control** no crea nada nuevo: añade permisos en la pestaña **Seguridad** de la UO.
 
-Para probarlo desde **WC1-tunombre** hace falta la consola **Usuarios y equipos de Active Directory**, que en Windows 11 no viene instalada. Inicia sesión en WC1 como **Administrador** del dominio y, en **Configuración › Sistema › Características opcionales › Ver características**, busca e instala **RSAT: Herramientas de Active Directory Domain Services…**. Necesita Internet y puede tardar bastante.
+Para probarlo desde **WC1-tunombre** hace falta la consola **Usuarios y equipos de Active Directory**, que en Windows 11 no viene instalada. Inicia sesión en WC1 como **TUNOMBRE\\Administrador** (el administrador del dominio, no el local) y, en **Configuración › Sistema › Características opcionales › Ver características**, busca e instala **RSAT: Herramientas de Active Directory Domain Services…**. Necesita Internet y puede tardar bastante.
 
 .. container:: visor-pasos
 
