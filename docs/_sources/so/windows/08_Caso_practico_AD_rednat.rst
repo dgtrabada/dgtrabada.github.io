@@ -1020,6 +1020,18 @@ Responde a las siguientes preguntas:
 * Cuando el equipo ha vuelto al dominio con otro nombre, ¿ha reutilizado la cuenta antigua o se ha creado una nueva?
 * ¿Qué tendrías que hacer para que en el dominio no queden cuentas de equipos que ya no existen?
 
+.. note::
+
+   **Si sale «No se pudo establecer una relación de confianza entre esta estación de trabajo y el dominio principal»**
+
+   El equipo y el dominio ya no comparten la misma contraseña de la cuenta de equipo; pasa, por ejemplo, al restaurar una instantánea antigua de la máquina virtual. Las cuentas del dominio no funcionan, pero la local sí. Entra con el **administrador local**, abre PowerShell como administrador y ejecuta:
+
+   .. code-block:: powershell
+
+      Test-ComputerSecureChannel -Repair -Credential TUNOMBRE\Administrador
+
+   Si devuelve ``True``, cierra la sesión y entra con la cuenta del dominio. Si no, saca el equipo del dominio y vuelve a unirlo.
+
 Controlar el inicio de sesión
 -----------------------------
 
@@ -1251,6 +1263,12 @@ Delegar el control es dar a un usuario normal permiso para hacer **una tarea con
 
 Para probarlo desde **WC1-tunombre** hace falta la consola **Usuarios y equipos de Active Directory**, que en Windows 11 no viene instalada. Inicia sesión en WC1 como **TUNOMBRE\\Administrador** (el administrador del dominio, no el local) y, en **Configuración › Sistema › Características opcionales › Ver características**, busca e instala **RSAT: Herramientas de Active Directory Domain Services…**. Necesita Internet y puede tardar bastante.
 
+Si no lo encuentras, comprueba que tienes Internet. También puedes instalarlo con PowerShell (ábrelo como administrador):
+
+.. code-block:: powershell
+
+   Get-WindowsCapability -Online -Name Rsat.ActiveDirectory* | Add-WindowsCapability -Online
+
 .. container:: visor-pasos
 
    .. container:: paso
@@ -1329,254 +1347,6 @@ Tiene que verse:
 
 * **E01_tunombre** seleccionado en **Usuarios/Empleados**.
 * El mensaje *Acceso denegado* al restablecer su contraseña con **E02_tunombre**.
-
-.. raw:: html
-
-   </details>
-
-Redirección de carpetas
------------------------
-
-La **redirección de carpetas** guarda carpetas del perfil del usuario (Documentos, Escritorio, Imágenes…) en una carpeta compartida del servidor en lugar de en el equipo. Así los documentos están en el servidor, se incluyen en sus copias de seguridad y el usuario los encuentra en cualquier equipo del dominio. A diferencia del perfil móvil, no se copian al iniciar y cerrar la sesión: se trabaja directamente sobre el servidor (Windows guarda además una copia sin conexión).
-
-Vamos a redirigir **Documentos** de los empleados a su carpeta personal compartida (``\\SRV-tunombre\E01_tunombre``, ``\\SRV-tunombre\E02_tunombre``).
-
-.. container:: visor-pasos
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir1.png
-         :alt: Paso 1: crear la GPO
-
-      **Paso 1:** En **Administración de directivas de grupo** (``gpmc.msc``), haz clic derecho sobre la UO **Usuarios/Empleados** y elige **Crear un GPO en este dominio y vincularlo aquí…**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir2.png
-         :alt: Paso 2: nombre
-
-      **Paso 2:** Llámala **Redirigir carpetas de empleados** y acepta.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir3.png
-         :alt: Paso 3: editar
-
-      **Paso 3:** Haz clic derecho sobre la GPO y elige **Editar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir4.png
-         :alt: Paso 4: Documentos
-
-      **Paso 4:** Ve a **Configuración de usuario / Directivas / Configuración de Windows / Redirección de carpetas**, haz clic derecho sobre **Documentos** y elige **Propiedades**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir5.png
-         :alt: Paso 5: destino
-
-      **Paso 5:** En la pestaña **Destino** elige **Básico: redirigir la carpeta de todos a la misma ubicación** y **Redirigir a la ubicación siguiente**. En **Ruta de acceso raíz** escribe ``\\SRV-tunombre\%USERNAME%\Documentos``: cada empleado guarda sus documentos dentro de su carpeta personal compartida (``%USERNAME%`` se sustituye por el nombre de cada usuario).
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir6.png
-         :alt: Paso 6: configuración
-
-      **Paso 6:** En la pestaña **Configuración**, desmarca **Otorgar al usuario derechos exclusivos en Documentos**: la carpeta personal ya tiene sus permisos (el usuario no podría cambiarlos y la redirección fallaría). Deja marcado **Mover el contenido de Documentos a la nueva ubicación** y pulsa **Aceptar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir7.png
-         :alt: Paso 7: advertencia
-
-      **Paso 7:** Avisa de que la directiva no se aplicará a sistemas antiguos (Windows XP, 2000…). Pulsa **Sí**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir8.png
-         :alt: Paso 8: gpupdate
-
-      **Paso 8:** En **WC1-tunombre**, inicia sesión con **E01_tunombre** y ejecuta ``gpupdate /force``. La redirección de carpetas solo se aplica al iniciar sesión, así que pregunta si quieres cerrar la sesión: responde **S** y vuelve a entrar con **E01_tunombre**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir9.png
-         :alt: Paso 9: ubicación
-
-      **Paso 9:** En el **Explorador de archivos**, **Documentos** tiene un icono verde de sincronización. Crea un documento de texto **prueba_tunombre**. Después, clic derecho sobre **Documentos** / **Propiedades** / pestaña **Ubicación**: la carpeta está en ``\\SRV-tunombre\E01_tunombre\Documentos``.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_redir10.png
-         :alt: Paso 10: en el servidor
-
-      **Paso 10:** En el servidor, el documento está en ``C:\compartida\empleados\E01_tunombre\Documentos``.
-
-.. raw:: html
-
-   <details class="entrega" id="entrega-redireccion-de-carpetas"><summary>Entrega: Ejercicio AD: Redirección de carpetas</summary>
-
-Sube el **pantallazo**\ :sup:`1` de WC1-tunombre, como este:
-
-.. image:: imagenes/ad_rednat_entrega_redireccion.png
-   :scale: 50%
-
-Tiene que verse:
-
-* El documento **prueba_tunombre** en **Documentos**.
-* Las **Propiedades de Documentos**, pestaña **Ubicación**, con la ruta ``\\SRV-tunombre\E01_tunombre\Documentos``.
-
-.. raw:: html
-
-   </details>
-
-Auditoría de acceso a archivos
-------------------------------
-
-La **auditoría** registra en el Visor de eventos quién ha hecho qué con un archivo o carpeta: abrirlo, modificarlo, borrarlo… Hacen falta dos cosas: activar la auditoría del sistema de archivos con una GPO y decir en la carpeta (pestaña **Seguridad / Opciones avanzadas / Auditoría**) qué usuarios y qué accesos se auditan. Solo se debe auditar lo necesario, porque cada acceso auditado añade eventos al registro de seguridad.
-
-Vamos a auditar quién borra archivos en la carpeta personal de **E01_tunombre**.
-
-.. container:: visor-pasos
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit1.png
-         :alt: Paso 1: crear la GPO
-
-      **Paso 1:** La auditoría se activa en el equipo que guarda los archivos, que en nuestro caso es el controlador de dominio. En **Administración de directivas de grupo**, haz clic derecho sobre **Domain Controllers** y elige **Crear un GPO en este dominio y vincularlo aquí…**. Llámala **Auditoria de archivos**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit2.png
-         :alt: Paso 2: editar
-
-      **Paso 2:** Haz clic derecho sobre la GPO y elige **Editar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit3.png
-         :alt: Paso 3: Acceso a objetos
-
-      **Paso 3:** Ve a **Configuración del equipo / Directivas / Configuración de Windows / Configuración de seguridad / Configuración de directiva de auditoría avanzada / Directivas de auditoría / Acceso a objetos** y haz doble clic en **Auditar sistema de archivos**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit4.png
-         :alt: Paso 4: Correcto
-
-      **Paso 4:** Marca **Configurar los siguientes eventos de auditoría** y **Correcto** (registra los accesos que se permiten). Acepta y cierra el editor.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit5.png
-         :alt: Paso 5: gpupdate
-
-      **Paso 5:** En una terminal del servidor, ``gpupdate /force`` aplica la GPO. ``auditpol /get /subcategory:"Sistema de archivos"`` muestra que ya se auditan los **Aciertos**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit6.png
-         :alt: Paso 6: Seguridad
-
-      **Paso 6:** Con esto Windows aún no registra nada: hay que decir **qué** carpeta y **qué** accesos se auditan. En el Explorador, abre las **Propiedades** de ``C:\compartida\empleados\E01_tunombre``, pestaña **Seguridad**, y pulsa **Opciones avanzadas**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit7.png
-         :alt: Paso 7: entrada de auditoría
-
-      **Paso 7:** En la pestaña **Auditoría** pulsa **Agregar**. En **Seleccionar una entidad de seguridad** elige **E01_tunombre**, tipo **Correcto**. Pulsa **Mostrar permisos avanzados**, **Borrar todo** y marca solo **Eliminar subcarpetas y archivos** y **Eliminar**. Acepta.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit8.png
-         :alt: Paso 8: auditoría
-
-      **Paso 8:** La entrada queda en la lista. Acepta las ventanas.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit9.png
-         :alt: Paso 9: borrar
-
-      **Paso 9:** En **WC1-tunombre**, con **E01_tunombre**, borra el documento **prueba_tunombre** de **Documentos** (está redirigido a esa carpeta del servidor).
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit10.png
-         :alt: Paso 10: filtrar 4663
-
-      **Paso 10:** En el servidor, abre el **Visor de eventos** (``eventvwr.msc``), **Registros de Windows / Seguridad**. Hay muchos eventos: pulsa **Filtrar registro actual…** y escribe **4663** (*Se intentó tener acceso a un objeto*).
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit11.png
-         :alt: Paso 11: quién y qué
-
-      **Paso 11:** El evento muestra **quién** (*Nombre de cuenta*: E01_tunombre) y **qué** (*Nombre del objeto*: la ruta de **prueba_tunombre.txt**). Para que se vea mejor, arrastra hacia arriba la separación entre la lista y el detalle.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_audit12.png
-         :alt: Paso 12: DELETE
-
-      **Paso 12:** Más abajo, **Accesos: DELETE**: lo ha borrado.
-
-.. raw:: html
-
-   <details class="entrega" id="entrega-auditoria"><summary>Entrega: Ejercicio AD: Auditoría de acceso a archivos</summary>
-
-Sube el **pantallazo**\ :sup:`1` del Visor de eventos, como este:
-
-.. image:: imagenes/ad_rednat_entrega_auditoria.png
-   :scale: 50%
-
-Tiene que verse:
-
-* El evento **4663**.
-* El nombre de cuenta **E01_tunombre**.
-* El nombre del objeto: ``C:\compartida\empleados\E01_tunombre\Documentos\prueba_tunombre.txt``.
-
-.. raw:: html
-
-   </details>
-
-Sesiones y archivos abiertos
-----------------------------
-
-Desde el servidor podemos ver quién está usando las carpetas compartidas. Es útil, por ejemplo, antes de apagar el servidor o cuando un archivo está bloqueado porque otro usuario lo tiene abierto. Con el botón derecho se puede cerrar una sesión o un archivo abierto (el usuario puede perder lo que no haya guardado).
-
-.. container:: visor-pasos
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_smb1.png
-         :alt: Paso 1: Sesiones
-
-      **Paso 1:** En el servidor, abre **Administración de equipos** (``compmgmt.msc``) y ve a **Herramientas del sistema / Carpetas compartidas / Sesiones**: aparecen los usuarios conectados a las carpetas compartidas, desde qué equipo (la IP de WC1-tunombre), cuántos archivos tienen abiertos y cuánto tiempo llevan conectados.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_smb2.png
-         :alt: Paso 2: Archivos abiertos
-
-      **Paso 2:** En **Archivos abiertos** se ven los archivos y carpetas abiertos y quién los tiene abiertos: E01_tunombre tiene abierta su carpeta **Documentos**, que está redirigida.
-
-.. raw:: html
-
-   <details class="entrega" id="entrega-sesiones"><summary>Entrega: Ejercicio AD: Sesiones y archivos abiertos</summary>
-
-Sube el **pantallazo**\ :sup:`1` de **Administración de equipos**, como este:
-
-.. image:: imagenes/ad_rednat_entrega_sesiones.png
-   :scale: 50%
-
-Tiene que verse:
-
-* **Carpetas compartidas / Sesiones**.
-* **E01_tunombre** conectado desde la IP de WC1-tunombre.
 
 .. raw:: html
 
@@ -2218,6 +1988,254 @@ Sube el **pantallazo**\ :sup:`5` en el que se vea, en **Este equipo** del client
 
 .. image:: imagenes/ad_rednat_entrega_compartidas_5.png
    :scale: 50%
+
+.. raw:: html
+
+   </details>
+
+Redirección de carpetas
+-----------------------
+
+La **redirección de carpetas** guarda carpetas del perfil del usuario (Documentos, Escritorio, Imágenes…) en una carpeta compartida del servidor en lugar de en el equipo. Así los documentos están en el servidor, se incluyen en sus copias de seguridad y el usuario los encuentra en cualquier equipo del dominio. A diferencia del perfil móvil, no se copian al iniciar y cerrar la sesión: se trabaja directamente sobre el servidor (Windows guarda además una copia sin conexión).
+
+Vamos a redirigir **Documentos** de los empleados a su carpeta personal compartida (``\\SRV-tunombre\E01_tunombre``, ``\\SRV-tunombre\E02_tunombre``).
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir1.png
+         :alt: Paso 1: crear la GPO
+
+      **Paso 1:** En **Administración de directivas de grupo** (``gpmc.msc``), haz clic derecho sobre la UO **Usuarios/Empleados** y elige **Crear un GPO en este dominio y vincularlo aquí…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir2.png
+         :alt: Paso 2: nombre
+
+      **Paso 2:** Llámala **Redirigir carpetas de empleados** y acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir3.png
+         :alt: Paso 3: editar
+
+      **Paso 3:** Haz clic derecho sobre la GPO y elige **Editar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir4.png
+         :alt: Paso 4: Documentos
+
+      **Paso 4:** Ve a **Configuración de usuario / Directivas / Configuración de Windows / Redirección de carpetas**, haz clic derecho sobre **Documentos** y elige **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir5.png
+         :alt: Paso 5: destino
+
+      **Paso 5:** En la pestaña **Destino** elige **Básico: redirigir la carpeta de todos a la misma ubicación** y **Redirigir a la ubicación siguiente**. En **Ruta de acceso raíz** escribe ``\\SRV-tunombre\%USERNAME%\Documentos``: cada empleado guarda sus documentos dentro de su carpeta personal compartida (``%USERNAME%`` se sustituye por el nombre de cada usuario).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir6.png
+         :alt: Paso 6: configuración
+
+      **Paso 6:** En la pestaña **Configuración**, desmarca **Otorgar al usuario derechos exclusivos en Documentos**: la carpeta personal ya tiene sus permisos (el usuario no podría cambiarlos y la redirección fallaría). Deja marcado **Mover el contenido de Documentos a la nueva ubicación** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir7.png
+         :alt: Paso 7: advertencia
+
+      **Paso 7:** Avisa de que la directiva no se aplicará a sistemas antiguos (Windows XP, 2000…). Pulsa **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir8.png
+         :alt: Paso 8: gpupdate
+
+      **Paso 8:** En **WC1-tunombre**, inicia sesión con **E01_tunombre** y ejecuta ``gpupdate /force``. La redirección de carpetas solo se aplica al iniciar sesión, así que pregunta si quieres cerrar la sesión: responde **S** y vuelve a entrar con **E01_tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir9.png
+         :alt: Paso 9: ubicación
+
+      **Paso 9:** En el **Explorador de archivos**, **Documentos** tiene un icono verde de sincronización. Crea un documento de texto **prueba_tunombre**. Después, clic derecho sobre **Documentos** / **Propiedades** / pestaña **Ubicación**: la carpeta está en ``\\SRV-tunombre\E01_tunombre\Documentos``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_redir10.png
+         :alt: Paso 10: en el servidor
+
+      **Paso 10:** En el servidor, el documento está en ``C:\compartida\empleados\E01_tunombre\Documentos``.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-redireccion-de-carpetas"><summary>Entrega: Ejercicio AD: Redirección de carpetas</summary>
+
+Sube el **pantallazo**\ :sup:`1` de WC1-tunombre, como este:
+
+.. image:: imagenes/ad_rednat_entrega_redireccion.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El documento **prueba_tunombre** en **Documentos**.
+* Las **Propiedades de Documentos**, pestaña **Ubicación**, con la ruta ``\\SRV-tunombre\E01_tunombre\Documentos``.
+
+.. raw:: html
+
+   </details>
+
+Auditoría de acceso a archivos
+------------------------------
+
+La **auditoría** registra en el Visor de eventos quién ha hecho qué con un archivo o carpeta: abrirlo, modificarlo, borrarlo… Hacen falta dos cosas: activar la auditoría del sistema de archivos con una GPO y decir en la carpeta (pestaña **Seguridad / Opciones avanzadas / Auditoría**) qué usuarios y qué accesos se auditan. Solo se debe auditar lo necesario, porque cada acceso auditado añade eventos al registro de seguridad.
+
+Vamos a auditar quién borra archivos en la carpeta personal de **E01_tunombre**.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit1.png
+         :alt: Paso 1: crear la GPO
+
+      **Paso 1:** La auditoría se activa en el equipo que guarda los archivos, que en nuestro caso es el controlador de dominio. En **Administración de directivas de grupo**, haz clic derecho sobre **Domain Controllers** y elige **Crear un GPO en este dominio y vincularlo aquí…**. Llámala **Auditoria de archivos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit2.png
+         :alt: Paso 2: editar
+
+      **Paso 2:** Haz clic derecho sobre la GPO y elige **Editar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit3.png
+         :alt: Paso 3: Acceso a objetos
+
+      **Paso 3:** Ve a **Configuración del equipo / Directivas / Configuración de Windows / Configuración de seguridad / Configuración de directiva de auditoría avanzada / Directivas de auditoría / Acceso a objetos** y haz doble clic en **Auditar sistema de archivos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit4.png
+         :alt: Paso 4: Correcto
+
+      **Paso 4:** Marca **Configurar los siguientes eventos de auditoría** y **Correcto** (registra los accesos que se permiten). Acepta y cierra el editor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit5.png
+         :alt: Paso 5: gpupdate
+
+      **Paso 5:** En una terminal del servidor, ``gpupdate /force`` aplica la GPO. ``auditpol /get /subcategory:"Sistema de archivos"`` muestra que ya se auditan los **Aciertos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit6.png
+         :alt: Paso 6: Seguridad
+
+      **Paso 6:** Con esto Windows aún no registra nada: hay que decir **qué** carpeta y **qué** accesos se auditan. En el Explorador, abre las **Propiedades** de ``C:\compartida\empleados\E01_tunombre``, pestaña **Seguridad**, y pulsa **Opciones avanzadas**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit7.png
+         :alt: Paso 7: entrada de auditoría
+
+      **Paso 7:** En la pestaña **Auditoría** pulsa **Agregar**. En **Seleccionar una entidad de seguridad** elige **E01_tunombre**, tipo **Correcto**. Pulsa **Mostrar permisos avanzados**, **Borrar todo** y marca solo **Eliminar subcarpetas y archivos** y **Eliminar**. Acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit8.png
+         :alt: Paso 8: auditoría
+
+      **Paso 8:** La entrada queda en la lista. Acepta las ventanas.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit9.png
+         :alt: Paso 9: borrar
+
+      **Paso 9:** En **WC1-tunombre**, con **E01_tunombre**, borra el documento **prueba_tunombre** de **Documentos** (está redirigido a esa carpeta del servidor).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit10.png
+         :alt: Paso 10: filtrar 4663
+
+      **Paso 10:** En el servidor, abre el **Visor de eventos** (``eventvwr.msc``), **Registros de Windows / Seguridad**. Hay muchos eventos: pulsa **Filtrar registro actual…** y escribe **4663** (*Se intentó tener acceso a un objeto*).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit11.png
+         :alt: Paso 11: quién y qué
+
+      **Paso 11:** El evento muestra **quién** (*Nombre de cuenta*: E01_tunombre) y **qué** (*Nombre del objeto*: la ruta de **prueba_tunombre.txt**). Para que se vea mejor, arrastra hacia arriba la separación entre la lista y el detalle.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_audit12.png
+         :alt: Paso 12: DELETE
+
+      **Paso 12:** Más abajo, **Accesos: DELETE**: lo ha borrado.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-auditoria"><summary>Entrega: Ejercicio AD: Auditoría de acceso a archivos</summary>
+
+Sube el **pantallazo**\ :sup:`1` del Visor de eventos, como este:
+
+.. image:: imagenes/ad_rednat_entrega_auditoria.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El evento **4663**.
+* El nombre de cuenta **E01_tunombre**.
+* El nombre del objeto: ``C:\compartida\empleados\E01_tunombre\Documentos\prueba_tunombre.txt``.
+
+.. raw:: html
+
+   </details>
+
+Sesiones y archivos abiertos
+----------------------------
+
+Desde el servidor podemos ver quién está usando las carpetas compartidas. Es útil, por ejemplo, antes de apagar el servidor o cuando un archivo está bloqueado porque otro usuario lo tiene abierto. Con el botón derecho se puede cerrar una sesión o un archivo abierto (el usuario puede perder lo que no haya guardado).
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_smb1.png
+         :alt: Paso 1: Sesiones
+
+      **Paso 1:** En el servidor, abre **Administración de equipos** (``compmgmt.msc``) y ve a **Herramientas del sistema / Carpetas compartidas / Sesiones**: aparecen los usuarios conectados a las carpetas compartidas, desde qué equipo (la IP de WC1-tunombre), cuántos archivos tienen abiertos y cuánto tiempo llevan conectados.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_smb2.png
+         :alt: Paso 2: Archivos abiertos
+
+      **Paso 2:** En **Archivos abiertos** se ven los archivos y carpetas abiertos y quién los tiene abiertos: E01_tunombre tiene abierta su carpeta **Documentos**, que está redirigida.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-sesiones"><summary>Entrega: Ejercicio AD: Sesiones y archivos abiertos</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **Administración de equipos**, como este:
+
+.. image:: imagenes/ad_rednat_entrega_sesiones.png
+   :scale: 50%
+
+Tiene que verse:
+
+* **Carpetas compartidas / Sesiones**.
+* **E01_tunombre** conectado desde la IP de WC1-tunombre.
 
 .. raw:: html
 
