@@ -1032,6 +1032,58 @@ Responde a las siguientes preguntas:
 
    Si devuelve ``True``, cierra la sesión y entra con la cuenta del dominio. Si no, saca el equipo del dominio y vuelve a unirlo.
 
+Mover los equipos a su UO
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Al unirse al dominio, los equipos quedan en el contenedor **Computers**. Vamos a mover **WC1-tunombre** y **WC3-tunombre** a la UO **Oficinas/Barcelona/Administración**; **WC4-tunombre** se queda en **Computers**.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo1.png
+         :alt: Paso 1: Mover
+
+      **Paso 1:** En **Usuarios y equipos de Active Directory**, en **Computers**, selecciona **WC1-TUNOMBRE** y **WC3-TUNOMBRE** (con **Mayús** o **Ctrl**) y, con el botón derecho del ratón, pulsa **Mover…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo2.png
+         :alt: Paso 2: Oficinas/Barcelona/Administración
+
+      **Paso 2:** Despliega **Oficinas/Barcelona**, elige **Administración** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo3.png
+         :alt: Paso 3: equipos en Administración
+
+      **Paso 3:** Los dos equipos están ahora en **Oficinas/Barcelona/Administración**; en **Computers** solo queda **WC4-TUNOMBRE**.
+
+Con PowerShell puedes ver en qué UO está cada equipo:
+
+.. code-block:: powershell
+
+   Get-ADComputer -Filter * | ft Name,DistinguishedName
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-unir-equipos-al-ad"><summary>Entrega: Ejercicio AD: Unir equipos al AD</summary>
+
+Haz que **WC1-tunombre** y **WC3-tunombre** aparezcan en **Oficinas/Barcelona/Administración** y deja **WC4-tunombre** en **Computers**. Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ad_rednat_entrega_unir.png
+   :scale: 50%
+
+Tiene que verse:
+
+* En *Usuarios y equipos de Active Directory*, **WC1-TUNOMBRE** y **WC3-TUNOMBRE** en Oficinas/Barcelona/Administración.
+* En PowerShell, ``Get-ADComputer`` con WC1 y WC3 en ``OU=Administración,OU=Barcelona,OU=Oficinas`` y WC4 en ``CN=Computers``.
+
+.. raw:: html
+
+   </details>
+
 Controlar el inicio de sesión
 -----------------------------
 
@@ -1348,6 +1400,8 @@ Tiene que verse:
 * **E01_tunombre** seleccionado en **Usuarios/Empleados**.
 * El mensaje *Acceso denegado* al restablecer su contraseña con **E02_tunombre**.
 
+Si no has podido instalar RSAT en WC1, sube en su lugar el pantallazo del **Paso 6**, donde se vea **E02_tunombre** con **Restablecer contraseña** en la configuración de seguridad avanzada de **Contratistas**.
+
 .. raw:: html
 
    </details>
@@ -1355,64 +1409,9 @@ Tiene que verse:
 Instalar programas y cambiar el fondo de escritorio por GPO
 -----------------------------------------------------------
 
-Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**. En **Usuarios y equipos de Active Directory**, mueve **WC1-tunombre** y **WC3-tunombre** desde el contenedor **Computers** a esa UO (botón derecho del ratón -> Mover). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
+Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**, donde ya están **WC1-tunombre** y **WC3-tunombre** (ver :ref:`Mover los equipos a su UO`). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
 
-.. container:: visor-pasos
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_gpo1.png
-         :alt: Paso 1: Mover
-
-      **Paso 1:** En **Usuarios y equipos de Active Directory**, en **Computers**, selecciona **WC1-TUNOMBRE** y **WC3-TUNOMBRE** (con **Mayús** o **Ctrl**) y, con el botón derecho del ratón, pulsa **Mover…**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_gpo2.png
-         :alt: Paso 2: Oficinas/Barcelona/Administración
-
-      **Paso 2:** Despliega **Oficinas/Barcelona**, elige **Administración** y pulsa **Aceptar**.
-
-   .. container:: paso
-
-      .. image:: imagenes/ad_rednat_gpo3.png
-         :alt: Paso 3: equipos en Administración
-
-      **Paso 3:** Los dos equipos están ahora en **Oficinas/Barcelona/Administración**; en **Computers** solo queda **WC4-TUNOMBRE**.
-
-Con PowerShell puedes ver en qué UO está cada equipo:
-
-.. code-block:: powershell
-
-   Get-ADComputer -Filter * | ft Name,DistinguishedName
-
-.. raw:: html
-
-   <details class="entrega" id="entrega-unir-equipos-al-ad"><summary>Entrega: Ejercicio AD: Unir equipos al AD</summary>
-
-Haz que **WC1-tunombre** y **WC3-tunombre** aparezcan en **Oficinas/Barcelona/Administración** y deja **WC4-tunombre** en **Computers**. Sube el **pantallazo**\ :sup:`1`, como este:
-
-.. image:: imagenes/ad_rednat_entrega_unir.png
-   :scale: 50%
-
-Tiene que verse:
-
-* En *Usuarios y equipos de Active Directory*, **WC1-TUNOMBRE** y **WC3-TUNOMBRE** en Oficinas/Barcelona/Administración.
-* En PowerShell, ``Get-ADComputer`` con WC1 y WC3 en ``OU=Administración,OU=Barcelona,OU=Oficinas`` y WC4 en ``CN=Computers``.
-
-.. raw:: html
-
-   </details>
-
-En **Administrador del servidor/Herramientas/Administración de directivas de grupo** creamos una GPO llamada **FondoPantalla** y otra que se llame **Instalar VLC**.
-
-La instalación de software por directivas de grupo solo admite paquetes ``.msi`` [#msi]_, así que descargamos `VideoLAN <https://www.videolan.org/>`_ en formato MSI (en `download.videolan.org/pub/videolan/vlc/last/win64 <https://download.videolan.org/pub/videolan/vlc/last/win64/>`_). Lo guardamos, junto con la imagen del fondo de pantalla, en una carpeta dentro de **C:\\Windows\\SYSVOL\\sysvol\\tunombre.empresa.local** [#sysvol]_: esta carpeta se comparte de forma predeterminada en los controladores de dominio (como ``\\SRV-tunombre\SYSVOL``) y todos los usuarios y equipos del dominio pueden leerla.
-
-En el Objeto de **directiva de grupo (GPO) Instalar VLC**, en **Configuración del equipo/Directivas/Configuración de software/Instalación de software** creamos un nuevo paquete y especificamos la ubicación del paquete ``.msi`` con su **ruta de red** (``\\SRV-tunombre\SYSVOL\...``), nunca con la ruta local ``C:\...``: son los clientes los que tienen que poder descargarlo. Seleccionamos el método de implementación **asignada**: como la hemos puesto en *Configuración del equipo*, se instala automáticamente cuando el equipo arranca. (La instalación **publicada** solo está disponible en *Configuración de usuario*: el usuario puede elegir instalarla desde el Panel de control.)
-
-Para cambiar el fondo de pantalla, editamos la directiva FondoPantalla y en **Configuración de usuario/Directivas/Plantillas administrativas/Active Desktop/Active Desktop/Tapiz del escritorio** la habilitamos, indicando como nombre del tapiz la **ruta de red** de la imagen.
-
-Por último vamos a **Administración de directivas de grupo/**, buscamos **Oficinas/Barcelona/Administración** y vinculamos las **dos GPO existentes** (botón derecho del ratón -> Vincular un GPO existente).
+Crearemos dos GPO, **FondoPantalla** e **Instalar VLC**, y las vincularemos a esa UO.
 
 .. container:: visor-pasos
 
@@ -1449,7 +1448,7 @@ Por último vamos a **Administración de directivas de grupo/**, buscamos **Ofic
       .. image:: imagenes/ad_rednat_gpo7.png
          :alt: Paso 5: MSI y fondo en SYSVOL
 
-      **Paso 5:** Crea la carpeta **software** en ``C:\Windows\SYSVOL\sysvol\tunombre.empresa.local`` y guarda en ella el ``.msi`` de VLC y la imagen del fondo. Comprueba que se ven por la **ruta de red** ``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software`` escribiéndola en la barra de direcciones del **Explorador de archivos**.
+      **Paso 5:** La instalación de software por GPO solo admite paquetes ``.msi`` [#msi]_: descarga `VideoLAN <https://www.videolan.org/>`_ en formato MSI (en `download.videolan.org/pub/videolan/vlc/last/win64 <https://download.videolan.org/pub/videolan/vlc/last/win64/>`_). Crea la carpeta **software** en ``C:\Windows\SYSVOL\sysvol\tunombre.empresa.local`` [#sysvol]_ y guarda en ella el ``.msi`` de VLC y la imagen del fondo: SYSVOL se comparte en los controladores de dominio y todos los usuarios y equipos del dominio pueden leerla. Comprueba que se ven por la **ruta de red** ``\\SRV-tunombre\SYSVOL\tunombre.empresa.local\software`` escribiéndola en la barra de direcciones del **Explorador de archivos**.
 
    .. container:: paso
 
@@ -1477,14 +1476,14 @@ Por último vamos a **Administración de directivas de grupo/**, buscamos **Ofic
       .. image:: imagenes/ad_rednat_gpo10.png
          :alt: Paso 9: ruta de red del MSI
 
-      **Paso 9:** Escribe en la barra de direcciones la **ruta de red** de la carpeta (no ``C:\...``) y elige el ``.msi``.
+      **Paso 9:** Escribe en la barra de direcciones la **ruta de red** de la carpeta (no ``C:\...``: son los clientes los que tienen que poder descargarlo) y elige el ``.msi``.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo11.png
          :alt: Paso 10: Asignada
 
-      **Paso 10:** Método de implementación **Asignada** y **Aceptar**. (**Publicada** sale en gris: solo existe en *Configuración de usuario*.)
+      **Paso 10:** Método de implementación **Asignada** y **Aceptar**: como está en *Configuración del equipo*, se instala sola al arrancar el equipo. **Publicada** sale en gris porque solo existe en *Configuración de usuario*: el usuario elige si la instala desde el Panel de control.
 
    .. container:: paso
 
@@ -1509,66 +1508,73 @@ Por último vamos a **Administración de directivas de grupo/**, buscamos **Ofic
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_gpo15.png
-         :alt: Paso 14: bucle invertido
+      .. image:: imagenes/ad_rednat_gpo_sistema.png
+         :alt: Paso 14: Sistema
 
-      **Paso 14:** El tapiz es una directiva de **usuario**, pero en Administración solo hay **equipos** (los usuarios están en Usuarios/Empleados y Usuarios/Contratistas): así no se aplicaría a nadie. En la misma GPO, en **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Directiva de grupo**, abre **Configurar el modo de procesamiento de bucle invertido de la directiva de grupo de usuario**.
+      **Paso 14:** Hay un problema: lo que se configura en *Configuración de usuario* solo se aplica a los **usuarios** que están en la UO donde se vincula la GPO, y en **Administración** solo hay **equipos** (E01, E02… están en **Usuarios/Empleados**). Así el fondo no le llegaría a nadie. Para arreglarlo, en la misma GPO **FondoPantalla** sube en el árbol hasta **Configuración del equipo** y despliega **Directivas/Plantillas administrativas/Sistema**. Abajo, elige la pestaña **Estándar** para que se vean los nombres enteros: a la derecha aparece **Directiva de grupo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_gpo15.png
+         :alt: Paso 15: bucle invertido
+
+      **Paso 15:** Abre **Directiva de grupo** y haz doble clic en **Configurar el modo de procesamiento de bucle invertido de la directiva de grupo de usuario**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo16.png
-         :alt: Paso 15: modo Combinar
+         :alt: Paso 16: modo Combinar
 
-      **Paso 15:** Márcala como **Habilitada** con el modo **Combinar** y acepta. Con el *bucle invertido* (*loopback*), cualquier usuario que inicie sesión en un equipo de esa UO recibe también la configuración de usuario de las GPO vinculadas a la UO del equipo (**Combinar**: además de las suyas; **Sustituir**: en lugar de las suyas).
+      **Paso 16:** Márcala como **Habilitada** con el modo **Combinar** y acepta. Con el *bucle invertido* (*loopback*), cualquier usuario que inicie sesión en un equipo de esa UO recibe también la configuración de usuario de las GPO vinculadas a la UO del equipo (**Combinar**: además de las suyas; **Sustituir**: en lugar de las suyas).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo17.png
-         :alt: Paso 16: Vincular un GPO existente
+         :alt: Paso 17: Vincular un GPO existente
 
-      **Paso 16:** Botón derecho sobre **Oficinas/Barcelona/Administración** / **Vincular un GPO existente…**.
+      **Paso 17:** Botón derecho sobre **Oficinas/Barcelona/Administración** / **Vincular un GPO existente…**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo18.png
-         :alt: Paso 17: seleccionar las dos GPO
+         :alt: Paso 18: seleccionar las dos GPO
 
-      **Paso 17:** Selecciona **FondoPantalla** e **Instalar VLC** (con **Ctrl**) y pulsa **Aceptar**.
+      **Paso 18:** Selecciona **FondoPantalla** e **Instalar VLC** (con **Ctrl**) y pulsa **Aceptar**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo19.png
-         :alt: Paso 18: GPO vinculadas
+         :alt: Paso 19: GPO vinculadas
 
-      **Paso 18:** Las dos GPO aparecen vinculadas a **Administración**.
+      **Paso 19:** Las dos GPO aparecen vinculadas a **Administración**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo_espera.png
-         :alt: Paso 19: Espera al arrancar
+         :alt: Paso 20: Espera al arrancar
 
-      **Paso 19:** Reinicia **WC1-tunombre**. Al arrancar, antes de la pantalla de inicio de sesión, se queda un rato en **Espera**: es cuando el equipo instala el ``.msi`` de VLC (la instalación por GPO de *Configuración del equipo* se hace al arrancar, no con la sesión iniciada).
+      **Paso 20:** Reinicia **WC1-tunombre**. Al arrancar, antes de la pantalla de inicio de sesión, se queda un rato en **Espera**: es cuando el equipo instala el ``.msi`` de VLC (la instalación por GPO de *Configuración del equipo* se hace al arrancar, no con la sesión iniciada).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo_login.png
-         :alt: Paso 20: inicio de sesión con E01_tunombre
+         :alt: Paso 21: inicio de sesión con E01_tunombre
 
-      **Paso 20:** Elige **Otro usuario** y entra como **TUNOMBRE\\E01_tunombre** con su contraseña **@lumn0E1**.
+      **Paso 21:** Elige **Otro usuario** y entra como **TUNOMBRE\\E01_tunombre** con su contraseña **@lumn0E1**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo20.png
-         :alt: Paso 21: cliente con VLC y fondo
+         :alt: Paso 22: cliente con VLC y fondo
 
-      **Paso 21:** El escritorio de **E01_tunombre** tiene el fondo de la GPO y el acceso directo de **VLC media player**. Si no aparece VLC, reinicia otra vez: a veces hacen falta **dos reinicios** (en el primero el equipo descubre la directiva y en el segundo instala el programa).
+      **Paso 22:** El escritorio de **E01_tunombre** tiene el fondo de la GPO y el acceso directo de **VLC media player**. Si no aparece VLC, reinicia otra vez: a veces hacen falta **dos reinicios** (en el primero el equipo descubre la directiva y en el segundo instala el programa).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_gpo21.png
-         :alt: Paso 22: gpresult
+         :alt: Paso 23: gpresult
 
-      **Paso 22:** ``gpresult /r`` muestra las GPO de usuario aplicadas: **FondoPantalla** (gracias al bucle invertido). Las de equipo (Instalar VLC) solo se ven con ``gpresult /r`` desde una consola de administrador.
+      **Paso 23:** Con **E01_tunombre**, abre el **Símbolo del sistema** (``cmd``) y ejecuta ``gpresult /r`` (el comando queda arriba, fuera de la imagen). En **Objetos de directiva de grupo aplicados** aparecen las GPO de usuario: **FondoPantalla** (gracias al bucle invertido). Las de equipo (Instalar VLC) solo se ven con ``gpresult /r`` desde una consola de administrador.
 
 Los cambios en las directivas de grupo pueden requerir que el cliente se reinicie para que tengan efecto. Si queremos aplicarlas nosotros mismos en los clientes, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta ``gpupdate /force``: esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo. Con ``gpresult /r`` puedes ver qué directivas se han aplicado.
 
@@ -1845,7 +1851,7 @@ Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por e
       .. image:: imagenes/ad_rednat_cp8.png
          :alt: Paso 8: Deshabilitar herencia
 
-      **Paso 8:** Pulsa **Deshabilitar herencia** y elige **Convertir los permisos heredados en permisos explícitos en este objeto**.
+      **Paso 8:** Pulsa **Deshabilitar herencia** y elige **Convertir los permisos heredados en permisos explícitos en este objeto**. Deshabilitar la herencia hace que la carpeta deje de recibir los permisos de la carpeta de arriba; al convertirlos en explícitos se quedan copiados en ella y ya los podemos quitar o cambiar.
 
    .. container:: paso
 
@@ -1974,20 +1980,26 @@ Sube el **pantallazo**\ :sup:`2` en el que se vea que puedes crear la carpeta **
 .. image:: imagenes/ad_rednat_entrega_compartidas_2.png
    :scale: 50%
 
+Tiene que verse, en la misma terminal de antes, ``hostname``, ``whoami`` e ``ipconfig``, y la carpeta **hola** en ``Red › SRV-tunombre › E01_tunombre``.
+
 Sube el **pantallazo**\ :sup:`3` en el que se vea que no puedes crear una carpeta en **empleados_compartida** (solo tienes permiso de lectura), como este:
 
 .. image:: imagenes/ad_rednat_entrega_compartidas_3.png
    :scale: 50%
+
+Tiene que verse la terminal con ``hostname``, ``whoami`` e ``ipconfig`` y el aviso *Necesita permisos para realizar esta acción* en ``Red › SRV-tunombre › empleados_compartida``.
 
 Sube el **pantallazo**\ :sup:`4` con la GPO de mapeo de unidades en el editor, como este:
 
 .. image:: imagenes/ad_rednat_entrega_compartidas_4.png
    :scale: 50%
 
-Sube el **pantallazo**\ :sup:`5` en el que se vea, en **Este equipo** del cliente, la unidad montada con la carpeta compartida, como este:
+Sube el **pantallazo**\ :sup:`5` en el que se vea, en una terminal del cliente, ``gpupdate /force`` y ``net use`` con la unidad montada, como este:
 
 .. image:: imagenes/ad_rednat_entrega_compartidas_5.png
    :scale: 50%
+
+Tiene que verse la unidad **F:** conectada a ``\\SRV-tunombre\empleados_compartida``.
 
 .. raw:: html
 
@@ -2132,7 +2144,7 @@ Vamos a auditar quién borra archivos en la carpeta personal de **E01_tunombre**
       .. image:: imagenes/ad_rednat_audit5.png
          :alt: Paso 5: gpupdate
 
-      **Paso 5:** En una terminal del servidor, ``gpupdate /force`` aplica la GPO. ``auditpol /get /subcategory:"Sistema de archivos"`` muestra que ya se auditan los **Aciertos**.
+      **Paso 5:** En una terminal del servidor ejecuta primero ``gpupdate /force``, que aplica la GPO, y después ``auditpol /get /subcategory:"Sistema de archivos"``, que muestra que ya se auditan los **Aciertos**. (En el pantallazo van en una sola línea unidos con ``&``, que solo funciona en **cmd**; en PowerShell da error.)
 
    .. container:: paso
 
@@ -2260,7 +2272,7 @@ Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios 
       .. image:: imagenes/ad_rednat_sc1.png
          :alt: Paso 1: montar.bat en NETLOGON
 
-      **Paso 1:** Crea **montar.bat** en NETLOGON, con el Bloc de notas o con PowerShell: ``Set-Content \\SRV-tunombre\NETLOGON\montar.bat "net use h: \\SRV-tunombre\E02_tunombre","net use i: \\SRV-tunombre\empleados_compartida"``. ``type`` muestra su contenido.
+      **Paso 1:** Crea **montar.bat** en NETLOGON, con el Bloc de notas o con PowerShell: ``Set-Content \\SRV-tunombre\NETLOGON\montar.bat "net use h: \\SRV-tunombre\E02_tunombre","net use i: \\SRV-tunombre\empleados_compartida"``. ``type`` muestra su contenido. Si lo haces con el Bloc de notas, activa en el Explorador **Ver › Mostrar › Extensiones de nombre de archivo** o, al guardar, elige **Tipo: Todos los archivos**; si no, se guarda como **montar.bat.txt** y no se ejecuta.
 
    .. container:: paso
 
@@ -2288,46 +2300,69 @@ Perfil móvil
 
 Un perfil móvil se guarda en una carpeta compartida del servidor, de modo que el usuario tiene el mismo escritorio, documentos y configuración inicie sesión desde el equipo que inicie (ver :ref:`Tipos de perfiles de usuario`).
 
-Vamos a crear un perfil móvil a los contratistas, para ello primero creamos la carpeta **C:\\Perfiles**, la compartimos con el nombre **Perfiles** y damos acceso de escritura y lectura a todos los usuarios. Con PowerShell:
-
-.. code-block:: powershell
-
-   mkdir C:\Perfiles
-   New-SmbShare -Name Perfiles -Path C:\Perfiles -FullAccess Todos
-
-En **Usuarios y equipos de Active Directory**, en la ventana de propiedades de la cuenta, hacemos clic sobre la solapa Perfil. En ella, debemos dar valor al cuadro de texto Ruta de acceso al perfil. El contenido seguirá el siguiente formato: **\\\\SRV-tunombre\\Perfiles\\C01_tunombre**; de forma más general podríamos cambiar C01_tunombre por **%username%**, que se sustituye por el nombre de cada usuario.
+Vamos a crear un perfil móvil a los contratistas: primero creamos la carpeta **C:\\Perfiles** en el servidor y la compartimos con el nombre **Perfiles**; después indicamos a cada contratista que guarde allí su perfil.
 
 .. container:: visor-pasos
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_pm1.png
-         :alt: Paso 1: Propiedades de los dos contratistas
+      .. image:: imagenes/ad_rednat_pm_carpeta.png
+         :alt: Paso 1: C:\Perfiles
 
-      **Paso 1:** En **Usuarios/Contratistas** selecciona **C01_tunombre** y **C02_tunombre** (manteniendo pulsada la tecla Mayús) y, con el botón derecho, **Propiedades**.
+      **Paso 1:** En el servidor, abre ``C:\`` en el **Explorador de archivos** y crea la carpeta **Perfiles** (**Nuevo / Carpeta**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm_compartir.png
+         :alt: Paso 2: Compartir
+
+      **Paso 2:** Botón derecho sobre **Perfiles** / **Propiedades**, pestaña **Compartir** / **Uso compartido avanzado…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm_avanzado.png
+         :alt: Paso 3: Compartir esta carpeta
+
+      **Paso 3:** Marca **Compartir esta carpeta** (el nombre del recurso es **Perfiles**) y pulsa **Permisos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm_permisos.png
+         :alt: Paso 4: Todos, Control total
+
+      **Paso 4:** Da **Control total** a **Todos** y acepta las ventanas: los usuarios tienen que poder leer y escribir su perfil. La carpeta queda compartida como ``\\SRV-tunombre\Perfiles``.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_pm1.png
+         :alt: Paso 5: Propiedades de los dos contratistas
+
+      **Paso 5:** En **Usuarios y equipos de Active Directory**, en **Usuarios/Contratistas**, selecciona **C01_tunombre** y **C02_tunombre** (manteniendo pulsada la tecla Mayús) y, con el botón derecho, **Propiedades**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_pm2.png
-         :alt: Paso 2: Ruta de acceso del perfil
+         :alt: Paso 6: Ruta de acceso del perfil
 
-      **Paso 2:** En la pestaña **Perfil**, marca **Ruta de acceso del perfil** y escribe ``\\SRV-tunombre\Perfiles\%username%``. Acepta.
+      **Paso 6:** En la pestaña **Perfil**, marca **Ruta de acceso del perfil** y escribe ``\\SRV-tunombre\Perfiles\%username%``. Acepta. Para un solo usuario pondríamos su nombre (``\\SRV-tunombre\Perfiles\C01_tunombre``); con **%username%**, Windows lo sustituye por el nombre de cada usuario.
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_pm3.png
-         :alt: Paso 3: rutas resultantes
+      .. image:: imagenes/ad_rednat_pm_ruta.png
+         :alt: Paso 7: ruta de C01_tunombre
 
-      **Paso 3:** Cada usuario queda con su propia ruta: ``Get-ADUser -Filter * -SearchBase "OU=Contratistas,OU=Usuarios,DC=tunombre,DC=empresa,DC=local" -Properties ProfilePath | ft Name,ProfilePath``.
+      **Paso 7:** Abre las propiedades de **C01_tunombre**, pestaña **Perfil**: ``%username%`` se ha sustituido por su nombre, ``\\SRV-tunombre\Perfiles\C01_tunombre``. Cada usuario queda con su propia ruta.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_pm4.png
-         :alt: Paso 4: sesión en WC1
+         :alt: Paso 8: sesión en WC1
 
-      **Paso 4:** Inicia sesión en **WC1-tunombre** con **C01_tunombre**: crea una carpeta en el escritorio (aquí **creado_en_WC1**) y cierra la sesión. Fíjate en que la GPO de contratistas le monta **contratos (G:)**.
+      **Paso 8:** Inicia sesión en **WC1-tunombre** con **C01_tunombre**: crea una carpeta en el escritorio (aquí **creado_en_WC1**) y cierra la sesión. Fíjate en que la GPO de contratistas le monta **contratos (G:)**.
 
 Cuando se cierra la sesión, el perfil se copia al servidor en la carpeta **C01_tunombre.V6** (Windows añade el sufijo .V6). Al iniciar sesión en otro equipo, el perfil se descarga del servidor; la primera vez tarda un rato.
+
+Si en el servidor intentas abrir **C:\\Perfiles\\C01_tunombre.V6**, sale *Acceso denegado* aunque seas administrador: Windows crea la carpeta del perfil con permisos solo para su usuario. Es normal y no hace falta entrar (el espacio que ocupa se ve en el apartado siguiente con las cuotas). Si quieres que los administradores puedan abrirla, antes de que se creen los perfiles habilita en una GPO vinculada a los equipos **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Perfiles de usuario/Agregar el grupo de seguridad Administradores a perfiles de usuarios móviles** (solo afecta a los perfiles nuevos).
 
 .. raw:: html
 
@@ -2352,9 +2387,7 @@ Tiene que verse:
 Aplicar cuota
 -------------
 
-Vamos a limitar el espacio que puede ocupar cada perfil móvil en el servidor. Lo primero es agregar los roles y características necesarias: en **Administrador del servidor / Agregar roles y características**, en la lista de roles, dentro de **Servidor de archivos y almacenamiento / Servicios de archivos y de iSCSI / Administrador de recursos del servidor de archivos**.
-
-Después creamos una plantilla llamada **Límite 10MB tunombre**, con advertencias al 20 y 50 %, y la aplicamos a la carpeta en la que se encuentran los perfiles móviles marcando **Aplicar plantilla autom. y crear cuotas en subcarpetas nuevas y existentes**.
+Vamos a limitar a **10 MB** el espacio que puede ocupar cada perfil móvil en el servidor con el **Administrador de recursos del servidor de archivos** (FSRM): instalamos el rol, creamos una plantilla de cuota y la aplicamos a ``C:\Perfiles``.
 
 .. container:: visor-pasos
 
@@ -2439,141 +2472,139 @@ Perfil obligatorio
 
 Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el servidor, pero los cambios realizados por el usuario durante la sesión no se guardan entre sesiones.
 
-1. Personalizamos en el cliente el perfil móvil que hemos creado (C01_tunombre); este se guardará en el servidor en C:\\Perfiles\\C01_tunombre.V6.
-#. Como solo C01_tunombre tiene permisos sobre su perfil, tomamos posesión de la carpeta y damos Control total a los administradores (en las propiedades, Seguridad / Opciones avanzadas / Cambiar propietario, marcando **Reemplazar propietario en subcontenedores y objetos**).
-#. Copiamos la carpeta C01_tunombre.V6 a **plantilla.V6** (dentro de C:\\Perfiles, que ya está compartida) y le damos a los usuarios autentificados solo permisos de lectura.
-#. Hacemos que los usuarios deseados (aquí, **C02_tunombre**) tengan esta carpeta como su perfil: **\\\\SRV-tunombre\\Perfiles\\plantilla** (la ruta se escribe **sin** el sufijo .V6, Windows lo añade solo).
-#. Abrimos el registro (regedit) y seleccionamos HKEY_USERS; en Archivo / Cargar subárbol elegimos el archivo NTUSER.DAT de plantilla.V6, le ponemos un nombre a la clave (por ejemplo, perfilobligatorio) y en sus permisos damos Control total **a la clave y a todas sus subclaves** a los usuarios que van a usar el perfil (por ejemplo, al grupo Contratistas). Finalmente, en Archivo, descargamos el subárbol.
-#. En plantilla.V6 renombramos NTUSER.DAT a **NTUSER.MAN**.
-#. Con una GPO hacemos que los clientes borren la copia local de los perfiles móviles al cerrar sesión.
-
-Los pasos 2 a 4 con PowerShell:
-
-.. code-block:: powershell
-
-   $X="tunombre"
-   takeown /f "C:\Perfiles\C01_$X.V6" /r /d S | Out-Null
-   icacls "C:\Perfiles\C01_$X.V6" /grant "*S-1-5-32-544:F" /t /q        # Administradores
-   Copy-Item "C:\Perfiles\C01_$X.V6" C:\Perfiles\plantilla.V6 -Recurse
-   icacls C:\Perfiles\plantilla.V6 /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-11:(OI)(CI)RX"
-   icacls C:\Perfiles\plantilla.V6\* /reset /t /q                    # que todo herede esos permisos
-   icacls "C:\Perfiles\C01_$X.V6" /setowner "TUNOMBRE\C01_$X" /t /q   # devolvemos el perfil a su dueño
-   Set-ADUser C02_$X -ProfilePath \\SRV-tunombre\Perfiles\plantilla
-
-(``*S-1-5-11`` son los **Usuarios autentificados** y ``*S-1-5-18`` es SYSTEM; con el SID no depende del idioma.)
-
-Las subclaves que regedit no puede cambiar (paso 7 del visor), con el subárbol cargado como **perfilobligatorio**:
-
-.. code-block:: powershell
-
-   # Activa el privilegio de tomar posesión (SeTakeOwnershipPrivilege = 9)
-   Add-Type -TypeDefinition 'using System.Runtime.InteropServices;public class P{[DllImport("ntdll.dll")]public static extern int RtlAdjustPrivilege(int p,bool e,bool t,out bool o);}'
-   $o=$false; [P]::RtlAdjustPrivilege(9,$true,$false,[ref]$o) | Out-Null
-   $adm=New-Object Security.Principal.SecurityIdentifier "S-1-5-32-544"   # Administradores
-   $regla=New-Object Security.AccessControl.RegistryAccessRule("TUNOMBRE\Contratistas","FullControl","ContainerInherit","None","Allow")
-   # Subclaves en las que no está Contratistas
-   $k=gci Registry::HKEY_USERS\perfilobligatorio -Recurse -EA 0 | ? { try { -not ((Get-Acl $_.PSPath).Access.IdentityReference -match "Contratistas") } catch { $true } }
-   foreach($x in $k){
-     $s=$x.Name.Substring(11)                                             # quita "HKEY_USERS\"
-     $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","TakeOwnership")
-     $a=$r.GetAccessControl("None"); $a.SetOwner($adm); $r.SetAccessControl($a); $r.Close()
-     $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","ChangePermissions")
-     $a=$r.GetAccessControl(); $a.AddAccessRule($regla); $r.SetAccessControl($a); $r.Close()
-     $s
-   }
-
-La GPO del último paso con PowerShell:
-
-.. code-block:: powershell
-
-   New-GPO -Name "Perfiles tunombre" | New-GPLink -Target "DC=tunombre,DC=empresa,DC=local"
-   Set-GPRegistryValue -Name "Perfiles tunombre" -Key "HKLM\Software\Policies\Microsoft\Windows\System" -ValueName DeleteRoamingCache -Type DWord -Value 1
+Vamos a convertir el perfil móvil de **C01_tunombre** (que ya tiene el escritorio personalizado, con la carpeta **creado_en_WC1**) en una plantilla de solo lectura y a ponérsela como perfil obligatorio a **C02_tunombre**.
 
 .. container:: visor-pasos
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_po1.png
-         :alt: Paso 1: copiar y permisos
+      .. image:: imagenes/ad_rednat_po_propietario.png
+         :alt: Paso 1: propietario
 
-      **Paso 1:** Con el primer bloque de PowerShell: toma de posesión, copia a **plantilla.V6** y permisos de lectura para **Usuarios autentificados**.
+      **Paso 1:** En el servidor, abre las **Propiedades** de ``C:\Perfiles\C01_tunombre.V6``, pestaña **Seguridad** / **Opciones avanzadas**. El propietario es **C01_tunombre** y, al crear el perfil, Windows le dio permisos solo a él: para poder copiarlo, el administrador tiene que tomar posesión. Pulsa **Cambiar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po_reemplazar.png
+         :alt: Paso 2: Reemplazar propietario
+
+      **Paso 2:** Escribe **Administradores**, **Comprobar nombres** (elige el grupo **Administradores**) y **Aceptar**. Marca **Reemplazar propietario en subcontenedores y objetos** y acepta. Si en la lista no está **Administradores** con **Control total**, agrégalo (**Agregar**) y acepta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po_copia.png
+         :alt: Paso 3: plantilla.V6
+
+      **Paso 3:** En ``C:\Perfiles``, copia **C01_tunombre.V6** (**Ctrl+C** y **Ctrl+V**) y renombra la copia a **plantilla.V6**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po_permisos.png
+         :alt: Paso 4: permisos de plantilla.V6
+
+      **Paso 4:** En **Propiedades** de **plantilla.V6** / **Seguridad** / **Opciones avanzadas**, pulsa **Deshabilitar herencia** (convierte los permisos heredados en explícitos) y deja solo **Administradores** y **SYSTEM** con **Control total** y **Usuarios autentificados** con **Lectura y ejecución** (agrégalos y quita las demás entradas). Marca **Reemplazar todas las entradas de permisos de objetos secundarios…** para que todo lo que hay dentro tenga esos permisos y acepta. Así los usuarios pueden leer la plantilla, pero no modificarla.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_po_ruta.png
+         :alt: Paso 5: ruta de C02
+
+      **Paso 5:** En **Usuarios y equipos de Active Directory**, en las propiedades de **C02_tunombre**, pestaña **Perfil**, escribe ``\\SRV-tunombre\Perfiles\plantilla`` en **Ruta de acceso al perfil** (**sin** el sufijo .V6: Windows lo añade solo).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po2.png
-         :alt: Paso 2: Cargar subárbol
+         :alt: Paso 6: Cargar subárbol
 
-      **Paso 2:** Abre ``regedit``, selecciona **HKEY_USERS** y pulsa **Archivo/Cargar subárbol…**. Elige ``C:\Perfiles\plantilla.V6\NTUSER.DAT`` (es un archivo oculto: escribe la ruta en **Nombre**).
+      **Paso 6:** Abre ``regedit``, selecciona **HKEY_USERS** y pulsa **Archivo/Cargar subárbol…**. Elige ``C:\Perfiles\plantilla.V6\NTUSER.DAT`` (es un archivo oculto: escribe la ruta en **Nombre**).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po3.png
-         :alt: Paso 3: nombre de clave
+         :alt: Paso 7: nombre de clave
 
-      **Paso 3:** Ponle de nombre **perfilobligatorio**.
+      **Paso 7:** Ponle de nombre **perfilobligatorio**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po4.png
-         :alt: Paso 4: subárbol cargado
+         :alt: Paso 8: subárbol cargado
 
-      **Paso 4:** El subárbol aparece dentro de HKEY_USERS. Botón derecho sobre él / **Permisos…**.
+      **Paso 8:** El subárbol aparece dentro de HKEY_USERS. Botón derecho sobre él / **Permisos…**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po5.png
-         :alt: Paso 5: Contratistas Control total
+         :alt: Paso 9: Contratistas Control total
 
-      **Paso 5:** **Agregar…** el grupo **Contratistas** y márcale **Control total**.
+      **Paso 9:** **Agregar…** el grupo **Contratistas** y márcale **Control total**.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po6.png
-         :alt: Paso 6: reemplazar en las subclaves
+         :alt: Paso 10: reemplazar en las subclaves
 
-      **Paso 6:** Pulsa **Opciones avanzadas**, marca **Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto** y acepta. Saldrá el aviso «no pudo establecer la seguridad de… alguna de sus subclaves». **Sin este paso el usuario no puede leer su registro y la sesión se cierra nada más entrar.**
+      **Paso 10:** Pulsa **Opciones avanzadas**, marca **Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto** y acepta. Saldrá el aviso «no pudo establecer la seguridad de… alguna de sus subclaves». **Sin este paso el usuario no puede leer su registro y la sesión se cierra nada más entrar.**
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po6c.png
-         :alt: Paso 7: subclaves protegidas
+         :alt: Paso 11: subclaves protegidas
 
-      **Paso 7:** Las subclaves del aviso (unas 8: notificaciones de Windows y alguna más) no dejan cambiar sus permisos ni al administrador, y con ellas el Explorador se cierra al iniciar sesión (escritorio vacío). Con el subárbol todavía cargado, ejecuta el segundo bloque de PowerShell: toma posesión de ellas y les da Control total a Contratistas.
+      **Paso 11:** Las subclaves del aviso (unas 8: notificaciones de Windows y alguna más) no dejan cambiar sus permisos ni al administrador, y con ellas el Explorador se cierra al iniciar sesión (escritorio vacío). Con el subárbol todavía cargado, ejecuta este bloque de PowerShell como administrador: toma posesión de ellas y les da Control total a Contratistas. Es lo único que no se puede hacer con el entorno gráfico.
+
+      .. code-block:: powershell
+
+         # Activa el privilegio de tomar posesión (SeTakeOwnershipPrivilege = 9)
+         Add-Type -TypeDefinition 'using System.Runtime.InteropServices;public class P{[DllImport("ntdll.dll")]public static extern int RtlAdjustPrivilege(int p,bool e,bool t,out bool o);}'
+         $o=$false; [P]::RtlAdjustPrivilege(9,$true,$false,[ref]$o) | Out-Null
+         $adm=New-Object Security.Principal.SecurityIdentifier "S-1-5-32-544"   # Administradores
+         $regla=New-Object Security.AccessControl.RegistryAccessRule("TUNOMBRE\Contratistas","FullControl","ContainerInherit","None","Allow")
+         # Subclaves en las que no está Contratistas
+         $k=gci Registry::HKEY_USERS\perfilobligatorio -Recurse -EA 0 | ? { try { -not ((Get-Acl $_.PSPath).Access.IdentityReference -match "Contratistas") } catch { $true } }
+         foreach($x in $k){
+           $s=$x.Name.Substring(11)                                             # quita "HKEY_USERS\"
+           $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","TakeOwnership")
+           $a=$r.GetAccessControl("None"); $a.SetOwner($adm); $r.SetAccessControl($a); $r.Close()
+           $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","ChangePermissions")
+           $a=$r.GetAccessControl(); $a.AddAccessRule($regla); $r.SetAccessControl($a); $r.Close()
+           $s
+         }
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po7.png
-         :alt: Paso 8: Descargar subárbol
+         :alt: Paso 12: Descargar subárbol
 
-      **Paso 8:** Con **perfilobligatorio** seleccionado, **Archivo/Descargar subárbol…** (si dice que está en uso, cierra la ventana de PowerShell del paso anterior).
+      **Paso 12:** Con **perfilobligatorio** seleccionado, **Archivo/Descargar subárbol…** (si dice que está en uso, cierra la ventana de PowerShell del paso anterior).
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po8.png
-         :alt: Paso 9: NTUSER.MAN
+         :alt: Paso 13: NTUSER.MAN
 
-      **Paso 9:** Renombra ``NTUSER.DAT`` a ``NTUSER.MAN`` y borra los ``NTUSER.DAT.LOG*`` y ``NTUSER.DAT{…}`` que ha creado regedit al cargar el subárbol.
+      **Paso 13:** Renombra ``NTUSER.DAT`` a ``NTUSER.MAN`` y borra los ``NTUSER.DAT.LOG*`` y ``NTUSER.DAT{…}`` que ha creado regedit al cargar el subárbol.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po6d.png
-         :alt: Paso 10: GPO eliminar caché
+         :alt: Paso 14: GPO eliminar caché
 
-      **Paso 10:** Con perfiles obligatorios hay que borrar la copia local del perfil al cerrar sesión; si no, a partir del segundo inicio el Explorador vuelve a cerrarse. Crea una GPO vinculada al dominio con **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Perfiles de usuario/Eliminar copias en caché de perfiles móviles** = **Habilitada** (o con el tercer bloque de PowerShell). En el cliente, ``gpupdate /force`` y reinicia.
+      **Paso 14:** Con perfiles obligatorios hay que borrar la copia local del perfil al cerrar sesión; si no, a partir del segundo inicio el Explorador vuelve a cerrarse. Crea una GPO vinculada al dominio con **Configuración del equipo/Directivas/Plantillas administrativas/Sistema/Perfiles de usuario/Eliminar copias en caché de perfiles móviles** = **Habilitada**. En el cliente, ``gpupdate /force`` y reinicia.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po9.png
-         :alt: Paso 11: creo una carpeta
+         :alt: Paso 15: creo una carpeta
 
-      **Paso 11:** Inicia sesión en un cliente con **C02_tunombre**: tiene el escritorio de la plantilla (fondo y carpeta **creado_en_WC1** de C01). Crea una carpeta, por ejemplo **no_se_guarda**, y cierra sesión.
+      **Paso 15:** Inicia sesión en un cliente con **C02_tunombre**: tiene el escritorio de la plantilla (fondo y carpeta **creado_en_WC1** de C01). Crea una carpeta, por ejemplo **no_se_guarda**, y cierra sesión.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po10.png
-         :alt: Paso 12: la carpeta no está
+         :alt: Paso 16: la carpeta no está
 
-      **Paso 12:** Vuelve a iniciar sesión con C02_tunombre: la carpeta **no_se_guarda** ya no está, el perfil vuelve a ser el de la plantilla.
+      **Paso 16:** Vuelve a iniciar sesión con C02_tunombre: la carpeta **no_se_guarda** ya no está, el perfil vuelve a ser el de la plantilla.
 
 .. raw:: html
 
@@ -2603,16 +2634,6 @@ Las impresoras virtuales actuales, como PDF24 o Microsoft Print to PDF, no se pu
    * Haz clic en Siguiente hasta llegar a **Listo para instalar** y pulsa **Instalar**.
 
 #. Crea la carpeta ``C:\Impresora`` y agrega y comparte la impresora como en el visor.
-
-Con PowerShell:
-
-.. code-block:: powershell
-
-   Install-WindowsFeature Print-Server -IncludeManagementTools
-   mkdir C:\Impresora
-   Add-PrinterPort -Name "C:\Impresora\salida.ps"
-   Add-PrinterDriver -Name "Microsoft PS Class Driver"
-   Add-Printer -Name Impresora_tunombre -DriverName "Microsoft PS Class Driver" -PortName "C:\Impresora\salida.ps" -Shared -ShareName Impresora_tunombre -Location Aula
 
 .. container:: visor-pasos
 
