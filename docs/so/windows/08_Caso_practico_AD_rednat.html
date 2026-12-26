@@ -1618,6 +1618,16 @@
 </div>
 <p>Los cambios en las directivas de grupo pueden requerir que el cliente se reinicie para que tengan efecto. Si queremos aplicarlas nosotros mismos en los clientes, abre una ventana del símbolo del sistema (cmd) o PowerShell y ejecuta <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code>: esto obligará al equipo a buscar y aplicar las nuevas directivas de grupo. Con <code class="docutils literal notranslate"><span class="pre">gpresult</span> <span class="pre">/r</span></code> puedes ver qué directivas se han aplicado.</p>
 <p>Si el reloj del cliente está muy desfasado respecto al del servidor (por ejemplo, después de tener la máquina virtual en pausa), el cliente no puede autenticarse en el dominio (Kerberos admite como mucho 5 minutos de diferencia) y no se aplican las directivas: reinicia el cliente para que coja la hora.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p><strong>Quitar y actualizar un programa instalado por GPO.</strong> En el editor de <strong>Instalar VLC</strong>, en <strong>Instalación de software</strong>:</p>
+<ul class="simple">
+<li><p><strong>Quitar</strong>: botón derecho sobre el paquete → <strong>Todas las tareas/Quitar…</strong>. Hay dos opciones: <strong>desinstalar inmediatamente</strong> el software de los equipos, o <strong>permitir que se siga usando</strong> pero impedir nuevas instalaciones (los equipos que ya lo tienen lo conservan).</p></li>
+<li><p><strong>Fuera del ámbito</strong>: en las <strong>Propiedades</strong> del paquete, pestaña <strong>Implementación</strong>, la casilla para <strong>desinstalar la aplicación cuando esté fuera del ámbito de administración</strong> hace que, si sacas el equipo de la UO (o desvinculas la GPO), el programa se desinstale.</p></li>
+<li><p><strong>Actualizar</strong>: se añade el <code class="docutils literal notranslate"><span class="pre">.msi</span></code> de la versión nueva como otro paquete y, en sus <strong>Propiedades</strong>, pestaña <strong>Actualizaciones</strong>, se indica a qué paquete sustituye (desinstalando el anterior o instalando encima).</p></li>
+</ul>
+<p>Como la instalación está en <em>Configuración del equipo</em>, todo esto se aplica <strong>al reiniciar el equipo</strong>, antes de que nadie inicie sesión, y afecta a todos los usuarios de ese equipo por igual. <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code> no instala ni desinstala nada en caliente: como mucho avisa de que hace falta reiniciar.</p>
+</div>
 <details class="entrega" id="entrega-gpo"><summary>Entrega: Ejercicio AD: GPO</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
 <a class="reference internal image-reference" href="../../_images/ad_rednat_entrega_gpo.png"><img alt="../../_images/ad_rednat_entrega_gpo.png" height="384" src="../../_images/ad_rednat_entrega_gpo.png" width="1024" />
 </a>

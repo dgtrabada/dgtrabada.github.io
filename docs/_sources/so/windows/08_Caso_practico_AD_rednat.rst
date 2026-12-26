@@ -1580,6 +1580,16 @@ Los cambios en las directivas de grupo pueden requerir que el cliente se reinici
 
 Si el reloj del cliente está muy desfasado respecto al del servidor (por ejemplo, después de tener la máquina virtual en pausa), el cliente no puede autenticarse en el dominio (Kerberos admite como mucho 5 minutos de diferencia) y no se aplican las directivas: reinicia el cliente para que coja la hora.
 
+.. note::
+
+   **Quitar y actualizar un programa instalado por GPO.** En el editor de **Instalar VLC**, en **Instalación de software**:
+
+   * **Quitar**: botón derecho sobre el paquete → **Todas las tareas/Quitar…**. Hay dos opciones: **desinstalar inmediatamente** el software de los equipos, o **permitir que se siga usando** pero impedir nuevas instalaciones (los equipos que ya lo tienen lo conservan).
+   * **Fuera del ámbito**: en las **Propiedades** del paquete, pestaña **Implementación**, la casilla para **desinstalar la aplicación cuando esté fuera del ámbito de administración** hace que, si sacas el equipo de la UO (o desvinculas la GPO), el programa se desinstale.
+   * **Actualizar**: se añade el ``.msi`` de la versión nueva como otro paquete y, en sus **Propiedades**, pestaña **Actualizaciones**, se indica a qué paquete sustituye (desinstalando el anterior o instalando encima).
+
+   Como la instalación está en *Configuración del equipo*, todo esto se aplica **al reiniciar el equipo**, antes de que nadie inicie sesión, y afecta a todos los usuarios de ese equipo por igual. ``gpupdate /force`` no instala ni desinstala nada en caliente: como mucho avisa de que hace falta reiniciar.
+
 .. raw:: html
 
    <details class="entrega" id="entrega-gpo"><summary>Entrega: Ejercicio AD: GPO</summary>
