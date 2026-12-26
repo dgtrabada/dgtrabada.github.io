@@ -611,6 +611,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloquear-almacenamiento-extraible-por-gpo">Bloquear almacenamiento extraíble por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapear-unidades-de-red-a-las-carpetas-compartidas">Mapear unidades de red a las carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#redireccion-de-carpetas">Redirección de carpetas</a></li>
@@ -1724,6 +1725,54 @@
 <li><p>El mensaje <em>El método de inicio de sesión que intentas usar no está permitido</em>.</p></li>
 </ul>
 </details></section>
+<section id="bloquear-almacenamiento-extraible-por-gpo">
+<h2>Bloquear almacenamiento extraíble por GPO<a class="headerlink" href="#bloquear-almacenamiento-extraible-por-gpo" title="Link to this heading">#</a></h2>
+<p>Para que nadie se lleve datos de la empresa en un pendrive (ni meta virus desde él), se puede bloquear el <strong>almacenamiento extraíble</strong>: memorias USB, discos externos, CD y DVD, disquetes, móviles conectados como dispositivo multimedia (WPD), etc. Las directivas están en <strong>Plantillas administrativas/Sistema/Acceso de almacenamiento extraíble</strong>, tanto en <strong>Configuración del equipo</strong> (se aplican a todos los que usen el equipo) como en <strong>Configuración de usuario</strong> (se aplican a esos usuarios en cualquier equipo). Hay una directiva para denegar la lectura y otra para denegar la escritura de cada clase de dispositivo, por ejemplo <em>Discos extraíbles: denegar acceso de escritura</em> deja leer los pendrives pero no copiar nada en ellos, y <strong>Todas las clases de almacenamiento extraíble: denegar acceso a todo</strong> las bloquea todas a la vez.</p>
+<p>Vamos a impedir que los <strong>contratistas</strong> usen cualquier almacenamiento extraíble. En la máquina virtual no hay pendrive, así que lo probaremos con el <strong>CD</strong>: con WC1 encendida, en VirtualBox ve a <strong>Dispositivos/Unidades ópticas</strong> y elige cualquier ISO que tengas en el equipo.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear la GPO en Contratistas" src="../../_images/ad_rednat_usb1.png" />
+<p><strong>Paso 1:</strong> En <strong>Administración de directivas de grupo</strong>, botón derecho sobre la UO <strong>Usuarios/Contratistas</strong> → <strong>Crear un GPO en este dominio y vincularlo aquí…</strong>. Es una directiva de <strong>usuario</strong>, así que la vinculamos a la UO donde están los usuarios.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: nombre de la GPO" src="../../_images/ad_rednat_usb2.png" />
+<p><strong>Paso 2:</strong> Llámala <strong>Bloquear USB y CD</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: editar la GPO" src="../../_images/ad_rednat_usb3.png" />
+<p><strong>Paso 3:</strong> En la lista de GPO vinculadas a Contratistas, botón derecho sobre <strong>Bloquear USB y CD</strong> → <strong>Editar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Acceso de almacenamiento extraíble" src="../../_images/ad_rednat_usb4.png" />
+<p><strong>Paso 4:</strong> Ve a <strong>Configuración de usuario/Directivas/Plantillas administrativas/Sistema/Acceso de almacenamiento extraíble</strong>. Fíjate en la lista: hay una directiva de lectura y otra de escritura para cada clase de dispositivo. Haz doble clic en <strong>Todas las clases de almacenamiento extraíble: denegar acceso a todo</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: habilitar la directiva" src="../../_images/ad_rednat_usb5.png" />
+<p><strong>Paso 5:</strong> Marca <strong>Habilitada</strong> y pulsa <strong>Aceptar</strong>. Como dice la ayuda, esta directiva tiene prioridad sobre las de cada clase.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: directiva habilitada" src="../../_images/ad_rednat_usb6.png" />
+<p><strong>Paso 6:</strong> La directiva queda <strong>Habilitada</strong>. Cierra el editor.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: acceso denegado al CD" src="../../_images/ad_rednat_usb7.png" />
+<p><strong>Paso 7:</strong> En <strong>WC1-tunombre</strong> inicia sesión como <strong>TUNOMBRE\C01_tunombre</strong> y ejecuta <code class="docutils literal notranslate"><span class="pre">gpupdate</span> <span class="pre">/force</span></code> en un <code class="docutils literal notranslate"><span class="pre">cmd</span></code> (o cierra la sesión y vuelve a entrar). Escribe <code class="docutils literal notranslate"><span class="pre">whoami</span></code> y <code class="docutils literal notranslate"><span class="pre">dir</span> <span class="pre">D:\</span></code>, y en el explorador, en <strong>Este equipo</strong>, haz doble clic en la unidad de CD: en los dos sitios sale <strong>Acceso denegado</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: un empleado sí puede usar el CD" src="../../_images/ad_rednat_usb8.png" />
+<p><strong>Paso 8:</strong> Inicia sesión con un empleado (por ejemplo <strong>TUNOMBRE\E02_tunombre</strong>) y ejecuta <code class="docutils literal notranslate"><span class="pre">dir</span> <span class="pre">D:\</span></code>: él sí ve el contenido del CD, porque la GPO solo está vinculada a Contratistas.</p>
+</div>
+</div>
+<p>Si tienes un pendrive, puedes comprobar que también queda bloqueado: conéctalo a la máquina virtual desde <strong>Dispositivos/USB</strong> de VirtualBox.</p>
+<details class="entrega" id="entrega-bloquear-almacenamiento-extraible"><summary>Entrega: Ejercicio AD: Bloquear almacenamiento extraíble por GPO</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>WC1-tunombre</strong> con <strong>C01_tunombre</strong>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_usb7.png"><img alt="../../_images/ad_rednat_usb7.png" height="384" src="../../_images/ad_rednat_usb7.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El usuario <strong>tunombre\c01_tunombre</strong> (<code class="docutils literal notranslate"><span class="pre">whoami</span></code>) y el <strong>Acceso denegado</strong> de <code class="docutils literal notranslate"><span class="pre">dir</span> <span class="pre">D:\</span></code>.</p></li>
+<li><p>El mensaje <em>No se puede obtener acceso a D:\. Acceso denegado.</em> al abrir la unidad de CD en el explorador.</p></li>
+</ul>
+</details></section>
 <section id="configuracion-de-carpetas-compartidas">
 <h2>Configuración de carpetas compartidas<a class="headerlink" href="#configuracion-de-carpetas-compartidas" title="Link to this heading">#</a></h2>
 <p>Al compartir una carpeta intervienen dos juegos de permisos (ver <a class="reference internal" href="03b_permisos_ntfs.html#permisos-ntfs-y-carpetas-compartidas"><span class="std std-ref">Permisos NTFS y carpetas compartidas</span></a>): los <strong>permisos del recurso compartido</strong>, que solo son tres (<strong>Control total</strong>, <strong>Cambiar</strong> y <strong>Leer</strong>) y solo se aplican al acceder por red, y los <strong>permisos NTFS</strong> de la carpeta. Cuando un usuario accede por red se aplica el más restrictivo de los dos.</p>
@@ -2157,33 +2206,16 @@ net use i: \\SRV-tunombre\empleados_compartida
 <p><strong>Paso 9:</strong> <strong>Agregar…</strong> el grupo <strong>Contratistas</strong> y márcale <strong>Control total</strong>.</p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 10: reemplazar en las subclaves" src="../../_images/ad_rednat_po6.png" />
-<p><strong>Paso 10:</strong> Pulsa <strong>Opciones avanzadas</strong>, marca <strong>Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto</strong> y acepta. Saldrá el aviso «no pudo establecer la seguridad de… alguna de sus subclaves». <strong>Sin este paso el usuario no puede leer su registro y la sesión se cierra nada más entrar.</strong></p>
+<img alt="Paso 10: propietario y permisos en las subclaves" src="../../_images/ad_rednat_po6.png" />
+<p><strong>Paso 10:</strong> Pulsa <strong>Opciones avanzadas</strong>. Hay unas pocas subclaves (notificaciones de Windows y alguna más) cuyo propietario es <strong>TrustedInstaller</strong> y en las que el administrador solo puede leer: para poder cambiar sus permisos, primero hay que hacerse propietario. Junto a <strong>Propietario</strong>, pulsa <strong>Cambiar</strong>, escribe <strong>Administradores</strong> y marca <strong>Reemplazar propietario en subcontenedores y objetos</strong>. Marca también <strong>Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto</strong> y acepta. <strong>Sin este paso el usuario no puede leer su registro: la sesión se cierra nada más entrar o el Explorador no arranca (escritorio vacío).</strong></p>
 </div>
 <div class="paso docutils container">
-<img alt="Paso 11: subclaves protegidas" src="../../_images/ad_rednat_po6c.png" />
-<p><strong>Paso 11:</strong> Las subclaves del aviso (unas 8: notificaciones de Windows y alguna más) no dejan cambiar sus permisos ni al administrador, y con ellas el Explorador se cierra al iniciar sesión (escritorio vacío). Con el subárbol todavía cargado, ejecuta este bloque de PowerShell como administrador: toma posesión de ellas y les da Control total a Contratistas. Es lo único que no se puede hacer con el entorno gráfico.</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># Activa el privilegio de tomar posesión (SeTakeOwnershipPrivilege = 9)</span>
-<span class="nb">Add-Type</span> <span class="n">-TypeDefinition</span> <span class="s1">&#39;using System.Runtime.InteropServices;public class P{[DllImport(&quot;ntdll.dll&quot;)]public static extern int RtlAdjustPrivilege(int p,bool e,bool t,out bool o);}&#39;</span>
-<span class="nv">$o</span><span class="p">=</span><span class="nv">$false</span><span class="p">;</span> <span class="no">[P]</span><span class="p">::</span><span class="n">RtlAdjustPrivilege</span><span class="p">(</span><span class="n">9</span><span class="p">,</span><span class="nv">$true</span><span class="p">,</span><span class="nv">$false</span><span class="p">,</span><span class="no">[ref]</span><span class="nv">$o</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<span class="nv">$adm</span><span class="p">=</span><span class="nb">New-Object</span> <span class="n">Security</span><span class="p">.</span><span class="n">Principal</span><span class="p">.</span><span class="n">SecurityIdentifier</span> <span class="s2">&quot;S-1-5-32-544&quot;</span>   <span class="c"># Administradores</span>
-<span class="nv">$regla</span><span class="p">=</span><span class="nb">New-Object</span> <span class="n">Security</span><span class="p">.</span><span class="n">AccessControl</span><span class="p">.</span><span class="n">RegistryAccessRule</span><span class="p">(</span><span class="s2">&quot;TUNOMBRE\Contratistas&quot;</span><span class="p">,</span><span class="s2">&quot;FullControl&quot;</span><span class="p">,</span><span class="s2">&quot;ContainerInherit&quot;</span><span class="p">,</span><span class="s2">&quot;None&quot;</span><span class="p">,</span><span class="s2">&quot;Allow&quot;</span><span class="p">)</span>
-<span class="c"># Subclaves en las que no está Contratistas</span>
-<span class="nv">$k</span><span class="p">=</span><span class="nb">gci </span><span class="n">Registry</span><span class="p">::</span><span class="n">HKEY_USERS</span><span class="p">\</span><span class="n">perfilobligatorio</span> <span class="n">-Recurse</span> <span class="n">-EA</span> <span class="n">0</span> <span class="p">|</span> <span class="p">?</span> <span class="p">{</span> <span class="k">try</span> <span class="p">{</span> <span class="o">-not</span> <span class="p">((</span><span class="nb">Get-Acl</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PSPath</span><span class="p">).</span><span class="n">Access</span><span class="p">.</span><span class="n">IdentityReference</span> <span class="o">-match</span> <span class="s2">&quot;Contratistas&quot;</span><span class="p">)</span> <span class="p">}</span> <span class="k">catch</span> <span class="p">{</span> <span class="nv">$true</span> <span class="p">}</span> <span class="p">}</span>
-<span class="k">foreach</span><span class="p">(</span><span class="nv">$x</span> <span class="k">in</span> <span class="nv">$k</span><span class="p">){</span>
-  <span class="nv">$s</span><span class="p">=</span><span class="nv">$x</span><span class="p">.</span><span class="n">Name</span><span class="p">.</span><span class="n">Substring</span><span class="p">(</span><span class="n">11</span><span class="p">)</span>                                             <span class="c"># quita &quot;HKEY_USERS\&quot;</span>
-  <span class="nv">$r</span><span class="p">=</span><span class="no">[Microsoft.Win32.Registry]</span><span class="p">::</span><span class="n">Users</span><span class="p">.</span><span class="n">OpenSubKey</span><span class="p">(</span><span class="nv">$s</span><span class="p">,</span><span class="s2">&quot;ReadWriteSubTree&quot;</span><span class="p">,</span><span class="s2">&quot;TakeOwnership&quot;</span><span class="p">)</span>
-  <span class="nv">$a</span><span class="p">=</span><span class="nv">$r</span><span class="p">.</span><span class="n">GetAccessControl</span><span class="p">(</span><span class="s2">&quot;None&quot;</span><span class="p">);</span> <span class="nv">$a</span><span class="p">.</span><span class="n">SetOwner</span><span class="p">(</span><span class="nv">$adm</span><span class="p">);</span> <span class="nv">$r</span><span class="p">.</span><span class="n">SetAccessControl</span><span class="p">(</span><span class="nv">$a</span><span class="p">);</span> <span class="nv">$r</span><span class="p">.</span><span class="n">Close</span><span class="p">()</span>
-  <span class="nv">$r</span><span class="p">=</span><span class="no">[Microsoft.Win32.Registry]</span><span class="p">::</span><span class="n">Users</span><span class="p">.</span><span class="n">OpenSubKey</span><span class="p">(</span><span class="nv">$s</span><span class="p">,</span><span class="s2">&quot;ReadWriteSubTree&quot;</span><span class="p">,</span><span class="s2">&quot;ChangePermissions&quot;</span><span class="p">)</span>
-  <span class="nv">$a</span><span class="p">=</span><span class="nv">$r</span><span class="p">.</span><span class="n">GetAccessControl</span><span class="p">();</span> <span class="nv">$a</span><span class="p">.</span><span class="n">AddAccessRule</span><span class="p">(</span><span class="nv">$regla</span><span class="p">);</span> <span class="nv">$r</span><span class="p">.</span><span class="n">SetAccessControl</span><span class="p">(</span><span class="nv">$a</span><span class="p">);</span> <span class="nv">$r</span><span class="p">.</span><span class="n">Close</span><span class="p">()</span>
-  <span class="nv">$s</span>
-<span class="p">}</span>
-</pre></div>
-</div>
+<img alt="Paso 11: aviso del propietario" src="../../_images/ad_rednat_po6c.png" />
+<p><strong>Paso 11:</strong> Saldrá el aviso «no pudo establecer el propietario de la clave actualmente seleccionada o alguna de sus subclaves»: pulsa <strong>Aceptar</strong> y después <strong>Sí</strong> para reemplazar los permisos. A pesar del aviso, todas las subclaves quedan con <strong>Administradores</strong> como propietario y con <strong>Contratistas</strong> en sus permisos.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 12: Descargar subárbol" src="../../_images/ad_rednat_po7.png" />
-<p><strong>Paso 12:</strong> Con <strong>perfilobligatorio</strong> seleccionado, <strong>Archivo/Descargar subárbol…</strong> (si dice que está en uso, cierra la ventana de PowerShell del paso anterior).</p>
+<p><strong>Paso 12:</strong> Con <strong>perfilobligatorio</strong> seleccionado, <strong>Archivo/Descargar subárbol…</strong>.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 13: NTUSER.MAN" src="../../_images/ad_rednat_po8.png" />
@@ -2601,6 +2633,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo">Instalar programas y cambiar el fondo de escritorio por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restringir-programas-por-gpo">Restringir programas por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derechos-de-usuario-por-gpo">Derechos de usuario por GPO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloquear-almacenamiento-extraible-por-gpo">Bloquear almacenamiento extraíble por GPO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-carpetas-compartidas">Configuración de carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mapear-unidades-de-red-a-las-carpetas-compartidas">Mapear unidades de red a las carpetas compartidas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#redireccion-de-carpetas">Redirección de carpetas</a></li>

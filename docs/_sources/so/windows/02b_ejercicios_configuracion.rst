@@ -846,8 +846,174 @@ Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Pers
 
 .. raw:: html
 
+   <details class="ejercicio" id="ejercicio-6-raid-1"><summary>Ejercicio 6: RAID 1 con Espacios de almacenamiento</summary>
+
+
+Consulta el apartado :ref:`RAID en Windows` antes de empezar.
+
+**Discos nuevos**
+
+* Con la máquina de Windows 11 apagada, añade dos discos nuevos de **20 GB** reservados dinámicamente, llamados ``tunombre_raid1.vdi`` y ``tunombre_raid2.vdi``, y marca **Conectable en caliente** en los dos (como en el Ejercicio 4).
+
+**Crear el RAID 1**
+
+Arranca Windows y sigue los pasos del visor:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_1.png
+         :alt: Paso 1: buscar Espacios de almacenamiento
+
+      **Paso 1:** En el menú Inicio, escribe "espacios de almacenamiento" y abre **Administrar espacios de almacenamiento**.
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_2.png
+         :alt: Paso 2: crear un grupo nuevo
+
+      **Paso 2:** Pulsa **Crear un nuevo grupo y espacios de almacenamiento** y acepta el aviso de Control de cuentas de usuario.
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_3.png
+         :alt: Paso 3: elegir los discos
+
+      **Paso 3:** Marca los dos discos de 20 GB y pulsa **Crear grupo**. Solo salen los discos sin formatear: lo que tuvieran se borra.
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_4.png
+         :alt: Paso 4: nombre, letra y resistencia
+
+      **Paso 4:** Como nombre pon **RAID tunombre**, letra **R:**, sistema de archivos NTFS y tipo de resistencia **Reflejo doble** (es el RAID 1). Escribe **19** GB de tamaño: con reflejo doble ocupa el doble, **Incluyendo resistencia** 38 GB, que es lo que tiene el grupo. Pulsa **Crear espacio de almacenamiento**.
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_5.png
+         :alt: Paso 5: espacio creado
+
+      **Paso 5:** El espacio **RAID tunombre (R:)** queda en **Aceptar**, y en **Unidades físicas** salen los dos discos.
+
+   .. container:: paso
+
+      .. image:: imagenes/conf6_6.png
+         :alt: Paso 6: archivo de prueba en R:
+
+      **Paso 6:** Crea en R: un archivo ``tunombre.txt`` con la fecha, la hora y tunombre. Por ejemplo, con **Win + R**:
+
+      .. code-block:: none
+
+         cmd /k echo Archivo creado en el RAID por tunombre %date% %time% > R:\tunombre.txt & type R:\tunombre.txt & dir R:\
+
+**Simular que se estropea un disco**
+
+* Apaga Windows y, en la configuración de la máquina virtual, quita el disco ``tunombre_raid2.vdi`` (sin borrar el fichero).
+* Arranca, abre **Administrar espacios de almacenamiento** y muestra el contenido de ``R:\tunombre.txt``. Si la ventana de ``cmd`` tapa el panel, puedes usar una consola más pequeña:
+
+  .. code-block:: none
+
+     conhost cmd /k "mode con cols=66 lines=4 & type R:\tunombre.txt"
+
+* Sube el **pantallazo**\ :sup:`1`, como este:
+
+  .. image:: imagenes/conf6_7.png
+     :scale: 50 %
+
+  Tiene que verse lo que está recuadrado en rojo:
+
+  * El contenido de ``R:\tunombre.txt``: los datos siguen ahí aunque falte un disco.
+  * **RAID tunombre (R:)** en **Advertencia**, con **Resistencia reducida**.
+  * El disco que falta, en **Advertencia**.
+
+**Reparar el RAID**
+
+* Apaga Windows y añade un disco nuevo de **20 GB**, ``tunombre_raid3.vdi``, conectable en caliente: es el disco que sustituye al estropeado.
+* Arranca y abre **Administrar espacios de almacenamiento**. Los enlaces salen en gris: pulsa **Cambiar configuración** y acepta el Control de cuentas de usuario.
+
+  .. image:: imagenes/conf6_8.png
+     :scale: 60 %
+
+* Pulsa **Agregar unidades**, marca el disco nuevo y pulsa **Agregar unidades**:
+
+  .. image:: imagenes/conf6_9.png
+     :scale: 60 %
+
+* El disco que falta sigue en el grupo y Windows no deja quitarlo desde el panel. Abre **PowerShell como administrador**, retíralo y repara el espacio, para que copie en el disco nuevo los datos que faltan:
+
+  .. code-block:: powershell
+
+     $roto = Get-PhysicalDisk | where OperationalStatus -eq "Lost Communication"
+     $roto | Set-PhysicalDisk -Usage Retired
+     Repair-VirtualDisk -FriendlyName "RAID tunombre"
+
+* Vuelve al panel y actualízalo (**F5**): el espacio vuelve a **Aceptar** y el disco que falta queda **Listo para quitar**:
+
+  .. image:: imagenes/conf6_10.png
+     :scale: 60 %
+
+* Quítalo del grupo en PowerShell:
+
+  .. code-block:: powershell
+
+     Remove-PhysicalDisk -PhysicalDisks $roto -StoragePoolFriendlyName "Grupo de almacenamiento" -Confirm:$false
+
+* Actualiza el panel (**F5**) y sube el **pantallazo**\ :sup:`2`, como este:
+
+  .. image:: imagenes/conf6_11.png
+     :scale: 50 %
+
+  Tiene que verse lo que está recuadrado en rojo:
+
+  * El **Grupo de almacenamiento** en **Aceptar**.
+  * **RAID tunombre (R:)** en **Aceptar**.
+  * En **Unidades físicas**, solo dos discos, los dos en **Aceptar**.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
    <style>
    details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
    details.ejercicio>summary{font-size:1.4em;font-weight:bold;cursor:pointer;padding:.3em 0}
    details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
+   </script>

@@ -824,7 +824,7 @@
 <li><p><strong>3.7</strong> Ejecuta <code class="docutils literal notranslate"><span class="pre">ipconfig</span> <span class="pre">/displaydns</span></code> y después <code class="docutils literal notranslate"><span class="pre">ipconfig</span> <span class="pre">/flushdns</span></code>. ¿Qué hace cada uno?</p></li>
 </ul>
 <p><strong>NAT y reenvío de puertos</strong></p>
-<p>Hasta ahora la máquina virtual estaba en <strong>adaptador puente</strong>, como un equipo más de la red de clase, y por eso el anfitrión llegaba a ella directamente. Ahora la vas a poner en <strong>NAT</strong>: VirtualBox coloca un router entre la máquina virtual y la red, así que la máquina virtual sale a internet, pero desde fuera (incluido el anfitrión) no se puede llegar a ella. Para eso está el <strong>reenvío de puertos</strong>: lo que llega a un puerto del anfitrión se redirige a un puerto de la máquina virtual. Consulta los modos de red en <a class="reference internal" href="../virtualizacion/virtualbox.html#virtualbox"><span class="std std-ref">VirtualBox</span></a>.</p>
+<p>Hasta ahora la máquina virtual estaba en <strong>adaptador puente</strong>, como un equipo más de la red de clase, y por eso el anfitrión llegaba a ella directamente. Ahora la vas a poner en <strong>NAT</strong>: VirtualBox coloca un router entre la máquina virtual y la red, así que la máquina virtual sale a internet, pero desde fuera (incluido el anfitrión) no se puede llegar a ella. Para eso está el <strong>reenvío de puertos</strong>: lo que llega a un puerto del anfitrión se redirige a un puerto de la máquina virtual. Consulta los modos de red en <a class="reference internal" href="../GNULinux/01_comandos_basicos.html#virtualbox"><span class="std std-ref">virtualBox</span></a>.</p>
 <p>Cambia la red a NAT:</p>
 <ul class="simple">
 <li><p>Antes de nada, abre el Bloc de notas como administrador y borra del fichero <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\drivers\etc\hosts</span></code> la línea de <strong>tunombre.aula</strong> que añadiste en el apartado anterior: con NAT la máquina virtual va a cambiar de IP y esa línea dejaría de ser correcta.</p></li>
@@ -1276,11 +1276,136 @@ reg import E:\shell.reg
 <li><p>Restaura la copia <code class="docutils literal notranslate"><span class="pre">desktop.reg</span></code> que dejaste en el escritorio.</p></li>
 <li><p>Cierra la sesión y vuelve a entrar. <strong>5.2</strong> ¿Qué fondo tiene ahora?</p></li>
 </ul>
+</details><details class="ejercicio" id="ejercicio-6-raid-1"><summary>Ejercicio 6: RAID 1 con Espacios de almacenamiento</summary><p>Consulta el apartado <a class="reference internal" href="02_configuracion.html#raid-en-windows"><span class="std std-ref">RAID en Windows</span></a> antes de empezar.</p>
+<p><strong>Discos nuevos</strong></p>
+<ul class="simple">
+<li><p>Con la máquina de Windows 11 apagada, añade dos discos nuevos de <strong>20 GB</strong> reservados dinámicamente, llamados <code class="docutils literal notranslate"><span class="pre">tunombre_raid1.vdi</span></code> y <code class="docutils literal notranslate"><span class="pre">tunombre_raid2.vdi</span></code>, y marca <strong>Conectable en caliente</strong> en los dos (como en el Ejercicio 4).</p></li>
+</ul>
+<p><strong>Crear el RAID 1</strong></p>
+<p>Arranca Windows y sigue los pasos del visor:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: buscar Espacios de almacenamiento" src="../../_images/conf6_1.png" />
+<p><strong>Paso 1:</strong> En el menú Inicio, escribe &quot;espacios de almacenamiento&quot; y abre <strong>Administrar espacios de almacenamiento</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: crear un grupo nuevo" src="../../_images/conf6_2.png" />
+<p><strong>Paso 2:</strong> Pulsa <strong>Crear un nuevo grupo y espacios de almacenamiento</strong> y acepta el aviso de Control de cuentas de usuario.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: elegir los discos" src="../../_images/conf6_3.png" />
+<p><strong>Paso 3:</strong> Marca los dos discos de 20 GB y pulsa <strong>Crear grupo</strong>. Solo salen los discos sin formatear: lo que tuvieran se borra.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: nombre, letra y resistencia" src="../../_images/conf6_4.png" />
+<p><strong>Paso 4:</strong> Como nombre pon <strong>RAID tunombre</strong>, letra <strong>R:</strong>, sistema de archivos NTFS y tipo de resistencia <strong>Reflejo doble</strong> (es el RAID 1). Escribe <strong>19</strong> GB de tamaño: con reflejo doble ocupa el doble, <strong>Incluyendo resistencia</strong> 38 GB, que es lo que tiene el grupo. Pulsa <strong>Crear espacio de almacenamiento</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: espacio creado" src="../../_images/conf6_5.png" />
+<p><strong>Paso 5:</strong> El espacio <strong>RAID tunombre (R:)</strong> queda en <strong>Aceptar</strong>, y en <strong>Unidades físicas</strong> salen los dos discos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: archivo de prueba en R:" src="../../_images/conf6_6.png" />
+<p><strong>Paso 6:</strong> Crea en R: un archivo <code class="docutils literal notranslate"><span class="pre">tunombre.txt</span></code> con la fecha, la hora y tunombre. Por ejemplo, con <strong>Win + R</strong>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>cmd /k echo Archivo creado en el RAID por tunombre %date% %time% &gt; R:\tunombre.txt &amp; type R:\tunombre.txt &amp; dir R:\
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Simular que se estropea un disco</strong></p>
+<ul>
+<li><p>Apaga Windows y, en la configuración de la máquina virtual, quita el disco <code class="docutils literal notranslate"><span class="pre">tunombre_raid2.vdi</span></code> (sin borrar el fichero).</p></li>
+<li><p>Arranca, abre <strong>Administrar espacios de almacenamiento</strong> y muestra el contenido de <code class="docutils literal notranslate"><span class="pre">R:\tunombre.txt</span></code>. Si la ventana de <code class="docutils literal notranslate"><span class="pre">cmd</span></code> tapa el panel, puedes usar una consola más pequeña:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>conhost cmd /k &quot;mode con cols=66 lines=4 &amp; type R:\tunombre.txt&quot;
+</pre></div>
+</div>
+</li>
+<li><p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf6_7.png"><img alt="../../_images/conf6_7.png" height="384" src="../../_images/conf6_7.png" width="512" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
+<ul class="simple">
+<li><p>El contenido de <code class="docutils literal notranslate"><span class="pre">R:\tunombre.txt</span></code>: los datos siguen ahí aunque falte un disco.</p></li>
+<li><p><strong>RAID tunombre (R:)</strong> en <strong>Advertencia</strong>, con <strong>Resistencia reducida</strong>.</p></li>
+<li><p>El disco que falta, en <strong>Advertencia</strong>.</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>Reparar el RAID</strong></p>
+<ul>
+<li><p>Apaga Windows y añade un disco nuevo de <strong>20 GB</strong>, <code class="docutils literal notranslate"><span class="pre">tunombre_raid3.vdi</span></code>, conectable en caliente: es el disco que sustituye al estropeado.</p></li>
+<li><p>Arranca y abre <strong>Administrar espacios de almacenamiento</strong>. Los enlaces salen en gris: pulsa <strong>Cambiar configuración</strong> y acepta el Control de cuentas de usuario.</p>
+<a class="reference internal image-reference" href="../../_images/conf6_8.png"><img alt="../../_images/conf6_8.png" height="461" src="../../_images/conf6_8.png" width="614" />
+</a>
+</li>
+<li><p>Pulsa <strong>Agregar unidades</strong>, marca el disco nuevo y pulsa <strong>Agregar unidades</strong>:</p>
+<a class="reference internal image-reference" href="../../_images/conf6_9.png"><img alt="../../_images/conf6_9.png" height="461" src="../../_images/conf6_9.png" width="614" />
+</a>
+</li>
+<li><p>El disco que falta sigue en el grupo y Windows no deja quitarlo desde el panel. Abre <strong>PowerShell como administrador</strong>, retíralo y repara el espacio, para que copie en el disco nuevo los datos que faltan:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nv">$roto</span> <span class="p">=</span> <span class="nb">Get-PhysicalDisk</span> <span class="p">|</span> <span class="nb">where </span><span class="n">OperationalStatus</span> <span class="o">-eq</span> <span class="s2">&quot;Lost Communication&quot;</span>
+<span class="nv">$roto</span> <span class="p">|</span> <span class="nb">Set-PhysicalDisk</span> <span class="n">-Usage</span> <span class="n">Retired</span>
+<span class="nb">Repair-VirtualDisk</span> <span class="n">-FriendlyName</span> <span class="s2">&quot;RAID tunombre&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Vuelve al panel y actualízalo (<strong>F5</strong>): el espacio vuelve a <strong>Aceptar</strong> y el disco que falta queda <strong>Listo para quitar</strong>:</p>
+<a class="reference internal image-reference" href="../../_images/conf6_10.png"><img alt="../../_images/conf6_10.png" height="461" src="../../_images/conf6_10.png" width="614" />
+</a>
+</li>
+<li><p>Quítalo del grupo en PowerShell:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Remove-PhysicalDisk</span> <span class="n">-PhysicalDisks</span> <span class="nv">$roto</span> <span class="n">-StoragePoolFriendlyName</span> <span class="s2">&quot;Grupo de almacenamiento&quot;</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+</pre></div>
+</div>
+</li>
+<li><p>Actualiza el panel (<strong>F5</strong>) y sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/conf6_11.png"><img alt="../../_images/conf6_11.png" height="384" src="../../_images/conf6_11.png" width="512" />
+</a>
+<p>Tiene que verse lo que está recuadrado en rojo:</p>
+<ul class="simple">
+<li><p>El <strong>Grupo de almacenamiento</strong> en <strong>Aceptar</strong>.</p></li>
+<li><p><strong>RAID tunombre (R:)</strong> en <strong>Aceptar</strong>.</p></li>
+<li><p>En <strong>Unidades físicas</strong>, solo dos discos, los dos en <strong>Aceptar</strong>.</p></li>
+</ul>
+</li>
+</ul>
 </details><style>
 details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
 details.ejercicio>summary{font-size:1.4em;font-weight:bold;cursor:pointer;padding:.3em 0}
 details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
-</style></section>
+</style><style>
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script></section>
 
 
                 </article>

@@ -216,6 +216,29 @@ Desde la línea de comandos disponemos de **diskpart** (como administrador):
  assign letter=E                   # le asigna la letra E:
  exit
 
+RAID en Windows
+===============
+
+Un RAID junta varios discos para que funcionen como uno solo, más grande, más rápido o que siga funcionando aunque se estropee un disco (consulta :doc:`/hardware/raid`).
+
+En Windows 10 y 11 el RAID por software se hace con **Espacios de almacenamiento** (Panel de control → Sistema y seguridad → Espacios de almacenamiento):
+
+* Varios discos forman un **grupo de almacenamiento** (*storage pool*). Los discos tienen que estar vacíos: al añadirlos al grupo se borra lo que tengan.
+* Dentro del grupo se crean uno o varios **espacios de almacenamiento**. Cada espacio aparece en el explorador como una unidad normal (por ejemplo, R:) y tiene un **tipo de resistencia**:
+
+  ======================== ============ ============== ===================================================
+  Tipo de resistencia      Equivale a   Discos mínimos Qué aguanta
+  ======================== ============ ============== ===================================================
+  Simple (sin resistencia) RAID 0       1              Nada: si falla un disco se pierde todo
+  Reflejo doble            RAID 1       2              Que falle un disco (guarda 2 copias de los datos)
+  Reflejo triple           RAID 1       5              Que fallen dos discos (guarda 3 copias)
+  Paridad                  RAID 5       3              Que falle un disco (guarda datos + paridad)
+  ======================== ============ ============== ===================================================
+
+* Si falla un disco, el espacio sigue funcionando con **resistencia reducida**. Para repararlo se añade un disco nuevo al grupo y Windows vuelve a copiar en él los datos que faltan.
+
+``diskmgmt.msc`` también puede crear volúmenes **reflejados** (RAID 1), **seccionados** (RAID 0) y **RAID-5**, pero solo con **discos dinámicos**, que Microsoft ya no recomienda: hoy se usan los Espacios de almacenamiento. Aparte está el RAID por hardware, que lo hace la controladora de discos: Windows ve el conjunto como un único disco.
+
 Copia de seguridad y restauración
 =================================
 

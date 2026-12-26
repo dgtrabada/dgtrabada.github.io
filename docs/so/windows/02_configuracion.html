@@ -592,6 +592,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-de-trabajo-y-nombre-de-equipo">Grupos de trabajo y nombre de equipo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resolucion-de-nombres-en-windows">Resolución de nombres en Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#administracion-de-discos">Administración de discos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raid-en-windows">RAID en Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copia-de-seguridad-y-restauracion">Copia de seguridad y restauración</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-windows">El registro de Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comandos-panel-de-control">Comandos Panel de Control</a></li>
@@ -752,6 +753,50 @@
 <span class="n">exit</span>
 </pre></div>
 </div>
+</section>
+<section id="raid-en-windows">
+<h2>RAID en Windows<a class="headerlink" href="#raid-en-windows" title="Link to this heading">#</a></h2>
+<p>Un RAID junta varios discos para que funcionen como uno solo, más grande, más rápido o que siga funcionando aunque se estropee un disco (consulta <a class="reference internal" href="../../hardware/raid.html"><span class="doc">RAID</span></a>).</p>
+<p>En Windows 10 y 11 el RAID por software se hace con <strong>Espacios de almacenamiento</strong> (Panel de control → Sistema y seguridad → Espacios de almacenamiento):</p>
+<ul>
+<li><p>Varios discos forman un <strong>grupo de almacenamiento</strong> (<em>storage pool</em>). Los discos tienen que estar vacíos: al añadirlos al grupo se borra lo que tengan.</p></li>
+<li><p>Dentro del grupo se crean uno o varios <strong>espacios de almacenamiento</strong>. Cada espacio aparece en el explorador como una unidad normal (por ejemplo, R:) y tiene un <strong>tipo de resistencia</strong>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tipo de resistencia</p></th>
+<th class="head"><p>Equivale a</p></th>
+<th class="head"><p>Discos mínimos</p></th>
+<th class="head"><p>Qué aguanta</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Simple (sin resistencia)</p></td>
+<td><p>RAID 0</p></td>
+<td><p>1</p></td>
+<td><p>Nada: si falla un disco se pierde todo</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reflejo doble</p></td>
+<td><p>RAID 1</p></td>
+<td><p>2</p></td>
+<td><p>Que falle un disco (guarda 2 copias de los datos)</p></td>
+</tr>
+<tr class="row-even"><td><p>Reflejo triple</p></td>
+<td><p>RAID 1</p></td>
+<td><p>5</p></td>
+<td><p>Que fallen dos discos (guarda 3 copias)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Paridad</p></td>
+<td><p>RAID 5</p></td>
+<td><p>3</p></td>
+<td><p>Que falle un disco (guarda datos + paridad)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li><p>Si falla un disco, el espacio sigue funcionando con <strong>resistencia reducida</strong>. Para repararlo se añade un disco nuevo al grupo y Windows vuelve a copiar en él los datos que faltan.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">diskmgmt.msc</span></code> también puede crear volúmenes <strong>reflejados</strong> (RAID 1), <strong>seccionados</strong> (RAID 0) y <strong>RAID-5</strong>, pero solo con <strong>discos dinámicos</strong>, que Microsoft ya no recomienda: hoy se usan los Espacios de almacenamiento. Aparte está el RAID por hardware, que lo hace la controladora de discos: Windows ve el conjunto como un único disco.</p>
 </section>
 <section id="copia-de-seguridad-y-restauracion">
 <h2>Copia de seguridad y restauración<a class="headerlink" href="#copia-de-seguridad-y-restauracion" title="Link to this heading">#</a></h2>
@@ -916,6 +961,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-de-trabajo-y-nombre-de-equipo">Grupos de trabajo y nombre de equipo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resolucion-de-nombres-en-windows">Resolución de nombres en Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#administracion-de-discos">Administración de discos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raid-en-windows">RAID en Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copia-de-seguridad-y-restauracion">Copia de seguridad y restauración</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-windows">El registro de Windows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comandos-panel-de-control">Comandos Panel de Control</a></li>

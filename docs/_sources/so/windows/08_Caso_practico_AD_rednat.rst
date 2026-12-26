@@ -1772,6 +1772,91 @@ Tiene que verse:
 
    </details>
 
+Bloquear almacenamiento extraíble por GPO
+-----------------------------------------
+
+Para que nadie se lleve datos de la empresa en un pendrive (ni meta virus desde él), se puede bloquear el **almacenamiento extraíble**: memorias USB, discos externos, CD y DVD, disquetes, móviles conectados como dispositivo multimedia (WPD), etc. Las directivas están en **Plantillas administrativas/Sistema/Acceso de almacenamiento extraíble**, tanto en **Configuración del equipo** (se aplican a todos los que usen el equipo) como en **Configuración de usuario** (se aplican a esos usuarios en cualquier equipo). Hay una directiva para denegar la lectura y otra para denegar la escritura de cada clase de dispositivo, por ejemplo *Discos extraíbles: denegar acceso de escritura* deja leer los pendrives pero no copiar nada en ellos, y **Todas las clases de almacenamiento extraíble: denegar acceso a todo** las bloquea todas a la vez.
+
+Vamos a impedir que los **contratistas** usen cualquier almacenamiento extraíble. En la máquina virtual no hay pendrive, así que lo probaremos con el **CD**: con WC1 encendida, en VirtualBox ve a **Dispositivos/Unidades ópticas** y elige cualquier ISO que tengas en el equipo.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb1.png
+         :alt: Paso 1: crear la GPO en Contratistas
+
+      **Paso 1:** En **Administración de directivas de grupo**, botón derecho sobre la UO **Usuarios/Contratistas** → **Crear un GPO en este dominio y vincularlo aquí…**. Es una directiva de **usuario**, así que la vinculamos a la UO donde están los usuarios.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb2.png
+         :alt: Paso 2: nombre de la GPO
+
+      **Paso 2:** Llámala **Bloquear USB y CD** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb3.png
+         :alt: Paso 3: editar la GPO
+
+      **Paso 3:** En la lista de GPO vinculadas a Contratistas, botón derecho sobre **Bloquear USB y CD** → **Editar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb4.png
+         :alt: Paso 4: Acceso de almacenamiento extraíble
+
+      **Paso 4:** Ve a **Configuración de usuario/Directivas/Plantillas administrativas/Sistema/Acceso de almacenamiento extraíble**. Fíjate en la lista: hay una directiva de lectura y otra de escritura para cada clase de dispositivo. Haz doble clic en **Todas las clases de almacenamiento extraíble: denegar acceso a todo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb5.png
+         :alt: Paso 5: habilitar la directiva
+
+      **Paso 5:** Marca **Habilitada** y pulsa **Aceptar**. Como dice la ayuda, esta directiva tiene prioridad sobre las de cada clase.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb6.png
+         :alt: Paso 6: directiva habilitada
+
+      **Paso 6:** La directiva queda **Habilitada**. Cierra el editor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb7.png
+         :alt: Paso 7: acceso denegado al CD
+
+      **Paso 7:** En **WC1-tunombre** inicia sesión como **TUNOMBRE\\C01_tunombre** y ejecuta ``gpupdate /force`` en un ``cmd`` (o cierra la sesión y vuelve a entrar). Escribe ``whoami`` y ``dir D:\``, y en el explorador, en **Este equipo**, haz doble clic en la unidad de CD: en los dos sitios sale **Acceso denegado**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_usb8.png
+         :alt: Paso 8: un empleado sí puede usar el CD
+
+      **Paso 8:** Inicia sesión con un empleado (por ejemplo **TUNOMBRE\\E02_tunombre**) y ejecuta ``dir D:\``: él sí ve el contenido del CD, porque la GPO solo está vinculada a Contratistas.
+
+Si tienes un pendrive, puedes comprobar que también queda bloqueado: conéctalo a la máquina virtual desde **Dispositivos/USB** de VirtualBox.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-bloquear-almacenamiento-extraible"><summary>Entrega: Ejercicio AD: Bloquear almacenamiento extraíble por GPO</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con **C01_tunombre**, como este:
+
+.. image:: imagenes/ad_rednat_usb7.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El usuario **tunombre\\c01_tunombre** (``whoami``) y el **Acceso denegado** de ``dir D:\``.
+* El mensaje *No se puede obtener acceso a D:\\. Acceso denegado.* al abrir la unidad de CD en el explorador.
+
+.. raw:: html
+
+   </details>
+
 Configuración de carpetas compartidas
 -------------------------------------
 
@@ -2542,41 +2627,23 @@ Vamos a convertir el perfil móvil de **C01_tunombre** (que ya tiene el escritor
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po6.png
-         :alt: Paso 10: reemplazar en las subclaves
+         :alt: Paso 10: propietario y permisos en las subclaves
 
-      **Paso 10:** Pulsa **Opciones avanzadas**, marca **Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto** y acepta. Saldrá el aviso «no pudo establecer la seguridad de… alguna de sus subclaves». **Sin este paso el usuario no puede leer su registro y la sesión se cierra nada más entrar.**
+      **Paso 10:** Pulsa **Opciones avanzadas**. Hay unas pocas subclaves (notificaciones de Windows y alguna más) cuyo propietario es **TrustedInstaller** y en las que el administrador solo puede leer: para poder cambiar sus permisos, primero hay que hacerse propietario. Junto a **Propietario**, pulsa **Cambiar**, escribe **Administradores** y marca **Reemplazar propietario en subcontenedores y objetos**. Marca también **Reemplazar todas las entradas de permisos de objetos secundarios por entradas de permisos heredables de este objeto** y acepta. **Sin este paso el usuario no puede leer su registro: la sesión se cierra nada más entrar o el Explorador no arranca (escritorio vacío).**
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po6c.png
-         :alt: Paso 11: subclaves protegidas
+         :alt: Paso 11: aviso del propietario
 
-      **Paso 11:** Las subclaves del aviso (unas 8: notificaciones de Windows y alguna más) no dejan cambiar sus permisos ni al administrador, y con ellas el Explorador se cierra al iniciar sesión (escritorio vacío). Con el subárbol todavía cargado, ejecuta este bloque de PowerShell como administrador: toma posesión de ellas y les da Control total a Contratistas. Es lo único que no se puede hacer con el entorno gráfico.
-
-      .. code-block:: powershell
-
-         # Activa el privilegio de tomar posesión (SeTakeOwnershipPrivilege = 9)
-         Add-Type -TypeDefinition 'using System.Runtime.InteropServices;public class P{[DllImport("ntdll.dll")]public static extern int RtlAdjustPrivilege(int p,bool e,bool t,out bool o);}'
-         $o=$false; [P]::RtlAdjustPrivilege(9,$true,$false,[ref]$o) | Out-Null
-         $adm=New-Object Security.Principal.SecurityIdentifier "S-1-5-32-544"   # Administradores
-         $regla=New-Object Security.AccessControl.RegistryAccessRule("TUNOMBRE\Contratistas","FullControl","ContainerInherit","None","Allow")
-         # Subclaves en las que no está Contratistas
-         $k=gci Registry::HKEY_USERS\perfilobligatorio -Recurse -EA 0 | ? { try { -not ((Get-Acl $_.PSPath).Access.IdentityReference -match "Contratistas") } catch { $true } }
-         foreach($x in $k){
-           $s=$x.Name.Substring(11)                                             # quita "HKEY_USERS\"
-           $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","TakeOwnership")
-           $a=$r.GetAccessControl("None"); $a.SetOwner($adm); $r.SetAccessControl($a); $r.Close()
-           $r=[Microsoft.Win32.Registry]::Users.OpenSubKey($s,"ReadWriteSubTree","ChangePermissions")
-           $a=$r.GetAccessControl(); $a.AddAccessRule($regla); $r.SetAccessControl($a); $r.Close()
-           $s
-         }
+      **Paso 11:** Saldrá el aviso «no pudo establecer el propietario de la clave actualmente seleccionada o alguna de sus subclaves»: pulsa **Aceptar** y después **Sí** para reemplazar los permisos. A pesar del aviso, todas las subclaves quedan con **Administradores** como propietario y con **Contratistas** en sus permisos.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_po7.png
          :alt: Paso 12: Descargar subárbol
 
-      **Paso 12:** Con **perfilobligatorio** seleccionado, **Archivo/Descargar subárbol…** (si dice que está en uso, cierra la ventana de PowerShell del paso anterior).
+      **Paso 12:** Con **perfilobligatorio** seleccionado, **Archivo/Descargar subárbol…**.
 
    .. container:: paso
 
