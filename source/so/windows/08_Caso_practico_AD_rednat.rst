@@ -2345,8 +2345,9 @@ Vamos a hacer el mapeo de unidades en red con el siguiente script llamado **mont
 
 .. code-block:: bat
 
-  net use h: \\SRV-tunombre\E02_tunombre
-  net use i: \\SRV-tunombre\empleados_compartida
+  net use h: \\SRV-tunombre\E02_tunombre /persistent:no
+
+Con ``/persistent:no`` la unidad no se recuerda al cerrar la sesión. Sin esa opción, Windows guarda la conexión y, en el siguiente inicio de sesión, el script da el error *El nombre del dispositivo local ya está en uso*, porque H: ya está montada.
 
 Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios y equipos del AD / Usuarios / Empleados / E02_tunombre / propiedades y en la pestaña de perfil** lo metemos en el Script de inicio de sesión (basta con escribir ``montar.bat``: se busca en NETLOGON)
 
@@ -2357,7 +2358,7 @@ Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios 
       .. image:: imagenes/ad_rednat_sc1.png
          :alt: Paso 1: montar.bat en NETLOGON
 
-      **Paso 1:** Crea **montar.bat** en NETLOGON, con el Bloc de notas o con PowerShell: ``Set-Content \\SRV-tunombre\NETLOGON\montar.bat "net use h: \\SRV-tunombre\E02_tunombre","net use i: \\SRV-tunombre\empleados_compartida"``. ``type`` muestra su contenido. Si lo haces con el Bloc de notas, activa en el Explorador **Ver › Mostrar › Extensiones de nombre de archivo** o, al guardar, elige **Tipo: Todos los archivos**; si no, se guarda como **montar.bat.txt** y no se ejecuta.
+      **Paso 1:** Crea **montar.bat** en NETLOGON, con el Bloc de notas o con PowerShell: ``Set-Content \\SRV-tunombre\NETLOGON\montar.bat "net use h: \\SRV-tunombre\E02_tunombre /persistent:no"``. ``type`` muestra su contenido. Si lo haces con el Bloc de notas, activa en el Explorador **Ver › Mostrar › Extensiones de nombre de archivo** o, al guardar, elige **Tipo: Todos los archivos**; si no, se guarda como **montar.bat.txt** y no se ejecuta.
 
    .. container:: paso
 
@@ -2371,10 +2372,15 @@ Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios 
 
    <details class="entrega" id="entrega-script-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Script inicio de sesión</summary>
 
-Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` en el que se vea, en **Este equipo**, las unidades **H:** e **I:** que ha creado el script, además de la F: de la GPO, como este:
+Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` en el que se vea, en **Este equipo**, la unidad **H:** que ha creado el script, además de la F: de la GPO, como este:
 
 .. image:: imagenes/ad_rednat_entrega_script.png
    :scale: 50%
+
+Tiene que verse:
+
+* **comunicados (F:)**, montada por la GPO de empleados.
+* **E02_tunombre (\\\\SRV-tunombre) (H:)**, montada por el script.
 
 .. raw:: html
 
