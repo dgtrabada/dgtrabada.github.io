@@ -73,9 +73,16 @@ En un dominio, cada grupo se define por dos características: su **tipo** (para 
   * **Los grupos de ámbito global**: pueden incluir como miembros las cuentas del mismo dominio y los grupos globales del mismo dominio. Además, se le puede asignar permisos en cualquier dominio.
   * **Los grupos de ámbito de dominio local**: pueden incluir como miembros cuentas, grupos globales y grupos universales de cualquier dominio, además de grupos de dominio local de su propio dominio. Sin embargo, sólo se les pueden asignar permisos sobre recursos de su propio dominio.
 
+La estrategia de uso que recomienda Microsoft se resume en las siglas **AGDLP**: las cuentas (*Accounts*) se meten en grupos **G**\ lobales, los grupos globales en grupos de **D**\ ominio **L**\ ocal, y a estos últimos se les asignan los **P**\ ermisos sobre los recursos. La idea es separar dos cosas:
+
+* El **grupo global** dice **quién es** cada usuario: se organizan por departamentos o funciones (``Empleados``, ``Contabilidad``, ``Contratistas``).
+* El **grupo de dominio local** representa **un permiso sobre un recurso** y se nombra así (``ACL_Datos_Lectura``, ``ACL_Datos_Escritura``). Solo estos grupos aparecen en la pestaña **Seguridad** de las carpetas.
+
+Por ejemplo, si la carpeta *Datos* está en varios servidores, todas sus copias tienen un único permiso: ``ACL_Datos_Lectura`` → *Lectura*. Cuando el departamento de Contabilidad necesita leerla, basta con meter el grupo ``Contabilidad`` dentro de ``ACL_Datos_Lectura`` desde *Usuarios y equipos de Active Directory*, sin tocar los permisos de ninguna carpeta. Además, para saber quién puede entrar en *Datos* basta con mirar los miembros de ``ACL_Datos_Lectura``.
+
 .. note::
 
-   La estrategia de uso que recomienda Microsoft se resume en las siglas **AGDLP**: las cuentas (*Accounts*) se meten en grupos **G**\ lobales, los grupos globales en grupos de **D**\ ominio **L**\ ocal, y a estos últimos se les asignan los **P**\ ermisos sobre los recursos.
+   En una red pequeña, con un servidor y pocas carpetas, AGDLP apenas aporta nada y se suele dar el permiso directamente al grupo global (como en el :doc:`08_Caso_practico_AD_rednat`). Su ventaja se nota con muchos recursos o con varios dominios o bosques: un grupo global de otro dominio puede entrar en un grupo de dominio local del nuestro, pero no al revés. Es lo que se hace en el :doc:`08_Caso_practico_AD` para dar acceso a la carpeta **Proyecto** a los usuarios del otro bosque a través de la confianza.
 
 Tipos de perfiles de usuario
 ============================

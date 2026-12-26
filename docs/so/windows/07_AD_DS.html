@@ -668,9 +668,15 @@
 </ul>
 </li>
 </ul>
+<p>La estrategia de uso que recomienda Microsoft se resume en las siglas <strong>AGDLP</strong>: las cuentas (<em>Accounts</em>) se meten en grupos <strong>G</strong>lobales, los grupos globales en grupos de <strong>D</strong>ominio <strong>L</strong>ocal, y a estos últimos se les asignan los <strong>P</strong>ermisos sobre los recursos. La idea es separar dos cosas:</p>
+<ul class="simple">
+<li><p>El <strong>grupo global</strong> dice <strong>quién es</strong> cada usuario: se organizan por departamentos o funciones (<code class="docutils literal notranslate"><span class="pre">Empleados</span></code>, <code class="docutils literal notranslate"><span class="pre">Contabilidad</span></code>, <code class="docutils literal notranslate"><span class="pre">Contratistas</span></code>).</p></li>
+<li><p>El <strong>grupo de dominio local</strong> representa <strong>un permiso sobre un recurso</strong> y se nombra así (<code class="docutils literal notranslate"><span class="pre">ACL_Datos_Lectura</span></code>, <code class="docutils literal notranslate"><span class="pre">ACL_Datos_Escritura</span></code>). Solo estos grupos aparecen en la pestaña <strong>Seguridad</strong> de las carpetas.</p></li>
+</ul>
+<p>Por ejemplo, si la carpeta <em>Datos</em> está en varios servidores, todas sus copias tienen un único permiso: <code class="docutils literal notranslate"><span class="pre">ACL_Datos_Lectura</span></code> → <em>Lectura</em>. Cuando el departamento de Contabilidad necesita leerla, basta con meter el grupo <code class="docutils literal notranslate"><span class="pre">Contabilidad</span></code> dentro de <code class="docutils literal notranslate"><span class="pre">ACL_Datos_Lectura</span></code> desde <em>Usuarios y equipos de Active Directory</em>, sin tocar los permisos de ninguna carpeta. Además, para saber quién puede entrar en <em>Datos</em> basta con mirar los miembros de <code class="docutils literal notranslate"><span class="pre">ACL_Datos_Lectura</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>La estrategia de uso que recomienda Microsoft se resume en las siglas <strong>AGDLP</strong>: las cuentas (<em>Accounts</em>) se meten en grupos <strong>G</strong>lobales, los grupos globales en grupos de <strong>D</strong>ominio <strong>L</strong>ocal, y a estos últimos se les asignan los <strong>P</strong>ermisos sobre los recursos.</p>
+<p>En una red pequeña, con un servidor y pocas carpetas, AGDLP apenas aporta nada y se suele dar el permiso directamente al grupo global (como en el <a class="reference internal" href="08_Caso_practico_AD_rednat.html"><span class="doc">Caso práctico: Active Directory con red NAT y red interna</span></a>). Su ventaja se nota con muchos recursos o con varios dominios o bosques: un grupo global de otro dominio puede entrar en un grupo de dominio local del nuestro, pero no al revés. Es lo que se hace en el <a class="reference internal" href="08_Caso_practico_AD.html"><span class="doc">Casos prácticos : Active Directory</span></a> para dar acceso a la carpeta <strong>Proyecto</strong> a los usuarios del otro bosque a través de la confianza.</p>
 </div>
 </section>
 <section id="tipos-de-perfiles-de-usuario">
