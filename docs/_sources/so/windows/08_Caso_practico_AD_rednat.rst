@@ -3252,6 +3252,162 @@ Tiene que verse:
 
    </details>
 
+Espacio de nombres y replicación DFS
+------------------------------------
+
+Con dos servidores podemos ofrecer una carpeta que no dependa de uno solo (ver :ref:`Sistema de archivos distribuido (DFS)`). Crearemos el espacio de nombres ``\\tunombre.empresa.local\Comun`` con una carpeta **Proyectos** que estará en SRV-tunombre y en SRV2-tunombre, y la replicación DFS mantendrá iguales las dos copias.
+
+En **SRV2-tunombre** instala también los roles **Espacios de nombres DFS** y **Replicación DFS** (paso 1). El resto se hace desde la consola de SRV-tunombre.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs1.png
+         :alt: Paso 1: roles de DFS
+
+      **Paso 1:** En **Agregar roles y características**, dentro de **Servicios de archivos y almacenamiento/Servicios de iSCSI y archivo**, marca **Espacios de nombres DFS** (acepta agregar las herramientas de administración) y **Replicación DFS**, e instala. Haz lo mismo en SRV2-tunombre.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs2.png
+         :alt: Paso 2: Nuevo espacio de nombres
+
+      **Paso 2:** En SRV-tunombre, abre **Herramientas/Administración de DFS** y pulsa **Nuevo espacio de nombres…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs3.png
+         :alt: Paso 3: servidor del espacio de nombres
+
+      **Paso 3:** El servidor que alojará el espacio de nombres: **SRV-tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs4.png
+         :alt: Paso 4: nombre Comun
+
+      **Paso 4:** Nombre del espacio de nombres: **Comun**. El asistente crea en el servidor una carpeta compartida para la raíz (``C:\Raíces DFS\Comun``).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs5.png
+         :alt: Paso 5: basado en dominio
+
+      **Paso 5:** **Espacio de nombres basado en dominio**, con el modo Windows Server 2008. La ruta será ``\\tunombre.empresa.local\Comun``. Pulsa **Siguiente** y **Crear**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs6.png
+         :alt: Paso 6: nueva carpeta y destino
+
+      **Paso 6:** Selecciona el espacio de nombres y pulsa **Nueva carpeta…**. Nombre **Proyectos** y, en **Agregar…**, el primer destino: ``\\SRV-tunombre\Proyectos``. Como esa carpeta compartida aún no existe, el asistente pregunta si quieres crearla: **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs7.png
+         :alt: Paso 7: crear recurso compartido
+
+      **Paso 7:** Ruta local ``C:\Proyectos`` y permisos **Los administradores tienen acceso total; otros usuarios tienen permisos de lectura y escritura**. Acepta y deja que cree la carpeta.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs8.png
+         :alt: Paso 8: dos destinos
+
+      **Paso 8:** Vuelve a pulsar **Agregar…** y repite los pasos 6 y 7 con ``\\SRV2-tunombre\Proyectos``: la carpeta y el recurso compartido se crean en SRV2 desde aquí. La carpeta queda con **dos destinos**. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs9.png
+         :alt: Paso 9: crear grupo de replicación
+
+      **Paso 9:** Con dos destinos, la consola ofrece crear un **grupo de replicación** para que tengan el mismo contenido: **Sí**. Se abre el asistente de replicación con el nombre del grupo ya puesto. En **Idoneidad para replicación** los dos destinos aparecen como válidos.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs10.png
+         :alt: Paso 10: miembro principal
+
+      **Paso 10:** **Miembro principal: SRV-TUNOMBRE**. Si las dos carpetas ya tuvieran ficheros, en la primera replicación ganaría el contenido del miembro principal.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs11.png
+         :alt: Paso 11: malla completa
+
+      **Paso 11:** Topología **Malla completa**: cada miembro replica con todos los demás. En la página siguiente deja **Replicar de forma continua** con ancho de banda **Completo**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs12.png
+         :alt: Paso 12: revisar configuración
+
+      **Paso 12:** Revisa los dos miembros y las rutas locales (``C:\Proyectos`` en cada servidor) y pulsa **Crear**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs13.png
+         :alt: Paso 13: retardo de replicación
+
+      **Paso 13:** La replicación no empieza hasta que los servidores leen la nueva configuración de Active Directory, lo que puede tardar unos minutos. Para no esperar, ejecuta ``dfsrdiag pollad`` en un ``cmd`` de administrador de **cada** servidor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs14.png
+         :alt: Paso 14: carpeta con dos destinos y grupo de replicación
+
+      **Paso 14:** La carpeta **Proyectos** tiene dos destinos habilitados y en **Replicación** aparece el grupo ``tunombre.empresa.local\comun\proyectos`` (el otro, **Domain System Volume**, es la replicación de SYSVOL entre los dos controladores).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs15.png
+         :alt: Paso 15: acceso desde el cliente
+
+      **Paso 15:** En **WC1**, inicia sesión como **E01_tunombre** y abre ``\\tunombre.empresa.local\Comun\Proyectos`` (Win+R). Crea la carpeta **Proyecto1_tunombre** y el documento de texto **informe_tunombre**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs16.png
+         :alt: Paso 16: pestaña DFS
+
+      **Paso 16:** Botón derecho en un espacio vacío de la carpeta / **Propiedades**, pestaña **DFS**: la **lista de referencias** tiene los dos servidores y **Activo: Sí** indica a cuál está conectado el cliente (aquí, SRV2-tunombre). El cliente elige uno al azar entre los del mismo sitio, así que a ti te puede salir el otro.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_dfs17.png
+         :alt: Paso 17: los ficheros en el otro servidor
+
+      **Paso 17:** En el servidor que **no** estaba activo (aquí SRV-tunombre), en PowerShell: ``hostname; ls C:\Proyectos``. La carpeta y el documento ya están ahí: se han creado en un servidor y la replicación DFS los ha copiado al otro.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-dfs"><summary>Entrega: Ejercicio AD: Espacio de nombres y replicación DFS</summary>
+
+Sube el **pantallazo**\ :sup:`1` de la pestaña **DFS** en WC1, como este:
+
+.. image:: imagenes/ad_rednat_dfs16.png
+   :scale: 50%
+
+Tiene que verse:
+
+* La ruta ``\\tunombre.empresa.local\Comun\Proyectos`` con **Proyecto1_tunombre** e **informe_tunombre**.
+* En la lista de referencias, los dos servidores y cuál está **activo**.
+
+Sube el **pantallazo**\ :sup:`2` de ``hostname; ls C:\Proyectos`` en el servidor que **no** estaba activo, como este:
+
+.. image:: imagenes/ad_rednat_dfs17.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El nombre del servidor.
+* **Proyecto1_tunombre** e **informe_tunombre.txt** replicados.
+
+.. raw:: html
+
+   </details>
+
 .. rubric:: Notas
 
 .. [#redNat] Configuración de la red NAT en VirtualBox (**Herramientas/Red/Redes NAT**). La imagen es la del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con la regla del SSH; aquí añadimos la del Escritorio remoto.

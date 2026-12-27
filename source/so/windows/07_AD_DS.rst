@@ -176,6 +176,18 @@ Los permisos NTFS y los permisos de los recursos compartidos funcionan en un dom
 
 Sobre esta pieza se apoyan, por ejemplo, los **perfiles móviles** y las **carpetas personales** de los usuarios: una carpeta compartida en el servidor (habitualmente oculta con ``$``) a la que se accede como ``\\servidor\recurso`` y donde el control fino de acceso se hace con los permisos NTFS.
 
+Sistema de archivos distribuido (DFS)
+-------------------------------------
+
+Con varios servidores de archivos, cada usuario tiene que saber en qué servidor está cada carpeta (``\\SRV1\proyectos``, ``\\SRV2\nominas``…) y, si ese servidor se cae, pierde el acceso. **DFS** (*Distributed File System*) resuelve las dos cosas con dos servicios que se suelen usar juntos:
+
+* **Espacios de nombres DFS**: una ruta única, por ejemplo ``\\tunombre.empresa.local\Comun``, que agrupa carpetas compartidas de distintos servidores. El usuario siempre usa la misma ruta aunque las carpetas cambien de servidor. En un espacio de nombres **basado en dominio**, la configuración se guarda en Active Directory y la ruta empieza por el nombre del dominio.
+* **Replicación DFS** (DFSR): mantiene sincronizada una carpeta en varios servidores. Solo envía los cambios y no hay un servidor maestro: un fichero creado en cualquiera de ellos aparece en los demás.
+
+Una carpeta del espacio de nombres puede tener varios **destinos** (la misma carpeta compartida en distintos servidores). El cliente recibe la lista de destinos (*referencias*) y se conecta a uno; si ese servidor deja de responder, pasa a otro. Con la replicación, todos los destinos tienen el mismo contenido. Lo practicarás en el apartado :ref:`Espacio de nombres y replicación DFS` del caso práctico de red NAT.
+
+Los controladores de dominio ya usan la replicación DFS para la carpeta **SYSVOL**, donde están las GPO y los scripts de inicio de sesión (en la consola aparece como *Domain System Volume*).
+
 Windows Deployment Services (WDS)
 =================================
 

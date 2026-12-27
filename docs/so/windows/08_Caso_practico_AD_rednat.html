@@ -625,6 +625,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio-adicional-y-roles-fsmo">Controlador de dominio adicional y roles FSMO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#espacio-de-nombres-y-replicacion-dfs">Espacio de nombres y replicación DFS</a></li>
 </ul>
             </nav>
         </div>
@@ -2588,6 +2589,97 @@ w32tm /config /syncfromflags:domhier /reliable:no /update
 <li><p><strong>PDC</strong>, <strong>Administrador de grupos RID</strong> y <strong>Maestro de infraestructura</strong> en <strong>SRV2-tunombre</strong>.</p></li>
 <li><p><strong>Maestro de esquema</strong> y <strong>Maestro nomencl. dominios</strong> en <strong>SRV-tunombre</strong>.</p></li>
 </ul>
+</details></section>
+<section id="espacio-de-nombres-y-replicacion-dfs">
+<h2>Espacio de nombres y replicación DFS<a class="headerlink" href="#espacio-de-nombres-y-replicacion-dfs" title="Link to this heading">#</a></h2>
+<p>Con dos servidores podemos ofrecer una carpeta que no dependa de uno solo (ver <a class="reference internal" href="07_AD_DS.html#sistema-de-archivos-distribuido-dfs"><span class="std std-ref">Sistema de archivos distribuido (DFS)</span></a>). Crearemos el espacio de nombres <code class="docutils literal notranslate"><span class="pre">\\tunombre.empresa.local\Comun</span></code> con una carpeta <strong>Proyectos</strong> que estará en SRV-tunombre y en SRV2-tunombre, y la replicación DFS mantendrá iguales las dos copias.</p>
+<p>En <strong>SRV2-tunombre</strong> instala también los roles <strong>Espacios de nombres DFS</strong> y <strong>Replicación DFS</strong> (paso 1). El resto se hace desde la consola de SRV-tunombre.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: roles de DFS" src="../../_images/ad_rednat_dfs1.png" />
+<p><strong>Paso 1:</strong> En <strong>Agregar roles y características</strong>, dentro de <strong>Servicios de archivos y almacenamiento/Servicios de iSCSI y archivo</strong>, marca <strong>Espacios de nombres DFS</strong> (acepta agregar las herramientas de administración) y <strong>Replicación DFS</strong>, e instala. Haz lo mismo en SRV2-tunombre.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Nuevo espacio de nombres" src="../../_images/ad_rednat_dfs2.png" />
+<p><strong>Paso 2:</strong> En SRV-tunombre, abre <strong>Herramientas/Administración de DFS</strong> y pulsa <strong>Nuevo espacio de nombres…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: servidor del espacio de nombres" src="../../_images/ad_rednat_dfs3.png" />
+<p><strong>Paso 3:</strong> El servidor que alojará el espacio de nombres: <strong>SRV-tunombre</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: nombre Comun" src="../../_images/ad_rednat_dfs4.png" />
+<p><strong>Paso 4:</strong> Nombre del espacio de nombres: <strong>Comun</strong>. El asistente crea en el servidor una carpeta compartida para la raíz (<code class="docutils literal notranslate"><span class="pre">C:\Raíces</span> <span class="pre">DFS\Comun</span></code>).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: basado en dominio" src="../../_images/ad_rednat_dfs5.png" />
+<p><strong>Paso 5:</strong> <strong>Espacio de nombres basado en dominio</strong>, con el modo Windows Server 2008. La ruta será <code class="docutils literal notranslate"><span class="pre">\\tunombre.empresa.local\Comun</span></code>. Pulsa <strong>Siguiente</strong> y <strong>Crear</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: nueva carpeta y destino" src="../../_images/ad_rednat_dfs6.png" />
+<p><strong>Paso 6:</strong> Selecciona el espacio de nombres y pulsa <strong>Nueva carpeta…</strong>. Nombre <strong>Proyectos</strong> y, en <strong>Agregar…</strong>, el primer destino: <code class="docutils literal notranslate"><span class="pre">\\SRV-tunombre\Proyectos</span></code>. Como esa carpeta compartida aún no existe, el asistente pregunta si quieres crearla: <strong>Sí</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: crear recurso compartido" src="../../_images/ad_rednat_dfs7.png" />
+<p><strong>Paso 7:</strong> Ruta local <code class="docutils literal notranslate"><span class="pre">C:\Proyectos</span></code> y permisos <strong>Los administradores tienen acceso total; otros usuarios tienen permisos de lectura y escritura</strong>. Acepta y deja que cree la carpeta.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: dos destinos" src="../../_images/ad_rednat_dfs8.png" />
+<p><strong>Paso 8:</strong> Vuelve a pulsar <strong>Agregar…</strong> y repite los pasos 6 y 7 con <code class="docutils literal notranslate"><span class="pre">\\SRV2-tunombre\Proyectos</span></code>: la carpeta y el recurso compartido se crean en SRV2 desde aquí. La carpeta queda con <strong>dos destinos</strong>. Pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: crear grupo de replicación" src="../../_images/ad_rednat_dfs9.png" />
+<p><strong>Paso 9:</strong> Con dos destinos, la consola ofrece crear un <strong>grupo de replicación</strong> para que tengan el mismo contenido: <strong>Sí</strong>. Se abre el asistente de replicación con el nombre del grupo ya puesto. En <strong>Idoneidad para replicación</strong> los dos destinos aparecen como válidos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: miembro principal" src="../../_images/ad_rednat_dfs10.png" />
+<p><strong>Paso 10:</strong> <strong>Miembro principal: SRV-TUNOMBRE</strong>. Si las dos carpetas ya tuvieran ficheros, en la primera replicación ganaría el contenido del miembro principal.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: malla completa" src="../../_images/ad_rednat_dfs11.png" />
+<p><strong>Paso 11:</strong> Topología <strong>Malla completa</strong>: cada miembro replica con todos los demás. En la página siguiente deja <strong>Replicar de forma continua</strong> con ancho de banda <strong>Completo</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: revisar configuración" src="../../_images/ad_rednat_dfs12.png" />
+<p><strong>Paso 12:</strong> Revisa los dos miembros y las rutas locales (<code class="docutils literal notranslate"><span class="pre">C:\Proyectos</span></code> en cada servidor) y pulsa <strong>Crear</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: retardo de replicación" src="../../_images/ad_rednat_dfs13.png" />
+<p><strong>Paso 13:</strong> La replicación no empieza hasta que los servidores leen la nueva configuración de Active Directory, lo que puede tardar unos minutos. Para no esperar, ejecuta <code class="docutils literal notranslate"><span class="pre">dfsrdiag</span> <span class="pre">pollad</span></code> en un <code class="docutils literal notranslate"><span class="pre">cmd</span></code> de administrador de <strong>cada</strong> servidor.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: carpeta con dos destinos y grupo de replicación" src="../../_images/ad_rednat_dfs14.png" />
+<p><strong>Paso 14:</strong> La carpeta <strong>Proyectos</strong> tiene dos destinos habilitados y en <strong>Replicación</strong> aparece el grupo <code class="docutils literal notranslate"><span class="pre">tunombre.empresa.local\comun\proyectos</span></code> (el otro, <strong>Domain System Volume</strong>, es la replicación de SYSVOL entre los dos controladores).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: acceso desde el cliente" src="../../_images/ad_rednat_dfs15.png" />
+<p><strong>Paso 15:</strong> En <strong>WC1</strong>, inicia sesión como <strong>E01_tunombre</strong> y abre <code class="docutils literal notranslate"><span class="pre">\\tunombre.empresa.local\Comun\Proyectos</span></code> (Win+R). Crea la carpeta <strong>Proyecto1_tunombre</strong> y el documento de texto <strong>informe_tunombre</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 16: pestaña DFS" src="../../_images/ad_rednat_dfs16.png" />
+<p><strong>Paso 16:</strong> Botón derecho en un espacio vacío de la carpeta / <strong>Propiedades</strong>, pestaña <strong>DFS</strong>: la <strong>lista de referencias</strong> tiene los dos servidores y <strong>Activo: Sí</strong> indica a cuál está conectado el cliente (aquí, SRV2-tunombre). El cliente elige uno al azar entre los del mismo sitio, así que a ti te puede salir el otro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 17: los ficheros en el otro servidor" src="../../_images/ad_rednat_dfs17.png" />
+<p><strong>Paso 17:</strong> En el servidor que <strong>no</strong> estaba activo (aquí SRV-tunombre), en PowerShell: <code class="docutils literal notranslate"><span class="pre">hostname;</span> <span class="pre">ls</span> <span class="pre">C:\Proyectos</span></code>. La carpeta y el documento ya están ahí: se han creado en un servidor y la replicación DFS los ha copiado al otro.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-dfs"><summary>Entrega: Ejercicio AD: Espacio de nombres y replicación DFS</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de la pestaña <strong>DFS</strong> en WC1, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_dfs16.png"><img alt="../../_images/ad_rednat_dfs16.png" height="384" src="../../_images/ad_rednat_dfs16.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La ruta <code class="docutils literal notranslate"><span class="pre">\\tunombre.empresa.local\Comun\Proyectos</span></code> con <strong>Proyecto1_tunombre</strong> e <strong>informe_tunombre</strong>.</p></li>
+<li><p>En la lista de referencias, los dos servidores y cuál está <strong>activo</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de <code class="docutils literal notranslate"><span class="pre">hostname;</span> <span class="pre">ls</span> <span class="pre">C:\Proyectos</span></code> en el servidor que <strong>no</strong> estaba activo, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_dfs17.png"><img alt="../../_images/ad_rednat_dfs17.png" height="384" src="../../_images/ad_rednat_dfs17.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El nombre del servidor.</p></li>
+<li><p><strong>Proyecto1_tunombre</strong> e <strong>informe_tunombre.txt</strong> replicados.</p></li>
+</ul>
 </details><p class="rubric">Notas</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="rednat" role="doc-footnote">
@@ -2767,6 +2859,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio-adicional-y-roles-fsmo">Controlador de dominio adicional y roles FSMO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#espacio-de-nombres-y-replicacion-dfs">Espacio de nombres y replicación DFS</a></li>
 </ul>
   </nav></div>
 
