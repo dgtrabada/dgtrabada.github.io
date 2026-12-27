@@ -3085,6 +3085,173 @@ Tiene que verse:
 
    </details>
 
+Controlador de dominio adicional y roles FSMO
+---------------------------------------------
+
+Hasta ahora el dominio tiene un solo controlador, SRV-tunombre: si se estropea, nadie puede iniciar sesión. Vamos a añadir un segundo controlador, **SRV2-tunombre**, comprobar que los dos se **replican** el directorio y pasarle algunos **roles FSMO** (ver :ref:`Maestros de operaciones (FSMO)`).
+
+Prepara el servidor:
+
+* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV2-tunombre** con una tarjeta de red en modo **Red interna**. Antes de arrancarlo, desmarca **Cable conectado** en **Configuración/Red** de VirtualBox: el clon arranca con el nombre y la IP de la plantilla.
+* **Generalízalo con Sysprep** (paso 1 del visor). SRV-tunombre y SRV2-tunombre salen de la misma plantilla y tendrían el mismo SID de equipo. Al terminar, Sysprep reinicia y pide la configuración inicial (región, licencia y contraseña del **Administrador**).
+* Ponle la IP **172.16.0.20/16**, puerta de enlace **172.16.0.10** y DNS **172.16.0.10**, y vuelve a marcar **Cable conectado**. Con ``ping 8.8.8.8`` comprueba que sale a internet a través de SRV-tunombre.
+* Sysprep reinicia el periodo de evaluación de Windows Server y deja la licencia **sin activar** (10 días de gracia). Actívala, ya con internet, desde una consola de administrador: ``slmgr /ato``. Así vuelve a tener 180 días.
+* Cámbiale el nombre a **SRV2-tunombre** y únelo al dominio **tunombre.empresa.local**, igual que hiciste con los clientes (ver :ref:`Unir los equipos al dominio`). Reinicia e inicia sesión como **TUNOMBRE\\Administrador**.
+* Instala el rol **Servicios de dominio de Active Directory**, como en :ref:`Instalación de Active Directory y del dominio tunombre.empresa.local`, pero sin crear el dominio: lo promovemos en el visor.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo1.png
+         :alt: Paso 1: Sysprep con Generalizar
+
+      **Paso 1:** En el clon, antes de unirlo al dominio, ejecuta ``C:\Windows\System32\Sysprep\sysprep.exe``: **Iniciar la Configuración rápida (OOBE) del sistema**, marca **Generalizar** y, en **Opciones de apagado**, **Reiniciar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo2.png
+         :alt: Paso 2: Promover este servidor
+
+      **Paso 2:** Con el rol instalado, en el **Administrador del servidor**, pulsa la bandera y **Promover este servidor a controlador de dominio**. Si la bandera no avisa, entra en **Servidor local** para que se actualice.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo3.png
+         :alt: Paso 3: Agregar un controlador de dominio a un dominio existente
+
+      **Paso 3:** Esta vez elige **Agregar un controlador de dominio a un dominio existente**, con el dominio **tunombre.empresa.local** y las credenciales de **TUNOMBRE\\Administrador**. Puede tardar un par de minutos en activarse **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo4.png
+         :alt: Paso 4: DNS, catálogo global y DSRM
+
+      **Paso 4:** Deja marcados **DNS** y **Catálogo global (GC)**. Contraseña DSRM [#DSRM]_: ``@lumn0SRV2``. Ahora el dominio ya existe y su directiva pide al menos 7 caracteres, así que ``@lumn0`` no vale.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo5.png
+         :alt: Paso 5: Replicar desde
+
+      **Paso 5:** Acepta el aviso de la delegación DNS (igual que con SRV-tunombre). En **Opciones adicionales**, **Replicar desde: Cualquier controlador de dominio**: SRV2 copiará el directorio de SRV-tunombre. Deja las rutas por defecto.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo6.png
+         :alt: Paso 6: Revisar opciones
+
+      **Paso 6:** **Revisar opciones** resume la operación: un controlador de dominio **adicional** para tunombre.empresa.local.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo7.png
+         :alt: Paso 7: requisitos e Instalar
+
+      **Paso 7:** Si los requisitos son correctos, pulsa **Instalar**. Al terminar, el servidor se reinicia solo. Inicia sesión como **TUNOMBRE\\Administrador**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo8.png
+         :alt: Paso 8: dos controladores de dominio
+
+      **Paso 8:** En **Usuarios y equipos de Active Directory**, la UO **Domain Controllers** tiene ya los dos controladores, los dos catálogo global (**GC**).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo9.png
+         :alt: Paso 9: netdom query fsmo antes
+
+      **Paso 9:** En un ``cmd`` de administrador de SRV2, ``netdom query fsmo``: los cinco roles siguen en **SRV-tunombre**, el primer controlador.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo10.png
+         :alt: Paso 10: crear E03_tunombre en SRV2
+
+      **Paso 10:** Vamos a ver la replicación. En **SRV2**, en **Usuarios y equipos de Active Directory**, crea en **Usuarios/Empleados** el usuario **E03_tunombre** (contraseña ``@lumn0E3``, que no caduque).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo11.png
+         :alt: Paso 11: E03 en SRV2
+
+      **Paso 11:** Arriba, entre corchetes, aparece el controlador al que está conectada la consola: **SRV2-tunombre**. Ahí está E03_tunombre (si el árbol no deja ver el nombre del servidor, arrastra la separación de los paneles).
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo12.png
+         :alt: Paso 12: E03 replicado en SRV-tunombre
+
+      **Paso 12:** En **SRV-tunombre**, abre **Usuarios y equipos de Active Directory** (o pulsa **F5**): la consola está conectada a **SRV-tunombre** y E03_tunombre ya aparece. Entre controladores del mismo sitio la replicación tarda unos segundos.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo13.png
+         :alt: Paso 13: Maestro de operaciones
+
+      **Paso 13:** Ahora pasaremos a SRV2 los tres roles del dominio. En **SRV2**, botón derecho sobre **tunombre.empresa.local** → **Maestro de operaciones…**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo14.png
+         :alt: Paso 14: pestaña RID y Cambiar
+
+      **Paso 14:** Hay una pestaña por rol del dominio: **RID**, **Controlador principal de dominio** (el emulador de PDC) e **Infraestructura**. Arriba sale quién tiene el rol (SRV-tunombre) y abajo el controlador al que está conectada la consola (SRV2-tunombre). Pulsa **Cambiar…** y confirma con **Sí**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo15.png
+         :alt: Paso 15: rol transferido
+
+      **Paso 15:** *Se ha transferido con éxito el rol del maestro de operaciones* y arriba aparece ya **SRV2-tunombre**. Repite en las pestañas **Controlador principal de dominio** e **Infraestructura**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_fsmo16.png
+         :alt: Paso 16: netdom query fsmo después
+
+      **Paso 16:** Vuelve a ejecutar ``hostname & netdom query fsmo``: **PDC**, **RID** e **infraestructura** están en **SRV2-tunombre**. Los dos roles del bosque (esquema y nomenclatura de dominios) siguen en SRV-tunombre: se cambian desde otras consolas y no los vamos a mover.
+
+El emulador de PDC es la hora de referencia del dominio. Al pasárselo a SRV2, configura en él la sincronización con un servidor NTP externo, y en SRV-tunombre que tome la hora del dominio, desde un ``cmd`` de administrador:
+
+.. code-block:: bat
+
+  rem En SRV2-tunombre (nuevo PDC)
+  w32tm /config /manualpeerlist:pool.ntp.org /syncfromflags:manual /reliable:yes /update
+  w32tm /resync /force
+  rem En SRV-tunombre
+  w32tm /config /syncfromflags:domhier /reliable:no /update
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-controlador-adicional-fsmo"><summary>Entrega: Ejercicio AD: Controlador de dominio adicional y roles FSMO</summary>
+
+Sube el **pantallazo**\ :sup:`1` de **SRV-tunombre** con el usuario creado en SRV2, como este:
+
+.. image:: imagenes/ad_rednat_fsmo12.png
+   :scale: 50%
+
+Tiene que verse:
+
+* La consola conectada a **SRV-tunombre** (entre corchetes, arriba).
+* El usuario **E03_tunombre** en **Usuarios/Empleados**.
+
+Sube el **pantallazo**\ :sup:`2` de ``netdom query fsmo`` en SRV2 después de la transferencia, como este:
+
+.. image:: imagenes/ad_rednat_fsmo16.png
+   :scale: 50%
+
+Tiene que verse:
+
+* ``hostname``: **SRV2-tunombre**.
+* **PDC**, **Administrador de grupos RID** y **Maestro de infraestructura** en **SRV2-tunombre**.
+* **Maestro de esquema** y **Maestro nomencl. dominios** en **SRV-tunombre**.
+
+.. raw:: html
+
+   </details>
+
 .. rubric:: Notas
 
 .. [#redNat] Configuración de la red NAT en VirtualBox (**Herramientas/Red/Redes NAT**). La imagen es la del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con la regla del SSH; aquí añadimos la del Escritorio remoto.

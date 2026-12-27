@@ -52,6 +52,36 @@ El controlador de dominio es un componente clave del directorio activo (Active D
 * El **catálogo global** (GC) es un controlador de dominio que guarda, además de su dominio completo, una copia parcial de todos los objetos del bosque, para poder buscar en todo el bosque sin preguntar a cada dominio. El primer controlador de un bosque siempre es catálogo global.
 * Un **sitio** representa una ubicación física con buena conexión entre sus equipos (por ejemplo, una sede). Sirve para que los clientes usen el controlador de dominio más cercano y para controlar la replicación entre sedes.
 
+Maestros de operaciones (FSMO)
+------------------------------
+
+Todos los controladores de un dominio son iguales: en cualquiera se pueden crear usuarios o cambiar contraseñas, y los cambios se **replican** a los demás. Pero hay unas pocas tareas que, si las hicieran dos controladores a la vez, crearían conflictos. Cada una de ellas la hace **un único controlador**, el **maestro de operaciones** de esa tarea (*FSMO*, *Flexible Single Master Operations*). Son cinco roles:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 12 63
+
+   * - Rol
+     - Ámbito
+     - Qué hace
+   * - **Maestro de esquema**
+     - Bosque
+     - Es el único que puede modificar el esquema (los tipos de objeto y sus atributos).
+   * - **Maestro de nomenclatura de dominios**
+     - Bosque
+     - Es el único que puede añadir o quitar dominios del bosque.
+   * - **Maestro RID**
+     - Dominio
+     - Reparte a cada controlador bloques de números (RID) para los SID de los objetos nuevos, de modo que dos controladores nunca den el mismo SID.
+   * - **Emulador de PDC**
+     - Dominio
+     - Es la **hora de referencia** del dominio (los demás equipos se sincronizan con él), recibe primero los cambios de contraseña y gestiona los bloqueos de cuenta.
+   * - **Maestro de infraestructura**
+     - Dominio
+     - Mantiene al día las referencias a objetos de otros dominios (por ejemplo, un usuario de otro dominio que es miembro de un grupo del nuestro).
+
+Con un solo controlador de dominio, este tiene los cinco roles. Cuando hay varios, los roles se pueden **transferir** de uno a otro (por ejemplo, antes de retirar un servidor) y, si el que los tenía se ha estropeado para siempre, **tomar** a la fuerza (*seize*). Para ver quién tiene cada rol: ``netdom query fsmo``. Lo practicarás en el apartado :ref:`Controlador de dominio adicional y roles FSMO` del caso práctico de red NAT.
+
 Active Directory depende críticamente del **DNS**: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos). Los equipos del dominio registran su propio nombre en ese DNS (**actualización dinámica**); con la opción por defecto, **Solo con seguridad**, solo pueden hacerlo los miembros del dominio.
 
 Otro servicio habitual en el servidor es el **DHCP**, que reparte la configuración de red (IP, puerta de enlace, DNS) a los clientes. En un dominio, el servidor DHCP tiene que estar **autorizado** en Active Directory para repartir direcciones, de modo que no se pueda montar un DHCP pirata en la red.

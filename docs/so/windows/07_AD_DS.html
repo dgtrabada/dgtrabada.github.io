@@ -588,7 +588,10 @@
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-directory">Active Directory</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nombres-ldap-de-los-objetos">Nombres LDAP de los objetos</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#maestros-de-operaciones-fsmo">Maestros de operaciones (FSMO)</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-del-dominio">Grupos del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tipos-de-perfiles-de-usuario">Tipos de perfiles de usuario</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-grupo-gpo">Directiva de Grupo GPO</a></li>
@@ -647,8 +650,49 @@
 <li><p>El <strong>catálogo global</strong> (GC) es un controlador de dominio que guarda, además de su dominio completo, una copia parcial de todos los objetos del bosque, para poder buscar en todo el bosque sin preguntar a cada dominio. El primer controlador de un bosque siempre es catálogo global.</p></li>
 <li><p>Un <strong>sitio</strong> representa una ubicación física con buena conexión entre sus equipos (por ejemplo, una sede). Sirve para que los clientes usen el controlador de dominio más cercano y para controlar la replicación entre sedes.</p></li>
 </ul>
+<section id="maestros-de-operaciones-fsmo">
+<h3>Maestros de operaciones (FSMO)<a class="headerlink" href="#maestros-de-operaciones-fsmo" title="Link to this heading">#</a></h3>
+<p>Todos los controladores de un dominio son iguales: en cualquiera se pueden crear usuarios o cambiar contraseñas, y los cambios se <strong>replican</strong> a los demás. Pero hay unas pocas tareas que, si las hicieran dos controladores a la vez, crearían conflictos. Cada una de ellas la hace <strong>un único controlador</strong>, el <strong>maestro de operaciones</strong> de esa tarea (<em>FSMO</em>, <em>Flexible Single Master Operations</em>). Son cinco roles:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 12.0%" />
+<col style="width: 63.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rol</p></th>
+<th class="head"><p>Ámbito</p></th>
+<th class="head"><p>Qué hace</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Maestro de esquema</strong></p></td>
+<td><p>Bosque</p></td>
+<td><p>Es el único que puede modificar el esquema (los tipos de objeto y sus atributos).</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Maestro de nomenclatura de dominios</strong></p></td>
+<td><p>Bosque</p></td>
+<td><p>Es el único que puede añadir o quitar dominios del bosque.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Maestro RID</strong></p></td>
+<td><p>Dominio</p></td>
+<td><p>Reparte a cada controlador bloques de números (RID) para los SID de los objetos nuevos, de modo que dos controladores nunca den el mismo SID.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Emulador de PDC</strong></p></td>
+<td><p>Dominio</p></td>
+<td><p>Es la <strong>hora de referencia</strong> del dominio (los demás equipos se sincronizan con él), recibe primero los cambios de contraseña y gestiona los bloqueos de cuenta.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Maestro de infraestructura</strong></p></td>
+<td><p>Dominio</p></td>
+<td><p>Mantiene al día las referencias a objetos de otros dominios (por ejemplo, un usuario de otro dominio que es miembro de un grupo del nuestro).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Con un solo controlador de dominio, este tiene los cinco roles. Cuando hay varios, los roles se pueden <strong>transferir</strong> de uno a otro (por ejemplo, antes de retirar un servidor) y, si el que los tenía se ha estropeado para siempre, <strong>tomar</strong> a la fuerza (<em>seize</em>). Para ver quién tiene cada rol: <code class="docutils literal notranslate"><span class="pre">netdom</span> <span class="pre">query</span> <span class="pre">fsmo</span></code>. Lo practicarás en el apartado <a class="reference internal" href="08_Caso_practico_AD_rednat.html#controlador-de-dominio-adicional-y-roles-fsmo"><span class="std std-ref">Controlador de dominio adicional y roles FSMO</span></a> del caso práctico de red NAT.</p>
 <p>Active Directory depende críticamente del <strong>DNS</strong>: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos). Los equipos del dominio registran su propio nombre en ese DNS (<strong>actualización dinámica</strong>); con la opción por defecto, <strong>Solo con seguridad</strong>, solo pueden hacerlo los miembros del dominio.</p>
 <p>Otro servicio habitual en el servidor es el <strong>DHCP</strong>, que reparte la configuración de red (IP, puerta de enlace, DNS) a los clientes. En un dominio, el servidor DHCP tiene que estar <strong>autorizado</strong> en Active Directory para repartir direcciones, de modo que no se pueda montar un DHCP pirata en la red.</p>
+</section>
 </section>
 <section id="grupos-del-dominio">
 <h2>Grupos del dominio<a class="headerlink" href="#grupos-del-dominio" title="Link to this heading">#</a></h2>
@@ -788,7 +832,10 @@
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-directory">Active Directory</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nombres-ldap-de-los-objetos">Nombres LDAP de los objetos</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio">Controlador de dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#maestros-de-operaciones-fsmo">Maestros de operaciones (FSMO)</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grupos-del-dominio">Grupos del dominio</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tipos-de-perfiles-de-usuario">Tipos de perfiles de usuario</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#directiva-de-grupo-gpo">Directiva de Grupo GPO</a></li>

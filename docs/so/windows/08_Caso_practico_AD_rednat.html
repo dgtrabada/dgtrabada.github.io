@@ -624,6 +624,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#impresora-en-red">Impresora en red</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio-adicional-y-roles-fsmo">Controlador de dominio adicional y roles FSMO</a></li>
 </ul>
             </nav>
         </div>
@@ -2483,6 +2484,110 @@
 <li><p>El nombre <strong>C03_tunombre</strong>.</p></li>
 <li><p>En <strong>Miembro de</strong>, el grupo <strong>Contratistas</strong>.</p></li>
 </ul>
+</details></section>
+<section id="controlador-de-dominio-adicional-y-roles-fsmo">
+<h2>Controlador de dominio adicional y roles FSMO<a class="headerlink" href="#controlador-de-dominio-adicional-y-roles-fsmo" title="Link to this heading">#</a></h2>
+<p>Hasta ahora el dominio tiene un solo controlador, SRV-tunombre: si se estropea, nadie puede iniciar sesión. Vamos a añadir un segundo controlador, <strong>SRV2-tunombre</strong>, comprobar que los dos se <strong>replican</strong> el directorio y pasarle algunos <strong>roles FSMO</strong> (ver <a class="reference internal" href="07_AD_DS.html#maestros-de-operaciones-fsmo"><span class="std std-ref">Maestros de operaciones (FSMO)</span></a>).</p>
+<p>Prepara el servidor:</p>
+<ul class="simple">
+<li><p>Crea un clon enlazado de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-server-2025"><span class="std std-ref">Windows Server 2025</span></a> llamado <strong>SRV2-tunombre</strong> con una tarjeta de red en modo <strong>Red interna</strong>. Antes de arrancarlo, desmarca <strong>Cable conectado</strong> en <strong>Configuración/Red</strong> de VirtualBox: el clon arranca con el nombre y la IP de la plantilla.</p></li>
+<li><p><strong>Generalízalo con Sysprep</strong> (paso 1 del visor). SRV-tunombre y SRV2-tunombre salen de la misma plantilla y tendrían el mismo SID de equipo. Al terminar, Sysprep reinicia y pide la configuración inicial (región, licencia y contraseña del <strong>Administrador</strong>).</p></li>
+<li><p>Ponle la IP <strong>172.16.0.20/16</strong>, puerta de enlace <strong>172.16.0.10</strong> y DNS <strong>172.16.0.10</strong>, y vuelve a marcar <strong>Cable conectado</strong>. Con <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">8.8.8.8</span></code> comprueba que sale a internet a través de SRV-tunombre.</p></li>
+<li><p>Sysprep reinicia el periodo de evaluación de Windows Server y deja la licencia <strong>sin activar</strong> (10 días de gracia). Actívala, ya con internet, desde una consola de administrador: <code class="docutils literal notranslate"><span class="pre">slmgr</span> <span class="pre">/ato</span></code>. Así vuelve a tener 180 días.</p></li>
+<li><p>Cámbiale el nombre a <strong>SRV2-tunombre</strong> y únelo al dominio <strong>tunombre.empresa.local</strong>, igual que hiciste con los clientes (ver <a class="reference internal" href="#unir-los-equipos-al-dominio"><span class="std std-ref">Unir los equipos al dominio</span></a>). Reinicia e inicia sesión como <strong>TUNOMBRE\Administrador</strong>.</p></li>
+<li><p>Instala el rol <strong>Servicios de dominio de Active Directory</strong>, como en <a class="reference internal" href="#instalacion-de-active-directory-y-del-dominio-tunombre-empresa-local"><span class="std std-ref">Instalación de Active Directory y del dominio tunombre.empresa.local</span></a>, pero sin crear el dominio: lo promovemos en el visor.</p></li>
+</ul>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Sysprep con Generalizar" src="../../_images/ad_rednat_fsmo1.png" />
+<p><strong>Paso 1:</strong> En el clon, antes de unirlo al dominio, ejecuta <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\Sysprep\sysprep.exe</span></code>: <strong>Iniciar la Configuración rápida (OOBE) del sistema</strong>, marca <strong>Generalizar</strong> y, en <strong>Opciones de apagado</strong>, <strong>Reiniciar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Promover este servidor" src="../../_images/ad_rednat_fsmo2.png" />
+<p><strong>Paso 2:</strong> Con el rol instalado, en el <strong>Administrador del servidor</strong>, pulsa la bandera y <strong>Promover este servidor a controlador de dominio</strong>. Si la bandera no avisa, entra en <strong>Servidor local</strong> para que se actualice.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Agregar un controlador de dominio a un dominio existente" src="../../_images/ad_rednat_fsmo3.png" />
+<p><strong>Paso 3:</strong> Esta vez elige <strong>Agregar un controlador de dominio a un dominio existente</strong>, con el dominio <strong>tunombre.empresa.local</strong> y las credenciales de <strong>TUNOMBRE\Administrador</strong>. Puede tardar un par de minutos en activarse <strong>Siguiente</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: DNS, catálogo global y DSRM" src="../../_images/ad_rednat_fsmo4.png" />
+<p><strong>Paso 4:</strong> Deja marcados <strong>DNS</strong> y <strong>Catálogo global (GC)</strong>. Contraseña DSRM <a class="footnote-reference brackets" href="#dsrm" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>: <code class="docutils literal notranslate"><span class="pre">&#64;lumn0SRV2</span></code>. Ahora el dominio ya existe y su directiva pide al menos 7 caracteres, así que <code class="docutils literal notranslate"><span class="pre">&#64;lumn0</span></code> no vale.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Replicar desde" src="../../_images/ad_rednat_fsmo5.png" />
+<p><strong>Paso 5:</strong> Acepta el aviso de la delegación DNS (igual que con SRV-tunombre). En <strong>Opciones adicionales</strong>, <strong>Replicar desde: Cualquier controlador de dominio</strong>: SRV2 copiará el directorio de SRV-tunombre. Deja las rutas por defecto.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: Revisar opciones" src="../../_images/ad_rednat_fsmo6.png" />
+<p><strong>Paso 6:</strong> <strong>Revisar opciones</strong> resume la operación: un controlador de dominio <strong>adicional</strong> para tunombre.empresa.local.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: requisitos e Instalar" src="../../_images/ad_rednat_fsmo7.png" />
+<p><strong>Paso 7:</strong> Si los requisitos son correctos, pulsa <strong>Instalar</strong>. Al terminar, el servidor se reinicia solo. Inicia sesión como <strong>TUNOMBRE\Administrador</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: dos controladores de dominio" src="../../_images/ad_rednat_fsmo8.png" />
+<p><strong>Paso 8:</strong> En <strong>Usuarios y equipos de Active Directory</strong>, la UO <strong>Domain Controllers</strong> tiene ya los dos controladores, los dos catálogo global (<strong>GC</strong>).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: netdom query fsmo antes" src="../../_images/ad_rednat_fsmo9.png" />
+<p><strong>Paso 9:</strong> En un <code class="docutils literal notranslate"><span class="pre">cmd</span></code> de administrador de SRV2, <code class="docutils literal notranslate"><span class="pre">netdom</span> <span class="pre">query</span> <span class="pre">fsmo</span></code>: los cinco roles siguen en <strong>SRV-tunombre</strong>, el primer controlador.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: crear E03_tunombre en SRV2" src="../../_images/ad_rednat_fsmo10.png" />
+<p><strong>Paso 10:</strong> Vamos a ver la replicación. En <strong>SRV2</strong>, en <strong>Usuarios y equipos de Active Directory</strong>, crea en <strong>Usuarios/Empleados</strong> el usuario <strong>E03_tunombre</strong> (contraseña <code class="docutils literal notranslate"><span class="pre">&#64;lumn0E3</span></code>, que no caduque).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: E03 en SRV2" src="../../_images/ad_rednat_fsmo11.png" />
+<p><strong>Paso 11:</strong> Arriba, entre corchetes, aparece el controlador al que está conectada la consola: <strong>SRV2-tunombre</strong>. Ahí está E03_tunombre (si el árbol no deja ver el nombre del servidor, arrastra la separación de los paneles).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: E03 replicado en SRV-tunombre" src="../../_images/ad_rednat_fsmo12.png" />
+<p><strong>Paso 12:</strong> En <strong>SRV-tunombre</strong>, abre <strong>Usuarios y equipos de Active Directory</strong> (o pulsa <strong>F5</strong>): la consola está conectada a <strong>SRV-tunombre</strong> y E03_tunombre ya aparece. Entre controladores del mismo sitio la replicación tarda unos segundos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: Maestro de operaciones" src="../../_images/ad_rednat_fsmo13.png" />
+<p><strong>Paso 13:</strong> Ahora pasaremos a SRV2 los tres roles del dominio. En <strong>SRV2</strong>, botón derecho sobre <strong>tunombre.empresa.local</strong> → <strong>Maestro de operaciones…</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: pestaña RID y Cambiar" src="../../_images/ad_rednat_fsmo14.png" />
+<p><strong>Paso 14:</strong> Hay una pestaña por rol del dominio: <strong>RID</strong>, <strong>Controlador principal de dominio</strong> (el emulador de PDC) e <strong>Infraestructura</strong>. Arriba sale quién tiene el rol (SRV-tunombre) y abajo el controlador al que está conectada la consola (SRV2-tunombre). Pulsa <strong>Cambiar…</strong> y confirma con <strong>Sí</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 15: rol transferido" src="../../_images/ad_rednat_fsmo15.png" />
+<p><strong>Paso 15:</strong> <em>Se ha transferido con éxito el rol del maestro de operaciones</em> y arriba aparece ya <strong>SRV2-tunombre</strong>. Repite en las pestañas <strong>Controlador principal de dominio</strong> e <strong>Infraestructura</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 16: netdom query fsmo después" src="../../_images/ad_rednat_fsmo16.png" />
+<p><strong>Paso 16:</strong> Vuelve a ejecutar <code class="docutils literal notranslate"><span class="pre">hostname</span> <span class="pre">&amp;</span> <span class="pre">netdom</span> <span class="pre">query</span> <span class="pre">fsmo</span></code>: <strong>PDC</strong>, <strong>RID</strong> e <strong>infraestructura</strong> están en <strong>SRV2-tunombre</strong>. Los dos roles del bosque (esquema y nomenclatura de dominios) siguen en SRV-tunombre: se cambian desde otras consolas y no los vamos a mover.</p>
+</div>
+</div>
+<p>El emulador de PDC es la hora de referencia del dominio. Al pasárselo a SRV2, configura en él la sincronización con un servidor NTP externo, y en SRV-tunombre que tome la hora del dominio, desde un <code class="docutils literal notranslate"><span class="pre">cmd</span></code> de administrador:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="c1">rem En SRV2-tunombre (nuevo PDC)</span>
+w32tm /config /manualpeerlist:pool.ntp.org /syncfromflags:manual /reliable:yes /update
+w32tm /resync /force
+<span class="c1">rem En SRV-tunombre</span>
+w32tm /config /syncfromflags:domhier /reliable:no /update
+</pre></div>
+</div>
+<details class="entrega" id="entrega-controlador-adicional-fsmo"><summary>Entrega: Ejercicio AD: Controlador de dominio adicional y roles FSMO</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> de <strong>SRV-tunombre</strong> con el usuario creado en SRV2, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_fsmo12.png"><img alt="../../_images/ad_rednat_fsmo12.png" height="384" src="../../_images/ad_rednat_fsmo12.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La consola conectada a <strong>SRV-tunombre</strong> (entre corchetes, arriba).</p></li>
+<li><p>El usuario <strong>E03_tunombre</strong> en <strong>Usuarios/Empleados</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> de <code class="docutils literal notranslate"><span class="pre">netdom</span> <span class="pre">query</span> <span class="pre">fsmo</span></code> en SRV2 después de la transferencia, como este:</p>
+<a class="reference internal image-reference" href="../../_images/ad_rednat_fsmo16.png"><img alt="../../_images/ad_rednat_fsmo16.png" height="384" src="../../_images/ad_rednat_fsmo16.png" width="512" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">hostname</span></code>: <strong>SRV2-tunombre</strong>.</p></li>
+<li><p><strong>PDC</strong>, <strong>Administrador de grupos RID</strong> y <strong>Maestro de infraestructura</strong> en <strong>SRV2-tunombre</strong>.</p></li>
+<li><p><strong>Maestro de esquema</strong> y <strong>Maestro nomencl. dominios</strong> en <strong>SRV-tunombre</strong>.</p></li>
+</ul>
 </details><p class="rubric">Notas</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="rednat" role="doc-footnote">
@@ -2492,7 +2597,7 @@
 </aside>
 <aside class="footnote brackets" id="dsrm" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id7">2</a>,<a role="doc-backlink" href="#id8">3</a>)</span>
 <p>La contraseña de <strong>DSRM</strong> (<em>Directory Services Restore Mode</em>, modo de restauración de servicios de directorio) es la del administrador local que se utiliza para arrancar el controlador de dominio en modo de recuperación cuando Active Directory no está disponible. No es la contraseña del administrador del dominio.</p>
 </aside>
 <aside class="footnote brackets" id="netbios" role="doc-footnote">
@@ -2661,6 +2766,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#impresora-en-red">Impresora en red</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#copias-de-seguridad-de-windows-server">Copias de seguridad de Windows Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#papelera-de-reciclaje-de-active-directory">Papelera de reciclaje de Active Directory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#controlador-de-dominio-adicional-y-roles-fsmo">Controlador de dominio adicional y roles FSMO</a></li>
 </ul>
   </nav></div>
 
