@@ -17,6 +17,7 @@ Windows
    08_Caso_practico_AD.rst
    08_Caso_practico_AD_rednat.rst
    09_Caso_practico_AD_sin_GUI.rst
+   09b_cuestionario_windows_ad.rst
    10_powershell_scripting.rst
    11_ejercicios_powershell.rst
    12_bat.rst
@@ -52,6 +53,7 @@ Windows
 * :doc:`08_Caso_practico_AD`
 * :doc:`08_Caso_practico_AD_rednat`
 * :doc:`09_Caso_practico_AD_sin_GUI`
+* :doc:`09b_cuestionario_windows_ad`
 * :doc:`10_powershell_scripting`
 * :doc:`11_ejercicios_powershell`
 * :doc:`12_bat`

@@ -1,0 +1,1787 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Cuestionario Windows (AD) &#8212; dgtrabada</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=40e79d90"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../_static/translations.js?v=f85f4cfb"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'so/windows/09b_cuestionario_windows_ad';</script>
+    <link rel="icon" href="../../_static/ico.png"/>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="PowerShell Scripting" href="10_powershell_scripting.html" />
+    <link rel="prev" title="Casos prácticos : Active Directory sin GUI" href="09_Caso_practico_AD_sin_GUI.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dgtrabada</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../historia/index.html">Historia</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/Introduccion.html">Introducción</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/mecanicos.html">Dispositivos mecánicos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/electricidad.html">Transición, la electricidad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/1gen.html">Primera generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/2gen.html">Segunda generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/3gen.html">Tercera generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/4gen.html">Cuarta generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/SXXI.html">SXXI</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Sistemas Operativos</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../teoria/medida_representacion_informacion.html">Medida y representación de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/sistema_anal%C3%B3gico_digital.html">Sistema analógico &amp; digital</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/medida_informacion.html">Medida de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/potencias.html">Cuestionario de potencias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_medida_informacion.html">Cuestionario medida de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/representacion_informacion.html">Representación de la información</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_numeracion.html">Sistemas de numeración</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_representacion_informacion_1.html">Cuestionario representación de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/cambio_base_decimales.html">Cambio de base con decimales</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_cambio_base_decimales.html">Cuestionario cambio de base con decimales</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_codificacion.html">Sistemas de codificación</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_sistemas_codificacion.html">Cuestionario sistemas de codificación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/imagen_digital.html">Imagen digital</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_imagen_digital.html">Cuestionario imagen digital</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../fundamentos/index.html">Fundamentos de sistemas operativos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../fundamentos/so_evolucion_sistema_operativo.html">Evolución del Sistema Operativo</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/so_licencias.html">Tipos software y licencias</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_licencias.html">Cuestionario de licencias</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../fundamentos/sistemas_operativos.html">Sistemas operativos</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_procesos.html">Gestión de procesos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos1.html">Cuestionario gestión de procesos: teoría</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos2.html">Cuestionario gestión de procesos: ejercicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos3.html">Cuestionario gestión de procesos: ejercicios aleatorios</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_memoria.html">Gestión de memoria</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_memoria.html">Cuestionario gestión de memoria</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/sistema_archivos.html">Sistema de archivos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_archivos.html">Cuestionario gestión de archivos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_arranque.html">Gestión del arranque</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_arranque.html">Cuestionario gestión del arranque</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../virtualizacion/index.html">La virtualización</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../virtualizacion/virtualbox.html">VirtualBox</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../virtualizacion/virtualbox_introduccion.html">Ejercicios de clonación y redes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../virtualizacion/virtualbox_particiones.html">Ejercicios de particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../virtualizacion/docker.html">Docker</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../particiones.html">Particiones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../cuestionario_particiones.html">Cuestionario particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/raid.html">RAID</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_raid.html">Cuestionario RAID</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../GNULinux/index.html">GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/00_historia.html">Historia GNU/Linux</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/00_instalaciones.html">Instalación de distribuciones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/00_cuestionario_instalaciones.html">Cuestionario instalaciones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/01_comandos_basicos.html">Comandos básicos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_cuestionario_procesos.html">Cuestionario gestión de procesos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_ejercicios_comandos_basicos.html">Ejercicios comandos básicos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_cuestionario_comandos_basicos.html">Cuestionario comandos básicos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_cuestionario_gestion_particiones.html">Cuestionario gestión de particiones</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_ejercicios_gestion_particiones.html">Ejercicios gestión de particiones</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/01_ejercicios_raid_lvm.html">Ejercicios RAID y LVM</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/02_permisos.html">Permisos en GNU/Linux</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/03_usuarios.html">Usuarios y grupos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/04_ssh.html">SSH</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/04_ejercicios_ssh.html">Ejercicios SSH y rsync</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/05_samba.html">Samba</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_ejercicio_samba.html">Ejercicio Samba</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/05_apache.html">Apache</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_ejercicio_apache.html">Ejercicio Apache</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/05_cups.html">CUPS</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/07_cuestionario_comandos_avanzados.html">Cuestionario comandos avanzados</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/08_NIS.html">NIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/09_GNULinux_NFS.html">NFS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/10_slurm.html">Slurm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/11_modules.html">Environment modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/13_ldap.html">LDAP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/12_ansible.html">Ansible</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_rockylinux.html">Rocky Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_shell_scripting.html">Shell Scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../GNULinux/15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Windows</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="01_historia.html">Historia de Windows</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="03_ejercicios_usuarios_grupos.html">Ejercicio de usuarios y grupos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="03b_permisos_ntfs.html">Permisos NTFS y carpetas compartidas</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="04_arranque.html">Arranque de Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="06_powershell.html">PowerShell</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="06b_ejercicios_powershell_comandos.html">Ejercicios PowerShell comandos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_powershell.html">Cuestionario PowerShell</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06c_ejercicios_powershell_usuarios.html">Ejercicios PowerShell gestión de usuarios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06d_ejercicios_comandos_dos.html">Ejercicios comandos MS-DOS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">Cuestionario Windows (AD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="10_powershell_scripting.html">PowerShell Scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="12_bat.html">Scripting .bat</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../clonacion.html">Clonación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hardware/index.html">Hardware</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../teoria/medida_representacion_informacion.html">Medida y representación de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/sistema_anal%C3%B3gico_digital.html">Sistema analógico &amp; digital</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/medida_informacion.html">Medida de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/potencias.html">Cuestionario de potencias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_medida_informacion.html">Cuestionario medida de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/representacion_informacion.html">Representación de la información</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_numeracion.html">Sistemas de numeración</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_representacion_informacion_1.html">Cuestionario representación de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/cambio_base_decimales.html">Cambio de base con decimales</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_cambio_base_decimales.html">Cuestionario cambio de base con decimales</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_codificacion.html">Sistemas de codificación</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_sistemas_codificacion.html">Cuestionario sistemas de codificación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/imagen_digital.html">Imagen digital</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_imagen_digital.html">Cuestionario imagen digital</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/mantenimiento.html">Mantenimiento de sistemas informáticos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/bios.html">BIOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/uefi.html">UEFI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/diccionario.html">Diccionario de la BIOS/UEFI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/dispositivos_almacenamiento.html">Dispositivos de almacenamiento</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../particiones.html">Particiones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../cuestionario_particiones.html">Cuestionario particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/buses.html">Buses y conectores de datos</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/raid.html">RAID</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_raid.html">Cuestionario RAID</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/historia_microprocesador.html">Breve historia del procesador</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/microprocesadores.html">Microprocesadores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/encapsulados.html">Encapsulados</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/ventilacion.html">Ventilación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/ram.html">Memoria RAM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conceptos_electronicos.html">Conceptos eléctricos - electrónicos y elementos básicos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/fuente_alimentacion.html">Fuentes de Alimentación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conectores_potencia.html">Cableado y conectores de potencia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/sai.html">Sistemas de alimentación ininterrumpida</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/puertas_logicas.html">Puertas lógicas</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_puertas_logicas.html">Cuestionario puertas lógicas</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/arquitectura.html">Arquitectura del ordenador</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_arquitectura.html">Cuestionario arquitectura Von Neumann</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/carcasa.html">La carcasa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/placa_base.html">La placa base, el “chipset”, la EPROM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conectores.html">Conectores y buses externos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/tarjetas.html">Tarjetas de expansión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/perifericos.html">Periféricos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/cpd.html">Centro de Proceso de Datos (CPD)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/diagnostico.html">Herramientas de diagnóstico</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../redes/index.html">Redes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/sistemas_comunicacion.html">Sistema de comunicación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/tipos_tecnicas_transmision_datos.html">Tipos y técnicas de transmisión de datos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/sistemas_red.html">Sistemas en red</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/medios_transmision.html">Medios de transmisión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/perturbaciones.html">Perturbaciones en la transmisión de datos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/topologia.html">Topologías de red y modos de conexión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/redes_inalambricas.html">Redes inalámbricas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/arquitectura_niveles.html">Arquitecturas basadas en niveles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/transporte_datos_equipos_interconexion.html">Transporte de datos y equipos de interconexión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/Direccionamiento_IP.html">Direccionamiento IP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/casos_practicos.html">Casos prácticos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/cableado_estructurado.html">Cableado Estructurado</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../odoo/index.html">Odoo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/01_ERP-CRM.html">ERP-CRM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/02_odoo.html">Odoo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/03_Inf_empresa.html">Información de la empresa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/04_taza_lapiz_camiseta.html">Taza, lápiz y camiseta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/05_Directorio_fotos.html">Directorio Fotos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/06_instalacion_odoo.html">Instalación odoo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/07_Sitio_Web.html">Sitio Web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/08_copia_seguridad.html">Copia de seguridad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/09_Usuarios_sistema.html">Usuarios del sistema</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/10_empleados.html">Empleados</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/11_Inventario.html">Inventario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/12_ventas.html">Ventas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/13_calendario.html">Calendario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/14_proyecto.html">Proyecto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/15_encuestas.html">Encuestas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/16_ausencias.html">Ausencias</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/17_tableros.html">Tableros</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/18_mantenimiento.html">Mantenimiento</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/19_notas.html">Notas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/20_crm.html">CRM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/21_flota.html">Flota</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/22_punto_venta.html">Punto de venta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/23_restaurante.html">Restaurante</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/24_compra.html">Compra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/25_reparaciones.html">Reparaciones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/26_eventos.html">Eventos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/27_modulo.html">Crear un módulo/app</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/28_crear_campo.html">Crear campo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/29_infomod.html">Información del módulo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/30_selfenvuser.html">self.env.user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/31_menuitem.html">Menuitem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/32_presentacion.html">Presentación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../python/index.html">Python</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/so/windows/09b_cuestionario_windows_ad.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Cuestionario Windows (AD)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="cuestionario-windows-ad">
+<h1>Cuestionario Windows (AD)<a class="headerlink" href="#cuestionario-windows-ad" title="Link to this heading">#</a></h1>
+<p>Repaso de <a class="reference internal" href="07_AD_DS.html"><span class="doc">Active Directory Domain Services (AD DS)</span></a> y de los casos prácticos <a class="reference internal" href="08_Caso_practico_AD.html"><span class="doc">Casos prácticos : Active Directory</span></a>, <a class="reference internal" href="08_Caso_practico_AD_rednat.html"><span class="doc">Caso práctico: Active Directory con red NAT y red interna</span></a> y <a class="reference internal" href="09_Caso_practico_AD_sin_GUI.html"><span class="doc">Casos prácticos : Active Directory sin GUI</span></a>.</p>
+
+   <style>
+   .qp-card { border: 1px solid rgba(128,128,128,.45); border-radius: 8px; padding: 1em 1.2em; margin: 1em 0; }
+   .qp-card p.qp-enunciado { font-weight: bold; margin-top: 0; }
+   .qp-item { margin: 0 0 1em 0; }
+   .qp-item .qp-q, .qp-bloq .qp-q { margin: 0 0 .3em 0; }
+   .qp-bloq { margin: 0 0 1em 0; }
+   .qp-opts { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; }
+   .qp-opt { border: 1.5px solid transparent; border-radius: 5px; padding: 1px 10px; cursor: pointer; }
+   .qp-opt input { margin-right: .4em; }
+   .qp-opt.qp-ok  { border-color: #2e7d32; background: rgba(46,125,50,.12); }
+   .qp-opt.qp-mal { border-color: #c62828; background: rgba(198,40,40,.12); }
+   .qp-card table { border-collapse: collapse; margin: .4em 0; }
+   .qp-card table.qp-tabla th, .qp-card table.qp-tabla td { border: 1px solid rgba(128,128,128,.5); padding: 3px 8px; text-align: center; }
+   .qp-card table.qp-filas td { border: none; padding: 2px 6px; }
+   .qp-card table.qp-num { counter-reset: fila; }
+   .qp-card table.qp-num tr td:first-child::before { counter-increment: fila; content: counter(fila) ". "; }
+   .qp-card input[type=text] { width: var(--qpw, 11em); max-width: 100%; padding: 2px 6px; border: 1.5px solid rgba(128,128,128,.6);
+                    border-radius: 4px; background: transparent; color: inherit; font-family: monospace; }
+   .qp-card input.qp-corto { width: 5em; text-align: center; }
+   .qp-card input.qp-l { width: 24em; }
+   .qp-card input.qp-ok  { border-color: #2e7d32; background: rgba(46,125,50,.12); }
+   .qp-card input.qp-mal { border-color: #c62828; background: rgba(198,40,40,.12); }
+   .qp-card button { margin-top: .6em; margin-right: .6em; padding: 4px 14px; border-radius: 5px;
+                     border: 1px solid rgba(128,128,128,.6); background: transparent; color: inherit; cursor: pointer; }
+   .qp-card button:hover { background: rgba(128,128,128,.15); }
+   .qp-nota { margin-left: .4em; font-weight: bold; }
+   .qp-card pre.qp-pre { margin: .4em 0; padding: 5px 10px; border: 1px solid rgba(128,128,128,.35);
+                    border-radius: 5px; font-family: monospace; font-size: .95em; line-height: 1.3;
+                    overflow-x: auto; background: rgba(128,128,128,.08); }
+   .qp-img { max-width: 100%; height: auto; background: white; border-radius: 4px; padding: 4px; }
+   </style>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">1. Estructura de Active Directory:</p>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">1. ¿Cuál es el nivel más alto de la estructura de Active Directory y el verdadero límite de seguridad?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_0" value="0">El dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="1">El árbol</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="2">El bosque</label>
+         <label class="qp-opt"><input type="radio" name="q0_0" value="3">La unidad organizativa</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">2. ¿Qué comparten todos los dominios de un mismo bosque?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_1" value="0">Las mismas contraseñas de los usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="1">El esquema, la configuración y el catálogo global</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="2">El mismo nombre NetBIOS</label>
+         <label class="qp-opt"><input type="radio" name="q0_1" value="3">Las mismas unidades organizativas</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ventas.empresa.local es un subdominio de empresa.local. ¿Cómo se llama el conjunto de dominios con nombres contiguos como estos?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_2" value="0">Bosque</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="1">Árbol</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="2">Sitio</label>
+         <label class="qp-opt"><input type="radio" name="q0_2" value="3">Contenedor</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">4. ¿Qué diferencia práctica hay entre una unidad organizativa y un contenedor como Users o Computers?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_3" value="0">En un contenedor no puede haber usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="1">Los contenedores solo existen en los controladores de dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="2">A un contenedor no se le puede vincular una GPO ni delegar su administración; a una OU, sí</label>
+         <label class="qp-opt"><input type="radio" name="q0_3" value="3">No hay ninguna diferencia</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">5. ¿En qué contenedor aparecen los equipos recién unidos al dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_4" value="0">Users</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="1">Computers</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="2">Builtin</label>
+         <label class="qp-opt"><input type="radio" name="q0_4" value="3">Domain Controllers</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">6. ¿Cuál es el nombre LDAP (DN) de la UO Administración de Barcelona en el caso de red NAT?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_5" value="0">DC=Administración,DC=Barcelona,DC=Oficinas,DC=tunombre,DC=empresa,DC=local</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="1">OU=Oficinas,OU=Barcelona,OU=Administración,DC=tunombre,DC=empresa,DC=local</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="2">OU=Administración,OU=Barcelona,OU=Oficinas,DC=tunombre,DC=empresa,DC=local</label>
+         <label class="qp-opt"><input type="radio" name="q0_5" value="3">CN=Administración,CN=Barcelona,DC=tunombre.empresa.local</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. En un nombre LDAP, ¿qué significa DC?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_6" value="0">Domain Controller</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="1">Domain Component, cada parte del nombre del dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="2">Directory Container</label>
+         <label class="qp-opt"><input type="radio" name="q0_6" value="3">Default Computer</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">8. ¿Cuál de estos es el formato UPN para iniciar sesión?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_7" value="0">TUNOMBRE\E01_tunombre</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="1">E01_tunombre@tunombre.empresa.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="2">CN=E01_tunombre,OU=Empleados</label>
+         <label class="qp-opt"><input type="radio" name="q0_7" value="3">\\tunombre.empresa.local\E01_tunombre</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. ¿Cuántos caracteres puede tener como mucho el nombre NetBIOS del dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_8" value="0">8</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="1">15</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="2">20</label>
+         <label class="qp-opt"><input type="radio" name="q0_8" value="3">63</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">10. ¿Qué hay que activar en Usuarios y equipos de Active Directory para ver la pestaña <b>Objeto</b> y contenedores como LostAndFound?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_9" value="0">Ver/Filtrar opciones</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="1">Ver/Características avanzadas</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="2">Ver/Usuarios, contactos, grupos y equipos como contenedores</label>
+         <label class="qp-opt"><input type="radio" name="q0_9" value="3">Acción/Actualizar</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">2. Controladores de dominio, DNS y DHCP:</p>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">1. ¿Qué protocolo usa el controlador de dominio para autenticar a los usuarios con tickets?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_10" value="0">NTLM</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="1">LDAP</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="2">Kerberos</label>
+         <label class="qp-opt"><input type="radio" name="q0_10" value="3">RADIUS</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">2. ¿Cuántos minutos de diferencia de hora admite como mucho Kerberos entre un equipo y el controlador de dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_11" value="0">1</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="1">5</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="2">15</label>
+         <label class="qp-opt"><input type="radio" name="q0_11" value="3">60</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Cómo localizan los clientes a su controlador de dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_12" value="0">Por difusión NetBIOS</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="1">Con registros SRV del DNS, por eso el DNS de los clientes tiene que ser el servidor</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="2">Con el DHCP</label>
+         <label class="qp-opt"><input type="radio" name="q0_12" value="3">Escribiendo la IP del controlador en el archivo hosts</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">4. Con la opción por defecto <b>Solo con seguridad</b> de la zona DNS del dominio, ¿quién puede registrar su nombre en el DNS?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_13" value="0">Cualquier equipo de la red</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="1">Solo el administrador</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="2">Solo los equipos miembros del dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_13" value="3">Nadie: hay que crear los registros a mano</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">5. ¿Qué es el catálogo global?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_14" value="0">La lista de GPO del dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="1">Un controlador de dominio que guarda además una copia parcial de todos los objetos del bosque</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="2">El contenedor donde se guardan los objetos borrados</label>
+         <label class="qp-opt"><input type="radio" name="q0_14" value="3">La carpeta SYSVOL</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">6. ¿Qué representa un sitio en Active Directory?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_15" value="0">Una página web del dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="1">Un dominio dentro de un bosque</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="2">Una ubicación física con buena conexión entre sus equipos</label>
+         <label class="qp-opt"><input type="radio" name="q0_15" value="3">Un grupo de unidades organizativas</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. ¿Por qué hay que <b>autorizar</b> el servidor DHCP en Active Directory?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_16" value="0">Para que el DHCP pueda dar IP fuera de la red interna</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="1">Porque en un dominio un DHCP sin autorizar no reparte direcciones, y así nadie puede montar un DHCP pirata</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="2">Para que los clientes se unan solos al dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_16" value="3">Para crear las reservas</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">8. ¿A qué asocia una reserva de DHCP la dirección IP?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_17" value="0">Al nombre del equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="1">Al usuario que inicia sesión</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="2">A la dirección MAC de la tarjeta de red</label>
+         <label class="qp-opt"><input type="radio" name="q0_17" value="3">A la cuenta de equipo del dominio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. En el caso de red NAT, ¿por qué se desmarca <b>RedNAT</b> en los enlaces del servidor DHCP?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_18" value="0">Porque esa tarjeta no tiene IP fija</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="1">Porque en la red NAT ya reparte IP VirtualBox y nuestro DHCP solo debe dar servicio en la red interna</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="2">Porque el DHCP no funciona con dos tarjetas</label>
+         <label class="qp-opt"><input type="radio" name="q0_18" value="3">Para que el servidor salga a internet</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">10. Después de promover el servidor, ¿cómo resuelve los nombres de internet su DNS?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_19" value="0">Con las sugerencias de raíz, únicamente</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="1">Con los reenviadores, donde el asistente puso el DNS que tenía la tarjeta (8.8.8.8)</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="2">Preguntando al DHCP</label>
+         <label class="qp-opt"><input type="radio" name="q0_19" value="3">No los resuelve: hay que poner 8.8.8.8 en los clientes</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">3. Roles FSMO y controlador adicional:</p>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">1. ¿Cuál de estos roles FSMO es la hora de referencia del dominio y gestiona los bloqueos de cuenta?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_20" value="0">Maestro RID</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="1">Maestro de infraestructura</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="2">Emulador de PDC</label>
+         <label class="qp-opt"><input type="radio" name="q0_20" value="3">Maestro de esquema</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">2. ¿Qué rol FSMO reparte bloques de números para que dos controladores nunca den el mismo SID?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_21" value="0">Maestro RID</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="1">Emulador de PDC</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="2">Maestro de nomenclatura de dominios</label>
+         <label class="qp-opt"><input type="radio" name="q0_21" value="3">Maestro de infraestructura</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Cuáles son los dos roles FSMO cuyo ámbito es el bosque?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_22" value="0">Emulador de PDC y maestro RID</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="1">Maestro de esquema y maestro de nomenclatura de dominios</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="2">Maestro de infraestructura y maestro RID</label>
+         <label class="qp-opt"><input type="radio" name="q0_22" value="3">Catálogo global y maestro de esquema</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">4. ¿Qué comando muestra qué controlador tiene cada rol FSMO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_23" value="0">dcdiag /fsmo</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="1">netdom query fsmo</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="2">Get-ADUser -fsmo</label>
+         <label class="qp-opt"><input type="radio" name="q0_23" value="3">nltest /fsmo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">5. El controlador que tiene los roles se ha estropeado para siempre. ¿Qué se hace con sus roles?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_24" value="0">Se transfieren desde él</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="1">Se toman a la fuerza (seize) desde otro controlador</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="2">Se pierden y hay que reinstalar el dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_24" value="3">Se reparten solos entre los demás controladores</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">6. ¿Por qué hay que pasar Sysprep con <b>Generalizar</b> a un clon antes de hacerlo controlador de dominio o de crear con él otro dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_25" value="0">Para activar la licencia</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="1">Porque los clones de la misma plantilla tienen el mismo SID de equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="2">Para que se una solo al dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_25" value="3">Para borrar los usuarios locales</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">7. Al promover un controlador adicional, la contraseña DSRM @lumn0 no vale. ¿Por qué?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_26" value="0">Porque tiene una arroba</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="1">Porque ya se usó en el primer controlador</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="2">Porque el dominio ya existe y su directiva pide al menos 7 caracteres</label>
+         <label class="qp-opt"><input type="radio" name="q0_26" value="3">Porque la DSRM no admite números</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">8. Se crea un usuario en SRV2-tunombre. ¿Qué pasa en SRV-tunombre?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_27" value="0">Nada: cada controlador tiene sus usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="1">Hay que exportarlo e importarlo</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="2">Aparece en unos segundos, porque los controladores replican el directorio</label>
+         <label class="qp-opt"><input type="radio" name="q0_27" value="3">Aparece solo si SRV2 tiene el rol de maestro RID</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. Tras pasar el emulador de PDC a SRV2, ¿qué hay que configurar en él?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_28" value="0">El DHCP</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="1">La sincronización de hora con un servidor NTP externo (w32tm)</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="2">El catálogo global</label>
+         <label class="qp-opt"><input type="radio" name="q0_28" value="3">Las reservas del DHCP</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">4. Usuarios, grupos y equipos:</p>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">1. ¿Qué tipo de grupo no se puede usar para dar permisos porque no tiene habilitada la seguridad?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_29" value="0">Seguridad</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="1">Distribución</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="2">Global</label>
+         <label class="qp-opt"><input type="radio" name="q0_29" value="3">Dominio local</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">2. ¿Qué ámbito de grupo solo puede tener permisos sobre recursos de su propio dominio, pero admite miembros de cualquier dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_30" value="0">Global</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="1">Universal</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="2">Dominio local</label>
+         <label class="qp-opt"><input type="radio" name="q0_30" value="3">Distribución</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Qué significa AGDLP?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_31" value="0">Los permisos se dan a las cuentas y las cuentas se meten en grupos locales</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="1">Las cuentas van en grupos globales, estos en grupos de dominio local, y a estos se les dan los permisos</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="2">Los grupos de dominio local van dentro de los globales</label>
+         <label class="qp-opt"><input type="radio" name="q0_31" value="3">Todos los usuarios van en un grupo universal con los permisos</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">4. En la confianza entre bosques, ¿por qué el grupo <b>G_Proyecto</b> de tuapellido.local tiene que ser global?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_32" value="0">Porque los grupos globales no necesitan contraseña</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="1">Porque desde el otro bosque no se encuentran los grupos de dominio local</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="2">Porque los grupos universales no existen en Windows Server 2025</label>
+         <label class="qp-opt"><input type="radio" name="q0_32" value="3">Porque solo los grupos globales pueden tener usuarios</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">5. ¿Por qué la contraseña @lumn0E01 no vale para E01_tunombre?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_33" value="0">Porque es demasiado corta</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="1">Porque no tiene mayúsculas</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="2">Porque contiene un trozo de 3 o más caracteres del nombre del usuario (E01)</label>
+         <label class="qp-opt"><input type="radio" name="q0_33" value="3">Porque empieza por un símbolo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">6. Al crear un usuario con <b>Copiar…</b> a partir de <b>_Modelo_Contratista</b>, ¿qué <b>no</b> se copia?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_34" value="0">Los grupos</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="1">El departamento</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="2">El puesto</label>
+         <label class="qp-opt"><input type="radio" name="q0_34" value="3">La organización</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. ¿Por qué hay que desmarcar <b>La cuenta está deshabilitada</b> al copiar la plantilla?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_35" value="0">Porque si no, no se copia</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="1">Porque la plantilla está deshabilitada y la copia hereda esa opción: el usuario no podría entrar</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="2">Porque si no, la contraseña caduca</label>
+         <label class="qp-opt"><input type="radio" name="q0_35" value="3">No hace falta, se habilita sola</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">8. Una UO tiene marcado <b>Proteger contenedor contra eliminación accidental</b>. ¿Cómo se puede borrar?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_36" value="0">No se puede borrar nunca</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="1">Con Mayús+Supr</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="2">Desmarcando la protección en la pestaña <b>Objeto</b> (con Características avanzadas) y borrándola después</label>
+         <label class="qp-opt"><input type="radio" name="q0_36" value="3">Vaciándola primero</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. Al sacar un equipo del dominio, ¿qué le pasa a su cuenta en Active Directory?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_37" value="0">Se borra</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="1">Sigue ahí, deshabilitada; hay que borrarla a mano</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="2">Se mueve a la papelera de reciclaje de AD</label>
+         <label class="qp-opt"><input type="radio" name="q0_37" value="3">Se renombra</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">10. ¿Qué requisito es imprescindible para unir un cliente al dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_38" value="0">Que tenga la misma contraseña de administrador que el servidor</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="1">Que su DNS sea el servidor, para que encuentre el dominio (ping tunombre.empresa.local)</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="2">Que esté en la UO Computers</label>
+         <label class="qp-opt"><input type="radio" name="q0_38" value="3">Que tenga IP por DHCP</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">11. Sale «No se pudo establecer una relación de confianza entre esta estación de trabajo y el dominio principal». ¿Qué comando lo repara?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_39" value="0">gpupdate /force</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="1">ipconfig /renew</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="2">Test-ComputerSecureChannel -Repair</label>
+         <label class="qp-opt"><input type="radio" name="q0_39" value="3">netdom query fsmo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">12. ¿Dónde se limita <b>desde qué equipos</b> puede iniciar sesión un usuario?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_40" value="0">En la pestaña Perfil, Script de inicio de sesión</label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="1">En la pestaña Cuenta, botón <b>Iniciar sesión en…</b></label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="2">En la pestaña Miembro de</label>
+         <label class="qp-opt"><input type="radio" name="q0_40" value="3">En la Default Domain Policy</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">13. Con <b>Delegar control…</b> sobre la UO Contratistas, E02_tunombre puede restablecer contraseñas. ¿Qué pasa si lo intenta con un usuario de Empleados?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_41" value="0">Funciona, porque es del mismo dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="1">Acceso denegado, porque la delegación es solo sobre Contratistas</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="2">Funciona, pero pide la contraseña del administrador</label>
+         <label class="qp-opt"><input type="radio" name="q0_41" value="3">Se bloquea la cuenta de E02</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">5. Directivas de grupo (GPO):</p>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">1. ¿En qué orden se aplican las GPO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_42" value="0">OU → Dominio → Sitio → Local</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="1">Local → Sitio → Dominio → OU</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="2">Dominio → Local → OU → Sitio</label>
+         <label class="qp-opt"><input type="radio" name="q0_42" value="3">Sitio → Local → OU → Dominio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">2. Si dos GPO configuran lo mismo con valores distintos, ¿cuál gana normalmente?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_43" value="0">La del dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_43" value="1">La que se creó primero</label>
+         <label class="qp-opt"><input type="radio" name="q0_43" value="2">La última en aplicarse, la más cercana al objeto (la de la OU)</label>
+         <label class="qp-opt"><input type="radio" name="q0_43" value="3">La local</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Qué consigue marcar una GPO como <b>Exigido</b>?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_44" value="0">Que se aplique solo a los administradores</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="1">Que se aplique aunque la OU de abajo bloquee la herencia, y que sus valores ganen</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="2">Que se aplique sin reiniciar</label>
+         <label class="qp-opt"><input type="radio" name="q0_44" value="3">Que no se pueda borrar</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">4. ¿Cómo se consigue que una GPO solo se aplique a los miembros de un grupo?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_45" value="0">Vinculándola al grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_45" value="1">Con el filtrado de seguridad: quitando Usuarios autentificados y añadiendo el grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_45" value="2">Con Bloquear herencia</label>
+         <label class="qp-opt"><input type="radio" name="q0_45" value="3">Metiendo la GPO en el grupo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">5. ¿Qué comando muestra qué GPO se han aplicado al equipo y al usuario?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_46" value="0">gpupdate /force</label>
+         <label class="qp-opt"><input type="radio" name="q0_46" value="1">gpresult /r</label>
+         <label class="qp-opt"><input type="radio" name="q0_46" value="2">gpmc.msc</label>
+         <label class="qp-opt"><input type="radio" name="q0_46" value="3">auditpol /get</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">6. La GPO <b>FondoPantalla</b> (configuración de usuario) está vinculada a una UO en la que solo hay equipos. ¿Qué hace falta para que se aplique a quien inicia sesión en ellos?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_47" value="0">Mover los usuarios a esa UO</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="1">Habilitar el procesamiento de bucle invertido (loopback)</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="2">Marcarla como Exigido</label>
+         <label class="qp-opt"><input type="radio" name="q0_47" value="3">Nada, se aplica sola</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. ¿Qué formato de instalador admite la instalación de software por GPO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_48" value="0">.exe</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="1">.msi</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="2">.zip</label>
+         <label class="qp-opt"><input type="radio" name="q0_48" value="3">.appx</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">8. Un paquete <b>Asignado</b> en Configuración del equipo, ¿cuándo se instala?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_49" value="0">Cuando el usuario lo elige en el Panel de control</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="1">Al ejecutar gpupdate /force</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="2">Al arrancar el equipo, antes de iniciar sesión</label>
+         <label class="qp-opt"><input type="radio" name="q0_49" value="3">Al apagar el equipo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. ¿Qué herramienta de GPO se usa para impedir que los contratistas ejecuten notepad.exe?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_50" value="0">Asignación de derechos de usuario</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="1">Directivas de restricción de software (regla de ruta de acceso, No permitido)</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="2">Acceso de almacenamiento extraíble</label>
+         <label class="qp-opt"><input type="radio" name="q0_50" value="3">Redirección de carpetas</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">10. ¿Qué derecho de usuario se configura para que los contratistas no puedan entrar en los equipos de una UO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_51" value="0">Permitir el inicio de sesión local</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="1">Denegar el inicio de sesión local</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="2">Apagar el sistema</label>
+         <label class="qp-opt"><input type="radio" name="q0_51" value="3">Tener acceso a este equipo desde la red</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">11. La GPO <b>Bloquear USB y CD</b> está en Configuración de usuario y vinculada a Contratistas. Un empleado mete un CD en el mismo equipo. ¿Qué pasa?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_52" value="0">Tampoco puede leerlo</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="1">Puede leerlo, porque la GPO solo afecta a los usuarios de Contratistas</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="2">El CD se expulsa</label>
+         <label class="qp-opt"><input type="radio" name="q0_52" value="3">Se bloquea su cuenta</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">12. ¿Qué GPO se crean al crear el dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_53" value="0">Default User Policy y Default Computer Policy</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="1">Default Domain Policy y Default Domain Controllers Policy</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="2">Local Policy y Site Policy</label>
+         <label class="qp-opt"><input type="radio" name="q0_53" value="3">Ninguna</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">13. ¿Con qué parte de la GPO se mapean las unidades F: y G: en el caso de red NAT?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_54" value="0">Configuración del equipo/Directivas/Scripts</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="1">Configuración de usuario/Preferencias/Configuración de Windows/Asignaciones de unidades</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="2">Configuración de usuario/Directivas/Redirección de carpetas</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="3">Plantillas administrativas/Red</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">6. Contraseñas y cuentas:</p>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">1. ¿En qué GPO está la directiva de contraseñas y de bloqueo de todo el dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_55" value="0">Default Domain Policy</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="1">Default Domain Controllers Policy</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="2">En una GPO vinculada a la UO Usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="3">En la directiva local del servidor</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">2. ¿Qué se usa para que un grupo tenga una directiva de contraseñas distinta de la del dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_56" value="0">Una GPO vinculada a la UO del grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="1">Una directiva de contraseña específica (PSO)</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="2">La pestaña Cuenta del grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="3">Un perfil obligatorio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">3. ¿Desde qué consola se crean las PSO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_57" value="0">Usuarios y equipos de Active Directory</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="1">Administración de directivas de grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="2">Centro de administración de Active Directory</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="3">Dominios y confianzas de Active Directory</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">4. A un usuario le afectan dos PSO, una con precedencia 1 y otra con precedencia 10. ¿Cuál se le aplica?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_58" value="0">La de precedencia 1</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="1">La de precedencia 10</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="2">Las dos a la vez</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="3">Ninguna, se aplica la del dominio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Qué comando de PowerShell muestra la directiva de contraseñas que se le aplica de verdad a un usuario?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_59" value="0">Get-ADUserResultantPasswordPolicy</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="1">Get-ADDefaultDomainPasswordPolicy</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="2">gpresult /r</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="3">Get-ADUser -Properties PasswordPolicy</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">6. ¿Para qué sirve la <b>vigencia mínima</b> de la contraseña?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_60" value="0">Para que caduque pronto</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="1">Para que el usuario no la cambie varias veces seguidas y vuelva a la de siempre</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="2">Para obligar a cambiarla el primer día</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="3">Para bloquear la cuenta</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. Una cuenta está bloqueada por intentos fallidos. ¿Puede el usuario entrar con la contraseña correcta?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_61" value="0">Sí, el bloqueo solo afecta a las contraseñas incorrectas</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="1">No, hasta que pase el tiempo de bloqueo o un administrador la desbloquee</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="2">Sí, pero solo desde el servidor</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="3">No, nunca más</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">8. ¿Dónde desbloquea el administrador una cuenta?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_62" value="0">En la pestaña General del usuario</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="1">En la pestaña Cuenta, marcando <b>Desbloquear cuenta</b></label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="2">Borrando y creando el usuario de nuevo</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="3">Con gpupdate /force</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">7. Carpetas compartidas, perfiles y almacenamiento:</p>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">1. Al compartir una carpeta, ¿qué permisos se aplican a quien accede por red?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_63" value="0">Solo los del recurso compartido</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="1">Solo los NTFS</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="2">Los dos, y gana el más restrictivo</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="3">El más permisivo de los dos</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">2. ¿Qué tres permisos tiene un recurso compartido?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_64" value="0">Control total, Cambiar y Leer</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="1">Lectura, Escritura y Ejecución</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="2">Modificar, Leer y Listar</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="3">Propietario, Grupo y Otros</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Por qué se quita el grupo <b>Usuarios</b> de las carpetas personales en el controlador de dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_65" value="0">Porque no existe en un dominio</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="1">Porque en un controlador de dominio incluye a todos los usuarios del dominio, que podrían leer y crear carpetas</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="2">Porque solo los administradores pueden ser propietarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="3">Porque impide compartir la carpeta</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">4. ¿Qué carpeta del servidor se comparte como <b>NETLOGON</b> y guarda los scripts de inicio de sesión?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_66" value="0">C:\Windows\System32\Scripts</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="1">C:\Windows\SYSVOL\sysvol\tunombre.empresa.local\scripts</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="2">C:\compartida\scripts</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="3">C:\Perfiles</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">5. En net use h: \\SRV-tunombre\E02_tunombre /persistent:no, ¿para qué sirve /persistent:no?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_67" value="0">Para que la unidad sea de solo lectura</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="1">Para que la unidad no se recuerde al cerrar la sesión y el script no dé error al volver a entrar</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="2">Para que se monte para todos los usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="3">Para que no pida contraseña</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">6. ¿Qué ventaja tiene la redirección de <b>Documentos</b> a una carpeta del servidor?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_68" value="0">Que los documentos ocupan menos</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="1">Que los documentos están en el servidor, se incluyen en sus copias y el usuario los tiene desde cualquier equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="2">Que no hace falta perfil</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="3">Que se cifran</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. Para auditar quién borra archivos de una carpeta hacen falta dos cosas. ¿Cuáles?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_69" value="0">Compartir la carpeta y quitar la herencia</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="1">Activar la auditoría del sistema de archivos con una GPO y configurar la pestaña Auditoría de la carpeta</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="2">Instalar FSRM y crear una cuota</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="3">Activar la papelera de reciclaje de AD y el Visor de eventos</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">8. ¿Qué número de evento del registro de Seguridad indica un intento de acceso a un objeto?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_70" value="0">4663</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="1">4624</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="2">4625</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="3">4740</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. En el perfil móvil, ¿qué ruta se pone a la vez para varios usuarios?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_71" value="0">\\SRV-tunombre\Perfiles</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="1">\\SRV-tunombre\Perfiles\%username%</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="2">C:\Perfiles\%username%</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="3">\\SRV-tunombre\NETLOGON\%username%</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">10. ¿Qué sufijo añade Windows a la carpeta del perfil móvil en el servidor?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_72" value="0">.PRF</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="1">.MAN</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="2">.V6</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="3">.DAT</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">11. ¿Cómo se convierte un perfil en obligatorio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_73" value="0">Quitando el permiso de escritura a la carpeta Perfiles</label>
+         <label class="qp-opt"><input type="radio" name="q0_73" value="1">Renombrando NTUSER.DAT a NTUSER.MAN</label>
+         <label class="qp-opt"><input type="radio" name="q0_73" value="2">Marcando la casilla Perfil obligatorio en la pestaña Perfil</label>
+         <label class="qp-opt"><input type="radio" name="q0_73" value="3">Con una GPO de bucle invertido</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">12. ¿Qué pasa si no se puede cargar un perfil <b>super-obligatorio</b>?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_74" value="0">Se carga un perfil temporal</label>
+         <label class="qp-opt"><input type="radio" name="q0_74" value="1">Se carga el perfil local</label>
+         <label class="qp-opt"><input type="radio" name="q0_74" value="2">El usuario no puede iniciar sesión</label>
+         <label class="qp-opt"><input type="radio" name="q0_74" value="3">Se crea un perfil nuevo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">13. ¿Con qué herramienta se limita a 10 MB el espacio de cada perfil en el caso de red NAT?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_75" value="0">Cuotas de disco NTFS en las propiedades de C:</label>
+         <label class="qp-opt"><input type="radio" name="q0_75" value="1">Administrador de recursos del servidor de archivos (FSRM)</label>
+         <label class="qp-opt"><input type="radio" name="q0_75" value="2">Una GPO de perfiles</label>
+         <label class="qp-opt"><input type="radio" name="q0_75" value="3">wbadmin</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">14. ¿Qué consigue un <b>espacio de nombres DFS</b>?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_76" value="0">Copiar una carpeta entre servidores</label>
+         <label class="qp-opt"><input type="radio" name="q0_76" value="1">Una ruta única, como \\tunombre.empresa.local\Comun, que agrupa carpetas de distintos servidores</label>
+         <label class="qp-opt"><input type="radio" name="q0_76" value="2">Cifrar los recursos compartidos</label>
+         <label class="qp-opt"><input type="radio" name="q0_76" value="3">Limitar el espacio de las carpetas</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">15. Una carpeta DFS tiene dos destinos y replicación DFS. Un usuario crea un fichero estando conectado a SRV2. ¿Qué pasa?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_77" value="0">Solo está en SRV2</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="1">Se copia a SRV cuando se apague SRV2</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="2">La replicación DFS lo copia también a SRV</label>
+         <label class="qp-opt"><input type="radio" name="q0_77" value="3">Hay que copiarlo a mano</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">16. ¿Qué comando hace que un servidor lea ya la nueva configuración de replicación DFS de Active Directory?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_78" value="0">gpupdate /force</label>
+         <label class="qp-opt"><input type="radio" name="q0_78" value="1">netdom query fsmo</label>
+         <label class="qp-opt"><input type="radio" name="q0_78" value="2">dfsrdiag pollad</label>
+         <label class="qp-opt"><input type="radio" name="q0_78" value="3">ipconfig /flushdns</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">8. Copias, papelera, confianzas y clientes GNU/Linux:</p>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">1. ¿Qué incluye el <b>estado del sistema</b> de una copia de un controlador de dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_79" value="0">Solo los documentos de los usuarios</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="1">El registro, los ficheros de arranque, la base de datos de AD (NTDS.dit) y SYSVOL</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="2">Solo los programas instalados</label>
+         <label class="qp-opt"><input type="radio" name="q0_79" value="3">Las cuentas locales</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">2. ¿Dónde se puede guardar una copia de Copias de seguridad de Windows Server?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_80" value="0">En el mismo volumen que se copia</label>
+         <label class="qp-opt"><input type="radio" name="q0_80" value="1">En otro disco o en una carpeta compartida de otro equipo</label>
+         <label class="qp-opt"><input type="radio" name="q0_80" value="2">Solo en un DVD</label>
+         <label class="qp-opt"><input type="radio" name="q0_80" value="3">En la papelera de reciclaje</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿En qué modo hay que arrancar un controlador de dominio para restaurar Active Directory desde el estado del sistema?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_81" value="0">Modo seguro con funciones de red</label>
+         <label class="qp-opt"><input type="radio" name="q0_81" value="1">Modo de restauración de servicios de directorio (DSRM)</label>
+         <label class="qp-opt"><input type="radio" name="q0_81" value="2">Modo de depuración</label>
+         <label class="qp-opt"><input type="radio" name="q0_81" value="3">Última configuración válida conocida</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">4. ¿Desde qué consola se habilita y se usa la papelera de reciclaje de Active Directory?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_82" value="0">Usuarios y equipos de Active Directory</label>
+         <label class="qp-opt"><input type="radio" name="q0_82" value="1">Centro de administración de Active Directory</label>
+         <label class="qp-opt"><input type="radio" name="q0_82" value="2">Administración de directivas de grupo</label>
+         <label class="qp-opt"><input type="radio" name="q0_82" value="3">Dominios y confianzas de Active Directory</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">5. Una vez habilitada, ¿se puede deshabilitar la papelera de reciclaje de AD?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_83" value="0">Sí, desde la misma consola</label>
+         <label class="qp-opt"><input type="radio" name="q0_83" value="1">Sí, reiniciando el servidor</label>
+         <label class="qp-opt"><input type="radio" name="q0_83" value="2">No</label>
+         <label class="qp-opt"><input type="radio" name="q0_83" value="3">Solo si está vacía</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">6. Al restaurar <b>C03_tunombre</b> desde <b>Deleted Objects</b>, ¿qué conserva?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_84" value="0">Solo el nombre</label>
+         <label class="qp-opt"><input type="radio" name="q0_84" value="1">El nombre y la contraseña, pero no los grupos</label>
+         <label class="qp-opt"><input type="radio" name="q0_84" value="2">Sus atributos, sus grupos y su contraseña</label>
+         <label class="qp-opt"><input type="radio" name="q0_84" value="3">Nada: hay que configurarlo de nuevo</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">7. Para crear una confianza, SRV-tunombre tiene que encontrar tuapellido.local por su nombre. ¿Qué se configura en su DNS?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_85" value="0">Un registro A con la IP de SRV-tuapellido</label>
+         <label class="qp-opt"><input type="radio" name="q0_85" value="1">Un reenviador condicional para tuapellido.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_85" value="2">Una zona secundaria vacía</label>
+         <label class="qp-opt"><input type="radio" name="q0_85" value="3">Un reenviador a 8.8.8.8</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">8. ¿Qué tipo de confianza se crea entre tunombre.local y tuapellido.local?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_86" value="0">Confianza externa unidireccional</label>
+         <label class="qp-opt"><input type="radio" name="q0_86" value="1">Confianza de acceso directo</label>
+         <label class="qp-opt"><input type="radio" name="q0_86" value="2">Confianza de bosque bidireccional</label>
+         <label class="qp-opt"><input type="radio" name="q0_86" value="3">Confianza de territorio</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. El asistente de la confianza da <b>Acceso denegado</b>. ¿Cuál es la causa más probable en el caso práctico?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_87" value="0">Falta el DHCP</label>
+         <label class="qp-opt"><input type="radio" name="q0_87" value="1">Que no se hizo Sysprep a SRV-tuapellido y los dos dominios tienen el mismo SID</label>
+         <label class="qp-opt"><input type="radio" name="q0_87" value="2">Que los dos servidores tienen la misma contraseña</label>
+         <label class="qp-opt"><input type="radio" name="q0_87" value="3">Que falta el catálogo global</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">10. ¿En qué contenedor aparece un grupo del otro bosque metido en un grupo de nuestro dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_88" value="0">Users</label>
+         <label class="qp-opt"><input type="radio" name="q0_88" value="1">Builtin</label>
+         <label class="qp-opt"><input type="radio" name="q0_88" value="2">ForeignSecurityPrincipals</label>
+         <label class="qp-opt"><input type="radio" name="q0_88" value="3">Deleted Objects</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">11. ¿Qué comando une un cliente Ubuntu al dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_89" value="0">sudo net ads join tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_89" value="1">sudo realm join --user=Administrador tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_89" value="2">sudo adduser --domain tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_89" value="3">sudo sssd join tunombre.local</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">12. En Ubuntu, ¿qué comando muestra el ticket de Kerberos después de kinit?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_90" value="0">klist</label>
+         <label class="qp-opt"><input type="radio" name="q0_90" value="1">kinit</label>
+         <label class="qp-opt"><input type="radio" name="q0_90" value="2">realm list</label>
+         <label class="qp-opt"><input type="radio" name="q0_90" value="3">id</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+   <div class="qp-card">
+     <p class="qp-enunciado">9. Active Directory sin entorno gráfico:</p>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">1. ¿Qué cmdlet crea el bosque y promueve el servidor a controlador de dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_91" value="0">New-ADDomain</label>
+         <label class="qp-opt"><input type="radio" name="q0_91" value="1">Install-ADDSForest</label>
+         <label class="qp-opt"><input type="radio" name="q0_91" value="2">Add-ADDSDomainController</label>
+         <label class="qp-opt"><input type="radio" name="q0_91" value="3">Install-WindowsFeature AD-Domain-Services</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">2. ¿Qué cmdlet crea una unidad organizativa?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_92" value="0">New-ADOrganizationalUnit</label>
+         <label class="qp-opt"><input type="radio" name="q0_92" value="1">New-ADGroup</label>
+         <label class="qp-opt"><input type="radio" name="q0_92" value="2">New-Item -ItemType OU</label>
+         <label class="qp-opt"><input type="radio" name="q0_92" value="3">Add-ADOrganizationalUnit</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">3. ¿Qué hace falta antes de poder borrar con Remove-ADOrganizationalUnit una UO creada con PowerShell?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_93" value="0">Vaciarla con Remove-ADUser</label>
+         <label class="qp-opt"><input type="radio" name="q0_93" value="1">Quitarle la protección con Set-ADOrganizationalUnit ... -ProtectedFromAccidentalDeletion $False</label>
+         <label class="qp-opt"><input type="radio" name="q0_93" value="2">Desvincular sus GPO</label>
+         <label class="qp-opt"><input type="radio" name="q0_93" value="3">Reiniciar el servidor</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">4. ¿Qué cmdlet mete un usuario en un grupo?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_94" value="0">New-ADGroup</label>
+         <label class="qp-opt"><input type="radio" name="q0_94" value="1">Set-ADUser -Group</label>
+         <label class="qp-opt"><input type="radio" name="q0_94" value="2">Add-ADGroupMember</label>
+         <label class="qp-opt"><input type="radio" name="q0_94" value="3">Add-LocalGroupMember</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Qué cmdlet une el cliente al dominio?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_95" value="0">Add-Computer -DomainName tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_95" value="1">Join-Domain tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_95" value="2">Rename-Computer -Domain tunombre.local</label>
+         <label class="qp-opt"><input type="radio" name="q0_95" value="3">New-ADComputer</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">6. ¿Qué cmdlet mueve un equipo de Computers a una UO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_96" value="0">Move-Item</label>
+         <label class="qp-opt"><input type="radio" name="q0_96" value="1">Move-ADObject</label>
+         <label class="qp-opt"><input type="radio" name="q0_96" value="2">Set-ADComputer -OU</label>
+         <label class="qp-opt"><input type="radio" name="q0_96" value="3">Copy-ADObject</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="3">
+       <p class="qp-q">7. ¿Qué comando hay que ejecutar en el cliente para permitir su administración remota con PowerShell?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_97" value="0">gpupdate /force</label>
+         <label class="qp-opt"><input type="radio" name="q0_97" value="1">Enter-PSSession</label>
+         <label class="qp-opt"><input type="radio" name="q0_97" value="2">Set-ExecutionPolicy Unrestricted</label>
+         <label class="qp-opt"><input type="radio" name="q0_97" value="3">winrm quickconfig</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">8. ¿Qué cmdlet abre una sesión interactiva en un equipo remoto?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_98" value="0">Invoke-Command</label>
+         <label class="qp-opt"><input type="radio" name="q0_98" value="1">Enter-PSSession</label>
+         <label class="qp-opt"><input type="radio" name="q0_98" value="2">New-PSDrive</label>
+         <label class="qp-opt"><input type="radio" name="q0_98" value="3">Connect-Computer</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">9. ¿Qué ventaja tiene crear la sesión con New-PSSession y usarla en Invoke-Command -Session?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_99" value="0">Que no pide credenciales nunca</label>
+         <label class="qp-opt"><input type="radio" name="q0_99" value="1">Que la conexión se reutiliza y el estado (las variables) se conserva entre llamadas</label>
+         <label class="qp-opt"><input type="radio" name="q0_99" value="2">Que funciona sin red</label>
+         <label class="qp-opt"><input type="radio" name="q0_99" value="3">Que se puede usar desde GNU/Linux</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">10. ¿Qué autenticación hace falta para acceder a un recurso compartido de un tercer equipo desde una sesión remota (el problema del doble salto)?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_100" value="0">NTLM</label>
+         <label class="qp-opt"><input type="radio" name="q0_100" value="1">Basic</label>
+         <label class="qp-opt"><input type="radio" name="q0_100" value="2">CredSSP</label>
+         <label class="qp-opt"><input type="radio" name="q0_100" value="3">Anónima</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">11. ¿Qué cmdlet vincula una GPO a una UO?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_101" value="0">New-GPO</label>
+         <label class="qp-opt"><input type="radio" name="q0_101" value="1">New-GPLink</label>
+         <label class="qp-opt"><input type="radio" name="q0_101" value="2">Set-GPRegistryValue</label>
+         <label class="qp-opt"><input type="radio" name="q0_101" value="3">Add-GPO</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="1">
+       <p class="qp-q">12. ¿Qué comando da permisos de lectura y escritura a un usuario sobre una carpeta, heredables por subcarpetas y archivos?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_102" value="0">Get-Acl A -grant RW</label>
+         <label class="qp-opt"><input type="radio" name="q0_102" value="1">icacls A /grant "tunombre\tunombreX1:(OI)(CI)RW"</label>
+         <label class="qp-opt"><input type="radio" name="q0_102" value="2">net share A /grant:RW</label>
+         <label class="qp-opt"><input type="radio" name="q0_102" value="3">attrib +rw A</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="2">
+       <p class="qp-q">13. ¿Qué cmdlet crea un recurso compartido?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_103" value="0">New-PSDrive</label>
+         <label class="qp-opt"><input type="radio" name="q0_103" value="1">net use</label>
+         <label class="qp-opt"><input type="radio" name="q0_103" value="2">New-SmbShare</label>
+         <label class="qp-opt"><input type="radio" name="q0_103" value="3">New-Item -ItemType Share</label>
+       </div>
+     </div>
+     <button onclick="qpCorregir(this)">Corregir</button>
+     <button onclick="qpSolucion(this)">Solución</button>
+     <button onclick="qpLimpiar(this)">Reintentar</button>
+     <span class="qp-nota"></span>
+   </div>
+
+
+   <script>
+   // baraja las opciones de cada pregunta al cargar la página
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.qp-opts:not([data-qp-mezclada])').forEach(function (opts) {
+       opts.dataset.qpMezclada = '1';
+       var ops = Array.from(opts.children);
+       for (var i = ops.length - 1; i > 0; i--) {
+         var j = Math.floor(Math.random() * (i + 1));
+         var t = ops[i]; ops[i] = ops[j]; ops[j] = t;
+       }
+       ops.forEach(function (l) { opts.appendChild(l); });
+     });
+   });
+   function qpNorm(s) {
+     return s.trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '.').replace(/\^/g, '**');
+   }
+   function qpAcierta(inp) {
+     var valor = qpNorm(inp.value);
+     var sinCeros = valor.replace(/^0+(?=.)/, '');
+     return inp.dataset.a.split('|').some(function (alt) {
+       alt = qpNorm(alt);
+       return valor === alt || (alt.length < 9 && sinCeros === alt);
+     });
+   }
+   function qpCorregir(btn) {
+     var card = btn.closest('.qp-card');
+     var aciertos = 0, total = 0;
+     card.querySelectorAll('.qp-item').forEach(function (it) {
+       total++;
+       it.querySelectorAll('.qp-opt').forEach(function (l) { l.className = 'qp-opt'; });
+       var sel = it.querySelector('input:checked');
+       if (sel) {
+         var ok = sel.value === it.dataset.a;
+         sel.closest('.qp-opt').className = 'qp-opt ' + (ok ? 'qp-ok' : 'qp-mal');
+         if (ok) aciertos++;
+       }
+     });
+     card.querySelectorAll('input[type=text][data-a]').forEach(function (inp) {
+       total++;
+       var ok = qpAcierta(inp);
+       inp.classList.remove('qp-ok', 'qp-mal');
+       inp.classList.add(ok ? 'qp-ok' : 'qp-mal');
+       if (ok) aciertos++;
+     });
+     card.querySelector('.qp-nota').textContent = aciertos + ' / ' + total;
+   }
+   function qpSolucion(btn) {
+     var card = btn.closest('.qp-card');
+     card.querySelectorAll('.qp-item').forEach(function (it) {
+       it.querySelectorAll('.qp-opt').forEach(function (l) { l.className = 'qp-opt'; });
+       var correcto = it.querySelector('input[value="' + it.dataset.a + '"]');
+       correcto.checked = true;
+       correcto.closest('.qp-opt').className = 'qp-opt qp-ok';
+     });
+     card.querySelectorAll('input[type=text][data-a]').forEach(function (inp) {
+       inp.value = inp.dataset.a.split('|')[0];
+       inp.classList.remove('qp-mal'); inp.classList.add('qp-ok');
+     });
+     card.querySelector('.qp-nota').textContent = 'Solución';
+   }
+   function qpLimpiar(btn) {
+     var card = btn.closest('.qp-card');
+     card.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+     card.querySelectorAll('.qp-opt').forEach(function (l) { l.className = 'qp-opt'; });
+     card.querySelectorAll('input[type=text][data-a]').forEach(function (inp) {
+       inp.value = ''; inp.classList.remove('qp-ok', 'qp-mal');
+     });
+     card.querySelector('.qp-nota').textContent = '';
+   }
+   </script>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="09_Caso_practico_AD_sin_GUI.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Casos prácticos : Active Directory sin GUI</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="10_powershell_scripting.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">PowerShell Scripting</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por dgtrabada
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
