@@ -120,12 +120,18 @@ Cuestionario permisos, usuarios y grupos
          d--------- 2 alumno alumno 4096 ene 4 19:02 carpeta
       texto: A partir de aquí irás dando permisos al usuario (u) del directorio poco a poco, y después de cada cambio probarás tres cosas: **entrar** (cd carpeta), **listar** (ls carpeta) y **crear** algo dentro (touch carpeta/prueba). Responde qué comando usaste y qué se puede hacer en cada paso.
       - 1. ¿Qué comando has utilizado para quitarte todos los permisos?
-        = chmod a-rwx carpeta | chmod 000 carpeta | chmod 0 carpeta
+        ( ) chmod 777 carpeta
+        (x) chmod 000 carpeta
+        ( ) chmod u-x carpeta
+        ( ) chown 0 carpeta
       - 2. Intenta entrar en el directorio carpeta, ¿se puede?
         ( ) Sí
         (x) No
       - 3. Dale solo permisos de ejecución al usuario del directorio carpeta. ¿Qué comando has utilizado?
-        = chmod u+x carpeta | chmod u=x carpeta | chmod 100 carpeta
+        (x) chmod u+x carpeta
+        ( ) chmod 001 carpeta
+        ( ) chmod a+r carpeta
+        ( ) chmod 400 carpeta
       - 4. Intenta entrar en el directorio carpeta, ¿se puede?
         (x) Sí
         ( ) No
@@ -136,7 +142,10 @@ Cuestionario permisos, usuarios y grupos
         ( ) Sí
         (x) No
       - 7. Dale solo permisos de escritura y ejecución al usuario del directorio carpeta. ¿Qué comando has utilizado?
-        = chmod u+wx carpeta | chmod u=wx carpeta | chmod 300 carpeta
+        ( ) chmod 600 carpeta
+        ( ) chmod 030 carpeta
+        (x) chmod 300 carpeta
+        ( ) chmod 500 carpeta
       - 8. Intenta entrar en el directorio carpeta, ¿se puede?
         (x) Sí
         ( ) No
@@ -147,7 +156,10 @@ Cuestionario permisos, usuarios y grupos
         (x) Sí
         ( ) No
       - 11. Dale permisos de lectura, escritura y ejecución al usuario del directorio carpeta. ¿Qué comando has utilizado?
-        = chmod u+rwx carpeta | chmod u=rwx carpeta | chmod 700 carpeta
+        ( ) chmod 007 carpeta
+        ( ) chmod 070 carpeta
+        ( ) chmod 600 carpeta
+        (x) chmod 700 carpeta
       - 12. Intenta entrar en el directorio carpeta, ¿se puede?
         (x) Sí
         ( ) No
@@ -158,33 +170,78 @@ Cuestionario permisos, usuarios y grupos
         (x) Sí
         ( ) No
       - 15. Haz pruebas similares con el archivo fecha.sh, teniendo en cuenta que se ejecuta escribiendo ./fecha.sh en la terminal. ¿Qué comando ejecutas para darle permisos de ejecución? (cuando lo ejecutes deberías obtener la fecha actual)
-        = chmod +x fecha.sh | chmod u+x fecha.sh | chmod a+x fecha.sh
+        ( ) chmod u+r fecha.sh
+        (x) chmod u+x fecha.sh
+        ( ) chmod u+w fecha.sh
+        ( ) chown +x fecha.sh
 
-   5. Rellena los huecos con: listar, ver, crear, escribir, entrar o ejecutar.
-      - 1. r read (lectura):
-        Cuando el permiso de lectura está activo sobre un directorio significa que se podrá [listar] los recursos almacenados en él, si está asignado a un archivo se podrá [ver|leer] su contenido.
-      - 2. w write (escritura):
-        Cuando el permiso de escritura está activo sobre un directorio significa que se podrá [crear] archivos en su interior, si está activado para un archivo significa que se podrá [escribir|modificar] su contenido.
-      - 3. x execute (ejecución):
-        Si el permiso de ejecución está activo sobre un directorio significa que el usuario podrá [entrar] en él, y si está activo sobre un archivo se podrá [ejecutar|ejecutarlo].
+   5. Qué permite cada permiso:
+      - 1. ¿Qué permite el permiso r (lectura) sobre un directorio?
+        (x) Listar los recursos almacenados en él
+        ( ) Entrar en él
+        ( ) Crear archivos en su interior
+        ( ) Borrarlo
+      - 2. ¿Qué permite el permiso r (lectura) sobre un archivo?
+        (x) Ver su contenido
+        ( ) Modificar su contenido
+        ( ) Ejecutarlo
+        ( ) Cambiarle el nombre
+      - 3. ¿Qué permite el permiso w (escritura) sobre un directorio?
+        (x) Crear y borrar archivos en su interior
+        ( ) Listar su contenido
+        ( ) Entrar en él
+        ( ) Cambiar su propietario
+      - 4. ¿Qué permite el permiso w (escritura) sobre un archivo?
+        (x) Escribir o modificar su contenido
+        ( ) Ejecutarlo
+        ( ) Ver su contenido
+        ( ) Cambiar sus permisos
+      - 5. ¿Qué permite el permiso x (ejecución) sobre un directorio?
+        (x) Entrar en él
+        ( ) Listar su contenido
+        ( ) Crear archivos en su interior
+        ( ) Ejecutar todos los programas que contiene
+      - 6. ¿Qué permite el permiso x (ejecución) sobre un archivo?
+        (x) Ejecutarlo
+        ( ) Verlo
+        ( ) Modificarlo
+        ( ) Copiarlo
 
    6. Notación octal y umask:
       - 1. chmod a+rwx equivale a chmod...
-        [777]
+        (x) 777
+        ( ) 666
+        ( ) 755
+        ( ) 111
       - 2. chmod a+rw equivale a chmod...
-        [666]
+        ( ) 777
+        (x) 666
+        ( ) 644
+        ( ) 222
       - 3. ¿Qué número corresponde a rwxr-x---?
-        [750]
+        (x) 750
+        ( ) 740
+        ( ) 751
+        ( ) 570
       - 4. ¿Qué permisos da chmod 640 a un archivo?
         (x) rw-r-----
         ( ) rw-r--r--
         ( ) rwxr-----
       - 5. Con umask 022, ¿con qué permisos se crean los directorios nuevos?
-        [755]
+        (x) 755
+        ( ) 777
+        ( ) 644
+        ( ) 022
       - 6. ¿Y los archivos nuevos?
-        [644]
+        ( ) 755
+        (x) 644
+        ( ) 666
+        ( ) 600
       - 7. ¿Qué comando cambia solo el grupo de un archivo o directorio?
-        [chgrp]
+        (x) chgrp
+        ( ) chown
+        ( ) chmod
+        ( ) groupmod
 
    7. Permisos especiales:
       - 1. ¿Qué bit corresponde al valor octal 4000?
@@ -200,15 +257,27 @@ Cuestionario permisos, usuarios y grupos
         ( ) Impide leer los archivos de otros usuarios
         ( ) Hace que el directorio no se pueda borrar nunca
       - 4. /tmp tiene permisos 777, ¿cómo le asignamos además el sticky bit?
-        = chmod 1777 /tmp | chmod o+t /tmp | sudo chmod 1777 /tmp | sudo chmod o+t /tmp
+        ( ) chmod 2777 /tmp
+        ( ) chmod 4777 /tmp
+        (x) chmod 1777 /tmp
+        ( ) chmod 7777 /tmp
 
    8. Más gestión de usuarios y grupos:
       - 1. ¿Cómo añadimos el usuario al grupo admin sin sacarlo de sus otros grupos?
-        = usermod -aG admin usuario | sudo usermod -aG admin usuario | gpasswd -a usuario admin | sudo gpasswd -a usuario admin
+        ( ) usermod -G admin usuario
+        (x) usermod -aG admin usuario
+        ( ) useradd -G admin usuario
+        ( ) groupadd admin usuario
       - 2. ¿Cómo eliminamos un usuario borrando también su home?
-        = userdel -r usuario | sudo userdel -r usuario
+        (x) userdel -r usuario
+        ( ) userdel usuario
+        ( ) rm -r /home/usuario
+        ( ) deluser --keep-home usuario
       - 3. ¿Qué comando muestra la información de caducidad de la contraseña de un usuario?
-        = chage -l usuario | sudo chage -l usuario
+        (x) chage -l usuario
+        ( ) passwd usuario
+        ( ) id usuario
+        ( ) chage -d 0 usuario
       - 4. ¿Con qué comandos podemos consultar los grupos de un usuario?
         (x) groups usuario e id usuario
         ( ) lsgroups usuario
@@ -218,9 +287,15 @@ Cuestionario permisos, usuarios y grupos
         ( ) /etc/group
         ( ) /etc/shadow
       - 6. ¿Qué grupo predefinido permite leer los ficheros de log?
-        [adm]
+        (x) adm
+        ( ) sudo
+        ( ) root
+        ( ) log
       - 7. ¿Con qué comando se edita de forma segura el archivo /etc/sudoers?
-        [visudo|sudo visudo]
+        (x) visudo
+        ( ) nano /etc/sudoers
+        ( ) vi /etc/sudoers
+        ( ) sudoedit /etc/passwd
       - 8. En la regla usuario ALL=(ALL:ALL) ALL de sudoers, ¿qué indica el primer ALL?
         (x) Que la regla se aplica a todos los hosts
         ( ) Que puede ejecutar todos los comandos
@@ -232,7 +307,10 @@ Cuestionario permisos, usuarios y grupos
         ( ) whoami
         ( ) groups
       - 2. ¿Qué comando muestra el historial de los últimos accesos al sistema?
-        [last]
+        (x) last
+        ( ) w
+        ( ) who
+        ( ) history
       - 3. ¿Para qué sirve getent (por ejemplo getent passwd)?
         (x) Consultar las bases de datos del sistema usando NSS (usuarios locales, LDAP, NIS...)
         ( ) Generar usuarios nuevos
@@ -242,6 +320,12 @@ Cuestionario permisos, usuarios y grupos
         ( ) quotas=on
         ( ) userlimit,grouplimit
       - 5. ¿Qué comando edita la quota de un usuario?
-        [edquota|edquota usuario|sudo edquota usuario]
+        (x) edquota
+        ( ) quota
+        ( ) repquota
+        ( ) quotacheck
       - 6. ¿Qué comando crea un informe del uso de disco y quotas?
-        [repquota]
+        ( ) quota
+        ( ) edquota
+        (x) repquota
+        ( ) du -sh

@@ -1,0 +1,447 @@
+**************************
+Cuestionario de servicios
+**************************
+
+Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
+
+.. cuestionario::
+
+   1. SSH:
+      - 1. ¿En qué puerto escucha por defecto el servidor SSH?
+        ( ) 21
+        (x) 22
+        ( ) 23
+        ( ) 443
+      - 2. ¿Cómo se llama el programa servidor de SSH?
+        ( ) ssh
+        (x) sshd
+        ( ) sshserver
+        ( ) openssh
+      - 3. ¿Qué tipo de criptografía usa SSH para cifrar la comunicación una vez establecida la conexión?
+        ( ) Asimétrica
+        (x) Simétrica
+        ( ) Ninguna, solo cifra la contraseña
+        ( ) Hash
+      - 4. ¿A qué protocolos antiguos sin cifrar sustituye SSH?
+        (x) telnet, rlogin o ftp
+        ( ) http y smtp
+        ( ) dhcp y dns
+        ( ) smb y nfs
+      - 5. ¿Cómo nos conectamos a un servidor SSH que escucha en el puerto 2222?
+        ( ) ssh usuario@servidor:2222
+        (x) ssh -p 2222 usuario@servidor
+        ( ) ssh -P 2222 usuario@servidor
+        ( ) ssh --port=2222 servidor usuario
+      - 6. ¿En qué fichero guarda el cliente la huella de los servidores a los que ya se ha conectado?
+        ( ) ~/.ssh/authorized_keys
+        (x) ~/.ssh/known_hosts
+        ( ) ~/.ssh/id_ed25519.pub
+        ( ) /etc/ssh/sshd_config
+      - 7. Al conectar, el cliente avisa de que la huella del servidor ha cambiado. ¿Qué puede significar?
+        ( ) Que la contraseña ha caducado
+        (x) Que se ha reinstalado el servidor o que alguien se hace pasar por él
+        ( ) Que el servidor ha cambiado de puerto
+        ( ) Que la clave privada del cliente se ha borrado
+      - 8. ¿Qué comando copia un archivo al servidor a través de SSH?
+        ( ) cp archivo.txt usuario@IP:/tmp/
+        (x) scp archivo.txt usuario@IP:/tmp/
+        ( ) ssh-copy-id archivo.txt
+        ( ) rsync -ssh archivo.txt
+      - 9. ¿Qué comando genera el par de claves pública y privada?
+        (x) ssh-keygen
+        ( ) ssh-copy-id
+        ( ) ssh-agent
+        ( ) passwd
+      - 10. ¿Qué clave se exporta al servidor para entrar sin contraseña?
+        ( ) La privada
+        (x) La pública
+        ( ) Las dos
+        ( ) Ninguna, se exporta la contraseña cifrada
+      - 11. ¿En qué fichero del servidor añade ssh-copy-id la clave pública del cliente?
+        ( ) ~/.ssh/known_hosts
+        (x) ~/.ssh/authorized_keys
+        ( ) /etc/ssh/sshd_config
+        ( ) ~/.ssh/id_ed25519
+      - 12. ¿Cómo comprueba el servidor que el cliente tiene la clave privada sin que esta viaje por la red?
+        ( ) Le pide la contraseña de la clave
+        (x) Le lanza un reto que solo puede resolver quien tiene la clave privada
+        ( ) Compara las direcciones IP
+        ( ) Compara las huellas de known_hosts
+      - 13. ¿Qué línea de sshd_config permite solo la autenticación con clave pública?
+        ( ) PermitRootLogin no
+        (x) PasswordAuthentication no
+        ( ) PubkeyOnly yes
+        ( ) AllowUsers root
+      - 14. ¿Qué hay que hacer después de cambiar /etc/ssh/sshd_config?
+        ( ) Reiniciar el equipo obligatoriamente
+        (x) Reiniciar el servicio ssh
+        ( ) Volver a generar las claves
+        ( ) Nada, se aplica solo
+      - 15. ¿Qué consigue cambiar el puerto de SSH a 2222?
+        ( ) Hace el servidor inmune a los ataques
+        (x) No aporta seguridad real, pero reduce el ruido de los escaneos automáticos
+        ( ) Cifra mejor la conexión
+        ( ) Impide entrar a root
+      - 16. ¿Por qué es mala práctica permitir el login de root por SSH con contraseña?
+        ( ) Porque root no puede usar SSH
+        (x) Porque es la primera cuenta que atacan los bots por fuerza bruta
+        ( ) Porque la contraseña viaja sin cifrar
+        ( ) Porque bloquea al resto de usuarios
+
+   2. Samba:
+      - 1. ¿Qué protocolo implementa Samba?
+        ( ) NFS
+        (x) SMB, el de las carpetas compartidas de Windows
+        ( ) FTP
+        ( ) IPP
+      - 2. ¿Qué servicio de Samba sirve los archivos y las impresoras?
+        (x) smbd
+        ( ) nmbd
+        ( ) sambad
+        ( ) cupsd
+      - 3. ¿En qué puerto sirve smbd los recursos compartidos?
+        ( ) 22
+        ( ) 80
+        (x) 445
+        ( ) 631
+      - 4. ¿Dónde está la configuración de Samba?
+        ( ) /etc/samba.conf
+        (x) /etc/samba/smb.conf
+        ( ) /etc/smb/samba.conf
+        ( ) /srv/samba/smb.conf
+      - 5. ¿Qué opción de un recurso compartido permite entrar sin usuario ni contraseña?
+        ( ) read only = no
+        (x) guest ok = yes
+        ( ) browseable = yes
+        ( ) valid users = nobody
+      - 6. ¿Qué opción permite escribir en el recurso?
+        (x) read only = no
+        ( ) writable = no
+        ( ) guest ok = yes
+        ( ) create mask = 0755
+      - 7. ¿Para qué sirve create mask = 0755?
+        ( ) Para dar permisos a la carpeta compartida
+        (x) Para fijar los permisos con los que se crean los archivos nuevos
+        ( ) Para limitar el tamaño de los archivos
+        ( ) Para ocultar el recurso
+      - 8. ¿Qué comando comprueba que no hay errores en smb.conf?
+        ( ) smbclient -L
+        (x) testparm
+        ( ) smbpasswd -c
+        ( ) samba --check
+      - 9. ¿Qué comando lista los recursos que comparte un servidor?
+        (x) smbclient -L //IP
+        ( ) ls smb://IP
+        ( ) testparm //IP
+        ( ) mount -t cifs -l //IP
+      - 10. ¿Cómo se accede al recurso share desde Windows?
+        ( ) smb://IP/share
+        (x) \\IP\share
+        ( ) //IP:445/share
+        ( ) http://IP/share
+      - 11. ¿Por qué hay que usar smbpasswd -a para un usuario que ya existe en Linux?
+        ( ) Para crearle el home
+        (x) Porque Samba tiene su propia base de datos de contraseñas, separada de la del sistema
+        ( ) Para darle permisos de administrador
+        ( ) Para que pueda entrar por SSH
+      - 12. ¿Qué opción de un recurso hace que solo pueda entrar un usuario concreto?
+        ( ) guest ok = usuario
+        ( ) browseable = usuario
+        (x) valid users = usuario
+        ( ) read only = usuario
+
+   3. Apache:
+      - 1. ¿En qué puertos escucha Apache por defecto?
+        ( ) 22 y 443
+        (x) 80 para HTTP y 443 para HTTPS
+        ( ) 8080 y 8443
+        ( ) 631 y 445
+      - 2. ¿Cómo se llama el paquete de Apache en Debian y Ubuntu?
+        ( ) httpd
+        (x) apache2
+        ( ) apache
+        ( ) nginx
+      - 3. ¿Dónde está el contenido web por defecto?
+        ( ) /etc/apache2/html
+        (x) /var/www/html
+        ( ) /srv/www
+        ( ) /home/www
+      - 4. ¿Qué hay en /etc/apache2/sites-enabled?
+        ( ) Copias de los sitios de sites-available
+        (x) Enlaces simbólicos a los sitios de sites-available que están activos
+        ( ) Las páginas web de cada sitio
+        ( ) Los módulos activos
+      - 5. ¿Qué comando activa un sitio?
+        (x) a2ensite
+        ( ) a2enmod
+        ( ) systemctl enable sitio
+        ( ) apache2ctl start
+      - 6. ¿Qué comando desactiva el sitio por defecto?
+        ( ) a2dismod 000-default.conf
+        (x) a2dissite 000-default.conf
+        ( ) rm /var/www/html
+        ( ) apache2ctl stop
+      - 7. ¿Para qué sirve un VirtualHost?
+        ( ) Para crear una máquina virtual
+        (x) Para servir varios sitios web desde el mismo servidor según el nombre con el que se pide la página
+        ( ) Para cifrar la conexión
+        ( ) Para redirigir el puerto 80 al 443
+      - 8. ¿Qué indica DocumentRoot?
+        ( ) El nombre del sitio
+        (x) La carpeta donde está el contenido del sitio
+        ( ) El fichero de registro
+        ( ) El usuario administrador
+      - 9. ¿Qué directivas indican los nombres con los que se pide el sitio?
+        (x) ServerName y ServerAlias
+        ( ) DocumentRoot y Directory
+        ( ) ServerAdmin y ErrorLog
+        ( ) Require y AllowOverride
+      - 10. ¿Qué comando comprueba que la configuración no tiene errores?
+        ( ) testparm
+        (x) apache2ctl configtest
+        ( ) a2ensite --check
+        ( ) systemctl check apache2
+      - 11. El nombre tunombre.com no está en ningún DNS. ¿Cómo se prueba el sitio por su nombre?
+        ( ) No se puede probar
+        ( ) Escribiendo http://tunombre.com:80
+        (x) Añadiendo la IP del servidor y el nombre al /etc/hosts del equipo desde el que se abre el navegador
+        ( ) Cambiando el ServerName por la IP
+      - 12. ¿Qué diferencia hay entre systemctl reload apache2 y restart?
+        (x) reload vuelve a leer la configuración sin parar el servicio; restart lo para y lo arranca
+        ( ) Ninguna
+        ( ) reload solo funciona después de reiniciar el equipo
+        ( ) restart no lee la configuración nueva
+
+   4. CUPS:
+      - 1. ¿Qué es CUPS?
+        ( ) Un servidor de archivos
+        (x) El sistema de impresión de GNU/Linux y macOS
+        ( ) Un gestor de paquetes
+        ( ) Un servidor web
+      - 2. ¿Qué protocolo y puerto usan los clientes para hablar con CUPS?
+        ( ) SMB, puerto 445
+        (x) IPP, puerto 631
+        ( ) HTTP, puerto 80
+        ( ) LPD, puerto 22
+      - 3. ¿Qué hacen los filtros de CUPS?
+        ( ) Bloquean a los usuarios que no pueden imprimir
+        (x) Convierten el trabajo al formato que entiende cada impresora
+        ( ) Borran los trabajos antiguos
+        ( ) Mandan el trabajo por USB o por red
+      - 4. ¿Dónde esperan los trabajos de impresión?
+        (x) /var/spool/cups
+        ( ) /var/log/cups
+        ( ) /etc/cups
+        ( ) /tmp/cups
+      - 5. ¿Qué comando da de alta, cambia y borra impresoras?
+        ( ) lp
+        ( ) lpstat
+        (x) lpadmin
+        ( ) cupsctl
+      - 6. ¿Qué comando manda un trabajo a imprimir?
+        (x) lp
+        ( ) lpstat
+        ( ) lpinfo
+        ( ) cancel
+      - 7. ¿Qué muestra lpstat -o?
+        ( ) Las impresoras y cuál es la predeterminada
+        (x) Los trabajos que hay en la cola
+        ( ) Los controladores disponibles
+        ( ) El registro de páginas
+      - 8. ¿Qué diferencia hay entre cupsdisable y cupsreject?
+        (x) Con cupsdisable los trabajos siguen entrando en la cola pero no se imprimen; con cupsreject no se aceptan trabajos nuevos
+        ( ) Ninguna
+        ( ) cupsdisable borra la impresora y cupsreject la pausa
+        ( ) cupsreject cancela los trabajos que ya hay en la cola
+      - 9. ¿Qué hace la opción -E de lpadmin -p pdf-tuapellido -v cups-pdf:/ -m controlador -E?
+        ( ) La hace predeterminada
+        (x) Habilita la impresora y hace que acepte trabajos
+        ( ) La comparte por la red
+        ( ) Borra los trabajos anteriores
+      - 10. ¿Qué hay que hacer en el servidor para que los clientes puedan usar su impresora?
+        ( ) Instalar Samba
+        (x) Que CUPS escuche por la red y que la impresora esté compartida (cupsctl --share-printers --remote-any)
+        ( ) Abrir el puerto 22
+        ( ) Copiar printers.conf a los clientes
+      - 11. ¿Cómo se le indica a un cliente cuál es su servidor de impresión?
+        ( ) En /etc/hosts
+        (x) Con ServerName en /etc/cups/client.conf
+        ( ) Con lpadmin -d
+        ( ) En /etc/cups/printers.conf
+      - 12. ¿En qué fichero queda una línea por cada trabajo impreso, con el usuario y las páginas?
+        ( ) /var/log/cups/access_log
+        ( ) /var/log/cups/error_log
+        (x) /var/log/cups/page_log
+        ( ) /etc/cups/printers.conf
+
+   5. El comando at:
+      - 1. ¿Qué comando utilizamos para programar un trabajo que se ejecute una sola vez a una hora concreta?
+        (x) at
+        ( ) cron
+        ( ) sleep
+        ( ) systemctl
+      - 2. ¿Cómo vemos la lista de trabajos pendientes?
+        (x) at -l
+        ( ) at -d
+        ( ) crontab -l
+        ( ) at -r
+      - 3. ¿Cómo borramos el trabajo número 16?
+        ( ) at -l 16
+        (x) at -d 16
+        ( ) kill 16
+        ( ) crontab -r 16
+      - 4. Una vez escritos los comandos en el prompt de at, ¿cómo guardamos el trabajo y salimos?
+        (x) Ctrl+D
+        ( ) Ctrl+C
+        ( ) Escribiendo exit
+        ( ) Ctrl+Z
+      - 5. ¿Se cancela el trabajo si cerramos la sesión antes de la hora programada?
+        ( ) Sí
+        (x) No
+      - 6. ¿En qué ficheros se controla qué usuarios pueden usar at?
+        (x) /etc/at.allow y /etc/at.deny
+        ( ) /etc/at.conf
+        ( ) /etc/security/at.conf
+        ( ) /etc/sudoers
+
+   6. El comando crontab:
+      - 1. ¿Cómo editamos nuestro fichero crontab?
+        (x) crontab -e
+        ( ) crontab -l
+        ( ) crontab -r
+        ( ) vi /etc/cron
+      - 2. ¿Cómo mostramos nuestro fichero crontab?
+        ( ) crontab -e
+        (x) crontab -l
+        ( ) crontab -s
+        ( ) at -l
+      - 3. ¿Cómo borramos nuestro fichero crontab?
+        ( ) crontab -d
+        ( ) crontab -e
+        (x) crontab -r
+        ( ) rm crontab
+      - 4. ¿Cuál es el orden correcto de los campos de una línea del crontab?
+        (x) minuto hora díaDelMes mes díaDeLaSemana comando
+        ( ) hora minuto díaDelMes mes díaDeLaSemana comando
+        ( ) comando minuto hora díaDelMes mes díaDeLaSemana
+        ( ) díaDeLaSemana mes díaDelMes hora minuto comando
+      - 5. ¿Cada cuánto tiempo revisa cron si tiene tareas que ejecutar?
+        (x) Cada minuto
+        ( ) Cada segundo
+        ( ) Cada hora
+        ( ) Cada día
+
+   7. Interpreta las siguientes líneas del crontab:
+      - 1. ¿Cuándo se ejecuta **00 5 * * 0 comando**?
+        (x) A las 5:00 todos los domingos
+        ( ) A las 5:00 todos los días
+        ( ) Cada minuto de 5:00 a 5:59 los domingos
+      - 2. ¿Cuándo se ejecuta * 5 * * Sun comando?
+        ( ) A las 5:00 todos los domingos
+        (x) Cada minuto de 5:00 a 5:59 todos los domingos
+        ( ) Cada 5 minutos los domingos
+      - 3. ¿Cuándo se ejecuta **45 19 1 * * comando**?
+        (x) A las 19:45 del día 1 de cada mes
+        ( ) A las 19:45 todos los días de enero
+        ( ) El 19 de cada mes a la 1:45
+      - 4. ¿Cuándo se ejecuta **00 12 16 * Wed comando**?
+        ( ) Al mediodía de los días 16 solo si caen en miércoles
+        (x) Al mediodía de los días 16 y además todos los miércoles
+        ( ) Solo al mediodía de los miércoles
+      - 5. ¿Cuándo se ejecuta * * * * * comando?
+        (x) Cada minuto
+        ( ) Cada hora
+        ( ) Nunca
+      - 6. ¿Qué línea del crontab ejecuta /root/b.sh todos los días a las 8:15?
+        ( ) 8 15 * * * /root/b.sh
+        (x) 15 8 * * * /root/b.sh
+        ( ) * * 15 8 * /root/b.sh
+        ( ) 15 8 * * 1 /root/b.sh
+
+   8. Systemd y las unidades:
+      - 1. ¿Qué proceso tiene el PID 1 en un sistema con systemd?
+        (x) systemd
+        ( ) init.d
+        ( ) bash
+        ( ) cron
+      - 2. ¿Qué extensión tienen los archivos de unidad de los servicios?
+        ( ) .unit
+        (x) .service
+        ( ) .conf
+        ( ) .target
+      - 3. ¿En qué directorio crea el administrador sus propias unidades?
+        (x) /etc/systemd/system/
+        ( ) /usr/lib/systemd/system/
+        ( ) /run/systemd/system/
+      - 4. ¿En qué sección del archivo de unidad se pone ExecStart?
+        ( ) [Unit]
+        (x) [Service]
+        ( ) [Install]
+      - 5. ¿En qué sección se pone WantedBy=multi-user.target?
+        ( ) [Unit]
+        ( ) [Service]
+        (x) [Install]
+      - 6. ¿Qué opción de [Unit] define solo el orden de arranque, sin activar la otra unidad?
+        (x) After
+        ( ) Requires
+        ( ) Wants
+      - 7. ¿Qué Type usamos para un script que hace un trabajo sencillo y termina?
+        ( ) simple
+        ( ) forking
+        (x) oneshot
+      - 8. ¿Qué comando hay que ejecutar después de crear un archivo de unidad nuevo para que systemd lo lea?
+        ( ) systemctl restart systemd
+        (x) systemctl daemon-reload
+        ( ) systemctl reload
+        ( ) reboot
+
+   9. Targets:
+      - 1. ¿A qué target corresponde el runlevel 3 (multiusuario sin gráfico)?
+        (x) multi-user.target
+        ( ) graphical.target
+        ( ) rescue.target
+        ( ) default.target
+      - 2. ¿A qué target corresponde el runlevel 5 (multiusuario con entorno gráfico)?
+        ( ) multi-user.target
+        (x) graphical.target
+        ( ) desktop.target
+        ( ) rescue.target
+      - 3. ¿Cómo vemos el target con el que arranca el sistema?
+        ( ) systemctl isolate
+        (x) systemctl get-default
+        ( ) systemctl set-default
+        ( ) runlevel --show
+      - 4. ¿Qué comando cambia de target en caliente, sin reiniciar?
+        (x) systemctl isolate
+        ( ) systemctl set-default
+        ( ) systemctl switch
+
+   10. Systemctl y journalctl:
+      - 1. ¿Cómo habilitamos el servicio ssh para que arranque automáticamente con el sistema?
+        ( ) systemctl start ssh
+        (x) systemctl enable ssh
+        ( ) systemctl unmask ssh
+        ( ) systemctl restart ssh
+      - 2. ¿Qué orden recarga la configuración de un servicio sin reiniciarlo?
+        ( ) restart
+        (x) reload
+        ( ) refresh
+      - 3. ¿Qué opción marca un servicio como completamente inarrancable?
+        ( ) disable
+        (x) mask
+        ( ) stop
+      - 4. ¿Cómo vemos los registros del sistema en tiempo real (como tail -f)?
+        (x) journalctl -f
+        ( ) journalctl -b
+        ( ) journalctl -u
+        ( ) systemctl status
+      - 5. ¿Cómo vemos solo los registros del servicio ssh?
+        ( ) journalctl ssh
+        (x) journalctl -u ssh
+        ( ) journalctl -f ssh
+        ( ) systemctl log ssh
+      - 6. ¿Cómo vemos los registros del arranque actual?
+        ( ) journalctl -f
+        ( ) journalctl -u boot
+        (x) journalctl -b
+        ( ) dmesg -u

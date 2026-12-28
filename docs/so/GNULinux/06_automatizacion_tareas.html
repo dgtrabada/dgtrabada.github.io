@@ -48,7 +48,7 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Cuestionario automatización de tareas" href="06_cuestionario_automatizacion_tareas.html" />
+    <link rel="next" title="Cuestionario de servicios" href="06_cuestionario_servicios.html" />
     <link rel="prev" title="CUPS" href="05_cups.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
@@ -243,22 +243,13 @@
 <li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="04_ssh.html">SSH</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="04_ejercicios_ssh.html">Ejercicios SSH y rsync</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_samba.html">Samba</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_samba.html">Ejercicio Samba</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_apache.html">Apache</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_apache.html">Ejercicio Apache</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l3 current active has-children"><a class="current reference internal" href="#">Automatización de tareas y servicios</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
+<li class="toctree-l4 current active"><a class="current reference internal" href="#">Automatización de tareas y servicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -602,6 +593,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-servicio-encendido">Ejemplo de servicio encendido</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a></li>
 </ul>
             </nav>
         </div>
@@ -939,7 +931,24 @@ $<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> 
 $<span class="w"> </span>systemctl<span class="w"> </span>list-unit-files
 </pre></div>
 </div>
-<div class="toctree-wrapper compound">
+</section>
+<section id="ejercicios-de-automatizacion-de-tareas">
+<h2>Ejercicios de automatización de tareas<a class="headerlink" href="#ejercicios-de-automatizacion-de-tareas" title="Link to this heading">#</a></h2>
+<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1">automatización de tareas</a>.</p>
+<p>Crea el archivo <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+date<span class="w"> </span>&gt;&gt;<span class="w"> </span>/root/encendido.log
+</pre></div>
+</div>
+<p>Haz que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute todos los días (consulta <a class="reference internal" href="#crontab"><span class="std std-ref">Crontab</span></a>). Haz un <strong>pantallazo</strong><sup>1</sup> del crontab en el que aparezca dicha tarea.</p>
+<p>Haz que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute todos los domingos a las 0:00 h. Haz un <strong>pantallazo</strong><sup>2</sup> del crontab en el que aparezca dicha tarea.</p>
+<p>Crea un servicio llamado <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/encendido.service</span></code> y haz que se ejecute al inicio de la sesión (consulta <a class="reference internal" href="#ejemplo-de-servicio-encendido"><span class="std std-ref">Ejemplo de servicio encendido</span></a>).</p>
+<p>Sube al curso un <strong>pantallazo</strong><sup>3</sup> de los siguientes comandos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>status<span class="w"> </span>encendido.service
+tail<span class="w"> </span>/root/encendido.log
+systemctl<span class="w"> </span>restart<span class="w"> </span>encendido.service
+tail<span class="w"> </span>/root/encendido.log
+</pre></div>
 </div>
 </section>
 </section>
@@ -965,11 +974,11 @@ $<span class="w"> </span>systemctl<span class="w"> </span>list-unit-files
       </div>
     </a>
     <a class="right-next"
-       href="06_cuestionario_automatizacion_tareas.html"
+       href="06_cuestionario_servicios.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Cuestionario automatización de tareas</p>
+        <p class="prev-next-title">Cuestionario de servicios</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1006,6 +1015,7 @@ $<span class="w"> </span>systemctl<span class="w"> </span>list-unit-files
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-servicio-encendido">Ejemplo de servicio encendido</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a></li>
 </ul>
   </nav></div>
 

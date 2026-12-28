@@ -48,7 +48,7 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="SSH" href="04_ssh.html" />
+    <link rel="next" title="Servicios en GNU/Linux" href="04_servicios.html" />
     <link rel="prev" title="Cuestionario permisos, usuarios y grupos" href="03_cuestionario_permisos_usuarios_grupos.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
@@ -243,22 +243,13 @@
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">Ejercicios Ubuntu Server</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="04_ssh.html">SSH</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="04_ejercicios_ssh.html">Ejercicios SSH y rsync</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_samba.html">Samba</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_samba.html">Ejercicio Samba</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_apache.html">Apache</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_apache.html">Ejercicio Apache</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -591,6 +582,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-usuarios-grupos-y-permisos">Ejercicio 2: Usuarios, grupos y permisos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-cuotas">Ejercicio 4: Cuotas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-recuperar-la-contrasena-del-administrador">Ejercicio 5: Recuperar la contraseña del administrador</a></li>
 </ul>
             </nav>
         </div>
@@ -721,6 +713,34 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 </div>
 </li>
 </ul>
+</section>
+<section id="ejercicio-5-recuperar-la-contrasena-del-administrador">
+<h2>Ejercicio 5: Recuperar la contraseña del administrador<a class="headerlink" href="#ejercicio-5-recuperar-la-contrasena-del-administrador" title="Link to this heading">#</a></h2>
+<p>Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).</p>
+<p>Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en <strong>Advanced options for Ubuntu</strong>:</p>
+<img alt="../../_images/arranque_ej04_1.png" src="../../_images/arranque_ej04_1.png" />
+<p>Elegimos la entrada <strong>(recovery mode)</strong>:</p>
+<img alt="../../_images/arranque_ej04_2.png" src="../../_images/arranque_ej04_2.png" />
+<p>Y en el menú de recuperación entramos en <strong>root</strong> (consola de superusuario):</p>
+<img alt="../../_images/arranque_ej04_3.png" src="../../_images/arranque_ej04_3.png" />
+<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>11</sup> de este paso y súbelo al curso.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>alumno
+init<span class="w"> </span><span class="m">6</span><span class="w">  </span><span class="c1"># reiniciamos el ordenador</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Comprueba que la contraseña es la nueva.</p></li>
+<li><p>Cambia la contraseña por la anterior. Si te da problemas, hazte root (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">su</span></code>) y luego ejecuta el mismo comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Si no puedes acceder al modo de recuperación porque no aparece el menú de GRUB, cambia lo siguiente en el archivo <code class="docutils literal notranslate"><span class="pre">/etc/default/grub</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">GRUB_TIMEOUT</span><span class="o">=</span><span class="m">10</span>
+<span class="nv">GRUB_CMDLINE_LINUX_DEFAULT</span><span class="o">=</span><span class="s2">&quot;quiet splash&quot;</span>
+</pre></div>
+</div>
+<p>Guarda los cambios, ejecuta <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">update-grub</span></code> en la terminal y reinicia con <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">6</span></code>.</p>
+</div>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
 </section>
 </section>
@@ -746,11 +766,11 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
       </div>
     </a>
     <a class="right-next"
-       href="04_ssh.html"
+       href="04_servicios.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">SSH</p>
+        <p class="prev-next-title">Servicios en GNU/Linux</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -776,6 +796,7 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-usuarios-grupos-y-permisos">Ejercicio 2: Usuarios, grupos y permisos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-cuotas">Ejercicio 4: Cuotas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-recuperar-la-contrasena-del-administrador">Ejercicio 5: Recuperar la contraseña del administrador</a></li>
 </ul>
   </nav></div>
 

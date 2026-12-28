@@ -10,11 +10,7 @@ GNU/Linux
    01_comandos_basicos.rst
    02_permisos.rst
    03_usuarios.rst
-   04_ssh.rst
-   05_samba.rst
-   05_apache.rst
-   05_cups.rst
-   06_automatizacion_tareas.rst
+   04_servicios.rst
    07_comandos_avanzados.rst
    08_NIS.rst
    09_GNULinux_NFS.rst
@@ -47,24 +43,14 @@ GNU/Linux
   * :doc:`03_ejercicios_ubuntu_server`
   * :doc:`03_cuestionario_permisos_usuarios_grupos`
 
-* :doc:`04_ssh`
+* :doc:`04_servicios`
 
-  * :doc:`04_ejercicios_ssh`
-
-* :doc:`05_samba`
-
-  * :doc:`05_ejercicio_samba`
-
-* :doc:`05_apache`
-
-  * :doc:`05_ejercicio_apache`
-
-* :doc:`05_cups`
-
-* :doc:`06_automatizacion_tareas`
-
-  * :doc:`06_ejercicios_arranque_sistema`
-  * :doc:`06_cuestionario_automatizacion_tareas`
+  * :doc:`04_ssh`
+  * :doc:`05_samba`
+  * :doc:`05_apache`
+  * :doc:`05_cups`
+  * :doc:`06_automatizacion_tareas`
+    * :doc:`06_cuestionario_servicios`
 
 * :doc:`07_comandos_avanzados`
 

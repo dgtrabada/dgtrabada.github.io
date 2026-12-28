@@ -140,4 +140,42 @@ Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tie
      sudo du -skh /home/*
      sudo repquota -vg /home
 
+Ejercicio 5: Recuperar la contraseña del administrador
+======================================================
+
+Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
+
+Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en **Advanced options for Ubuntu**:
+
+.. image:: imagenes/arranque_ej04_1.png
+
+Elegimos la entrada **(recovery mode)**:
+
+.. image:: imagenes/arranque_ej04_2.png
+
+Y en el menú de recuperación entramos en **root** (consola de superusuario):
+
+.. image:: imagenes/arranque_ej04_3.png
+
+Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`11` de este paso y súbelo al curso.
+
+.. code-block:: bash
+
+   passwd alumno
+   init 6  # reiniciamos el ordenador
+
+* Comprueba que la contraseña es la nueva.
+* Cambia la contraseña por la anterior. Si te da problemas, hazte root (``sudo su``) y luego ejecuta el mismo comando ``passwd alumno``.
+
+.. note::
+
+   Si no puedes acceder al modo de recuperación porque no aparece el menú de GRUB, cambia lo siguiente en el archivo ``/etc/default/grub``:
+
+   .. code-block:: bash
+
+      GRUB_TIMEOUT=10
+      GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+
+   Guarda los cambios, ejecuta ``sudo update-grub`` en la terminal y reinicia con ``init 6``.
+
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.

@@ -48,8 +48,8 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Ejercicio Samba" href="05_ejercicio_samba.html" />
-    <link rel="prev" title="Ejercicios SSH y rsync" href="04_ejercicios_ssh.html" />
+    <link rel="next" title="Apache" href="05_apache.html" />
+    <link rel="prev" title="SSH" href="04_ssh.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
   <meta name="docsearch:version" content="" />
@@ -243,22 +243,13 @@
 <li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="04_ssh.html">SSH</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="04_ejercicios_ssh.html">Ejercicios SSH y rsync</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 current active has-children"><a class="current reference internal" href="#">Samba</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_samba.html">Ejercicio Samba</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_apache.html">Apache</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_apache.html">Ejercicio Apache</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
+<li class="toctree-l4 current active"><a class="current reference internal" href="#">Samba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -590,6 +581,10 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-compartir-una-carpeta-sin-autenticacion">Caso práctico: compartir una carpeta sin autenticación</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-al-recurso">Acceder al recurso</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-compartir-una-carpeta-con-usuario-y-contrasena">Caso práctico: compartir una carpeta con usuario y contraseña</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-samba">Ejercicio de Samba</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-compartir-una-carpeta-con-samba">Ejercicio 1: Compartir una carpeta con Samba</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -680,8 +675,20 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 </pre></div>
 </div>
 <p>Al acceder a <code class="docutils literal notranslate"><span class="pre">smb://IP/privado/</span></code> (o <code class="docutils literal notranslate"><span class="pre">\\IP\privado</span></code> desde Windows) nos pedirá el usuario y la contraseña <strong>de Samba</strong>.</p>
-<div class="toctree-wrapper compound">
-</div>
+</section>
+<section id="ejercicio-de-samba">
+<h2>Ejercicio de Samba<a class="headerlink" href="#ejercicio-de-samba" title="Link to this heading">#</a></h2>
+<section id="ejercicio-1-compartir-una-carpeta-con-samba">
+<h3>Ejercicio 1: Compartir una carpeta con Samba<a class="headerlink" href="#ejercicio-1-compartir-una-carpeta-con-samba" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Haz un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong> e instala un servidor Samba, como en el <a class="reference internal" href="#caso-practico-compartir-una-carpeta-sin-autenticacion"><span class="std std-ref">Caso práctico: compartir una carpeta sin autenticación</span></a>.</p></li>
+<li><p>Desde el administrador de archivos de tu ordenador, entra en la carpeta compartida y crea dentro una carpeta con tu apellido.</p></li>
+<li><p>Sube el <strong>pantallazo</strong><sup>1</sup>, donde se vean la carpeta creada en los dos sitios y la salida de <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">whoami</span></code> y <code class="docutils literal notranslate"><span class="pre">ls</span></code> de la carpeta compartida en el servidor, por ejemplo:</p>
+<img alt="../../_images/samba_ej_carpeta.jpg" src="../../_images/samba_ej_carpeta.jpg" />
+</li>
+</ul>
+<p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
+</section>
 </section>
 </section>
 
@@ -697,20 +704,20 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="04_ejercicios_ssh.html"
+       href="04_ssh.html"
        title="página anterior">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">anterior</p>
-        <p class="prev-next-title">Ejercicios SSH y rsync</p>
+        <p class="prev-next-title">SSH</p>
       </div>
     </a>
     <a class="right-next"
-       href="05_ejercicio_samba.html"
+       href="05_apache.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Ejercicio Samba</p>
+        <p class="prev-next-title">Apache</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -735,6 +742,10 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-compartir-una-carpeta-sin-autenticacion">Caso práctico: compartir una carpeta sin autenticación</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-al-recurso">Acceder al recurso</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-compartir-una-carpeta-con-usuario-y-contrasena">Caso práctico: compartir una carpeta con usuario y contraseña</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-samba">Ejercicio de Samba</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-compartir-una-carpeta-con-samba">Ejercicio 1: Compartir una carpeta con Samba</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

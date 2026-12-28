@@ -397,8 +397,38 @@ Para que se inicie automáticamente utilizamos el sistema systemctl
  $ systemctl start encendido.service
  $ systemctl list-unit-files
 
-.. toctree::
-   :hidden:
+Ejercicios de automatización de tareas
+======================================
 
-   06_cuestionario_automatizacion_tareas.rst
-   06_ejercicios_arranque_sistema.rst
+Vídeo de ayuda: `automatización de tareas <https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1>`__.
+
+Crea el archivo ``/root/encendido.sh``:
+
+.. code-block:: bash
+
+   #!/bin/bash
+   date >> /root/encendido.log
+
+Ejercicio 1: crontab diario
+---------------------------
+
+Haz que ``/root/encendido.sh`` se ejecute todos los días (consulta :ref:`Crontab`). Haz un **pantallazo**\ :sup:`1` del crontab en el que aparezca dicha tarea.
+
+Ejercicio 2: crontab semanal
+----------------------------
+
+Haz que ``/root/encendido.sh`` se ejecute todos los domingos a las 0:00 h. Haz un **pantallazo**\ :sup:`2` del crontab en el que aparezca dicha tarea.
+
+Ejercicio 3: servicio con systemd
+---------------------------------
+
+Crea un servicio llamado ``/etc/systemd/system/encendido.service`` y haz que se ejecute al inicio de la sesión (consulta :ref:`Ejemplo de servicio encendido`).
+
+Sube al curso un **pantallazo**\ :sup:`3` de los siguientes comandos:
+
+.. code-block:: bash
+
+   systemctl status encendido.service
+   tail /root/encendido.log
+   systemctl restart encendido.service
+   tail /root/encendido.log

@@ -48,8 +48,8 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Ejercicios SSH y rsync" href="04_ejercicios_ssh.html" />
-    <link rel="prev" title="Ejercicios Ubuntu Server" href="03_ejercicios_ubuntu_server.html" />
+    <link rel="next" title="Samba" href="05_samba.html" />
+    <link rel="prev" title="Servicios en GNU/Linux" href="04_servicios.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
   <meta name="docsearch:version" content="" />
@@ -243,22 +243,13 @@
 <li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="current reference internal" href="#">SSH</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="04_ejercicios_ssh.html">Ejercicios SSH y rsync</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_samba.html">Samba</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_samba.html">Ejercicio Samba</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="05_apache.html">Apache</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="05_ejercicio_apache.html">Ejercicio Apache</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_automatizacion_tareas.html">Cuestionario automatización de tareas</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_ejercicios_arranque_sistema.html">Ejercicios arranque del sistema</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4 current active"><a class="current reference internal" href="#">SSH</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -590,6 +581,11 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conexion-basica-con-contrasena">Conexión básica con contraseña</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practica-acceso-sin-contrasena-con-clave-publica">Práctica: acceso sin contraseña con clave pública</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endurecer-la-configuracion-del-servidor">Endurecer la configuración del servidor</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-ssh-y-rsync">Ejercicios de SSH y rsync</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -669,8 +665,64 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
 <li><p><code class="docutils literal notranslate"><span class="pre">Port</span> <span class="pre">2222</span></code> cambiar el puerto por defecto no aporta seguridad real, pero reduce el ruido de los escaneos automáticos.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">AllowUsers</span> <span class="pre">user1</span> <span class="pre">user2</span></code> lista de usuarios que pueden conectarse.</p></li>
 </ul>
-<div class="toctree-wrapper compound">
+</section>
+<section id="ejercicios-de-ssh-y-rsync">
+<h2>Ejercicios de SSH y rsync<a class="headerlink" href="#ejercicios-de-ssh-y-rsync" title="Link to this heading">#</a></h2>
+<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/6h8aqs9h2qu2bw6d">ssh y rsync</a>.</p>
+<section id="ejercicio-1-ssh-sin-contrasena">
+<h3>Ejercicio 1: SSH sin contraseña<a class="headerlink" href="#ejercicio-1-ssh-sin-contrasena" title="Link to this heading">#</a></h3>
+<p>Haz dos clones enlazados de <strong>MV Ubuntu Server 26.04</strong>, generando nuevas direcciones MAC, y conéctalos entre sí con una <strong>red interna</strong>:</p>
+<ul class="simple">
+<li><p>Clon enlazado 1: <strong>compute-0-0</strong></p>
+<ul>
+<li><p>Tarjeta de red modo &quot;NAT&quot; : 10.0.2.10/24, tal como viene en <strong>MV Ubuntu Server 26.04</strong></p></li>
+<li><p>Añade una segunda tarjeta de red en modo &quot;Red interna&quot; : 172.16.0.10/16</p></li>
+</ul>
+</li>
+<li><p>Clon enlazado 2: <strong>compute-0-1</strong></p>
+<ul>
+<li><p>Cambia su tarjeta de red a modo &quot;Red interna&quot; : 172.16.0.11/16</p></li>
+</ul>
+</li>
+</ul>
+<p>Las dos máquinas se ven por la red interna (172.16.0.10 y 172.16.0.11). Solo compute-0-0 tiene salida a internet.</p>
+<p>Configura las dos máquinas:</p>
+<ul>
+<li><p>Cambia el nombre de compute-0-1 en <code class="docutils literal notranslate"><span class="pre">/etc/hostname</span></code>.</p></li>
+<li><p>Pon la IP de cada máquina en su archivo de <code class="docutils literal notranslate"><span class="pre">/etc/netplan/</span></code>.</p></li>
+<li><p>Añade los nombres y las IPs de las dos máquinas en el <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> de ambas.</p>
+<img alt="../../_images/ssh_ej_hosts.png" src="../../_images/ssh_ej_hosts.png" />
+</li>
+<li><p>Configura el servidor SSH (consulta <a class="reference internal" href="#practica-acceso-sin-contrasena-con-clave-publica"><span class="std std-ref">Práctica: acceso sin contraseña con clave pública</span></a>) para que el usuario <strong>root</strong> pueda entrar de una máquina a la otra sin contraseña: crea la clave pública (<code class="docutils literal notranslate"><span class="pre">id_rsa.pub</span></code>) y la privada (<code class="docutils literal notranslate"><span class="pre">id_rsa</span></code>) y exporta la pública (se copia en <code class="docutils literal notranslate"><span class="pre">authorized_keys</span></code>).</p>
+<img alt="../../_images/ssh_ej_keygen.png" src="../../_images/ssh_ej_keygen.png" />
+<p>Desde compute-0-1:</p>
+<img alt="../../_images/ssh_ej_copy_id.png" src="../../_images/ssh_ej_copy_id.png" />
+</li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, con la salida de los siguientes comandos, cada uno desde su máquina:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>ip<span class="w"> </span>a
+root@compute-0-1:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-0<span class="w"> </span>ip<span class="w"> </span>a
+</pre></div>
 </div>
+</section>
+<section id="ejercicio-2-sincronizar-carpetas-con-rsync">
+<h3>Ejercicio 2: Sincronizar carpetas con rsync<a class="headerlink" href="#ejercicio-2-sincronizar-carpetas-con-rsync" title="Link to this heading">#</a></h3>
+<p>Crea la siguiente estructura de carpetas, cambiando <strong>tunombre</strong> por tu nombre:</p>
+<img alt="../../_images/rsync_ej_tree.png" src="../../_images/rsync_ej_tree.png" />
+<p>Cada factura solo tiene tu nombre dentro:</p>
+<img alt="../../_images/rsync_ej_facturas.png" src="../../_images/rsync_ej_facturas.png" />
+<p>Sincroniza las dos carpetas con <a class="reference internal" href="01_comandos_basicos.html#rsync"><span class="std std-ref">rsync</span></a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>DOC_copy
+</pre></div>
+</div>
+<p>Comprueba que se ha creado la carpeta <code class="docutils literal notranslate"><span class="pre">DOC_copy</span></code> y que es igual que <code class="docutils literal notranslate"><span class="pre">DOC</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>diff<span class="w"> </span>-r<span class="w"> </span>DOC<span class="w"> </span>DOC_copy
+</pre></div>
+</div>
+<p>Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/DIC_tunombre/1-15/factura_DIC_tunombre_11.dat</span></code> y sube el <strong>pantallazo</strong><sup>2</sup>, donde se vean el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, la sincronización y otra vez el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, como en este ejemplo:</p>
+<img alt="../../_images/rsync_ej_diff.png" src="../../_images/rsync_ej_diff.png" />
+<p>Ahora haz que la carpeta <code class="docutils literal notranslate"><span class="pre">DOC_copy</span></code> esté en compute-0-1, sincronizando por SSH. Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat</span></code>, vuelve a sincronizar y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vea el comando <code class="docutils literal notranslate"><span class="pre">rsync</span></code> haciendo la sincronización por SSH.</p>
+</section>
 </section>
 </section>
 
@@ -686,20 +738,20 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="03_ejercicios_ubuntu_server.html"
+       href="04_servicios.html"
        title="página anterior">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">anterior</p>
-        <p class="prev-next-title">Ejercicios Ubuntu Server</p>
+        <p class="prev-next-title">Servicios en GNU/Linux</p>
       </div>
     </a>
     <a class="right-next"
-       href="04_ejercicios_ssh.html"
+       href="05_samba.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Ejercicios SSH y rsync</p>
+        <p class="prev-next-title">Samba</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -724,6 +776,11 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conexion-basica-con-contrasena">Conexión básica con contraseña</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practica-acceso-sin-contrasena-con-clave-publica">Práctica: acceso sin contraseña con clave pública</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endurecer-la-configuracion-del-servidor">Endurecer la configuración del servidor</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-ssh-y-rsync">Ejercicios de SSH y rsync</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
