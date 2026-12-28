@@ -262,7 +262,39 @@ Cuestionario permisos, usuarios y grupos
         (x) chmod 1777 /tmp
         ( ) chmod 7777 /tmp
 
-   8. Más gestión de usuarios y grupos:
+   8. Listas de control de acceso (ACL):
+      - 1. ¿Qué permiten las ACL que no se puede hacer con los permisos normales?
+        ( ) Dar permisos a root
+        (x) Dar permisos a más usuarios y grupos además del propietario y el grupo del fichero
+        ( ) Cifrar los ficheros
+        ( ) Impedir que root lea un fichero
+      - 2. ¿Qué hace setfacl -m g:GB:rx carpeta?
+        (x) Añade permisos de lectura y ejecución al grupo GB, sin cambiar los permisos normales
+        ( ) Cambia el grupo de la carpeta a GB
+        ( ) Quita al grupo GB los permisos de lectura y ejecución
+        ( ) Mete a los usuarios de GB en el grupo de la carpeta
+      - 3. ¿Qué indica el + en drwxrwx---+?
+        ( ) Que la carpeta tiene el sticky bit
+        ( ) Que la carpeta tiene el bit setgid
+        (x) Que la carpeta tiene ACL
+        ( ) Que la carpeta tiene más de un enlace
+      - 4. ¿Para qué sirve la opción -d de setfacl?
+        ( ) Para borrar la ACL
+        (x) Para poner una ACL por defecto, que heredan los ficheros y carpetas que se crean dentro
+        ( ) Para ver las ACL
+        ( ) Para aplicar la ACL a todos los discos
+      - 5. ¿Qué comando muestra las ACL de un fichero?
+        ( ) ls -acl fichero
+        (x) getfacl fichero
+        ( ) setfacl -l fichero
+        ( ) chmod --acl fichero
+      - 6. ¿Cómo quitamos la entrada del usuario alumno2 de la ACL de un fichero, dejando las demás?
+        ( ) setfacl -b fichero
+        (x) setfacl -x u:alumno2 fichero
+        ( ) setfacl -m u:alumno2:--- fichero
+        ( ) chmod -acl alumno2 fichero
+
+   9. Más gestión de usuarios y grupos:
       - 1. ¿Cómo añadimos el usuario al grupo admin sin sacarlo de sus otros grupos?
         ( ) usermod -G admin usuario
         (x) usermod -aG admin usuario
@@ -301,7 +333,7 @@ Cuestionario permisos, usuarios y grupos
         ( ) Que puede ejecutar todos los comandos
         ( ) Que se aplica a todos los usuarios
 
-   9. Sesiones y quotas:
+   10. Sesiones y quotas:
       - 1. ¿Qué comando muestra quién está conectado y qué está ejecutando cada uno?
         (x) w
         ( ) whoami

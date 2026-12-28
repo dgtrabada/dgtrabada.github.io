@@ -146,3 +146,41 @@ Puedes ver el `vídeo <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9
     drwxrwxrwt  13 root root  4096 2011-04-24 20:55 tmp
 
 Puedes ver el `vídeo <https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke>`_
+
+Listas de control de acceso (ACL)
+=================================
+
+Con los permisos normales, un fichero o directorio solo tiene **un** propietario y **un** grupo. Si otro grupo o un usuario concreto necesita acceder, habría que abrir los permisos a «otros» (y entonces entra todo el mundo) o meter a esos usuarios en el grupo (y entonces tienen todos sus permisos).
+
+Las **ACL** (*Access Control Lists*) permiten añadir permisos para más usuarios y grupos, sin tocar los permisos normales. Es lo mismo que añadir varios usuarios y grupos en la pestaña *Seguridad* de una carpeta en Windows. Las herramientas están en el paquete ``acl`` (si no está instalado: ``apt install acl``).
+
+* **getfacl** muestra las ACL de un fichero o directorio.
+* **setfacl** las cambia:
+
+  .. code-block:: bash
+
+   setfacl -m g:GB:rx carpeta        # añade (-m, modificar) lectura y ejecución al grupo GB
+   setfacl -m u:alumno2:rwx carpeta  # añade todos los permisos al usuario alumno2
+   setfacl -x u:alumno2 carpeta      # quita (-x) la entrada de alumno2
+   setfacl -b carpeta                # borra (-b) todas las ACL
+   setfacl -d -m g:GB:rx carpeta     # ACL por defecto (-d): la heredan los ficheros y carpetas que se creen dentro
+
+Cuando un fichero tiene ACL, ``ls -l`` muestra un **+** al final de los permisos:
+
+.. code-block:: bash
+
+   $ setfacl -m g:GB:rx carpetaGA
+   $ ls -ld carpetaGA
+   drwxrwx---+ 2 root GA 4096 sep 18 10:02 carpetaGA
+
+   $ getfacl carpetaGA
+   # file: carpetaGA
+   # owner: root
+   # group: GA
+   user::rwx
+   group::rwx
+   group:GB:r-x
+   mask::rwx
+   other::---
+
+Las líneas ``user::``, ``group::`` y ``other::`` son los permisos normales, y ``group:GB:r-x`` es la entrada que hemos añadido. La línea **mask** es el máximo de permisos que pueden tener las entradas añadidas y el grupo: ``setfacl`` la calcula sola y, con ACL, es lo que ``ls -l`` muestra en la parte del grupo. Si un permiso aparece en una entrada pero no en la máscara, ``getfacl`` lo marca como ``#effective:`` con los permisos que de verdad se aplican.

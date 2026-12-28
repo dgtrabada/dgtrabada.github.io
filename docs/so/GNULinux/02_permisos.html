@@ -239,8 +239,8 @@
 </details></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Permisos en GNU/Linux</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios.html">Usuarios y grupos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 <li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -579,6 +579,7 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#permisos-especiales-setuid-setgid-sticky-bit">Permisos especiales (setuid, setgid, sticky bit)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#listas-de-control-de-acceso-acl">Listas de control de acceso (ACL)</a></li>
 </ul>
             </nav>
         </div>
@@ -731,6 +732,40 @@ drwxrwxrwt<span class="w">  </span><span class="m">13</span><span class="w"> </s
 </ul>
 <p>Puedes ver el <a class="reference external" href="https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke">vídeo</a></p>
 </section>
+<section id="listas-de-control-de-acceso-acl">
+<h2>Listas de control de acceso (ACL)<a class="headerlink" href="#listas-de-control-de-acceso-acl" title="Link to this heading">#</a></h2>
+<p>Con los permisos normales, un fichero o directorio solo tiene <strong>un</strong> propietario y <strong>un</strong> grupo. Si otro grupo o un usuario concreto necesita acceder, habría que abrir los permisos a «otros» (y entonces entra todo el mundo) o meter a esos usuarios en el grupo (y entonces tienen todos sus permisos).</p>
+<p>Las <strong>ACL</strong> (<em>Access Control Lists</em>) permiten añadir permisos para más usuarios y grupos, sin tocar los permisos normales. Es lo mismo que añadir varios usuarios y grupos en la pestaña <em>Seguridad</em> de una carpeta en Windows. Las herramientas están en el paquete <code class="docutils literal notranslate"><span class="pre">acl</span></code> (si no está instalado: <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span> <span class="pre">acl</span></code>).</p>
+<ul>
+<li><p><strong>getfacl</strong> muestra las ACL de un fichero o directorio.</p></li>
+<li><p><strong>setfacl</strong> las cambia:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setfacl<span class="w"> </span>-m<span class="w"> </span>g:GB:rx<span class="w"> </span>carpeta<span class="w">        </span><span class="c1"># añade (-m, modificar) lectura y ejecución al grupo GB</span>
+setfacl<span class="w"> </span>-m<span class="w"> </span>u:alumno2:rwx<span class="w"> </span>carpeta<span class="w">  </span><span class="c1"># añade todos los permisos al usuario alumno2</span>
+setfacl<span class="w"> </span>-x<span class="w"> </span>u:alumno2<span class="w"> </span>carpeta<span class="w">      </span><span class="c1"># quita (-x) la entrada de alumno2</span>
+setfacl<span class="w"> </span>-b<span class="w"> </span>carpeta<span class="w">                </span><span class="c1"># borra (-b) todas las ACL</span>
+setfacl<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span>g:GB:rx<span class="w"> </span>carpeta<span class="w">     </span><span class="c1"># ACL por defecto (-d): la heredan los ficheros y carpetas que se creen dentro</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Cuando un fichero tiene ACL, <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span></code> muestra un <strong>+</strong> al final de los permisos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>setfacl<span class="w"> </span>-m<span class="w"> </span>g:GB:rx<span class="w"> </span>carpetaGA
+$<span class="w"> </span>ls<span class="w"> </span>-ld<span class="w"> </span>carpetaGA
+drwxrwx---+<span class="w"> </span><span class="m">2</span><span class="w"> </span>root<span class="w"> </span>GA<span class="w"> </span><span class="m">4096</span><span class="w"> </span>sep<span class="w"> </span><span class="m">18</span><span class="w"> </span><span class="m">10</span>:02<span class="w"> </span>carpetaGA
+
+$<span class="w"> </span>getfacl<span class="w"> </span>carpetaGA
+<span class="c1"># file: carpetaGA</span>
+<span class="c1"># owner: root</span>
+<span class="c1"># group: GA</span>
+user::rwx
+group::rwx
+group:GB:r-x
+mask::rwx
+other::---
+</pre></div>
+</div>
+<p>Las líneas <code class="docutils literal notranslate"><span class="pre">user::</span></code>, <code class="docutils literal notranslate"><span class="pre">group::</span></code> y <code class="docutils literal notranslate"><span class="pre">other::</span></code> son los permisos normales, y <code class="docutils literal notranslate"><span class="pre">group:GB:r-x</span></code> es la entrada que hemos añadido. La línea <strong>mask</strong> es el máximo de permisos que pueden tener las entradas añadidas y el grupo: <code class="docutils literal notranslate"><span class="pre">setfacl</span></code> la calcula sola y, con ACL, es lo que <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span></code> muestra en la parte del grupo. Si un permiso aparece en una entrada pero no en la máscara, <code class="docutils literal notranslate"><span class="pre">getfacl</span></code> lo marca como <code class="docutils literal notranslate"><span class="pre">#effective:</span></code> con los permisos que de verdad se aplican.</p>
+</section>
 </section>
 
 
@@ -781,6 +816,7 @@ drwxrwxrwt<span class="w">  </span><span class="m">13</span><span class="w"> </s
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#permisos-especiales-setuid-setgid-sticky-bit">Permisos especiales (setuid, setgid, sticky bit)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#listas-de-control-de-acceso-acl">Listas de control de acceso (ACL)</a></li>
 </ul>
   </nav></div>
 

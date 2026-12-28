@@ -48,8 +48,8 @@
     <link rel="icon" href="../../_static/ico.png"/>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Servicios en GNU/Linux" href="04_servicios.html" />
-    <link rel="prev" title="Cuestionario permisos, usuarios y grupos" href="03_cuestionario_permisos_usuarios_grupos.html" />
+    <link rel="next" title="Cuestionario permisos, usuarios y grupos" href="03_cuestionario_permisos_usuarios_grupos.html" />
+    <link rel="prev" title="Usuarios y grupos GNU/Linux" href="03_usuarios.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="es"/>
   <meta name="docsearch:version" content="" />
@@ -239,8 +239,8 @@
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="02_permisos.html">Permisos en GNU/Linux</a></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="03_usuarios.html">Usuarios y grupos GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">Ejercicios Ubuntu Server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -581,8 +581,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-instalacion-de-ubuntu-server">Ejercicio 1: Instalación de Ubuntu Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-usuarios-grupos-y-permisos">Ejercicio 2: Usuarios, grupos y permisos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-cuotas">Ejercicio 4: Cuotas</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-recuperar-la-contrasena-del-administrador">Ejercicio 5: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-listas-de-control-de-acceso">Ejercicio 4: Listas de control de acceso</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-cuotas">Ejercicio 5: Cuotas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-recuperar-la-contrasena-del-administrador">Ejercicio 6: Recuperar la contraseña del administrador</a></li>
 </ul>
             </nav>
         </div>
@@ -690,12 +691,71 @@ fdisk<span class="w"> </span>-l
 <li><p><strong>3.3</strong> ¿Puedes borrarlos?</p></li>
 </ul>
 </section>
-<section id="ejercicio-4-cuotas">
-<h2>Ejercicio 4: Cuotas<a class="headerlink" href="#ejercicio-4-cuotas" title="Link to this heading">#</a></h2>
+<section id="ejercicio-4-listas-de-control-de-acceso">
+<h2>Ejercicio 4: Listas de control de acceso<a class="headerlink" href="#ejercicio-4-listas-de-control-de-acceso" title="Link to this heading">#</a></h2>
+<p>Consulta <a class="reference internal" href="02_permisos.html#listas-de-control-de-acceso-acl"><span class="std std-ref">Listas de control de acceso (ACL)</span></a>. Usamos los usuarios y grupos del ejercicio 2: después de cambiar a tunombre3 de grupo, en <strong>GA</strong> están tunombre1, tunombre2 y tunombre3, y en <strong>GB</strong> solo tunombre4.</p>
+<p>Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda leer pero no escribir, algo que no se puede hacer solo con <code class="docutils literal notranslate"><span class="pre">chmod</span></code>.</p>
+<ul>
+<li><p>Crea la carpeta <code class="docutils literal notranslate"><span class="pre">/home/informes</span></code>, de root y del grupo GA, con todos los permisos para el grupo, ninguno para los demás y el bit setgid, y comprueba que tunombre4 no puede entrar:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/home/informes
+chown<span class="w"> </span>root:GA<span class="w"> </span>/home/informes
+chmod<span class="w"> </span><span class="m">2770</span><span class="w"> </span>/home/informes
+su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;ls /home/informes&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Da lectura al grupo GB con una ACL. Pon también la misma ACL <strong>por defecto</strong>, para que la hereden los ficheros que se creen dentro:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setfacl<span class="w"> </span>-m<span class="w"> </span>g:GB:rx<span class="w"> </span>/home/informes
+setfacl<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span>g:GB:rx<span class="w"> </span>/home/informes
+</pre></div>
+</div>
+</li>
+<li><p>Crea un informe con tunombre1 y comprueba que tunombre4 lo puede leer, pero no modificar:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>tunombre1<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;echo &#39;Informe de tunombre1&#39; &gt; /home/informes/informe1.txt&quot;</span>
+su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;cat /home/informes/informe1.txt&quot;</span>
+su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;echo &#39;Cambio de tunombre4&#39; &gt;&gt; /home/informes/informe1.txt&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Sube el <strong>pantallazo</strong><sup>8</sup>, con la salida de los comandos anteriores y de:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-ld<span class="w"> </span>/home/informes
+getfacl<span class="w"> </span>/home/informes
+getfacl<span class="w"> </span>/home/informes/informe1.txt
+</pre></div>
+</div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El <code class="docutils literal notranslate"><span class="pre">Permiso</span> <span class="pre">denegado</span></code> de tunombre4 al entrar en la carpeta antes de la ACL.</p></li>
+<li><p>El <strong>+</strong> en <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-ld</span></code> y las entradas <code class="docutils literal notranslate"><span class="pre">group:GB:r-x</span></code> y <code class="docutils literal notranslate"><span class="pre">default:group:GB:r-x</span></code> en el <code class="docutils literal notranslate"><span class="pre">getfacl</span></code> de la carpeta.</p></li>
+<li><p>En el <code class="docutils literal notranslate"><span class="pre">getfacl</span></code> de <code class="docutils literal notranslate"><span class="pre">informe1.txt</span></code>, la entrada <code class="docutils literal notranslate"><span class="pre">group:GB</span></code> heredada de la carpeta.</p></li>
+<li><p>Que tunombre4 lee el informe, pero recibe <code class="docutils literal notranslate"><span class="pre">Permiso</span> <span class="pre">denegado</span></code> al escribir.</p></li>
+</ul>
+</li>
+<li><p>Ahora tunombre4 tiene que revisar ese informe. Dale permiso de escritura <strong>solo a él y solo en ese fichero</strong>, comprueba que ya puede escribir, quítale la ACL y comprueba que vuelve a no poder:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setfacl<span class="w"> </span>-m<span class="w"> </span>u:tunombre4:rw<span class="w"> </span>/home/informes/informe1.txt
+getfacl<span class="w"> </span>/home/informes/informe1.txt
+su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;echo &#39;Revisado por tunombre4&#39; &gt;&gt; /home/informes/informe1.txt&quot;</span>
+cat<span class="w"> </span>/home/informes/informe1.txt
+setfacl<span class="w"> </span>-x<span class="w"> </span>u:tunombre4<span class="w"> </span>/home/informes/informe1.txt
+su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;echo &#39;Otro cambio&#39; &gt;&gt; /home/informes/informe1.txt&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Sube el <strong>pantallazo</strong><sup>9</sup>, con la salida de estos comandos. Tiene que verse:</p>
+<ul class="simple">
+<li><p>La entrada <code class="docutils literal notranslate"><span class="pre">user:tunombre4:rw-</span></code> en el <code class="docutils literal notranslate"><span class="pre">getfacl</span></code>.</p></li>
+<li><p>La línea <code class="docutils literal notranslate"><span class="pre">Revisado</span> <span class="pre">por</span> <span class="pre">tunombre4</span></code> dentro del informe.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">Permiso</span> <span class="pre">denegado</span></code> del último comando, después de quitar la ACL.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="ejercicio-5-cuotas">
+<h2>Ejercicio 5: Cuotas<a class="headerlink" href="#ejercicio-5-cuotas" title="Link to this heading">#</a></h2>
 <p>Para este ejercicio utiliza un <strong>nuevo clon enlazado</strong> de la máquina que ya tiene los usuarios. Consulta <a class="reference internal" href="03_usuarios.html#anadir-quotas-a-los-usuarios"><span class="std std-ref">Añadir Quotas a los usuarios</span></a> (<a class="reference external" href="https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi">vídeo</a>).</p>
 <ul>
-<li><p>Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>8</sup>, con el comando que has utilizado.</p></li>
-<li><p>Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>9</sup>, con el comando que has utilizado.</p></li>
+<li><p>Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>10</sup>, con el comando que has utilizado.</p></li>
+<li><p>Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>11</sup>, con el comando que has utilizado.</p></li>
 <li><p>Inicia sesión con tunombre1 (grupo GA) y ejecuta:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>test.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>20M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
 </pre></div>
@@ -706,7 +766,7 @@ fdisk<span class="w"> </span>-l
 </pre></div>
 </div>
 </li>
-<li><p>Sube el <strong>pantallazo</strong><sup>10</sup>, con la salida de:</p>
+<li><p>Sube el <strong>pantallazo</strong><sup>12</sup>, con la salida de:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>du<span class="w"> </span>-skh<span class="w"> </span>/home/*
 sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> </span>/home
 </pre></div>
@@ -714,8 +774,8 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 </li>
 </ul>
 </section>
-<section id="ejercicio-5-recuperar-la-contrasena-del-administrador">
-<h2>Ejercicio 5: Recuperar la contraseña del administrador<a class="headerlink" href="#ejercicio-5-recuperar-la-contrasena-del-administrador" title="Link to this heading">#</a></h2>
+<section id="ejercicio-6-recuperar-la-contrasena-del-administrador">
+<h2>Ejercicio 6: Recuperar la contraseña del administrador<a class="headerlink" href="#ejercicio-6-recuperar-la-contrasena-del-administrador" title="Link to this heading">#</a></h2>
 <p>Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).</p>
 <p>Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en <strong>Advanced options for Ubuntu</strong>:</p>
 <img alt="../../_images/arranque_ej04_1.png" src="../../_images/arranque_ej04_1.png" />
@@ -723,7 +783,7 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 <img alt="../../_images/arranque_ej04_2.png" src="../../_images/arranque_ej04_2.png" />
 <p>Y en el menú de recuperación entramos en <strong>root</strong> (consola de superusuario):</p>
 <img alt="../../_images/arranque_ej04_3.png" src="../../_images/arranque_ej04_3.png" />
-<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>11</sup> de este paso y súbelo al curso.</p>
+<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>13</sup> de este paso y súbelo al curso.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>alumno
 init<span class="w"> </span><span class="m">6</span><span class="w">  </span><span class="c1"># reiniciamos el ordenador</span>
 </pre></div>
@@ -757,20 +817,20 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="03_cuestionario_permisos_usuarios_grupos.html"
+       href="03_usuarios.html"
        title="página anterior">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">anterior</p>
-        <p class="prev-next-title">Cuestionario permisos, usuarios y grupos</p>
+        <p class="prev-next-title">Usuarios y grupos GNU/Linux</p>
       </div>
     </a>
     <a class="right-next"
-       href="04_servicios.html"
+       href="03_cuestionario_permisos_usuarios_grupos.html"
        title="siguiente página">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">siguiente</p>
-        <p class="prev-next-title">Servicios en GNU/Linux</p>
+        <p class="prev-next-title">Cuestionario permisos, usuarios y grupos</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -795,8 +855,9 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-instalacion-de-ubuntu-server">Ejercicio 1: Instalación de Ubuntu Server</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-usuarios-grupos-y-permisos">Ejercicio 2: Usuarios, grupos y permisos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-cuotas">Ejercicio 4: Cuotas</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-recuperar-la-contrasena-del-administrador">Ejercicio 5: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-listas-de-control-de-acceso">Ejercicio 4: Listas de control de acceso</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-cuotas">Ejercicio 5: Cuotas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-recuperar-la-contrasena-del-administrador">Ejercicio 6: Recuperar la contraseña del administrador</a></li>
 </ul>
   </nav></div>
 

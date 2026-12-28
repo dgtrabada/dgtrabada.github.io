@@ -114,13 +114,76 @@ Crea un directorio compartido que pertenezca al usuario tunombre2 y al grupo GA.
 * **3.2** ¿Puedes ver los archivos de otros usuarios?
 * **3.3** ¿Puedes borrarlos?
 
-Ejercicio 4: Cuotas
+Ejercicio 4: Listas de control de acceso
+========================================
+
+Consulta :ref:`Listas de control de acceso (ACL)`. Usamos los usuarios y grupos del ejercicio 2: después de cambiar a tunombre3 de grupo, en **GA** están tunombre1, tunombre2 y tunombre3, y en **GB** solo tunombre4.
+
+Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda leer pero no escribir, algo que no se puede hacer solo con ``chmod``.
+
+* Crea la carpeta ``/home/informes``, de root y del grupo GA, con todos los permisos para el grupo, ninguno para los demás y el bit setgid, y comprueba que tunombre4 no puede entrar:
+
+  .. code-block:: bash
+
+     mkdir /home/informes
+     chown root:GA /home/informes
+     chmod 2770 /home/informes
+     su tunombre4 -c "ls /home/informes"
+
+* Da lectura al grupo GB con una ACL. Pon también la misma ACL **por defecto**, para que la hereden los ficheros que se creen dentro:
+
+  .. code-block:: bash
+
+     setfacl -m g:GB:rx /home/informes
+     setfacl -d -m g:GB:rx /home/informes
+
+* Crea un informe con tunombre1 y comprueba que tunombre4 lo puede leer, pero no modificar:
+
+  .. code-block:: bash
+
+     su tunombre1 -c "echo 'Informe de tunombre1' > /home/informes/informe1.txt"
+     su tunombre4 -c "cat /home/informes/informe1.txt"
+     su tunombre4 -c "echo 'Cambio de tunombre4' >> /home/informes/informe1.txt"
+
+* Sube el **pantallazo**\ :sup:`8`, con la salida de los comandos anteriores y de:
+
+  .. code-block:: bash
+
+     ls -ld /home/informes
+     getfacl /home/informes
+     getfacl /home/informes/informe1.txt
+
+  Tiene que verse:
+
+  * El ``Permiso denegado`` de tunombre4 al entrar en la carpeta antes de la ACL.
+  * El **+** en ``ls -ld`` y las entradas ``group:GB:r-x`` y ``default:group:GB:r-x`` en el ``getfacl`` de la carpeta.
+  * En el ``getfacl`` de ``informe1.txt``, la entrada ``group:GB`` heredada de la carpeta.
+  * Que tunombre4 lee el informe, pero recibe ``Permiso denegado`` al escribir.
+
+* Ahora tunombre4 tiene que revisar ese informe. Dale permiso de escritura **solo a él y solo en ese fichero**, comprueba que ya puede escribir, quítale la ACL y comprueba que vuelve a no poder:
+
+  .. code-block:: bash
+
+     setfacl -m u:tunombre4:rw /home/informes/informe1.txt
+     getfacl /home/informes/informe1.txt
+     su tunombre4 -c "echo 'Revisado por tunombre4' >> /home/informes/informe1.txt"
+     cat /home/informes/informe1.txt
+     setfacl -x u:tunombre4 /home/informes/informe1.txt
+     su tunombre4 -c "echo 'Otro cambio' >> /home/informes/informe1.txt"
+
+* Sube el **pantallazo**\ :sup:`9`, con la salida de estos comandos. Tiene que verse:
+
+  * La entrada ``user:tunombre4:rw-`` en el ``getfacl``.
+  * La línea ``Revisado por tunombre4`` dentro del informe.
+  * El ``Permiso denegado`` del último comando, después de quitar la ACL.
+
+Ejercicio 5: Cuotas
 ===================
 
 Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tiene los usuarios. Consulta :ref:`Añadir Quotas a los usuarios` (`vídeo <https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi>`__).
 
-* Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`8`, con el comando que has utilizado.
-* Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`9`, con el comando que has utilizado.
+* Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`10`, con el comando que has utilizado.
+* Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`11`, con el comando que has utilizado.
 * Inicia sesión con tunombre1 (grupo GA) y ejecuta:
 
   .. code-block:: bash
@@ -133,14 +196,14 @@ Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tie
 
      dd if=/dev/zero of=test.img bs=6M count=1
 
-* Sube el **pantallazo**\ :sup:`10`, con la salida de:
+* Sube el **pantallazo**\ :sup:`12`, con la salida de:
 
   .. code-block:: bash
 
      sudo du -skh /home/*
      sudo repquota -vg /home
 
-Ejercicio 5: Recuperar la contraseña del administrador
+Ejercicio 6: Recuperar la contraseña del administrador
 ======================================================
 
 Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
@@ -157,7 +220,7 @@ Y en el menú de recuperación entramos en **root** (consola de superusuario):
 
 .. image:: imagenes/arranque_ej04_3.png
 
-Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`11` de este paso y súbelo al curso.
+Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`13` de este paso y súbelo al curso.
 
 .. code-block:: bash
 

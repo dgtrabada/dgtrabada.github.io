@@ -49,21 +49,32 @@ Algunos ejemplos de ``lpstat`` y ``lp``:
   echo "hola" | lp              # imprimir en la predeterminada lo que llega por la tubería
   cancel pdf-tuapellido-7       # cancelar el trabajo 7
 
-Caso práctico: una impresora PDF compartida
-===========================================
+El registro de páginas
+======================
 
-No tenemos impresoras de verdad, así que usamos una **impresora virtual** que, en lugar de imprimir, genera un PDF. El servidor es **compute-0-0** y los clientes **compute-0-1**, **compute-0-2** y **compute-0-3**.
+Cada trabajo impreso deja una línea en ``/var/log/cups/page_log``. Los primeros campos son siempre la impresora, el usuario y el número de trabajo, seguidos de la fecha entre corchetes y el número de páginas. Mira el tuyo con ``cat`` antes de procesarlo con AWK, porque el formato exacto depende de la versión de CUPS (se configura con ``PageLogFormat`` en ``/etc/cups/cups-files.conf``):
 
-El servidor
------------
+.. code-block:: bash
 
-Instalamos CUPS y el backend que genera PDF:
+  cat /var/log/cups/page_log
+  # usuarios y número de trabajos
+  awk '{print $2}' /var/log/cups/page_log | sort | uniq -c
+
+Ejercicio 1: Una impresora PDF compartida
+=========================================
+
+No tenemos impresoras de verdad, así que usamos una **impresora virtual** que, en lugar de imprimir, genera un PDF. Usamos las dos máquinas del :ref:`Ejercicio 1: SSH sin contraseña`, que ya están en la red interna y se conocen por su nombre: **compute-0-0** será el servidor de impresión y **compute-0-1** el cliente. Todo se hace como root y **tuapellido** es tu apellido.
+
+Configurar el servidor de impresión
+-----------------------------------
+
+En compute-0-0, instala CUPS y el backend que genera PDF:
 
 .. code-block:: bash
 
   apt install cups printer-driver-cups-pdf
 
-Buscamos el controlador de la impresora PDF y damos de alta la nuestra con ``lpadmin``. ``-p`` es el nombre, ``-v`` el backend, ``-m`` el controlador y ``-E`` la habilita y hace que acepte trabajos:
+Al instalarlo, Ubuntu ya crea una impresora llamada ``PDF``. Nosotros vamos a dar de alta la nuestra. Busca el controlador de la impresora PDF y crea la impresora con ``lpadmin``. ``-p`` es el nombre, ``-v`` el backend, ``-m`` el controlador y ``-E`` la habilita y hace que acepte trabajos:
 
 .. code-block:: bash
 
@@ -82,7 +93,7 @@ Los PDF se guardan donde diga la línea ``Out`` de ``/etc/cups/cups-pdf.conf``. 
 
   systemctl restart cups
 
-Para que los clientes puedan usarla hay que hacer dos cosas: que el servidor escuche por la red, no solo en ``localhost``, y que la impresora esté **compartida**:
+Para que el cliente pueda usarla hay que hacer dos cosas: que el servidor escuche por la red, no solo en ``localhost``, y que la impresora esté **compartida**:
 
 .. code-block:: bash
 
@@ -91,10 +102,10 @@ Para que los clientes puedan usarla hay que hacer dos cosas: que el servidor esc
   # comprobamos que escucha en el 631 de todas las direcciones
   ss -tlnp | grep 631
 
-Los clientes
-------------
+Configurar el cliente
+---------------------
 
-En cada nodo basta con el cliente de CUPS y decirle cuál es el servidor en ``/etc/cups/client.conf``. Así ``lp`` manda los trabajos directamente a compute-0-0 y usa su impresora predeterminada:
+En compute-0-1 basta con el cliente de CUPS y decirle cuál es el servidor en ``/etc/cups/client.conf``. Así ``lp`` manda los trabajos directamente a compute-0-0 y usa su impresora predeterminada:
 
 .. code-block:: bash
 
@@ -103,20 +114,108 @@ En cada nodo basta con el cliente de CUPS y decirle cuál es el servidor en ``/e
   lpstat -p -d
   echo "hola tunombre" | lp
 
-En el servidor comprobamos que el trabajo ha llegado y que se ha generado el PDF:
+En el servidor, comprueba que el trabajo ha llegado y que se ha generado el PDF:
 
 .. code-block:: bash
 
   lpstat -W completed -o
   ls -R /var/spool/cups-pdf
 
-El registro de páginas
-----------------------
+Si el usuario que imprime en el cliente no existe en el servidor, cups-pdf guarda el PDF en ``/var/spool/cups-pdf/ANONYMOUS``.
 
-Cada trabajo impreso deja una línea en ``/var/log/cups/page_log``. Los primeros campos son siempre la impresora, el usuario y el número de trabajo, seguidos de la fecha entre corchetes y el número de páginas. Mira el tuyo con ``cat`` antes de procesarlo con AWK, porque el formato exacto depende de la versión de CUPS (se configura con ``PageLogFormat`` en ``/etc/cups/cups-files.conf``):
+.. raw:: html
+
+   <details class="entrega" id="entrega-cups-impresora-compartida"><summary>Entrega: Ejercicio 1: Una impresora PDF compartida</summary>
+
+Sube el **pantallazo**\ :sup:`1` en el que se vea la salida de estos comandos en **compute-0-1**:
 
 .. code-block:: bash
 
-  cat /var/log/cups/page_log
-  # usuarios y número de trabajos
-  awk '{print $2}' /var/log/cups/page_log | sort | uniq -c
+   hostname
+   lpstat -p -d
+   echo "hola tunombre" | lp
+
+Tiene que verse:
+
+* Que estás en compute-0-1.
+* La impresora **pdf-tuapellido** como predeterminada (es la del servidor).
+* El identificador del trabajo que devuelve ``lp`` (``pdf-tuapellido-N``).
+
+Sube el **pantallazo**\ :sup:`2` en el que se vea la salida de estos comandos en **compute-0-0**:
+
+.. code-block:: bash
+
+   hostname
+   lpstat -W completed -o
+   ls -R /var/spool/cups-pdf
+
+Tiene que verse:
+
+* Que estás en compute-0-0.
+* El trabajo de compute-0-1 entre los terminados, con el mismo identificador.
+* El PDF generado.
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 2: Gestionar la cola de impresión
+===========================================
+
+Con la impresora del ejercicio 1, vamos a parar la impresora, dejar trabajos esperando en la cola, cancelar uno y reanudarla (consulta :ref:`Los comandos`).
+
+En **compute-0-0**, pausa la impresora. Los trabajos siguen entrando en la cola, pero no se imprimen:
+
+.. code-block:: bash
+
+  cupsdisable pdf-tuapellido
+  lpstat -p
+
+En **compute-0-1**, manda tres trabajos:
+
+.. code-block:: bash
+
+  echo "Trabajo 1 de tunombre" | lp
+  echo "Trabajo 2 de tunombre" | lp
+  echo "Trabajo 3 de tunombre" | lp
+
+En **compute-0-0**, comprueba que los tres están esperando, cancela el segundo con su identificador y comprueba que ha desaparecido de la cola:
+
+.. code-block:: bash
+
+  lpstat -o
+  cancel pdf-tuapellido-N       # cambia N por el número del trabajo 2
+  lpstat -o
+
+Reanuda la impresora y comprueba que la cola se vacía y que aparecen dos PDF nuevos, los de los trabajos 1 y 3:
+
+.. code-block:: bash
+
+  cupsenable pdf-tuapellido
+  lpstat -o
+  ls -R /var/spool/cups-pdf
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-cups-cola"><summary>Entrega: Ejercicio 2: Gestionar la cola de impresión</summary>
+
+Sube el **pantallazo**\ :sup:`3` en el que se vean los comandos de **compute-0-0**, desde el ``cupsdisable`` hasta el último ``ls``.
+
+Tiene que verse:
+
+* La impresora **pdf-tuapellido** deshabilitada (*disabled*) en ``lpstat -p``.
+* Los tres trabajos esperando en ``lpstat -o``.
+* El ``cancel`` y la cola ya sin el trabajo 2.
+* Después del ``cupsenable``, la cola vacía y dos PDF nuevos.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>

@@ -239,8 +239,8 @@
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="02_permisos.html">Permisos en GNU/Linux</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios.html">Usuarios y grupos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 <li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -579,12 +579,13 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#los-comandos">Los comandos</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-una-impresora-pdf-compartida">Caso práctico: una impresora PDF compartida</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-servidor">El servidor</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#los-clientes">Los clientes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-paginas">El registro de páginas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-paginas">El registro de páginas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-una-impresora-pdf-compartida">Ejercicio 1: Una impresora PDF compartida</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-de-impresion">Configurar el servidor de impresión</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-cliente">Configurar el cliente</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-gestionar-la-cola-de-impresion">Ejercicio 2: Gestionar la cola de impresión</a></li>
 </ul>
             </nav>
         </div>
@@ -654,16 +655,25 @@ cancel<span class="w"> </span>pdf-tuapellido-7<span class="w">       </span><spa
 </pre></div>
 </div>
 </section>
-<section id="caso-practico-una-impresora-pdf-compartida">
-<h2>Caso práctico: una impresora PDF compartida<a class="headerlink" href="#caso-practico-una-impresora-pdf-compartida" title="Link to this heading">#</a></h2>
-<p>No tenemos impresoras de verdad, así que usamos una <strong>impresora virtual</strong> que, en lugar de imprimir, genera un PDF. El servidor es <strong>compute-0-0</strong> y los clientes <strong>compute-0-1</strong>, <strong>compute-0-2</strong> y <strong>compute-0-3</strong>.</p>
-<section id="el-servidor">
-<h3>El servidor<a class="headerlink" href="#el-servidor" title="Link to this heading">#</a></h3>
-<p>Instalamos CUPS y el backend que genera PDF:</p>
+<section id="el-registro-de-paginas">
+<h2>El registro de páginas<a class="headerlink" href="#el-registro-de-paginas" title="Link to this heading">#</a></h2>
+<p>Cada trabajo impreso deja una línea en <code class="docutils literal notranslate"><span class="pre">/var/log/cups/page_log</span></code>. Los primeros campos son siempre la impresora, el usuario y el número de trabajo, seguidos de la fecha entre corchetes y el número de páginas. Mira el tuyo con <code class="docutils literal notranslate"><span class="pre">cat</span></code> antes de procesarlo con AWK, porque el formato exacto depende de la versión de CUPS (se configura con <code class="docutils literal notranslate"><span class="pre">PageLogFormat</span></code> en <code class="docutils literal notranslate"><span class="pre">/etc/cups/cups-files.conf</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/var/log/cups/page_log
+<span class="c1"># usuarios y número de trabajos</span>
+awk<span class="w"> </span><span class="s1">&#39;{print $2}&#39;</span><span class="w"> </span>/var/log/cups/page_log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+</pre></div>
+</div>
+</section>
+<section id="ejercicio-1-una-impresora-pdf-compartida">
+<h2>Ejercicio 1: Una impresora PDF compartida<a class="headerlink" href="#ejercicio-1-una-impresora-pdf-compartida" title="Link to this heading">#</a></h2>
+<p>No tenemos impresoras de verdad, así que usamos una <strong>impresora virtual</strong> que, en lugar de imprimir, genera un PDF. Usamos las dos máquinas del <a class="reference internal" href="04_ssh.html#ejercicio-1-ssh-sin-contrasena"><span class="std std-ref">Ejercicio 1: SSH sin contraseña</span></a>, que ya están en la red interna y se conocen por su nombre: <strong>compute-0-0</strong> será el servidor de impresión y <strong>compute-0-1</strong> el cliente. Todo se hace como root y <strong>tuapellido</strong> es tu apellido.</p>
+<section id="configurar-el-servidor-de-impresion">
+<h3>Configurar el servidor de impresión<a class="headerlink" href="#configurar-el-servidor-de-impresion" title="Link to this heading">#</a></h3>
+<p>En compute-0-0, instala CUPS y el backend que genera PDF:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>cups<span class="w"> </span>printer-driver-cups-pdf
 </pre></div>
 </div>
-<p>Buscamos el controlador de la impresora PDF y damos de alta la nuestra con <code class="docutils literal notranslate"><span class="pre">lpadmin</span></code>. <code class="docutils literal notranslate"><span class="pre">-p</span></code> es el nombre, <code class="docutils literal notranslate"><span class="pre">-v</span></code> el backend, <code class="docutils literal notranslate"><span class="pre">-m</span></code> el controlador y <code class="docutils literal notranslate"><span class="pre">-E</span></code> la habilita y hace que acepte trabajos:</p>
+<p>Al instalarlo, Ubuntu ya crea una impresora llamada <code class="docutils literal notranslate"><span class="pre">PDF</span></code>. Nosotros vamos a dar de alta la nuestra. Busca el controlador de la impresora PDF y crea la impresora con <code class="docutils literal notranslate"><span class="pre">lpadmin</span></code>. <code class="docutils literal notranslate"><span class="pre">-p</span></code> es el nombre, <code class="docutils literal notranslate"><span class="pre">-v</span></code> el backend, <code class="docutils literal notranslate"><span class="pre">-m</span></code> el controlador y <code class="docutils literal notranslate"><span class="pre">-E</span></code> la habilita y hace que acepte trabajos:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lpinfo<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>pdf
 lpadmin<span class="w"> </span>-p<span class="w"> </span>pdf-tuapellido<span class="w"> </span>-v<span class="w"> </span>cups-pdf:/<span class="w"> </span>-m<span class="w"> </span>&lt;el<span class="w"> </span>controlador<span class="w"> </span>que<span class="w"> </span>haya<span class="w"> </span>salido&gt;<span class="w"> </span>-E
 <span class="c1"># la hacemos predeterminada</span>
@@ -678,7 +688,7 @@ Out<span class="w"> </span>/var/spool/cups-pdf/<span class="si">${</span><span c
 systemctl<span class="w"> </span>restart<span class="w"> </span>cups
 </pre></div>
 </div>
-<p>Para que los clientes puedan usarla hay que hacer dos cosas: que el servidor escuche por la red, no solo en <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, y que la impresora esté <strong>compartida</strong>:</p>
+<p>Para que el cliente pueda usarla hay que hacer dos cosas: que el servidor escuche por la red, no solo en <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, y que la impresora esté <strong>compartida</strong>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cupsctl<span class="w"> </span>--share-printers<span class="w"> </span>--remote-any
 lpadmin<span class="w"> </span>-p<span class="w"> </span>pdf-tuapellido<span class="w"> </span>-o<span class="w"> </span>printer-is-shared<span class="o">=</span><span class="nb">true</span>
 <span class="c1"># comprobamos que escucha en el 631 de todas las direcciones</span>
@@ -686,31 +696,86 @@ ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><
 </pre></div>
 </div>
 </section>
-<section id="los-clientes">
-<h3>Los clientes<a class="headerlink" href="#los-clientes" title="Link to this heading">#</a></h3>
-<p>En cada nodo basta con el cliente de CUPS y decirle cuál es el servidor en <code class="docutils literal notranslate"><span class="pre">/etc/cups/client.conf</span></code>. Así <code class="docutils literal notranslate"><span class="pre">lp</span></code> manda los trabajos directamente a compute-0-0 y usa su impresora predeterminada:</p>
+<section id="configurar-el-cliente">
+<h3>Configurar el cliente<a class="headerlink" href="#configurar-el-cliente" title="Link to this heading">#</a></h3>
+<p>En compute-0-1 basta con el cliente de CUPS y decirle cuál es el servidor en <code class="docutils literal notranslate"><span class="pre">/etc/cups/client.conf</span></code>. Así <code class="docutils literal notranslate"><span class="pre">lp</span></code> manda los trabajos directamente a compute-0-0 y usa su impresora predeterminada:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>cups-client
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;ServerName compute-0-0&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/cups/client.conf
 lpstat<span class="w"> </span>-p<span class="w"> </span>-d
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;hola tunombre&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>lp
 </pre></div>
 </div>
-<p>En el servidor comprobamos que el trabajo ha llegado y que se ha generado el PDF:</p>
+<p>En el servidor, comprueba que el trabajo ha llegado y que se ha generado el PDF:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lpstat<span class="w"> </span>-W<span class="w"> </span>completed<span class="w"> </span>-o
 ls<span class="w"> </span>-R<span class="w"> </span>/var/spool/cups-pdf
 </pre></div>
 </div>
-</section>
-<section id="el-registro-de-paginas">
-<h3>El registro de páginas<a class="headerlink" href="#el-registro-de-paginas" title="Link to this heading">#</a></h3>
-<p>Cada trabajo impreso deja una línea en <code class="docutils literal notranslate"><span class="pre">/var/log/cups/page_log</span></code>. Los primeros campos son siempre la impresora, el usuario y el número de trabajo, seguidos de la fecha entre corchetes y el número de páginas. Mira el tuyo con <code class="docutils literal notranslate"><span class="pre">cat</span></code> antes de procesarlo con AWK, porque el formato exacto depende de la versión de CUPS (se configura con <code class="docutils literal notranslate"><span class="pre">PageLogFormat</span></code> en <code class="docutils literal notranslate"><span class="pre">/etc/cups/cups-files.conf</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/var/log/cups/page_log
-<span class="c1"># usuarios y número de trabajos</span>
-awk<span class="w"> </span><span class="s1">&#39;{print $2}&#39;</span><span class="w"> </span>/var/log/cups/page_log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+<p>Si el usuario que imprime en el cliente no existe en el servidor, cups-pdf guarda el PDF en <code class="docutils literal notranslate"><span class="pre">/var/spool/cups-pdf/ANONYMOUS</span></code>.</p>
+<details class="entrega" id="entrega-cups-impresora-compartida"><summary>Entrega: Ejercicio 1: Una impresora PDF compartida</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> en el que se vea la salida de estos comandos en <strong>compute-0-1</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>hostname
+lpstat<span class="w"> </span>-p<span class="w"> </span>-d
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;hola tunombre&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>lp
 </pre></div>
 </div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que estás en compute-0-1.</p></li>
+<li><p>La impresora <strong>pdf-tuapellido</strong> como predeterminada (es la del servidor).</p></li>
+<li><p>El identificador del trabajo que devuelve <code class="docutils literal notranslate"><span class="pre">lp</span></code> (<code class="docutils literal notranslate"><span class="pre">pdf-tuapellido-N</span></code>).</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup> en el que se vea la salida de estos comandos en <strong>compute-0-0</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>hostname
+lpstat<span class="w"> </span>-W<span class="w"> </span>completed<span class="w"> </span>-o
+ls<span class="w"> </span>-R<span class="w"> </span>/var/spool/cups-pdf
+</pre></div>
+</div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que estás en compute-0-0.</p></li>
+<li><p>El trabajo de compute-0-1 entre los terminados, con el mismo identificador.</p></li>
+<li><p>El PDF generado.</p></li>
+</ul>
+</details></section>
 </section>
-</section>
+<section id="ejercicio-2-gestionar-la-cola-de-impresion">
+<h2>Ejercicio 2: Gestionar la cola de impresión<a class="headerlink" href="#ejercicio-2-gestionar-la-cola-de-impresion" title="Link to this heading">#</a></h2>
+<p>Con la impresora del ejercicio 1, vamos a parar la impresora, dejar trabajos esperando en la cola, cancelar uno y reanudarla (consulta <a class="reference internal" href="#los-comandos"><span class="std std-ref">Los comandos</span></a>).</p>
+<p>En <strong>compute-0-0</strong>, pausa la impresora. Los trabajos siguen entrando en la cola, pero no se imprimen:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cupsdisable<span class="w"> </span>pdf-tuapellido
+lpstat<span class="w"> </span>-p
+</pre></div>
+</div>
+<p>En <strong>compute-0-1</strong>, manda tres trabajos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Trabajo 1 de tunombre&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>lp
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Trabajo 2 de tunombre&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>lp
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Trabajo 3 de tunombre&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>lp
+</pre></div>
+</div>
+<p>En <strong>compute-0-0</strong>, comprueba que los tres están esperando, cancela el segundo con su identificador y comprueba que ha desaparecido de la cola:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lpstat<span class="w"> </span>-o
+cancel<span class="w"> </span>pdf-tuapellido-N<span class="w">       </span><span class="c1"># cambia N por el número del trabajo 2</span>
+lpstat<span class="w"> </span>-o
+</pre></div>
+</div>
+<p>Reanuda la impresora y comprueba que la cola se vacía y que aparecen dos PDF nuevos, los de los trabajos 1 y 3:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cupsenable<span class="w"> </span>pdf-tuapellido
+lpstat<span class="w"> </span>-o
+ls<span class="w"> </span>-R<span class="w"> </span>/var/spool/cups-pdf
+</pre></div>
+</div>
+<details class="entrega" id="entrega-cups-cola"><summary>Entrega: Ejercicio 2: Gestionar la cola de impresión</summary><p>Sube el <strong>pantallazo</strong><sup>3</sup> en el que se vean los comandos de <strong>compute-0-0</strong>, desde el <code class="docutils literal notranslate"><span class="pre">cupsdisable</span></code> hasta el último <code class="docutils literal notranslate"><span class="pre">ls</span></code>.</p>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La impresora <strong>pdf-tuapellido</strong> deshabilitada (<em>disabled</em>) en <code class="docutils literal notranslate"><span class="pre">lpstat</span> <span class="pre">-p</span></code>.</p></li>
+<li><p>Los tres trabajos esperando en <code class="docutils literal notranslate"><span class="pre">lpstat</span> <span class="pre">-o</span></code>.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">cancel</span></code> y la cola ya sin el trabajo 2.</p></li>
+<li><p>Después del <code class="docutils literal notranslate"><span class="pre">cupsenable</span></code>, la cola vacía y dos PDF nuevos.</p></li>
+</ul>
+</details><style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style></section>
 </section>
 
 
@@ -761,12 +826,13 @@ awk<span class="w"> </span><span class="s1">&#39;{print $2}&#39;</span><span cla
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#los-comandos">Los comandos</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-una-impresora-pdf-compartida">Caso práctico: una impresora PDF compartida</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-servidor">El servidor</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#los-clientes">Los clientes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-paginas">El registro de páginas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#el-registro-de-paginas">El registro de páginas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-una-impresora-pdf-compartida">Ejercicio 1: Una impresora PDF compartida</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-de-impresion">Configurar el servidor de impresión</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-cliente">Configurar el cliente</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-gestionar-la-cola-de-impresion">Ejercicio 2: Gestionar la cola de impresión</a></li>
 </ul>
   </nav></div>
 
