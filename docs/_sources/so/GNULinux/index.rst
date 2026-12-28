@@ -48,6 +48,7 @@ GNU/Linux
   * :doc:`04_ssh`
   * :doc:`05_samba`
   * :doc:`05_apache`
+  * :doc:`05_dhcp_dns`
   * :doc:`05_cups`
   * :doc:`06_automatizacion_tareas`
     * :doc:`06_cuestionario_servicios`

@@ -2,7 +2,7 @@
 Cuestionario de servicios
 **************************
 
-Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
+Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05_dhcp_dns`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
 
 .. cuestionario::
 
@@ -249,7 +249,74 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) reload solo funciona después de reiniciar el equipo
         ( ) restart no lee la configuración nueva
 
-   5. CUPS:
+   5. DHCP y DNS:
+      - 1. ¿En qué orden se intercambian los mensajes cuando un cliente pide una IP por DHCP?
+        (x) Discover, Offer, Request, Ack
+        ( ) Request, Offer, Discover, Ack
+        ( ) Offer, Discover, Ack, Request
+        ( ) Discover, Request, Offer, Ack
+      - 2. ¿Cómo envía el cliente el primer mensaje DHCP, si todavía no tiene IP?
+        ( ) A la IP del servidor DHCP
+        (x) Por difusión (broadcast)
+        ( ) A la puerta de enlace
+        ( ) Al servidor DNS
+      - 3. ¿Qué es una reserva en un servidor DHCP?
+        ( ) Las IP que el servidor no puede repartir nunca
+        (x) Una IP que se da siempre al mismo equipo, identificado por su MAC
+        ( ) El tiempo que dura la concesión
+        ( ) Una IP guardada para el propio servidor
+      - 4. ¿Qué opción de DHCP le da al cliente la puerta de enlace?
+        ( ) domain-name-servers
+        (x) routers
+        ( ) gateway-address
+        ( ) subnet4
+      - 5. ¿Cuál es el servidor DHCP que se usa hoy en Ubuntu Server en lugar de isc-dhcp-server?
+        ( ) bind9
+        (x) Kea
+        ( ) dnsmasq
+        ( ) named
+      - 6. ¿Qué registro DNS traduce un nombre a una dirección IPv4?
+        (x) A
+        ( ) PTR
+        ( ) MX
+        ( ) NS
+      - 7. ¿Qué registro DNS indica el servidor de correo de un dominio?
+        ( ) A
+        ( ) CNAME
+        (x) MX
+        ( ) SOA
+      - 8. ¿Para qué sirve un registro CNAME?
+        ( ) Para indicar el servidor DNS de la zona
+        (x) Para crear un alias de otro nombre
+        ( ) Para traducir una IP a un nombre
+        ( ) Para indicar el correo del responsable de la zona
+      - 9. ¿Qué es la zona inversa?
+        (x) La que traduce direcciones IP a nombres, con registros PTR
+        ( ) Una copia de la zona directa en otro servidor
+        ( ) La zona de los dominios que no existen
+        ( ) La zona que reenvía las consultas a internet
+      - 10. ¿Cómo se llama la zona inversa de la red 172.16.0.0/16?
+        ( ) 172.16.in-addr.arpa
+        (x) 16.172.in-addr.arpa
+        ( ) 0.0.16.172.arpa
+        ( ) 172.16.0.0.in-addr.arpa
+      - 11. ¿Qué hay que hacer cada vez que se cambia un fichero de zona de BIND9?
+        ( ) Reiniciar el equipo
+        (x) Aumentar el número de serie del SOA y recargar la zona con rndc reload
+        ( ) Borrar la caché de los clientes
+        ( ) Nada, BIND9 lo detecta solo
+      - 12. ¿Qué hace forwarders { 8.8.8.8; }; en la configuración de BIND9?
+        ( ) Hace que solo pueda consultar el 8.8.8.8
+        (x) Reenvía al 8.8.8.8 las consultas de nombres que no son de sus zonas
+        ( ) Copia las zonas al 8.8.8.8
+        ( ) Redirige el tráfico web al 8.8.8.8
+      - 13. ¿Qué comando hace una consulta inversa de la IP 172.16.0.11?
+        ( ) dig 172.16.0.11 PTR
+        (x) dig -x 172.16.0.11
+        ( ) nslookup -r 172.16.0.11
+        ( ) named-checkzone 172.16.0.11
+
+   6. CUPS:
       - 1. ¿Qué es CUPS?
         ( ) Un servidor de archivos
         (x) El sistema de impresión de GNU/Linux y macOS
@@ -311,7 +378,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) /var/log/cups/page_log
         ( ) /etc/cups/printers.conf
 
-   6. El comando at:
+   7. El comando at:
       - 1. ¿Qué comando utilizamos para programar un trabajo que se ejecute una sola vez a una hora concreta?
         (x) at
         ( ) cron
@@ -351,7 +418,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) /etc/security/at.conf
         ( ) /etc/sudoers
 
-   7. El comando crontab:
+   8. El comando crontab:
       - 1. ¿Cómo editamos nuestro fichero crontab?
         (x) crontab -e
         ( ) crontab -l
@@ -378,7 +445,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) Cada hora
         ( ) Cada día
 
-   8. Interpreta las siguientes líneas del crontab:
+   9. Interpreta las siguientes líneas del crontab:
       - 1. ¿Cuándo se ejecuta **00 5 * * 0 comando**?
         (x) A las 5:00 todos los domingos
         ( ) A las 5:00 todos los días
@@ -405,7 +472,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) * * 15 8 * /root/b.sh
         ( ) 15 8 * * 1 /root/b.sh
 
-   9. Systemd y las unidades:
+   10. Systemd y las unidades:
       - 1. ¿Qué proceso tiene el PID 1 en un sistema con systemd?
         (x) systemd
         ( ) init.d
@@ -472,7 +539,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) En ningún sitio
         ( ) En /root/nohup.out
 
-   10. Targets:
+   11. Targets:
       - 1. ¿A qué target corresponde el runlevel 3 (multiusuario sin gráfico)?
         (x) multi-user.target
         ( ) graphical.target
@@ -493,7 +560,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) systemctl set-default
         ( ) systemctl switch
 
-   11. Systemctl y journalctl:
+   12. Systemctl y journalctl:
       - 1. ¿Cómo habilitamos el servicio ssh para que arranque automáticamente con el sistema?
         ( ) systemctl start ssh
         (x) systemctl enable ssh

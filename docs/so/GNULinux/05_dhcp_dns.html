@@ -1,0 +1,990 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>DHCP y DNS &#8212; dgtrabada</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=40e79d90"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../_static/translations.js?v=f85f4cfb"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'so/GNULinux/05_dhcp_dns';</script>
+    <link rel="icon" href="../../_static/ico.png"/>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="CUPS" href="05_cups.html" />
+    <link rel="prev" title="Apache" href="05_apache.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dgtrabada</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../historia/index.html">Historia</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/Introduccion.html">Introducción</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/mecanicos.html">Dispositivos mecánicos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/electricidad.html">Transición, la electricidad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/1gen.html">Primera generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/2gen.html">Segunda generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/3gen.html">Tercera generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/4gen.html">Cuarta generación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../historia/SXXI.html">SXXI</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Sistemas Operativos</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../teoria/medida_representacion_informacion.html">Medida y representación de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/sistema_anal%C3%B3gico_digital.html">Sistema analógico &amp; digital</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/medida_informacion.html">Medida de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/potencias.html">Cuestionario de potencias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_medida_informacion.html">Cuestionario medida de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/representacion_informacion.html">Representación de la información</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_numeracion.html">Sistemas de numeración</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_representacion_informacion_1.html">Cuestionario representación de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/cambio_base_decimales.html">Cambio de base con decimales</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_cambio_base_decimales.html">Cuestionario cambio de base con decimales</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_codificacion.html">Sistemas de codificación</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_sistemas_codificacion.html">Cuestionario sistemas de codificación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/imagen_digital.html">Imagen digital</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_imagen_digital.html">Cuestionario imagen digital</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../fundamentos/index.html">Fundamentos de sistemas operativos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../fundamentos/so_evolucion_sistema_operativo.html">Evolución del Sistema Operativo</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/so_licencias.html">Tipos software y licencias</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_licencias.html">Cuestionario de licencias</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../fundamentos/sistemas_operativos.html">Sistemas operativos</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_procesos.html">Gestión de procesos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos1.html">Cuestionario gestión de procesos: teoría</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos2.html">Cuestionario gestión de procesos: ejercicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_procesos3.html">Cuestionario gestión de procesos: ejercicios aleatorios</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_memoria.html">Gestión de memoria</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_memoria.html">Cuestionario gestión de memoria</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/sistema_archivos.html">Sistema de archivos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_archivos.html">Cuestionario gestión de archivos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../fundamentos/gestion_arranque.html">Gestión del arranque</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../fundamentos/cuestionario_gestion_arranque.html">Cuestionario gestión del arranque</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../virtualizacion/index.html">La virtualización</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../virtualizacion/virtualbox.html">VirtualBox</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../virtualizacion/virtualbox_introduccion.html">Ejercicios de clonación y redes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../virtualizacion/virtualbox_particiones.html">Ejercicios de particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../virtualizacion/docker.html">Docker</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../particiones.html">Particiones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../cuestionario_particiones.html">Cuestionario particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/raid.html">RAID</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_raid.html">Cuestionario RAID</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="00_historia.html">Historia GNU/Linux</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="00_instalaciones.html">Instalación de distribuciones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="00_cuestionario_instalaciones.html">Cuestionario instalaciones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="01_comandos_basicos.html">Comandos básicos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="01_cuestionario_procesos.html">Cuestionario gestión de procesos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="01_ejercicios_comandos_basicos.html">Ejercicios comandos básicos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="01_cuestionario_comandos_basicos.html">Cuestionario comandos básicos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="01_cuestionario_gestion_particiones.html">Cuestionario gestión de particiones</a></li>
+<li class="toctree-l4"><a class="reference internal" href="01_ejercicios_gestion_particiones.html">Ejercicios gestión de particiones</a></li>
+<li class="toctree-l4"><a class="reference internal" href="01_ejercicios_raid_lvm.html">Ejercicios RAID y LVM</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="02_permisos.html">Permisos en GNU/Linux</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="03_usuarios.html">Usuarios y grupos GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="03_ejercicios_ubuntu_server.html">Ejercicios Ubuntu Server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="03_cuestionario_permisos_usuarios_grupos.html">Cuestionario permisos, usuarios y grupos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
+<li class="toctree-l4 current active"><a class="current reference internal" href="#">DHCP y DNS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="07_comandos_avanzados.html">Comandos avanzados</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="07_cuestionario_comandos_avanzados.html">Cuestionario comandos avanzados</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="08_NIS.html">NIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="09_GNULinux_NFS.html">NFS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="10_slurm.html">Slurm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="11_modules.html">Environment modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="13_ldap.html">LDAP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="12_ansible.html">Ansible</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="14_rockylinux.html">Rocky Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="14_ejercicios_rockylinux.html">Ejercicios Rocky Linux</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="14_kubernetes.html">Kubernetes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="14_kubernetes_k3s.html">Caso práctico: un clúster Kubernetes con k3s</a></li>
+<li class="toctree-l4"><a class="reference internal" href="14_kubernetes_helm.html">Caso práctico: Helm, observabilidad y almacenamiento de objetos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="15_shell_scripting.html">Shell Scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../windows/index.html">Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../windows/01_historia.html">Historia de Windows</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../windows/02_configuracion.html">Configuración Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../windows/02b_ejercicios_configuracion.html">Ejercicios de configuración</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../windows/03_usuarios_grupos.html">Usuarios y grupos Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../windows/03_ejercicios_usuarios_grupos.html">Ejercicio de usuarios y grupos</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/03b_permisos_ntfs.html">Permisos NTFS y carpetas compartidas</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../windows/04_arranque.html">Arranque de Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../windows/04_ejercicio_servicios_arranque.html">Ejercicio de servicios y arranque</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/04c_cuestionario_windows.html">Cuestionario Windows (local)</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../windows/05_comandos_dos.html">Comandos ms-dos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../windows/05_cuestionario_comandos_dos.html">Cuestionario comandos MS-DOS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../windows/06_powershell.html">PowerShell</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../windows/06b_ejercicios_powershell_comandos.html">Ejercicios PowerShell comandos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../windows/06_cuestionario_powershell.html">Cuestionario PowerShell</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../windows/06c_ejercicios_powershell_usuarios.html">Ejercicios PowerShell gestión de usuarios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../windows/06d_ejercicios_comandos_dos.html">Ejercicios comandos MS-DOS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/07_AD_DS.html">Active Directory Domain Services (AD DS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD.html">Casos prácticos : Active Directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/08_Caso_practico_AD_rednat.html">Caso práctico: Active Directory con red NAT y red interna</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/09_Caso_practico_AD_sin_GUI.html">Casos prácticos : Active Directory sin GUI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/09b_cuestionario_windows_ad.html">Cuestionario Windows (AD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/10_powershell_scripting.html">PowerShell Scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/11_ejercicios_powershell.html">Ejercicios de PowerShell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../windows/12_bat.html">Scripting .bat</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../clonacion.html">Clonación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hardware/index.html">Hardware</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../teoria/medida_representacion_informacion.html">Medida y representación de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/sistema_anal%C3%B3gico_digital.html">Sistema analógico &amp; digital</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/medida_informacion.html">Medida de la información</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/potencias.html">Cuestionario de potencias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_medida_informacion.html">Cuestionario medida de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../teoria/representacion_informacion.html">Representación de la información</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_numeracion.html">Sistemas de numeración</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_representacion_informacion_1.html">Cuestionario representación de la información</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/cambio_base_decimales.html">Cambio de base con decimales</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_cambio_base_decimales.html">Cuestionario cambio de base con decimales</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/sistemas_codificacion.html">Sistemas de codificación</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_sistemas_codificacion.html">Cuestionario sistemas de codificación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../teoria/imagen_digital.html">Imagen digital</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../teoria/cuestionario_imagen_digital.html">Cuestionario imagen digital</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/mantenimiento.html">Mantenimiento de sistemas informáticos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/bios.html">BIOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/uefi.html">UEFI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/diccionario.html">Diccionario de la BIOS/UEFI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/dispositivos_almacenamiento.html">Dispositivos de almacenamiento</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../particiones.html">Particiones</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../cuestionario_particiones.html">Cuestionario particiones</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/buses.html">Buses y conectores de datos</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/raid.html">RAID</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_raid.html">Cuestionario RAID</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/historia_microprocesador.html">Breve historia del procesador</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/microprocesadores.html">Microprocesadores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/encapsulados.html">Encapsulados</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/ventilacion.html">Ventilación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/ram.html">Memoria RAM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conceptos_electronicos.html">Conceptos eléctricos - electrónicos y elementos básicos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/fuente_alimentacion.html">Fuentes de Alimentación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conectores_potencia.html">Cableado y conectores de potencia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/sai.html">Sistemas de alimentación ininterrumpida</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/puertas_logicas.html">Puertas lógicas</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_puertas_logicas.html">Cuestionario puertas lógicas</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../hardware/arquitectura.html">Arquitectura del ordenador</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../hardware/cuestionario_arquitectura.html">Cuestionario arquitectura Von Neumann</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/carcasa.html">La carcasa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/placa_base.html">La placa base, el “chipset”, la EPROM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/conectores.html">Conectores y buses externos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/tarjetas.html">Tarjetas de expansión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/perifericos.html">Periféricos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/cpd.html">Centro de Proceso de Datos (CPD)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hardware/diagnostico.html">Herramientas de diagnóstico</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../redes/index.html">Redes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/sistemas_comunicacion.html">Sistema de comunicación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/tipos_tecnicas_transmision_datos.html">Tipos y técnicas de transmisión de datos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/sistemas_red.html">Sistemas en red</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/medios_transmision.html">Medios de transmisión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/perturbaciones.html">Perturbaciones en la transmisión de datos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/topologia.html">Topologías de red y modos de conexión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/redes_inalambricas.html">Redes inalámbricas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/arquitectura_niveles.html">Arquitecturas basadas en niveles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/transporte_datos_equipos_interconexion.html">Transporte de datos y equipos de interconexión</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/Direccionamiento_IP.html">Direccionamiento IP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/casos_practicos.html">Casos prácticos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../redes/cableado_estructurado.html">Cableado Estructurado</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../odoo/index.html">Odoo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/01_ERP-CRM.html">ERP-CRM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/02_odoo.html">Odoo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/03_Inf_empresa.html">Información de la empresa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/04_taza_lapiz_camiseta.html">Taza, lápiz y camiseta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/05_Directorio_fotos.html">Directorio Fotos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/06_instalacion_odoo.html">Instalación odoo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/07_Sitio_Web.html">Sitio Web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/08_copia_seguridad.html">Copia de seguridad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/09_Usuarios_sistema.html">Usuarios del sistema</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/10_empleados.html">Empleados</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/11_Inventario.html">Inventario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/12_ventas.html">Ventas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/13_calendario.html">Calendario</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/14_proyecto.html">Proyecto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/15_encuestas.html">Encuestas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/16_ausencias.html">Ausencias</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/17_tableros.html">Tableros</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/18_mantenimiento.html">Mantenimiento</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/19_notas.html">Notas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/20_crm.html">CRM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/21_flota.html">Flota</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/22_punto_venta.html">Punto de venta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/23_restaurante.html">Restaurante</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/24_compra.html">Compra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/25_reparaciones.html">Reparaciones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/26_eventos.html">Eventos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/27_modulo.html">Crear un módulo/app</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/28_crear_campo.html">Crear campo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/29_infomod.html">Información del módulo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/30_selfenvuser.html">self.env.user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/31_menuitem.html">Menuitem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../odoo/32_presentacion.html">Presentación</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../python/index.html">Python</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/so/GNULinux/05_dhcp_dns.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>DHCP y DNS</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dhcp">DHCP</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dns">DNS</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-servidor-dhcp-con-kea">Ejercicio 1: Servidor DHCP con Kea</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-dhcp">Configurar el servidor DHCP</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-los-clientes">Configurar los clientes</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-servidor-dns-con-bind9">Ejercicio 2: Servidor DNS con BIND9</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-dns">Configurar el servidor DNS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probar-desde-el-cliente">Probar desde el cliente</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="dhcp-y-dns">
+<h1>DHCP y DNS<a class="headerlink" href="#dhcp-y-dns" title="Link to this heading">#</a></h1>
+<p>En una red, cada equipo necesita una dirección IP, una puerta de enlace y un servidor DNS. El <strong>DHCP</strong> se los da automáticamente y el <strong>DNS</strong> traduce los nombres (<code class="docutils literal notranslate"><span class="pre">www.tunombre.com</span></code>) a direcciones IP. En Ubuntu Server lo habitual es usar <strong>Kea</strong> como servidor DHCP y <strong>BIND9</strong> como servidor DNS, los dos de ISC (<em>Internet Systems Consortium</em>). Kea sustituye a <code class="docutils literal notranslate"><span class="pre">isc-dhcp-server</span></code>, que ya no se mantiene.</p>
+<section id="dhcp">
+<h2>DHCP<a class="headerlink" href="#dhcp" title="Link to this heading">#</a></h2>
+<p>El <strong>DHCP</strong> (<em>Dynamic Host Configuration Protocol</em>) usa UDP: el servidor escucha en el puerto <strong>67</strong> y el cliente en el <strong>68</strong>. Cuando un equipo arranca sin IP, la pide en cuatro pasos, que se conocen como <strong>DORA</strong>:</p>
+<ol class="arabic simple">
+<li><p><strong>Discover</strong>: el cliente pregunta por difusión (<em>broadcast</em>) si hay algún servidor DHCP.</p></li>
+<li><p><strong>Offer</strong>: el servidor le ofrece una IP.</p></li>
+<li><p><strong>Request</strong>: el cliente pide esa IP.</p></li>
+<li><p><strong>Ack</strong>: el servidor la confirma.</p></li>
+</ol>
+<p>Puedes ver estos paquetes capturados con Wireshark en el <a class="reference internal" href="../../redes/casos_practicos.html#caso-practico-router-cisco-dhcp"><span class="std std-ref">Caso práctico: Router Cisco (DHCP)</span></a>.</p>
+<p>Lo que se configura en el servidor:</p>
+<ul class="simple">
+<li><p><strong>Rango</strong> (<em>pool</em>): las direcciones que puede repartir.</p></li>
+<li><p><strong>Concesión</strong> (<em>lease</em>): el tiempo durante el que el cliente puede usar la IP. Antes de que termine, el cliente la renueva.</p></li>
+<li><p><strong>Reserva</strong>: una IP fija para un equipo concreto, identificado por la dirección <strong>MAC</strong> de su tarjeta. Así un servidor o una impresora reciben siempre la misma IP, pero se siguen configurando por DHCP.</p></li>
+<li><p><strong>Opciones</strong>: lo que se da además de la IP, como la puerta de enlace (<code class="docutils literal notranslate"><span class="pre">routers</span></code>) y los servidores DNS (<code class="docutils literal notranslate"><span class="pre">domain-name-servers</span></code>).</p></li>
+</ul>
+</section>
+<section id="dns">
+<h2>DNS<a class="headerlink" href="#dns" title="Link to this heading">#</a></h2>
+<p>El <strong>DNS</strong> (<em>Domain Name System</em>) usa el puerto <strong>53</strong>. Los nombres se organizan en una jerarquía de <strong>zonas</strong>: la raíz (<code class="docutils literal notranslate"><span class="pre">.</span></code>), los dominios de primer nivel (<code class="docutils literal notranslate"><span class="pre">com</span></code>, <code class="docutils literal notranslate"><span class="pre">es</span></code>…) y por debajo los demás (<code class="docutils literal notranslate"><span class="pre">tunombre.com</span></code>). Cada zona la gestiona un servidor <strong>autoritativo</strong>, que tiene sus datos en un <strong>fichero de zona</strong>.</p>
+<ul class="simple">
+<li><p><strong>Zona directa</strong>: de nombre a IP (<code class="docutils literal notranslate"><span class="pre">tunombre.com</span></code>).</p></li>
+<li><p><strong>Zona inversa</strong>: de IP a nombre. Se escribe con la IP al revés y el sufijo <code class="docutils literal notranslate"><span class="pre">in-addr.arpa</span></code>; la red 172.16.0.0/16 es la zona <code class="docutils literal notranslate"><span class="pre">16.172.in-addr.arpa</span></code>.</p></li>
+</ul>
+<p>Los registros más usados son:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Registro</p></th>
+<th class="head"><p>Para qué sirve</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>SOA</strong></p></td>
+<td><p>Datos de la zona: servidor principal, correo del responsable, número de serie y tiempos</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>NS</strong></p></td>
+<td><p>Servidor DNS de la zona</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>A</strong></p></td>
+<td><p>Nombre → dirección IPv4 (<strong>AAAA</strong> para IPv6)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>CNAME</strong></p></td>
+<td><p>Alias de otro nombre</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>MX</strong></p></td>
+<td><p>Servidor de correo del dominio, con su prioridad</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>PTR</strong></p></td>
+<td><p>IP → nombre, en la zona inversa</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Si al servidor le preguntan por un nombre que no es de sus zonas (<code class="docutils literal notranslate"><span class="pre">google.es</span></code>), lo resuelve preguntando a otros servidores (<strong>recursión</strong>) o se lo pasa a otro servidor DNS (<strong>reenviador</strong>, <em>forwarder</em>), como el 8.8.8.8.</p>
+<p>Para hacer consultas se usan <code class="docutils literal notranslate"><span class="pre">dig</span></code> y <code class="docutils literal notranslate"><span class="pre">nslookup</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dig<span class="w"> </span>www.tunombre.com<span class="w">             </span><span class="c1"># registro A (y el CNAME si es un alias)</span>
+dig<span class="w"> </span>tunombre.com<span class="w"> </span>MX<span class="w"> </span>+short<span class="w">       </span><span class="c1"># solo la respuesta, del registro MX</span>
+dig<span class="w"> </span>-x<span class="w"> </span><span class="m">172</span>.16.0.11<span class="w"> </span>+short<span class="w">        </span><span class="c1"># consulta inversa (PTR)</span>
+dig<span class="w"> </span>@172.16.0.10<span class="w"> </span>www.tunombre.com<span class="w">  </span><span class="c1"># preguntando a un servidor concreto</span>
+nslookup<span class="w"> </span>www.tunombre.com
+</pre></div>
+</div>
+</section>
+<section id="ejercicio-1-servidor-dhcp-con-kea">
+<h2>Ejercicio 1: Servidor DHCP con Kea<a class="headerlink" href="#ejercicio-1-servidor-dhcp-con-kea" title="Link to this heading">#</a></h2>
+<p>Usamos las máquinas del <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-cluster-ubuntu-server-con-nat-y-red-interna"><span class="std std-ref">Caso práctico: clúster Ubuntu Server con NAT y red interna</span></a>: <strong>compute-0-0</strong> ya hace de router de la red interna y ahora también repartirá las IP. <strong>compute-0-1</strong> y <strong>compute-0-2</strong> dejarán de tener la IP fija y la pedirán por DHCP. Todo se hace como root.</p>
+<section id="configurar-el-servidor-dhcp">
+<h3>Configurar el servidor DHCP<a class="headerlink" href="#configurar-el-servidor-dhcp" title="Link to this heading">#</a></h3>
+<p>Antes de nada, mira en <strong>compute-0-1</strong> la dirección MAC de su tarjeta de red, porque le vamos a reservar la IP 172.16.0.11:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ip<span class="w"> </span>-br<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>enp0s3
+</pre></div>
+</div>
+<p>En <strong>compute-0-0</strong>, instala Kea y guarda una copia de la configuración que trae, que es un ejemplo muy largo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>kea-dhcp4-server
+cp<span class="w"> </span>/etc/kea/kea-dhcp4.conf<span class="w"> </span>/root/kea-dhcp4.conf.orig
+</pre></div>
+</div>
+<p>Sustituye el contenido de <code class="docutils literal notranslate"><span class="pre">/etc/kea/kea-dhcp4.conf</span></code> por el siguiente, cambiando la MAC por la de tu compute-0-1:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="nt">&quot;Dhcp4&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;interfaces-config&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;interfaces&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="s2">&quot;enp0s8&quot;</span><span class="w"> </span><span class="p">]</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;lease-database&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;memfile&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;persist&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/var/lib/kea/kea-leases4.csv&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;valid-lifetime&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3600</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;subnet4&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;subnet&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;172.16.0.0/16&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;pools&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;pool&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;172.16.0.100 - 172.16.0.200&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;option-data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;routers&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;172.16.0.10&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;domain-name-servers&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;172.16.0.10&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">            </span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;reservations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="nt">&quot;hw-address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;08:00:27:8f:ec:60&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">&quot;ip-address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;172.16.0.11&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">&quot;hostname&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;compute-0-1&quot;</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>interfaces</strong>: Kea solo reparte IP por la tarjeta de la red interna, <code class="docutils literal notranslate"><span class="pre">enp0s8</span></code>. La <code class="docutils literal notranslate"><span class="pre">enp0s3</span></code> es la de NAT, que ya recibe su configuración de VirtualBox.</p></li>
+<li><p><strong>lease-database</strong>: las concesiones se guardan en el fichero <code class="docutils literal notranslate"><span class="pre">/var/lib/kea/kea-leases4.csv</span></code>.</p></li>
+<li><p><strong>valid-lifetime</strong>: la concesión dura 3600 segundos (una hora).</p></li>
+<li><p><strong>subnet4</strong>: la red, con su rango (de la 172.16.0.100 a la 172.16.0.200), las opciones y las reservas. La puerta de enlace y el DNS son compute-0-0 (172.16.0.10), que montaremos como servidor DNS en el ejercicio 2.</p></li>
+</ul>
+<p>Comprueba que el fichero no tiene errores y reinicia el servicio. La comprobación se hace como el usuario <code class="docutils literal notranslate"><span class="pre">_kea</span></code>, porque AppArmor no deja a <code class="docutils literal notranslate"><span class="pre">kea-dhcp4</span></code> leer la configuración como root y daría <code class="docutils literal notranslate"><span class="pre">Unable</span> <span class="pre">to</span> <span class="pre">open</span> <span class="pre">file</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-u<span class="w"> </span>_kea<span class="w"> </span>kea-dhcp4<span class="w"> </span>-t<span class="w"> </span>/etc/kea/kea-dhcp4.conf
+systemctl<span class="w"> </span>restart<span class="w"> </span>kea-dhcp4-server
+systemctl<span class="w"> </span>status<span class="w"> </span>kea-dhcp4-server
+</pre></div>
+</div>
+</section>
+<section id="configurar-los-clientes">
+<h3>Configurar los clientes<a class="headerlink" href="#configurar-los-clientes" title="Link to this heading">#</a></h3>
+<p>En <strong>compute-0-1</strong> y en <strong>compute-0-2</strong>, cambia el netplan para que la tarjeta de la red interna pida la IP por DHCP, en lugar de la IP fija, la puerta de enlace y el DNS que tenía:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /etc/netplan/00-installer-config.yaml</span>
+network:
+<span class="w">  </span>version:<span class="w"> </span><span class="m">2</span>
+<span class="w">  </span>ethernets:
+<span class="w">    </span>enp0s3:
+<span class="w">      </span>dhcp4:<span class="w"> </span><span class="nb">true</span>
+
+<span class="c1"># netplan apply</span>
+</pre></div>
+</div>
+<p>Comprueba en compute-0-1 que ha recibido la IP reservada, la puerta de enlace y el DNS, y que sigue teniendo internet:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ip<span class="w"> </span>-4<span class="w"> </span>-br<span class="w"> </span>a<span class="w"> </span>show<span class="w"> </span>enp0s3
+ip<span class="w"> </span>route<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>default
+resolvectl<span class="w"> </span>dns<span class="w"> </span>enp0s3
+ping<span class="w"> </span>-c2<span class="w"> </span><span class="m">8</span>.8.8.8
+</pre></div>
+</div>
+<p>compute-0-2 no tiene reserva, así que recibe la primera IP libre del rango, la 172.16.0.100. En compute-0-0 se ve cada concesión en el registro del servicio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>journalctl<span class="w"> </span>-u<span class="w"> </span>kea-dhcp4-server<span class="w"> </span>-o<span class="w"> </span>cat<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>LEASE_ALLOC
+</pre></div>
+</div>
+<details class="entrega" id="entrega-dhcp"><summary>Entrega: Ejercicio 1: Servidor DHCP con Kea</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/dhcp_ej_cliente.png"><img alt="../../_images/dhcp_ej_cliente.png" height="216" src="../../_images/dhcp_ej_cliente.png" width="490" />
+</a>
+<p>Tiene que verse, en <strong>compute-0-1</strong>:</p>
+<ul class="simple">
+<li><p>La MAC de la tarjeta, la misma que pusiste en la reserva.</p></li>
+<li><p>La IP <strong>172.16.0.11</strong>, la puerta de enlace y el DNS <strong>172.16.0.10</strong>, recibidos por DHCP (<code class="docutils literal notranslate"><span class="pre">proto</span> <span class="pre">dhcp</span></code>).</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">ping</span></code> a internet.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/dhcp_ej_servidor.png"><img alt="../../_images/dhcp_ej_servidor.png" height="118" src="../../_images/dhcp_ej_servidor.png" width="768" />
+</a>
+<p>Tiene que verse, en <strong>compute-0-0</strong>:</p>
+<ul class="simple">
+<li><p>El servicio <code class="docutils literal notranslate"><span class="pre">kea-dhcp4-server</span></code> <strong>active (running)</strong>.</p></li>
+<li><p>Las concesiones de compute-0-1 (172.16.0.11, la reservada para su MAC) y de compute-0-2 (172.16.0.100, del rango).</p></li>
+</ul>
+</details></section>
+</section>
+<section id="ejercicio-2-servidor-dns-con-bind9">
+<h2>Ejercicio 2: Servidor DNS con BIND9<a class="headerlink" href="#ejercicio-2-servidor-dns-con-bind9" title="Link to this heading">#</a></h2>
+<p>Ahora compute-0-0 será también el servidor DNS de la red interna, con la zona <strong>tunombre.com</strong> (cambia <strong>tunombre</strong> por tu nombre). Los clientes ya lo usan como DNS, porque se lo da el DHCP.</p>
+<p>En <strong>compute-0-0</strong>, instala BIND9:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>bind9
+</pre></div>
+</div>
+<section id="configurar-el-servidor-dns">
+<h3>Configurar el servidor DNS<a class="headerlink" href="#configurar-el-servidor-dns" title="Link to this heading">#</a></h3>
+<p>La configuración está en <code class="docutils literal notranslate"><span class="pre">/etc/bind</span></code>. En <code class="docutils literal notranslate"><span class="pre">named.conf.options</span></code> indicamos a quién responde el servidor y a qué servidor pasa las consultas que no son de sus zonas. Guarda una copia y déjalo así:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cp /etc/bind/named.conf.options /root/named.conf.options.orig</span>
+<span class="c1"># cat /etc/bind/named.conf.options</span>
+options<span class="w"> </span><span class="o">{</span>
+<span class="w">      </span>directory<span class="w"> </span><span class="s2">&quot;/var/cache/bind&quot;</span><span class="p">;</span>
+<span class="w">      </span>forwarders<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="m">8</span>.8.8.8<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="p">;</span>
+<span class="w">      </span>allow-query<span class="w"> </span><span class="o">{</span><span class="w"> </span>localhost<span class="p">;</span><span class="w"> </span><span class="m">172</span>.16.0.0/16<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="p">;</span>
+<span class="w">      </span>allow-recursion<span class="w"> </span><span class="o">{</span><span class="w"> </span>localhost<span class="p">;</span><span class="w"> </span><span class="m">172</span>.16.0.0/16<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="p">;</span>
+<span class="o">}</span><span class="p">;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>forwarders</strong>: las consultas de otros dominios se reenvían al 8.8.8.8.</p></li>
+<li><p><strong>allow-query</strong> y <strong>allow-recursion</strong>: solo responde al propio servidor y a la red interna.</p></li>
+</ul>
+<p>Declara las dos zonas al final de <code class="docutils literal notranslate"><span class="pre">/etc/bind/named.conf.local</span></code>. <code class="docutils literal notranslate"><span class="pre">primary</span></code> indica que este servidor es el principal de la zona:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zone<span class="w"> </span><span class="s2">&quot;tunombre.com&quot;</span><span class="w"> </span><span class="o">{</span>
+<span class="w">      </span><span class="nb">type</span><span class="w"> </span>primary<span class="p">;</span>
+<span class="w">      </span>file<span class="w"> </span><span class="s2">&quot;/etc/bind/db.tunombre.com&quot;</span><span class="p">;</span>
+<span class="o">}</span><span class="p">;</span>
+
+zone<span class="w"> </span><span class="s2">&quot;16.172.in-addr.arpa&quot;</span><span class="w"> </span><span class="o">{</span>
+<span class="w">      </span><span class="nb">type</span><span class="w"> </span>primary<span class="p">;</span>
+<span class="w">      </span>file<span class="w"> </span><span class="s2">&quot;/etc/bind/db.172.16&quot;</span><span class="p">;</span>
+<span class="o">}</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>Crea el fichero de la zona directa, <code class="docutils literal notranslate"><span class="pre">/etc/bind/db.tunombre.com</span></code>. En los ficheros de zona, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> es el nombre de la zona, <code class="docutils literal notranslate"><span class="pre">;</span></code> empieza un comentario y los nombres completos acaban en punto (<code class="docutils literal notranslate"><span class="pre">compute-0-0.tunombre.com.</span></code>); los que no llevan punto se completan con la zona (<code class="docutils literal notranslate"><span class="pre">www</span></code> es <code class="docutils literal notranslate"><span class="pre">www.tunombre.com</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$TTL</span><span class="w"> </span><span class="m">86400</span>
+@<span class="w">     </span>IN<span class="w">      </span>SOA<span class="w">     </span>compute-0-0.tunombre.com.<span class="w"> </span>admin.tunombre.com.<span class="w"> </span><span class="o">(</span>
+<span class="w">              </span><span class="m">1</span><span class="w">       </span><span class="p">;</span><span class="w"> </span>serie
+<span class="w">              </span><span class="m">3600</span><span class="w">    </span><span class="p">;</span><span class="w"> </span>refresco
+<span class="w">              </span><span class="m">900</span><span class="w">     </span><span class="p">;</span><span class="w"> </span>reintento
+<span class="w">              </span><span class="m">604800</span><span class="w">  </span><span class="p">;</span><span class="w"> </span>caducidad
+<span class="w">              </span><span class="m">86400</span><span class="w"> </span><span class="o">)</span><span class="w"> </span><span class="p">;</span><span class="w"> </span>TTL<span class="w"> </span>negativo
+@<span class="w">             </span>IN<span class="w">      </span>NS<span class="w">      </span>compute-0-0.tunombre.com.
+@<span class="w">             </span>IN<span class="w">      </span>MX<span class="w"> </span><span class="m">10</span><span class="w">   </span>correo.tunombre.com.
+compute-0-0<span class="w">   </span>IN<span class="w">      </span>A<span class="w">       </span><span class="m">172</span>.16.0.10
+compute-0-1<span class="w">   </span>IN<span class="w">      </span>A<span class="w">       </span><span class="m">172</span>.16.0.11
+correo<span class="w">                </span>IN<span class="w">      </span>A<span class="w">       </span><span class="m">172</span>.16.0.10
+www<span class="w">           </span>IN<span class="w">      </span>CNAME<span class="w">   </span>compute-0-0
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>SOA</strong>: el servidor principal es compute-0-0 y el correo del responsable es <code class="docutils literal notranslate"><span class="pre">admin&#64;tunombre.com</span></code> (en el fichero, la <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> se escribe como un punto).</p></li>
+<li><p><strong>MX 10</strong>: el correo del dominio va a <code class="docutils literal notranslate"><span class="pre">correo.tunombre.com</span></code>, con prioridad 10 (si hay varios, se usa primero el de número más bajo).</p></li>
+<li><p><strong>www</strong> es un alias de compute-0-0.</p></li>
+</ul>
+<p>Y el de la zona inversa, <code class="docutils literal notranslate"><span class="pre">/etc/bind/db.172.16</span></code>. Como la zona es <code class="docutils literal notranslate"><span class="pre">16.172.in-addr.arpa</span></code>, la IP 172.16.0.11 se escribe <code class="docutils literal notranslate"><span class="pre">11.0</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">$TTL</span><span class="w"> </span><span class="m">86400</span>
+@<span class="w">     </span>IN<span class="w">      </span>SOA<span class="w">     </span>compute-0-0.tunombre.com.<span class="w"> </span>admin.tunombre.com.<span class="w"> </span><span class="o">(</span>
+<span class="w">              </span><span class="m">1</span><span class="w">       </span><span class="p">;</span><span class="w"> </span>serie
+<span class="w">              </span><span class="m">3600</span><span class="w">    </span><span class="p">;</span><span class="w"> </span>refresco
+<span class="w">              </span><span class="m">900</span><span class="w">     </span><span class="p">;</span><span class="w"> </span>reintento
+<span class="w">              </span><span class="m">604800</span><span class="w">  </span><span class="p">;</span><span class="w"> </span>caducidad
+<span class="w">              </span><span class="m">86400</span><span class="w"> </span><span class="o">)</span><span class="w"> </span><span class="p">;</span><span class="w"> </span>TTL<span class="w"> </span>negativo
+@<span class="w">     </span>IN<span class="w">      </span>NS<span class="w">      </span>compute-0-0.tunombre.com.
+<span class="m">10</span>.0<span class="w">  </span>IN<span class="w">      </span>PTR<span class="w">     </span>compute-0-0.tunombre.com.
+<span class="m">11</span>.0<span class="w">  </span>IN<span class="w">      </span>PTR<span class="w">     </span>compute-0-1.tunombre.com.
+</pre></div>
+</div>
+<p>Comprueba la configuración y las dos zonas, y reinicia el servicio, que se llama <code class="docutils literal notranslate"><span class="pre">named</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>named-checkconf
+named-checkzone<span class="w"> </span>tunombre.com<span class="w"> </span>/etc/bind/db.tunombre.com
+named-checkzone<span class="w"> </span><span class="m">16</span>.172.in-addr.arpa<span class="w"> </span>/etc/bind/db.172.16
+systemctl<span class="w"> </span>restart<span class="w"> </span>named
+systemctl<span class="w"> </span>status<span class="w"> </span>named
+</pre></div>
+</div>
+<p>Cada vez que cambies un fichero de zona, <strong>aumenta el número de serie</strong> y recarga la zona con <code class="docutils literal notranslate"><span class="pre">rndc</span> <span class="pre">reload</span></code>.</p>
+</section>
+<section id="probar-desde-el-cliente">
+<h3>Probar desde el cliente<a class="headerlink" href="#probar-desde-el-cliente" title="Link to this heading">#</a></h3>
+<p>En <strong>compute-0-1</strong>, consulta los registros de tu zona y comprueba que también resuelve los nombres de internet, gracias al reenviador:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dig<span class="w"> </span>www.tunombre.com<span class="w"> </span>+noall<span class="w"> </span>+answer
+dig<span class="w"> </span>tunombre.com<span class="w"> </span>MX<span class="w"> </span>+short
+dig<span class="w"> </span>-x<span class="w"> </span><span class="m">172</span>.16.0.11<span class="w"> </span>+short
+ping<span class="w"> </span>-c2<span class="w"> </span>google.es
+</pre></div>
+</div>
+<p>Usa siempre el nombre completo: <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">compute-0-0</span></code> no funciona, pero <code class="docutils literal notranslate"><span class="pre">ping</span> <span class="pre">compute-0-0.tunombre.com</span></code> sí.</p>
+<details class="entrega" id="entrega-dns"><summary>Entrega: Ejercicio 2: Servidor DNS con BIND9</summary><p>Sube el <strong>pantallazo</strong><sup>3</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/dns_ej_dig.png"><img alt="../../_images/dns_ej_dig.png" height="204" src="../../_images/dns_ej_dig.png" width="497" />
+</a>
+<p>Tiene que verse, en <strong>compute-0-1</strong>:</p>
+<ul class="simple">
+<li><p>Que <code class="docutils literal notranslate"><span class="pre">www.tunombre.com</span></code> es un alias (CNAME) de <code class="docutils literal notranslate"><span class="pre">compute-0-0.tunombre.com</span></code>, con la IP 172.16.0.10.</p></li>
+<li><p>El registro MX, <code class="docutils literal notranslate"><span class="pre">correo.tunombre.com</span></code>.</p></li>
+<li><p>La consulta inversa: 172.16.0.11 es <code class="docutils literal notranslate"><span class="pre">compute-0-1.tunombre.com</span></code>.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">ping</span></code> a <code class="docutils literal notranslate"><span class="pre">google.es</span></code>, que se resuelve a través de compute-0-0.</p></li>
+</ul>
+</details><style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style></section>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="05_apache.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Apache</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="05_cups.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">CUPS</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dhcp">DHCP</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dns">DNS</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-servidor-dhcp-con-kea">Ejercicio 1: Servidor DHCP con Kea</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-dhcp">Configurar el servidor DHCP</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-los-clientes">Configurar los clientes</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-servidor-dns-con-bind9">Ejercicio 2: Servidor DNS con BIND9</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configurar-el-servidor-dns">Configurar el servidor DNS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probar-desde-el-cliente">Probar desde el cliente</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por dgtrabada
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
