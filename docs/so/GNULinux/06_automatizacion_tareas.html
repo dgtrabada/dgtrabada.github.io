@@ -592,8 +592,14 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-servicio-encendido">Ejemplo de servicio encendido</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-crontab-diario">Ejercicio 1: crontab diario</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-crontab-semanal">Ejercicio 2: crontab semanal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-servicio-con-systemd">Ejercicio 3: servicio con systemd</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tarea-programada-una-sola-vez-con-at">Ejercicio 4: tarea programada una sola vez con at</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-servicio-que-se-reinicia-solo">Ejercicio 5: servicio que se reinicia solo</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -903,16 +909,37 @@ journalctl<span class="w"> </span>-u<span class="w"> </span>sshd.service<span cl
 </div>
 </section>
 </section>
-<section id="ejemplo-de-servicio-encendido">
-<h2>Ejemplo de servicio encendido<a class="headerlink" href="#ejemplo-de-servicio-encendido" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>/root/encendido.sh
+<section id="ejercicios-de-automatizacion-de-tareas">
+<h2>Ejercicios de automatización de tareas<a class="headerlink" href="#ejercicios-de-automatizacion-de-tareas" title="Link to this heading">#</a></h2>
+<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1">automatización de tareas</a>.</p>
+<p>En los ejercicios 1 a 4 usamos el mismo script, que añade la fecha y la hora a un fichero de registro cada vez que se ejecuta. Créalo como root y dale permisos de ejecución (sin ellos, ni cron ni systemd pueden ejecutarlo):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /root/encendido.sh</span>
 <span class="c1">#!/bin/bash</span>
 date<span class="w"> </span>&gt;&gt;<span class="w"> </span>/root/encendido.log
+
+<span class="c1"># chmod +x /root/encendido.sh</span>
 </pre></div>
 </div>
-<p>Para que se inicie automáticamente utilizamos el sistema systemctl</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>/etc/systemd/system/encendido.service
-
+<section id="ejercicio-1-crontab-diario">
+<h3>Ejercicio 1: crontab diario<a class="headerlink" href="#ejercicio-1-crontab-diario" title="Link to this heading">#</a></h3>
+<p>Con <code class="docutils literal notranslate"><span class="pre">crontab</span> <span class="pre">-e</span></code> (como root), haz que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute todos los días (consulta <a class="reference internal" href="#crontab"><span class="std std-ref">Crontab</span></a>).</p>
+<details class="entrega" id="entrega-automatizacion-1"><summary>Entrega: Ejercicio 1: crontab diario</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> en el que se vea:</p>
+<ul class="simple">
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">crontab</span> <span class="pre">-l</span></code> con la línea que ejecuta <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> todos los días.</p></li>
+</ul>
+</details></section>
+<section id="ejercicio-2-crontab-semanal">
+<h3>Ejercicio 2: crontab semanal<a class="headerlink" href="#ejercicio-2-crontab-semanal" title="Link to this heading">#</a></h3>
+<p>Añade otra línea para que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute también todos los domingos a las 0:00 h.</p>
+<details class="entrega" id="entrega-automatizacion-2"><summary>Entrega: Ejercicio 2: crontab semanal</summary><p>Sube el <strong>pantallazo</strong><sup>2</sup> en el que se vea:</p>
+<ul class="simple">
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">crontab</span> <span class="pre">-l</span></code> con la línea que lo ejecuta los domingos a las 0:00 h.</p></li>
+</ul>
+</details></section>
+<section id="ejercicio-3-servicio-con-systemd">
+<h3>Ejercicio 3: servicio con systemd<a class="headerlink" href="#ejercicio-3-servicio-con-systemd" title="Link to this heading">#</a></h3>
+<p>Ahora haremos que el script se ejecute cada vez que arranca el sistema, con un servicio de systemd. Crea el archivo <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/encendido.service</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /etc/systemd/system/encendido.service</span>
 <span class="o">[</span>Unit<span class="o">]</span>
 <span class="nv">Description</span><span class="o">=</span>Inicia<span class="w"> </span>registro<span class="w"> </span>encendido
 <span class="nv">After</span><span class="o">=</span>syslog.target
@@ -923,33 +950,127 @@ date<span class="w"> </span>&gt;&gt;<span class="w"> </span>/root/encendido.log
 
 <span class="o">[</span>Install<span class="o">]</span>
 <span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
-
-$<span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>/root/encendido.sh
-$<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload<span class="w">           </span><span class="c1"># recarga los archivos de unidades tras crear uno nuevo</span>
-$<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>encendido.service
-$<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>encendido.service
-$<span class="w"> </span>systemctl<span class="w"> </span>list-unit-files
 </pre></div>
 </div>
-</section>
-<section id="ejercicios-de-automatizacion-de-tareas">
-<h2>Ejercicios de automatización de tareas<a class="headerlink" href="#ejercicios-de-automatizacion-de-tareas" title="Link to this heading">#</a></h2>
-<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1">automatización de tareas</a>.</p>
-<p>Crea el archivo <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
-date<span class="w"> </span>&gt;&gt;<span class="w"> </span>/root/encendido.log
+<ul class="simple">
+<li><p><strong>ExecStart</strong> es el programa que ejecuta el servicio.</p></li>
+<li><p><strong>WantedBy=multi-user.target</strong> hace que, al habilitarlo, se ejecute en cada arranque (ver <a class="reference internal" href="#los-targets"><span class="std std-ref">Los Targets</span></a>).</p></li>
+</ul>
+<p>Recarga systemd para que lea la unidad nueva, habilita el servicio y arráncalo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># systemctl daemon-reload           # recarga los archivos de unidades tras crear uno nuevo</span>
+<span class="c1"># systemctl enable encendido.service</span>
+<span class="c1"># systemctl start encendido.service</span>
+<span class="c1"># systemctl list-unit-files | grep encendido</span>
 </pre></div>
 </div>
-<p>Haz que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute todos los días (consulta <a class="reference internal" href="#crontab"><span class="std std-ref">Crontab</span></a>). Haz un <strong>pantallazo</strong><sup>1</sup> del crontab en el que aparezca dicha tarea.</p>
-<p>Haz que <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> se ejecute todos los domingos a las 0:00 h. Haz un <strong>pantallazo</strong><sup>2</sup> del crontab en el que aparezca dicha tarea.</p>
-<p>Crea un servicio llamado <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/encendido.service</span></code> y haz que se ejecute al inicio de la sesión (consulta <a class="reference internal" href="#ejemplo-de-servicio-encendido"><span class="std std-ref">Ejemplo de servicio encendido</span></a>).</p>
-<p>Sube al curso un <strong>pantallazo</strong><sup>3</sup> de los siguientes comandos:</p>
+<p>Cada vez que se ejecuta el servicio (al arrancar o con <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">restart</span></code>) se añade una línea a <code class="docutils literal notranslate"><span class="pre">/root/encendido.log</span></code>.</p>
+<details class="entrega" id="entrega-automatizacion-3"><summary>Entrega: Ejercicio 3: servicio con systemd</summary><p>Sube el <strong>pantallazo</strong><sup>3</sup> en el que se vea la salida de estos comandos:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>status<span class="w"> </span>encendido.service
 tail<span class="w"> </span>/root/encendido.log
 systemctl<span class="w"> </span>restart<span class="w"> </span>encendido.service
 tail<span class="w"> </span>/root/encendido.log
 </pre></div>
 </div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El servicio <strong>encendido.service</strong> cargado y <strong>enabled</strong>.</p></li>
+<li><p>En el segundo <code class="docutils literal notranslate"><span class="pre">tail</span></code>, una línea más en <code class="docutils literal notranslate"><span class="pre">/root/encendido.log</span></code> que en el primero, la del <code class="docutils literal notranslate"><span class="pre">restart</span></code>.</p></li>
+</ul>
+</details></section>
+<section id="ejercicio-4-tarea-programada-una-sola-vez-con-at">
+<h3>Ejercicio 4: tarea programada una sola vez con at<a class="headerlink" href="#ejercicio-4-tarea-programada-una-sola-vez-con-at" title="Link to this heading">#</a></h3>
+<p>Con <a class="reference internal" href="#comando-at"><span class="std std-ref">Comando at</span></a> ejecutaremos el script <strong>una sola vez</strong>, dentro de 2 minutos. Si no está instalado, instálalo con <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span> <span class="pre">at</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># at now + 2 minutes</span>
+at&gt;<span class="w"> </span>/root/encendido.sh
+at&gt;<span class="w"> </span>&lt;EOT&gt;<span class="w">                  </span><span class="c1"># pulsa CTRL+D para terminar</span>
+<span class="c1"># atq                      # el trabajo está en la cola (equivale a at -l)</span>
+</pre></div>
+</div>
+<p>Espera a que pasen los 2 minutos y comprueba que el trabajo ya no está en la cola y que se ha añadido una línea al registro:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># atq</span>
+<span class="c1"># tail /root/encendido.log</span>
+</pre></div>
+</div>
+<details class="entrega" id="entrega-automatizacion-4"><summary>Entrega: Ejercicio 4: tarea programada una sola vez con at</summary><p>Sube el <strong>pantallazo</strong><sup>4</sup> en el que se vea:</p>
+<ul class="simple">
+<li><p>El <code class="docutils literal notranslate"><span class="pre">at</span> <span class="pre">now</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">minutes</span></code> con <code class="docutils literal notranslate"><span class="pre">/root/encendido.sh</span></code> y el <code class="docutils literal notranslate"><span class="pre">atq</span></code> con el trabajo en la cola.</p></li>
+<li><p>Pasados los 2 minutos, el <code class="docutils literal notranslate"><span class="pre">atq</span></code> vacío y el <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">/root/encendido.log</span></code> con una línea nueva a la hora programada.</p></li>
+</ul>
+</details></section>
+<section id="ejercicio-5-servicio-que-se-reinicia-solo">
+<h3>Ejercicio 5: servicio que se reinicia solo<a class="headerlink" href="#ejercicio-5-servicio-que-se-reinicia-solo" title="Link to this heading">#</a></h3>
+<p>El servicio del ejercicio 3 se ejecuta y termina en un momento, por eso queda <em>inactive</em>. Los servicios como <code class="docutils literal notranslate"><span class="pre">ssh</span></code> o <code class="docutils literal notranslate"><span class="pre">apache2</span></code> están siempre en marcha (<em>active (running)</em>) y, si se caen, systemd los vuelve a arrancar. Vamos a crear uno así.</p>
+<p>Crea el script <code class="docutils literal notranslate"><span class="pre">/root/reloj.sh</span></code>, que escribe la hora cada 10 segundos sin terminar nunca, y dale permisos de ejecución. Cambia <strong>tunombre</strong> por tu nombre:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /root/reloj.sh</span>
+<span class="c1">#!/bin/bash</span>
+<span class="k">while</span><span class="w"> </span><span class="nb">true</span>
+<span class="k">do</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;reloj de tunombre: </span><span class="k">$(</span>date<span class="w"> </span>+%T<span class="k">)</span><span class="s2">&quot;</span>
+<span class="w">  </span>sleep<span class="w"> </span><span class="m">10</span>
+<span class="k">done</span>
+
+<span class="c1"># chmod +x /root/reloj.sh</span>
+</pre></div>
+</div>
+<p>Crea la unidad <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/reloj.service</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /etc/systemd/system/reloj.service</span>
+<span class="o">[</span>Unit<span class="o">]</span>
+<span class="nv">Description</span><span class="o">=</span>Reloj<span class="w"> </span>de<span class="w"> </span>tunombre
+
+<span class="o">[</span>Service<span class="o">]</span>
+<span class="nv">ExecStart</span><span class="o">=</span>/root/reloj.sh
+<span class="nv">Restart</span><span class="o">=</span>always
+<span class="nv">RestartSec</span><span class="o">=</span><span class="m">5</span>
+
+<span class="o">[</span>Install<span class="o">]</span>
+<span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Restart=always</strong> hace que systemd vuelva a arrancar el servicio siempre que el proceso termine (salvo que lo pares con <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">stop</span></code>).</p></li>
+<li><p><strong>RestartSec=5</strong> espera 5 segundos antes de volver a arrancarlo.</p></li>
+<li><p>Lo que el script escribe con <code class="docutils literal notranslate"><span class="pre">echo</span></code> no va a un fichero: lo guarda el journal y se lee con <a class="reference internal" href="#acceder-a-los-registros-del-sistema"><span class="std std-ref">journalctl</span></a>.</p></li>
+</ul>
+<p>Recarga systemd, habilita el servicio y arráncalo (<code class="docutils literal notranslate"><span class="pre">--now</span></code> hace el <code class="docutils literal notranslate"><span class="pre">enable</span></code> y el <code class="docutils literal notranslate"><span class="pre">start</span></code> a la vez):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># systemctl daemon-reload</span>
+<span class="c1"># systemctl enable --now reloj.service</span>
+<span class="c1"># systemctl status reloj.service</span>
+</pre></div>
+</div>
+<p>Fíjate en que está <strong>active (running)</strong> y en su <strong>Main PID</strong>. Ahora mata el proceso, como si el programa se hubiera caído, y comprueba que a los 5 segundos vuelve a estar en marcha con <strong>otro PID</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># systemctl show -p MainPID reloj.service   # PID del proceso del servicio</span>
+<span class="c1"># kill PID                                   # cambia PID por el número anterior</span>
+<span class="c1"># sleep 6</span>
+<span class="c1"># systemctl status reloj.service</span>
+</pre></div>
+</div>
+<p>Por último, mira en el journal lo que ha pasado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># journalctl -u reloj.service -n 15</span>
+</pre></div>
+</div>
+<p>Salen las líneas <code class="docutils literal notranslate"><span class="pre">reloj</span> <span class="pre">de</span> <span class="pre">tunombre:</span> <span class="pre">...</span></code> y, en medio, que el proceso terminó y que systemd lo volvió a arrancar (<code class="docutils literal notranslate"><span class="pre">Scheduled</span> <span class="pre">restart</span> <span class="pre">job</span></code>).</p>
+<details class="entrega" id="entrega-automatizacion-5"><summary>Entrega: Ejercicio 5: servicio que se reinicia solo</summary><p>Sube el <strong>pantallazo</strong><sup>5</sup> en el que se vea la salida de estos comandos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>status<span class="w"> </span>reloj.service
+<span class="nb">kill</span><span class="w"> </span>PID
+sleep<span class="w"> </span><span class="m">6</span>
+systemctl<span class="w"> </span>status<span class="w"> </span>reloj.service
+journalctl<span class="w"> </span>-u<span class="w"> </span>reloj.service<span class="w"> </span>-n<span class="w"> </span><span class="m">15</span>
+</pre></div>
+</div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El servicio <strong>active (running)</strong> antes y después del <code class="docutils literal notranslate"><span class="pre">kill</span></code>, con un <strong>Main PID distinto</strong>.</p></li>
+<li><p>En el journal, las líneas <code class="docutils literal notranslate"><span class="pre">reloj</span> <span class="pre">de</span> <span class="pre">tunombre:</span> <span class="pre">...</span></code> y el <code class="docutils literal notranslate"><span class="pre">Scheduled</span> <span class="pre">restart</span> <span class="pre">job</span></code> del reinicio.</p></li>
+</ul>
+</details><p>Cuando termines, para y deshabilita el servicio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># systemctl disable --now reloj.service</span>
+</pre></div>
+</div>
+<style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style></section>
 </section>
 </section>
 
@@ -1014,8 +1135,14 @@ tail<span class="w"> </span>/root/encendido.log
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-servicio-encendido">Ejemplo de servicio encendido</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-crontab-diario">Ejercicio 1: crontab diario</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-crontab-semanal">Ejercicio 2: crontab semanal</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-servicio-con-systemd">Ejercicio 3: servicio con systemd</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tarea-programada-una-sola-vez-con-at">Ejercicio 4: tarea programada una sola vez con at</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-servicio-que-se-reinicia-solo">Ejercicio 5: servicio que se reinicia solo</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

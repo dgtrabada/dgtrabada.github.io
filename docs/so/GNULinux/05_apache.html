@@ -578,9 +578,11 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-apache">Caso práctico: Apache</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-apache">Ejercicio de Apache</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-un-sitio-web-con-apache">Ejercicio 1: Un sitio web con Apache</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-un-sitio-web-con-apache">Ejercicio 1: Un sitio web con Apache</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-servidor-web">Preparar el servidor web</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-apache">Instalar Apache</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-sitio-tunombre-com">Crear el sitio tunombre.com</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probar-el-sitio-desde-tu-ordenador">Probar el sitio desde tu ordenador</a></li>
 </ul>
 </li>
 </ul>
@@ -603,22 +605,44 @@
 <li><p><strong>sites-enabled/</strong> los sitios activos: son enlaces simbólicos a los anteriores, que se crean y borran con <code class="docutils literal notranslate"><span class="pre">a2ensite</span></code> y <code class="docutils literal notranslate"><span class="pre">a2dissite</span></code>.</p></li>
 <li><p>Los módulos se activan igual con <code class="docutils literal notranslate"><span class="pre">a2enmod</span></code> y <code class="docutils literal notranslate"><span class="pre">a2dismod</span></code>.</p></li>
 </ul>
-<section id="caso-practico-apache">
-<h2>Caso práctico: Apache<a class="headerlink" href="#caso-practico-apache" title="Link to this heading">#</a></h2>
-<p>Instalamos el servidor de Apache:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1">#Primero actualizamos</span>
-sudo<span class="w"> </span>apt<span class="w"> </span>update
-
-<span class="c1">#Instalamos apache</span>
-sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>apache2
-
-<span class="c1">#podemos verificar si se ha instalado</span>
-systemctl<span class="w"> </span>status<span class="w"> </span>apache2
+<section id="ejercicio-1-un-sitio-web-con-apache">
+<h2>Ejercicio 1: Un sitio web con Apache<a class="headerlink" href="#ejercicio-1-un-sitio-web-con-apache" title="Link to this heading">#</a></h2>
+<p>Vamos a instalar Apache en un servidor y a publicar el sitio <strong>tunombre.com</strong>, que veremos desde el navegador de tu ordenador.</p>
+<section id="preparar-el-servidor-web">
+<h3>Preparar el servidor web<a class="headerlink" href="#preparar-el-servidor-web" title="Link to this heading">#</a></h3>
+<p>Haz un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong>, generando nuevas direcciones MAC. Para poder ver la web desde tu ordenador, la máquina tiene que estar en su misma red:</p>
+<ul>
+<li><p>En VirtualBox, en <strong>Configuración/Red</strong>, cambia el <strong>Adaptador 1</strong> a <strong>Adaptador puente</strong>.</p></li>
+<li><p>La MV viene con la IP fija 10.0.2.10, que es de la red NAT. En <code class="docutils literal notranslate"><span class="pre">/etc/netplan/00-installer-config.yaml</span></code> cámbiala para que tome la IP por DHCP de la red del aula:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">network</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ethernets</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enp0s3</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">dhcp4</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 </pre></div>
 </div>
-<p>Abre un navegador web y visita la dirección IP de tu servidor, es decir <code class="docutils literal notranslate"><span class="pre">http://tu_direccion_ip</span></code>. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):</p>
+</li>
+<li><p>Aplica los cambios y apunta la IP que le ha dado el DHCP (la usarás en lugar de <code class="docutils literal notranslate"><span class="pre">IP_del_servidor</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>netplan<span class="w"> </span>apply
+ip<span class="w"> </span>-4<span class="w"> </span>a<span class="w"> </span>show<span class="w"> </span>enp0s3
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="instalar-apache">
+<h3>Instalar Apache<a class="headerlink" href="#instalar-apache" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>apache2
+systemctl<span class="w"> </span>status<span class="w"> </span>apache2<span class="w">      </span><span class="c1"># comprobamos que está activo</span>
+</pre></div>
+</div>
+<p>Abre un navegador en tu ordenador y visita <code class="docutils literal notranslate"><span class="pre">http://IP_del_servidor</span></code>. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):</p>
 <img alt="../../_images/apache2_0.png" src="../../_images/apache2_0.png" />
-<p>Para configurar un nuevo sitio web, crea un nuevo archivo de configuración en <code class="docutils literal notranslate"><span class="pre">sites-available/</span></code>, crea el sitio llamado tunombre.com, es decir <code class="docutils literal notranslate"><span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>:</p>
+</section>
+<section id="crear-el-sitio-tunombre-com">
+<h3>Crear el sitio tunombre.com<a class="headerlink" href="#crear-el-sitio-tunombre-com" title="Link to this heading">#</a></h3>
+<p>Crea el archivo de configuración del sitio en <code class="docutils literal notranslate"><span class="pre">sites-available/</span></code>, <code class="docutils literal notranslate"><span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>:</p>
 <div class="highlight-apache notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;VirtualHost</span><span class="w"> </span><span class="s">*:80</span><span class="nt">&gt;</span>
 <span class="w">    </span><span class="nb">ServerAdmin</span><span class="w"> </span>webmaster@tunombre.com
 <span class="w">    </span><span class="nb">ServerName</span><span class="w"> </span>tunombre.com
@@ -637,24 +661,10 @@ systemctl<span class="w"> </span>status<span class="w"> </span>apache2
 </pre></div>
 </div>
 <p>Un <strong>VirtualHost</strong> permite servir varios sitios web desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (<strong>ServerName</strong> o cualquiera de sus <strong>ServerAlias</strong>). <strong>DocumentRoot</strong> es la carpeta donde está el contenido del sitio, y los <strong>logs</strong> de accesos y errores quedan en <code class="docutils literal notranslate"><span class="pre">/var/log/apache2/</span></code>.</p>
-<p>Habilitamos el sitio (crea el enlace simbólico en sites-enabled/):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>a2ensite<span class="w"> </span>tunombre.conf
-</pre></div>
-</div>
-<p>Deshabilitar el sitio por defecto:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>a2dissite<span class="w"> </span><span class="m">000</span>-default.conf
-</pre></div>
-</div>
-<p>Creamos el directorio del sitio</p>
+<p>Crea la carpeta del sitio y, dentro, la página <code class="docutils literal notranslate"><span class="pre">/var/www/tunombre/index.html</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/var/www/tunombre
 </pre></div>
 </div>
-<p>Comprobamos que la configuración no tiene errores y recargamos apache:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apache2ctl<span class="w"> </span>configtest
-sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>apache2
-</pre></div>
-</div>
-<p>Añadimos la siguiente web sencilla en <code class="docutils literal notranslate"><span class="pre">/var/www/tunombre/index.html</span></code></p>
 <div class="highlight-html notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;!DOCTYPE html&gt;</span>
 <span class="p">&lt;</span><span class="nt">html</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
@@ -667,31 +677,50 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="
 <span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
 </pre></div>
 </div>
-<p>Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añadimos esta línea al <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> de la máquina <strong>desde la que abrimos el navegador</strong> (si es la misma, usa 127.0.0.1):</p>
+<p>Habilita el sitio (crea el enlace simbólico en sites-enabled/) y deshabilita el sitio por defecto:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>a2ensite<span class="w"> </span>tunombre.conf
+sudo<span class="w"> </span>a2dissite<span class="w"> </span><span class="m">000</span>-default.conf
+</pre></div>
+</div>
+<p>Comprueba que la configuración no tiene errores y recarga Apache:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apache2ctl<span class="w"> </span>configtest
+sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>apache2
+</pre></div>
+</div>
+</section>
+<section id="probar-el-sitio-desde-tu-ordenador">
+<h3>Probar el sitio desde tu ordenador<a class="headerlink" href="#probar-el-sitio-desde-tu-ordenador" title="Link to this heading">#</a></h3>
+<p>Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añade esta línea al archivo de hosts de <strong>tu ordenador</strong>, la máquina desde la que abres el navegador (<code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> en GNU/Linux; <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\drivers\etc\hosts</span></code> en Windows, editándolo como administrador):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>IP_del_servidor<span class="w">   </span>tunombre.com<span class="w"> </span>www.tunombre.com
 </pre></div>
 </div>
 <p>Visitando <code class="docutils literal notranslate"><span class="pre">http://tunombre.com</span></code> obtendremos:</p>
 <img alt="../../_images/apache2_1.png" src="../../_images/apache2_1.png" />
-</section>
-<section id="ejercicio-de-apache">
-<h2>Ejercicio de Apache<a class="headerlink" href="#ejercicio-de-apache" title="Link to this heading">#</a></h2>
-<section id="ejercicio-1-un-sitio-web-con-apache">
-<h3>Ejercicio 1: Un sitio web con Apache<a class="headerlink" href="#ejercicio-1-un-sitio-web-con-apache" title="Link to this heading">#</a></h3>
-<p>Haz un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong> e instala un servidor Apache con el sitio <strong>tunombre</strong>, como en el <a class="reference internal" href="#caso-practico-apache"><span class="std std-ref">Caso práctico: Apache</span></a>.</p>
-<ul>
-<li><p>Sube el <strong>pantallazo</strong><sup>1</sup>, con el estado del servicio (<code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span> <span class="pre">apache2</span></code>):</p>
+<p>Como hemos deshabilitado el sitio por defecto, <code class="docutils literal notranslate"><span class="pre">http://IP_del_servidor</span></code> también muestra ahora el sitio tunombre.</p>
+<details class="entrega" id="entrega-apache"><summary>Entrega: Ejercicio Apache 1: Un sitio web con Apache</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
 <img alt="../../_images/apache_ej_status.png" src="../../_images/apache_ej_status.png" />
-</li>
-<li><p>Sube el <strong>pantallazo</strong><sup>2</sup>, con la configuración del sitio (<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>):</p>
-<img alt="../../_images/apache_ej_conf.png" src="../../_images/apache_ej_conf.png" />
-</li>
-<li><p>Sube el <strong>pantallazo</strong><sup>3</sup>, con la página vista desde el navegador de tu ordenador:</p>
-<img alt="../../_images/apache_ej_web.png" src="../../_images/apache_ej_web.png" />
-</li>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span> <span class="pre">apache2</span></code> con el servicio <strong>active (running)</strong>.</p></li>
 </ul>
-<p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
-</section>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/apache_ej_conf.png" src="../../_images/apache_ej_conf.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La salida de <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>, con <strong>ServerName tunombre.com</strong> y <strong>DocumentRoot /var/www/tunombre</strong>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, como este:</p>
+<img alt="../../_images/apache_ej_web.png" src="../../_images/apache_ej_web.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El navegador de tu ordenador mostrando <strong>Sitio Web tunombre</strong>, con <code class="docutils literal notranslate"><span class="pre">http://tunombre.com</span></code> o con la IP del servidor.</p></li>
+</ul>
+</details><p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
+<style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style></section>
 </section>
 </section>
 
@@ -742,9 +771,11 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caso-practico-apache">Caso práctico: Apache</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-apache">Ejercicio de Apache</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-un-sitio-web-con-apache">Ejercicio 1: Un sitio web con Apache</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-un-sitio-web-con-apache">Ejercicio 1: Un sitio web con Apache</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-servidor-web">Preparar el servidor web</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-apache">Instalar Apache</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-sitio-tunombre-com">Crear el sitio tunombre.com</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probar-el-sitio-desde-tu-ordenador">Probar el sitio desde tu ordenador</a></li>
 </ul>
 </li>
 </ul>

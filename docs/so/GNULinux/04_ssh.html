@@ -579,13 +579,14 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conexion-basica-con-contrasena">Conexión básica con contraseña</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practica-acceso-sin-contrasena-con-clave-publica">Práctica: acceso sin contraseña con clave pública</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endurecer-la-configuracion-del-servidor">Endurecer la configuración del servidor</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-ssh-y-rsync">Ejercicios de SSH y rsync</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-las-maquinas">Preparar las máquinas</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceso-sin-contrasena-con-clave-publica">Acceso sin contraseña con clave pública</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
 </ul>
             </nav>
         </div>
@@ -619,43 +620,6 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
 </pre></div>
 </div>
 </section>
-<section id="practica-acceso-sin-contrasena-con-clave-publica">
-<h2>Práctica: acceso sin contraseña con clave pública<a class="headerlink" href="#practica-acceso-sin-contrasena-con-clave-publica" title="Link to this heading">#</a></h2>
-<p>Vamos a configurar una conexión ssh desde un cliente a un servidor exportando la clave pública.</p>
-<p>Si no lo has hecho durante la instalación, instala el servidor de ssh en el <strong>servidor</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>user1@server<span class="w"> </span>~<span class="o">]</span>$<span class="w"> </span>sudo<span class="w"> </span>su
-<span class="o">[</span>root@server<span class="w"> </span>~<span class="o">]</span><span class="c1"># apt install openssh-server</span>
-</pre></div>
-</div>
-<p>Para poder loguearse por ssh con el usuario root, primero tendremos que asignarle una contraseña; para ello ejecutamos los siguientes comandos en el <strong>servidor</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>user1@server<span class="w"> </span>~<span class="o">]</span>$<span class="w"> </span>sudo<span class="w"> </span>su
-<span class="o">[</span>root@server<span class="w"> </span>~<span class="o">]</span><span class="c1"># passwd</span>
-</pre></div>
-</div>
-<p>En el archivo <code class="docutils literal notranslate"><span class="pre">/etc/ssh/sshd_config</span></code> del <strong>servidor</strong> descomentar o incluir la línea <code class="docutils literal notranslate"><span class="pre">PermitRootLogin</span> <span class="pre">yes</span></code>, y por último reiniciar el servicio ssh:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>root@server<span class="w"> </span>~<span class="o">]</span><span class="c1"># systemctl restart ssh.service</span>
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Nota</p>
-<p>Permitir el login de root por ssh con contraseña es útil para esta práctica, pero en un servidor real es <strong>mala práctica</strong>: es la primera cuenta que atacan los bots por fuerza bruta. Al terminar, vuelve a dejar <code class="docutils literal notranslate"><span class="pre">PermitRootLogin</span> <span class="pre">prohibit-password</span></code> (o <code class="docutils literal notranslate"><span class="pre">no</span></code>).</p>
-</div>
-<p>Genera en el <strong>cliente</strong> un par de claves, una privada y otra pública; para ello ejecuta el siguiente comando en tu home:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>user2@client<span class="w"> </span>~<span class="o">]</span>$<span class="w"> </span>ssh-keygen
-</pre></div>
-</div>
-<p>Puedes comprobar que se han generado con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">.ssh/</span></code>: tendrán que aparecer las dos claves, por ejemplo <code class="docutils literal notranslate"><span class="pre">id_ed25519</span></code> (privada) e <code class="docutils literal notranslate"><span class="pre">id_ed25519.pub</span></code> (pública). En versiones antiguas de OpenSSH el tipo por defecto era rsa (<code class="docutils literal notranslate"><span class="pre">id_rsa</span></code> e <code class="docutils literal notranslate"><span class="pre">id_rsa.pub</span></code>); puedes forzarlo con <code class="docutils literal notranslate"><span class="pre">ssh-keygen</span> <span class="pre">-t</span> <span class="pre">rsa</span></code>.</p>
-<p>La <strong>clave privada no sale nunca del cliente</strong>; lo que exportamos al servidor es la pública:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>user2@client<span class="w"> </span>~<span class="o">]</span>$<span class="w"> </span>ssh-copy-id<span class="w"> </span>root@IP_servidor
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">ssh-copy-id</span></code> lo que hace es añadir nuestra clave pública al final del archivo <code class="docutils literal notranslate"><span class="pre">~/.ssh/authorized_keys</span></code> del usuario en el <strong>servidor</strong> (podríamos hacerlo a mano copiando el contenido de <code class="docutils literal notranslate"><span class="pre">id_ed25519.pub</span></code>).</p>
-<p>Conéctate: ya no te pedirá la contraseña.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>user2@client<span class="w"> </span>~<span class="o">]</span>$<span class="w"> </span>ssh<span class="w"> </span>root@IP_servidor
-</pre></div>
-</div>
-<p>¿Cómo funciona? Al conectar, el servidor comprueba si nuestra clave pública está en <code class="docutils literal notranslate"><span class="pre">authorized_keys</span></code> y lanza un <strong>reto</strong> que solo puede resolver quien tenga la <strong>clave privada</strong> correspondiente; el cliente lo resuelve y quedamos autenticados sin enviar ninguna contraseña por la red.</p>
-</section>
 <section id="endurecer-la-configuracion-del-servidor">
 <h2>Endurecer la configuración del servidor<a class="headerlink" href="#endurecer-la-configuracion-del-servidor" title="Link to this heading">#</a></h2>
 <p>Algunas opciones típicas de <code class="docutils literal notranslate"><span class="pre">/etc/ssh/sshd_config</span></code> para asegurar un servidor (tras cambiarlas hay que reiniciar el servicio):</p>
@@ -666,11 +630,12 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
 <li><p><code class="docutils literal notranslate"><span class="pre">AllowUsers</span> <span class="pre">user1</span> <span class="pre">user2</span></code> lista de usuarios que pueden conectarse.</p></li>
 </ul>
 </section>
-<section id="ejercicios-de-ssh-y-rsync">
-<h2>Ejercicios de SSH y rsync<a class="headerlink" href="#ejercicios-de-ssh-y-rsync" title="Link to this heading">#</a></h2>
-<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/6h8aqs9h2qu2bw6d">ssh y rsync</a>.</p>
 <section id="ejercicio-1-ssh-sin-contrasena">
-<h3>Ejercicio 1: SSH sin contraseña<a class="headerlink" href="#ejercicio-1-ssh-sin-contrasena" title="Link to this heading">#</a></h3>
+<h2>Ejercicio 1: SSH sin contraseña<a class="headerlink" href="#ejercicio-1-ssh-sin-contrasena" title="Link to this heading">#</a></h2>
+<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/6h8aqs9h2qu2bw6d">ssh y rsync</a>.</p>
+<p>Vamos a hacer que el usuario <strong>root</strong> de cada máquina pueda entrar en la otra por ssh sin contraseña, exportando la clave pública.</p>
+<section id="preparar-las-maquinas">
+<h3>Preparar las máquinas<a class="headerlink" href="#preparar-las-maquinas" title="Link to this heading">#</a></h3>
 <p>Haz dos clones enlazados de <strong>MV Ubuntu Server 26.04</strong>, generando nuevas direcciones MAC, y conéctalos entre sí con una <strong>red interna</strong>:</p>
 <ul class="simple">
 <li><p>Clon enlazado 1: <strong>compute-0-0</strong></p>
@@ -690,24 +655,64 @@ scp<span class="w"> </span>-r<span class="w"> </span>carpeta<span class="w"> </s
 <ul>
 <li><p>Cambia el nombre de compute-0-1 en <code class="docutils literal notranslate"><span class="pre">/etc/hostname</span></code>.</p></li>
 <li><p>Pon la IP de cada máquina en su archivo de <code class="docutils literal notranslate"><span class="pre">/etc/netplan/</span></code>.</p></li>
-<li><p>Añade los nombres y las IPs de las dos máquinas en el <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> de ambas.</p>
+<li><p>Añade los nombres y las IPs de las dos máquinas en el <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> de ambas:</p>
 <img alt="../../_images/ssh_ej_hosts.png" src="../../_images/ssh_ej_hosts.png" />
 </li>
-<li><p>Configura el servidor SSH (consulta <a class="reference internal" href="#practica-acceso-sin-contrasena-con-clave-publica"><span class="std std-ref">Práctica: acceso sin contraseña con clave pública</span></a>) para que el usuario <strong>root</strong> pueda entrar de una máquina a la otra sin contraseña: crea la clave pública (<code class="docutils literal notranslate"><span class="pre">id_rsa.pub</span></code>) y la privada (<code class="docutils literal notranslate"><span class="pre">id_rsa</span></code>) y exporta la pública (se copia en <code class="docutils literal notranslate"><span class="pre">authorized_keys</span></code>).</p>
-<img alt="../../_images/ssh_ej_keygen.png" src="../../_images/ssh_ej_keygen.png" />
-<p>Desde compute-0-1:</p>
-<img alt="../../_images/ssh_ej_copy_id.png" src="../../_images/ssh_ej_copy_id.png" />
-</li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>1</sup>, con la salida de los siguientes comandos, cada uno desde su máquina:</p>
+</section>
+<section id="acceso-sin-contrasena-con-clave-publica">
+<h3>Acceso sin contraseña con clave pública<a class="headerlink" href="#acceso-sin-contrasena-con-clave-publica" title="Link to this heading">#</a></h3>
+<p>Haz estos pasos <strong>en las dos máquinas</strong>, porque cada una tiene que poder entrar en la otra.</p>
+<p>Si no lo has hecho durante la instalación, instala el servidor de ssh:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>alumno@compute-0-0:~$<span class="w"> </span>sudo<span class="w"> </span>su
+root@compute-0-0:~#<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>openssh-server
+</pre></div>
+</div>
+<p>Para poder entrar por ssh con el usuario root, primero hay que asignarle una contraseña:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>passwd
+</pre></div>
+</div>
+<p>En el archivo <code class="docutils literal notranslate"><span class="pre">/etc/ssh/sshd_config</span></code> descomenta o incluye la línea <code class="docutils literal notranslate"><span class="pre">PermitRootLogin</span> <span class="pre">yes</span></code> y reinicia el servicio ssh:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>ssh.service
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Permitir el login de root por ssh con contraseña es útil para esta práctica, pero en un servidor real es <strong>mala práctica</strong>: es la primera cuenta que atacan los bots por fuerza bruta. Al terminar, vuelve a dejar <code class="docutils literal notranslate"><span class="pre">PermitRootLogin</span> <span class="pre">prohibit-password</span></code> (o <code class="docutils literal notranslate"><span class="pre">no</span></code>).</p>
+</div>
+<p>Genera un par de claves, una privada y otra pública, en el home de root (pulsa Intro en todas las preguntas):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>ssh-keygen
+</pre></div>
+</div>
+<p>Puedes comprobar que se han generado con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">.ssh/</span></code>: tendrán que aparecer las dos claves, <code class="docutils literal notranslate"><span class="pre">id_ed25519</span></code> (privada) e <code class="docutils literal notranslate"><span class="pre">id_ed25519.pub</span></code> (pública). En versiones antiguas de OpenSSH el tipo por defecto era rsa (<code class="docutils literal notranslate"><span class="pre">id_rsa</span></code> e <code class="docutils literal notranslate"><span class="pre">id_rsa.pub</span></code>), como en la imagen; puedes forzarlo con <code class="docutils literal notranslate"><span class="pre">ssh-keygen</span> <span class="pre">-t</span> <span class="pre">rsa</span></code>.</p>
+<p>La <strong>clave privada no sale nunca de su máquina</strong>; lo que exportamos a la otra es la pública:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>ssh-copy-id<span class="w"> </span>compute-0-1
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ssh-copy-id</span></code> añade nuestra clave pública al final del archivo <code class="docutils literal notranslate"><span class="pre">~/.ssh/authorized_keys</span></code> del usuario en la <strong>otra máquina</strong> (podríamos hacerlo a mano copiando el contenido de <code class="docutils literal notranslate"><span class="pre">id_ed25519.pub</span></code>). Te pide la contraseña de root de la otra máquina por última vez; después ya puedes conectarte sin ella:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>ls
+</pre></div>
+</div>
+<p>En compute-0-0 queda así: (1) <code class="docutils literal notranslate"><span class="pre">ssh-keygen</span></code>, (2) <code class="docutils literal notranslate"><span class="pre">ssh-copy-id</span> <span class="pre">compute-0-1</span></code> y, a la derecha, la clave pública de compute-0-0 en el <code class="docutils literal notranslate"><span class="pre">authorized_keys</span></code> de compute-0-1:</p>
+<img alt="../../_images/ssh_ej_keygen.png" src="../../_images/ssh_ej_keygen.png" />
+<p>Y lo mismo desde compute-0-1, exportando su clave a compute-0-0:</p>
+<img alt="../../_images/ssh_ej_copy_id.png" src="../../_images/ssh_ej_copy_id.png" />
+<p>¿Cómo funciona? Al conectar, el servidor comprueba si nuestra clave pública está en <code class="docutils literal notranslate"><span class="pre">authorized_keys</span></code> y lanza un <strong>reto</strong> que solo puede resolver quien tenga la <strong>clave privada</strong> correspondiente; el cliente lo resuelve y quedamos autenticados sin enviar ninguna contraseña por la red.</p>
+<details class="entrega" id="entrega-ssh-sin-contrasena"><summary>Entrega: Ejercicio SSH 1: SSH sin contraseña</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup> en el que se vea la salida de estos comandos, cada uno desde su máquina:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>ip<span class="w"> </span>a
 root@compute-0-1:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-0<span class="w"> </span>ip<span class="w"> </span>a
 </pre></div>
 </div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que ninguno de los dos pide contraseña.</p></li>
+<li><p>En cada caso, la IP de la <strong>otra</strong> máquina (172.16.0.11 desde compute-0-0 y 172.16.0.10 desde compute-0-1).</p></li>
+</ul>
+</details></section>
 </section>
 <section id="ejercicio-2-sincronizar-carpetas-con-rsync">
-<h3>Ejercicio 2: Sincronizar carpetas con rsync<a class="headerlink" href="#ejercicio-2-sincronizar-carpetas-con-rsync" title="Link to this heading">#</a></h3>
-<p>Crea la siguiente estructura de carpetas, cambiando <strong>tunombre</strong> por tu nombre:</p>
+<h2>Ejercicio 2: Sincronizar carpetas con rsync<a class="headerlink" href="#ejercicio-2-sincronizar-carpetas-con-rsync" title="Link to this heading">#</a></h2>
+<p>Crea la siguiente estructura de carpetas en compute-0-0, cambiando <strong>tunombre</strong> por tu nombre:</p>
 <img alt="../../_images/rsync_ej_tree.png" src="../../_images/rsync_ej_tree.png" />
 <p>Cada factura solo tiene tu nombre dentro:</p>
 <img alt="../../_images/rsync_ej_facturas.png" src="../../_images/rsync_ej_facturas.png" />
@@ -719,11 +724,51 @@ root@compute-0-1:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>diff<span class="w"> </span>-r<span class="w"> </span>DOC<span class="w"> </span>DOC_copy
 </pre></div>
 </div>
-<p>Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/DIC_tunombre/1-15/factura_DIC_tunombre_11.dat</span></code> y sube el <strong>pantallazo</strong><sup>2</sup>, donde se vean el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, la sincronización y otra vez el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, como en este ejemplo:</p>
+<p>Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/DIC_tunombre/1-15/factura_DIC_tunombre_11.dat</span></code>, compara con <code class="docutils literal notranslate"><span class="pre">diff</span></code>, vuelve a sincronizar y compara otra vez.</p>
+<details class="entrega" id="entrega-rsync"><summary>Entrega: Ejercicio SSH 2: Sincronizar carpetas con rsync</summary><p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
 <img alt="../../_images/rsync_ej_diff.png" src="../../_images/rsync_ej_diff.png" />
-<p>Ahora haz que la carpeta <code class="docutils literal notranslate"><span class="pre">DOC_copy</span></code> esté en compute-0-1, sincronizando por SSH. Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat</span></code>, vuelve a sincronizar y sube el <strong>pantallazo</strong><sup>3</sup>, donde se vea el comando <code class="docutils literal notranslate"><span class="pre">rsync</span></code> haciendo la sincronización por SSH.</p>
-</section>
-</section>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El <code class="docutils literal notranslate"><span class="pre">diff</span></code> que muestra el cambio en <code class="docutils literal notranslate"><span class="pre">factura_DIC_tunombre_11.dat</span></code>.</p></li>
+<li><p>La sincronización con <code class="docutils literal notranslate"><span class="pre">rsync</span></code>.</p></li>
+<li><p>Otra vez el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, ya sin diferencias.</p></li>
+</ul>
+</details></section>
+<section id="ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">
+<h2>Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH<a class="headerlink" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh" title="Link to this heading">#</a></h2>
+<p>En el ejercicio 2 la copia estaba en la misma máquina: si se rompe el disco de compute-0-0, se pierden <code class="docutils literal notranslate"><span class="pre">DOC</span></code> y <code class="docutils literal notranslate"><span class="pre">DOC_copy</span></code> a la vez. Ahora vamos a guardar la copia en compute-0-1. <code class="docutils literal notranslate"><span class="pre">rsync</span></code> usa SSH para conectarse a la otra máquina y, como en el <a class="reference internal" href="#ejercicio-1-ssh-sin-contrasena"><span class="std std-ref">Ejercicio 1: SSH sin contraseña</span></a> ya copiamos la clave pública, no pedirá contraseña (así se podría automatizar, por ejemplo con <a class="reference internal" href="06_automatizacion_tareas.html#crontab"><span class="std std-ref">Crontab</span></a>).</p>
+<p>Desde compute-0-0, sincroniza <code class="docutils literal notranslate"><span class="pre">DOC</span></code> con la carpeta <code class="docutils literal notranslate"><span class="pre">DOC_copy</span></code> del home de root en compute-0-1:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>compute-0-1:DOC_copy
+</pre></div>
+</div>
+<p>No hace falta poner <code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">ssh</span></code>: cuando el origen o el destino lleva <code class="docutils literal notranslate"><span class="pre">máquina:</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code> usa SSH por defecto. Escribir <code class="docutils literal notranslate"><span class="pre">rsync</span> <span class="pre">-av</span> <span class="pre">-e</span> <span class="pre">ssh</span> <span class="pre">--delete</span> <span class="pre">DOC/</span> <span class="pre">compute-0-1:DOC_copy</span></code> hace exactamente lo mismo.</p>
+<p>Comprueba, sin salir de compute-0-0, que la copia está en compute-0-1:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>ls<span class="w"> </span>-R<span class="w"> </span>DOC_copy
+</pre></div>
+</div>
+<p>Escribe tu apellido en la factura <code class="docutils literal notranslate"><span class="pre">DOC/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat</span></code>. Antes de sincronizar, simula con <code class="docutils literal notranslate"><span class="pre">-n</span></code> para ver qué se va a copiar: solo tiene que salir esa factura, porque <code class="docutils literal notranslate"><span class="pre">rsync</span></code> únicamente envía lo que ha cambiado.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rsync<span class="w"> </span>-avn<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>compute-0-1:DOC_copy
+rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>compute-0-1:DOC_copy
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"> </span>DOC_copy/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat
+</pre></div>
+</div>
+<details class="entrega" id="entrega-rsync-ssh"><summary>Entrega: Ejercicio SSH 3: Copia de seguridad en otra máquina con rsync y SSH</summary><p>Sube el <strong>pantallazo</strong><sup>3</sup> en el que se vean estos comandos, ejecutados en compute-0-0:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rsync<span class="w"> </span>-avn<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>compute-0-1:DOC_copy
+rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w"> </span>DOC/<span class="w"> </span>compute-0-1:DOC_copy
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"> </span>DOC_copy/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat
+</pre></div>
+</div>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que el <code class="docutils literal notranslate"><span class="pre">rsync</span> <span class="pre">-avn</span></code> solo muestra <code class="docutils literal notranslate"><span class="pre">factura_SEP_tunombre_11.dat</span></code>.</p></li>
+<li><p>Que el <code class="docutils literal notranslate"><span class="pre">rsync</span></code> no pide contraseña.</p></li>
+<li><p>Que el <code class="docutils literal notranslate"><span class="pre">cat</span></code> muestra la factura de compute-0-1 con tu nombre y tu apellido.</p></li>
+</ul>
+</details><style>
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style></section>
 </section>
 
 
@@ -774,13 +819,14 @@ root@compute-0-1:~#<span class="w"> </span>ssh<span class="w"> </span>compute-0-
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conexion-basica-con-contrasena">Conexión básica con contraseña</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practica-acceso-sin-contrasena-con-clave-publica">Práctica: acceso sin contraseña con clave pública</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#endurecer-la-configuracion-del-servidor">Endurecer la configuración del servidor</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-ssh-y-rsync">Ejercicios de SSH y rsync</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-ssh-sin-contrasena">Ejercicio 1: SSH sin contraseña</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-las-maquinas">Preparar las máquinas</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceso-sin-contrasena-con-clave-publica">Acceso sin contraseña con clave pública</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
 </ul>
   </nav></div>
 

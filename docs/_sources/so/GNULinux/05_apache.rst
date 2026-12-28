@@ -10,28 +10,51 @@ En Debian/Ubuntu el paquete se llama **apache2**, el contenido web por defecto e
 * **sites-enabled/** los sitios activos: son enlaces simbólicos a los anteriores, que se crean y borran con ``a2ensite`` y ``a2dissite``.
 * Los módulos se activan igual con ``a2enmod`` y ``a2dismod``.
 
-Caso práctico: Apache
-=====================
+Ejercicio 1: Un sitio web con Apache
+====================================
 
-Instalamos el servidor de Apache:
+Vamos a instalar Apache en un servidor y a publicar el sitio **tunombre.com**, que veremos desde el navegador de tu ordenador.
+
+Preparar el servidor web
+------------------------
+
+Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC. Para poder ver la web desde tu ordenador, la máquina tiene que estar en su misma red:
+
+* En VirtualBox, en **Configuración/Red**, cambia el **Adaptador 1** a **Adaptador puente**.
+* La MV viene con la IP fija 10.0.2.10, que es de la red NAT. En ``/etc/netplan/00-installer-config.yaml`` cámbiala para que tome la IP por DHCP de la red del aula:
+
+  .. code-block:: yaml
+
+    network:
+      ethernets:
+        enp0s3:
+          dhcp4: true
+      version: 2
+
+* Aplica los cambios y apunta la IP que le ha dado el DHCP (la usarás en lugar de ``IP_del_servidor``):
+
+  .. code-block:: bash
+
+    sudo netplan apply
+    ip -4 a show enp0s3
+
+Instalar Apache
+---------------
 
 .. code-block:: bash
 
- #Primero actualizamos
  sudo apt update
-
- #Instalamos apache
  sudo apt install apache2
+ systemctl status apache2      # comprobamos que está activo
 
- #podemos verificar si se ha instalado
- systemctl status apache2
-
-Abre un navegador web y visita la dirección IP de tu servidor, es decir ``http://tu_direccion_ip``. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):
+Abre un navegador en tu ordenador y visita ``http://IP_del_servidor``. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):
 
 .. image:: imagenes/apache2_0.png
 
+Crear el sitio tunombre.com
+---------------------------
 
-Para configurar un nuevo sitio web, crea un nuevo archivo de configuración en ``sites-available/``, crea el sitio llamado tunombre.com, es decir ``/etc/apache2/sites-available/tunombre.conf``:
+Crea el archivo de configuración del sitio en ``sites-available/``, ``/etc/apache2/sites-available/tunombre.conf``:
 
 .. code-block:: apache
 
@@ -53,32 +76,11 @@ Para configurar un nuevo sitio web, crea un nuevo archivo de configuración en `
 
 Un **VirtualHost** permite servir varios sitios web desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (**ServerName** o cualquiera de sus **ServerAlias**). **DocumentRoot** es la carpeta donde está el contenido del sitio, y los **logs** de accesos y errores quedan en ``/var/log/apache2/``.
 
-Habilitamos el sitio (crea el enlace simbólico en sites-enabled/):
-
-.. code-block:: bash
-
-  sudo a2ensite tunombre.conf
-
-Deshabilitar el sitio por defecto:
-
-.. code-block:: bash
-
- sudo a2dissite 000-default.conf
-
-Creamos el directorio del sitio
+Crea la carpeta del sitio y, dentro, la página ``/var/www/tunombre/index.html``:
 
 .. code-block:: bash
 
   sudo mkdir -p /var/www/tunombre
-
-Comprobamos que la configuración no tiene errores y recargamos apache:
-
-.. code-block:: bash
-
-  sudo apache2ctl configtest
-  sudo systemctl reload apache2
-
-Añadimos la siguiente web sencilla en ``/var/www/tunombre/index.html``
 
 .. code-block:: html
 
@@ -93,7 +95,24 @@ Añadimos la siguiente web sencilla en ``/var/www/tunombre/index.html``
   </body>
   </html>
 
-Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añadimos esta línea al ``/etc/hosts`` de la máquina **desde la que abrimos el navegador** (si es la misma, usa 127.0.0.1):
+Habilita el sitio (crea el enlace simbólico en sites-enabled/) y deshabilita el sitio por defecto:
+
+.. code-block:: bash
+
+  sudo a2ensite tunombre.conf
+  sudo a2dissite 000-default.conf
+
+Comprueba que la configuración no tiene errores y recarga Apache:
+
+.. code-block:: bash
+
+  sudo apache2ctl configtest
+  sudo systemctl reload apache2
+
+Probar el sitio desde tu ordenador
+----------------------------------
+
+Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añade esta línea al archivo de hosts de **tu ordenador**, la máquina desde la que abres el navegador (``/etc/hosts`` en GNU/Linux; ``C:\Windows\System32\drivers\etc\hosts`` en Windows, editándolo como administrador):
 
 .. code-block:: bash
 
@@ -103,24 +122,46 @@ Visitando ``http://tunombre.com`` obtendremos:
 
 .. image:: imagenes/apache2_1.png
 
-Ejercicio de Apache
-===================
+Como hemos deshabilitado el sitio por defecto, ``http://IP_del_servidor`` también muestra ahora el sitio tunombre.
 
-Ejercicio 1: Un sitio web con Apache
-------------------------------------
+.. raw:: html
 
-Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04** e instala un servidor Apache con el sitio **tunombre**, como en el :ref:`Caso práctico: Apache`.
+   <details class="entrega" id="entrega-apache"><summary>Entrega: Ejercicio Apache 1: Un sitio web con Apache</summary>
 
-* Sube el **pantallazo**\ :sup:`1`, con el estado del servicio (``systemctl status apache2``):
+Sube el **pantallazo**\ :sup:`1`, como este:
 
-  .. image:: imagenes/apache_ej_status.png
+.. image:: imagenes/apache_ej_status.png
 
-* Sube el **pantallazo**\ :sup:`2`, con la configuración del sitio (``cat /etc/apache2/sites-available/tunombre.conf``):
+Tiene que verse:
 
-  .. image:: imagenes/apache_ej_conf.png
+* La salida de ``systemctl status apache2`` con el servicio **active (running)**.
 
-* Sube el **pantallazo**\ :sup:`3`, con la página vista desde el navegador de tu ordenador:
+Sube el **pantallazo**\ :sup:`2`, como este:
 
-  .. image:: imagenes/apache_ej_web.png
+.. image:: imagenes/apache_ej_conf.png
+
+Tiene que verse:
+
+* La salida de ``cat /etc/apache2/sites-available/tunombre.conf``, con **ServerName tunombre.com** y **DocumentRoot /var/www/tunombre**.
+
+Sube el **pantallazo**\ :sup:`3`, como este:
+
+.. image:: imagenes/apache_ej_web.png
+
+Tiene que verse:
+
+* El navegador de tu ordenador mostrando **Sitio Web tunombre**, con ``http://tunombre.com`` o con la IP del servidor.
+
+.. raw:: html
+
+   </details>
 
 Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original **MV Ubuntu Server 26.04**.
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>

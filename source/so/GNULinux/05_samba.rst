@@ -6,10 +6,36 @@ Samba es una implementación libre del protocolo de archivos compartidos de Micr
 
 El servidor son dos servicios: **smbd**, que sirve los archivos y las impresoras (puerto 445), y **nmbd**, que se encarga de la resolución de nombres NetBIOS en redes antiguas. La configuración está en ``/etc/samba/smb.conf``.
 
-Caso práctico: compartir una carpeta sin autenticación
-======================================================
+Ejercicio 1: Compartir una carpeta sin autenticación
+====================================================
 
 Podemos ver el `vídeo <https://mediateca.educa.madrid.org/video/hpxp95mqhnryu8v7>`_.
+
+Preparar la máquina
+-------------------
+
+Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC. Para poder entrar en la carpeta compartida desde tu ordenador, la máquina tiene que estar en su misma red:
+
+* En VirtualBox, en **Configuración/Red**, cambia el **Adaptador 1** a **Adaptador puente**.
+* La MV viene con la IP fija 10.0.2.10, que es de la red NAT. En ``/etc/netplan/00-installer-config.yaml`` cámbiala para que tome la IP por DHCP de la red del aula:
+
+  .. code-block:: yaml
+
+    network:
+      ethernets:
+        enp0s3:
+          dhcp4: true
+      version: 2
+
+* Aplica los cambios y apunta la IP que le ha dado el DHCP (la usarás en lugar de ``IP`` en el resto del ejercicio):
+
+  .. code-block:: bash
+
+    sudo netplan apply
+    ip -4 a show enp0s3
+
+Instalar y configurar Samba
+---------------------------
 
 Instalamos el servidor de samba:
 
@@ -56,7 +82,7 @@ Comprobamos que no hay errores en la configuración y reiniciamos el servicio:
   sudo systemctl restart smbd
 
 Acceder al recurso
-==================
+------------------
 
 * Desde GNU/Linux, en el administrador de archivos: ``smb://IP/share/``
 * Desde la terminal podemos listar los recursos que comparte un servidor y también montarlos:
@@ -69,14 +95,36 @@ Acceder al recurso
 
 * Desde Windows: ``\\IP\share``
 
-Caso práctico: compartir una carpeta con usuario y contraseña
-=============================================================
+Desde el administrador de archivos de tu ordenador, entra en la carpeta compartida y crea dentro una carpeta con tu apellido.
 
-Samba tiene su **propia base de datos de contraseñas**, separada de la del sistema: el usuario debe existir en Linux y además hay que darlo de alta en Samba con ``smbpasswd``:
+.. raw:: html
+
+   <details class="entrega" id="entrega-samba-sin-autenticacion"><summary>Entrega: Ejercicio Samba 1: Compartir una carpeta sin autenticación</summary>
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/samba_ej_carpeta.jpg
+
+Tiene que verse:
+
+* La carpeta con tu apellido en el administrador de archivos de tu ordenador, dentro del recurso compartido.
+* En el servidor, la salida de ``ip a``, ``whoami`` y ``ls /srv/samba/share``, con la misma carpeta.
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 2: Compartir una carpeta con usuario y contraseña
+===========================================================
+
+En la misma máquina vamos a compartir otra carpeta a la que solo pueda entrar un usuario, con contraseña.
+
+Samba tiene su **propia base de datos de contraseñas**, separada de la del sistema: el usuario debe existir en Linux y además hay que darlo de alta en Samba con ``smbpasswd``. Crea el usuario **tunombre** y dalo de alta en Samba:
 
 .. code-block:: bash
 
- sudo smbpasswd -a usuario     # da de alta el usuario en Samba y le asigna contraseña
+ sudo adduser tunombre
+ sudo smbpasswd -a tunombre     # da de alta el usuario en Samba y le asigna contraseña
 
 Añadimos al final de ``/etc/samba/smb.conf`` un recurso que solo admite a ese usuario:
 
@@ -88,28 +136,41 @@ Añadimos al final de ``/etc/samba/smb.conf`` un recurso que solo admite a ese u
   browseable = yes
   guest ok = no
   read only = no
-  valid users = usuario
+  valid users = tunombre
 
 Creamos la carpeta, se la asignamos al usuario y reiniciamos:
 
 .. code-block:: bash
 
  sudo mkdir -p /srv/samba/privado
- sudo chown usuario:usuario /srv/samba/privado
+ sudo chown tunombre:tunombre /srv/samba/privado
  sudo systemctl restart smbd
 
-Al acceder a ``smb://IP/privado/`` (o ``\\IP\privado`` desde Windows) nos pedirá el usuario y la contraseña **de Samba**.
+Al acceder a ``smb://IP/privado/`` (o ``\\IP\privado`` desde Windows) nos pedirá el usuario y la contraseña **de Samba**. Entra con **tunombre** y crea dentro un archivo llamado **tuapellido.txt**.
 
-Ejercicio de Samba
-==================
+.. raw:: html
 
-Ejercicio 1: Compartir una carpeta con Samba
---------------------------------------------
+   <details class="entrega" id="entrega-samba-usuario-contrasena"><summary>Entrega: Ejercicio Samba 2: Compartir una carpeta con usuario y contraseña</summary>
 
-* Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04** e instala un servidor Samba, como en el :ref:`Caso práctico: compartir una carpeta sin autenticación`.
-* Desde el administrador de archivos de tu ordenador, entra en la carpeta compartida y crea dentro una carpeta con tu apellido.
-* Sube el **pantallazo**\ :sup:`1`, donde se vean la carpeta creada en los dos sitios y la salida de ``ip a``, ``whoami`` y ``ls`` de la carpeta compartida en el servidor, por ejemplo:
+Sube el **pantallazo**\ :sup:`2` en el que se vea:
 
-  .. image:: imagenes/samba_ej_carpeta.jpg
+* La ventana del administrador de archivos de tu ordenador que pide el usuario y la contraseña al abrir ``smb://IP/privado/`` (o ``\\IP\privado``), con **tunombre** escrito en el usuario.
+
+Sube el **pantallazo**\ :sup:`3` en el que se vea:
+
+* El recurso **privado** abierto en el administrador de archivos de tu ordenador, con el archivo **tuapellido.txt**.
+* En el servidor, la salida de ``ls -l /srv/samba/privado``: el propietario de **tuapellido.txt** es **tunombre**, porque Samba crea los archivos con el usuario que ha entrado.
+
+.. raw:: html
+
+   </details>
 
 Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original **MV Ubuntu Server 26.04**.
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>

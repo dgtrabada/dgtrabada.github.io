@@ -2,7 +2,7 @@
 Cuestionario de servicios
 **************************
 
-Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
+Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
 
 .. cuestionario::
 
@@ -88,7 +88,44 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) Porque la contraseña viaja sin cifrar
         ( ) Porque bloquea al resto de usuarios
 
-   2. Samba:
+   2. rsync:
+      - 1. ¿Qué hace la opción --delete de rsync?
+        ( ) Borra el origen después de copiarlo
+        (x) Borra en el destino los archivos que ya no están en el origen
+        ( ) Borra el destino entero antes de copiar
+        ( ) Pide confirmación antes de borrar
+      - 2. ¿Para qué sirve la opción -n de rsync?
+        ( ) Para no copiar los archivos ocultos
+        (x) Para simular la sincronización y ver qué se copiaría, sin cambiar nada
+        ( ) Para no conservar los permisos
+        ( ) Para copiar solo los archivos nuevos
+      - 3. ¿Qué conserva la opción -a (archive) de rsync?
+        ( ) Solo el contenido de los archivos
+        (x) Los permisos, propietarios y fechas, y copia las carpetas de forma recursiva
+        ( ) Las versiones anteriores de los archivos
+        ( ) Los archivos borrados del origen
+      - 4. Si ya hemos sincronizado DOC y cambiamos una sola factura, ¿qué envía rsync al volver a sincronizar?
+        ( ) Toda la carpeta otra vez
+        (x) Solo lo que ha cambiado
+        ( ) Nada, hay que borrar antes el destino
+        ( ) Solo los archivos nuevos, no los modificados
+      - 5. ¿Cómo se conecta a compute-0-1 el comando rsync -av --delete DOC/ compute-0-1:DOC_copy?
+        ( ) Por Samba
+        (x) Por SSH: al poner máquina: rsync usa SSH por defecto, sin necesidad de -e ssh
+        ( ) No se conecta, hay que añadir -e ssh
+        ( ) Por FTP
+      - 6. ¿Por qué ese rsync a compute-0-1 no pide contraseña?
+        ( ) Porque rsync nunca pide contraseña
+        (x) Porque con ssh-copy-id ya copiamos la clave pública de compute-0-0 en compute-0-1
+        ( ) Porque las dos máquinas tienen la misma contraseña de root
+        ( ) Porque --delete se salta la autenticación
+      - 7. ¿Qué ventaja tiene guardar la copia en otra máquina en vez de en la misma?
+        ( ) Que la copia es más rápida
+        (x) Que si se rompe el disco de la primera máquina no se pierden a la vez los datos y la copia
+        ( ) Que no hace falta la opción -a
+        ( ) Ninguna
+
+   3. Samba:
       - 1. ¿Qué protocolo implementa Samba?
         ( ) NFS
         (x) SMB, el de las carpetas compartidas de Windows
@@ -150,7 +187,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         (x) valid users = usuario
         ( ) read only = usuario
 
-   3. Apache:
+   4. Apache:
       - 1. ¿En qué puertos escucha Apache por defecto?
         ( ) 22 y 443
         (x) 80 para HTTP y 443 para HTTPS
@@ -212,7 +249,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) reload solo funciona después de reiniciar el equipo
         ( ) restart no lee la configuración nueva
 
-   4. CUPS:
+   5. CUPS:
       - 1. ¿Qué es CUPS?
         ( ) Un servidor de archivos
         (x) El sistema de impresión de GNU/Linux y macOS
@@ -274,7 +311,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         (x) /var/log/cups/page_log
         ( ) /etc/cups/printers.conf
 
-   5. El comando at:
+   6. El comando at:
       - 1. ¿Qué comando utilizamos para programar un trabajo que se ejecute una sola vez a una hora concreta?
         (x) at
         ( ) cron
@@ -298,13 +335,23 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
       - 5. ¿Se cancela el trabajo si cerramos la sesión antes de la hora programada?
         ( ) Sí
         (x) No
-      - 6. ¿En qué ficheros se controla qué usuarios pueden usar at?
+      - 6. ¿Qué otro comando muestra, igual que at -l, los trabajos pendientes de at?
+        (x) atq
+        ( ) atrm
+        ( ) at -q
+        ( ) crontab -l
+      - 7. ¿Cómo programamos un trabajo para que se ejecute dentro de 2 minutos?
+        ( ) at +2
+        (x) at now + 2 minutes
+        ( ) at 2 minutes
+        ( ) crontab now + 2
+      - 8. ¿En qué ficheros se controla qué usuarios pueden usar at?
         (x) /etc/at.allow y /etc/at.deny
         ( ) /etc/at.conf
         ( ) /etc/security/at.conf
         ( ) /etc/sudoers
 
-   6. El comando crontab:
+   7. El comando crontab:
       - 1. ¿Cómo editamos nuestro fichero crontab?
         (x) crontab -e
         ( ) crontab -l
@@ -331,12 +378,12 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) Cada hora
         ( ) Cada día
 
-   7. Interpreta las siguientes líneas del crontab:
+   8. Interpreta las siguientes líneas del crontab:
       - 1. ¿Cuándo se ejecuta **00 5 * * 0 comando**?
         (x) A las 5:00 todos los domingos
         ( ) A las 5:00 todos los días
         ( ) Cada minuto de 5:00 a 5:59 los domingos
-      - 2. ¿Cuándo se ejecuta * 5 * * Sun comando?
+      - 2. ¿Cuándo se ejecuta *** 5 * * Sun comando**?
         ( ) A las 5:00 todos los domingos
         (x) Cada minuto de 5:00 a 5:59 todos los domingos
         ( ) Cada 5 minutos los domingos
@@ -348,7 +395,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) Al mediodía de los días 16 solo si caen en miércoles
         (x) Al mediodía de los días 16 y además todos los miércoles
         ( ) Solo al mediodía de los miércoles
-      - 5. ¿Cuándo se ejecuta * * * * * comando?
+      - 5. ¿Cuándo se ejecuta *** * * * * comando**?
         (x) Cada minuto
         ( ) Cada hora
         ( ) Nunca
@@ -358,7 +405,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) * * 15 8 * /root/b.sh
         ( ) 15 8 * * 1 /root/b.sh
 
-   8. Systemd y las unidades:
+   9. Systemd y las unidades:
       - 1. ¿Qué proceso tiene el PID 1 en un sistema con systemd?
         (x) systemd
         ( ) init.d
@@ -394,8 +441,38 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         (x) systemctl daemon-reload
         ( ) systemctl reload
         ( ) reboot
+      - 9. El servicio encendido.service ejecuta un script que añade una línea a un fichero y termina. ¿Cómo aparece en systemctl status después de arrancarlo?
+        ( ) active (running)
+        (x) inactive (dead), porque el proceso ya ha terminado
+        ( ) failed
+        ( ) masked
+      - 10. ¿Qué hace Restart=always en la sección [Service]?
+        ( ) Reinicia el equipo si el servicio falla
+        (x) Vuelve a arrancar el servicio siempre que su proceso termine
+        ( ) Arranca el servicio en cada arranque del sistema
+        ( ) Reinicia el servicio cada minuto
+      - 11. ¿Para qué sirve RestartSec=5?
+        ( ) Reinicia el servicio cada 5 segundos
+        (x) Espera 5 segundos antes de volver a arrancar el servicio
+        ( ) Permite como máximo 5 reinicios
+        ( ) Para el servicio a los 5 segundos
+      - 12. Un servicio tiene Restart=always y matamos su proceso con kill. ¿Qué vemos al rato en systemctl status?
+        ( ) inactive (dead)
+        ( ) failed
+        (x) active (running) con otro Main PID
+        ( ) active (running) con el mismo Main PID
+      - 13. ¿Cómo paramos un servicio con Restart=always sin que systemd lo vuelva a arrancar?
+        ( ) Con kill -9
+        (x) Con systemctl stop
+        ( ) No se puede parar
+        ( ) Borrando el script
+      - 14. ¿Dónde queda lo que un servicio escribe por la salida estándar (por ejemplo, con echo)?
+        ( ) En /var/log/servicio.log
+        (x) En el journal, y se ve con journalctl -u servicio
+        ( ) En ningún sitio
+        ( ) En /root/nohup.out
 
-   9. Targets:
+   10. Targets:
       - 1. ¿A qué target corresponde el runlevel 3 (multiusuario sin gráfico)?
         (x) multi-user.target
         ( ) graphical.target
@@ -416,7 +493,7 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) systemctl set-default
         ( ) systemctl switch
 
-   10. Systemctl y journalctl:
+   11. Systemctl y journalctl:
       - 1. ¿Cómo habilitamos el servicio ssh para que arranque automáticamente con el sistema?
         ( ) systemctl start ssh
         (x) systemctl enable ssh
@@ -445,3 +522,8 @@ Repaso de :doc:`04_ssh`, :doc:`05_samba`, :doc:`05_apache`, :doc:`05_cups` y :do
         ( ) journalctl -u boot
         (x) journalctl -b
         ( ) dmesg -u
+      - 7. ¿Qué hace systemctl enable --now reloj.service?
+        ( ) Lo arranca ahora, pero no en los siguientes arranques
+        (x) Lo habilita para los siguientes arranques y además lo arranca ya
+        ( ) Lo habilita, pero no lo arranca hasta reiniciar
+        ( ) Lo reinicia ahora

@@ -2647,7 +2647,7 @@ Ejercicio: Administración remota con SSH
 
    <details class="enunciado"><summary>Ver el enunciado</summary>
 
-Se usan las máquinas virtuales de los ejercicios anteriores. La teoría está en :doc:`04_ssh` (sobre todo :ref:`Práctica: acceso sin contraseña con clave pública`) y en :ref:`rsync`.
+Se usan las máquinas virtuales de los ejercicios anteriores. La teoría está en :doc:`04_ssh` (sobre todo :ref:`Ejercicio 1: SSH sin contraseña`) y en :ref:`rsync`.
 
 **(1 punto) rsync_backup.sh**
 

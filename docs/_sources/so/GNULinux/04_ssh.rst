@@ -27,59 +27,6 @@ Para copiar archivos a través de ssh podemos usar **scp** (o **sftp** de forma 
   scp usuario@IP_servidor:/tmp/archivo.txt .      # del servidor a local
   scp -r carpeta usuario@IP_servidor:~            # carpetas, recursivo
 
-Práctica: acceso sin contraseña con clave pública
-=================================================
-
-Vamos a configurar una conexión ssh desde un cliente a un servidor exportando la clave pública.
-
-Si no lo has hecho durante la instalación, instala el servidor de ssh en el **servidor**:
-
-.. code-block:: bash
-
-  [user1@server ~]$ sudo su
-  [root@server ~]# apt install openssh-server
-
-Para poder loguearse por ssh con el usuario root, primero tendremos que asignarle una contraseña; para ello ejecutamos los siguientes comandos en el **servidor**:
-
-.. code-block:: bash
-
-  [user1@server ~]$ sudo su
-  [root@server ~]# passwd
-
-En el archivo ``/etc/ssh/sshd_config`` del **servidor** descomentar o incluir la línea ``PermitRootLogin yes``, y por último reiniciar el servicio ssh:
-
-.. code-block:: bash
-
-  [root@server ~]# systemctl restart ssh.service
-
-.. note::
-
-   Permitir el login de root por ssh con contraseña es útil para esta práctica, pero en un servidor real es **mala práctica**: es la primera cuenta que atacan los bots por fuerza bruta. Al terminar, vuelve a dejar ``PermitRootLogin prohibit-password`` (o ``no``).
-
-Genera en el **cliente** un par de claves, una privada y otra pública; para ello ejecuta el siguiente comando en tu home:
-
-.. code-block:: bash
-
-  [user2@client ~]$ ssh-keygen
-
-Puedes comprobar que se han generado con ``ls .ssh/``: tendrán que aparecer las dos claves, por ejemplo ``id_ed25519`` (privada) e ``id_ed25519.pub`` (pública). En versiones antiguas de OpenSSH el tipo por defecto era rsa (``id_rsa`` e ``id_rsa.pub``); puedes forzarlo con ``ssh-keygen -t rsa``.
-
-La **clave privada no sale nunca del cliente**; lo que exportamos al servidor es la pública:
-
-.. code-block:: bash
-
-  [user2@client ~]$ ssh-copy-id root@IP_servidor
-
-``ssh-copy-id`` lo que hace es añadir nuestra clave pública al final del archivo ``~/.ssh/authorized_keys`` del usuario en el **servidor** (podríamos hacerlo a mano copiando el contenido de ``id_ed25519.pub``).
-
-Conéctate: ya no te pedirá la contraseña.
-
-.. code-block:: bash
-
-  [user2@client ~]$ ssh root@IP_servidor
-
-¿Cómo funciona? Al conectar, el servidor comprueba si nuestra clave pública está en ``authorized_keys`` y lanza un **reto** que solo puede resolver quien tenga la **clave privada** correspondiente; el cliente lo resuelve y quedamos autenticados sin enviar ninguna contraseña por la red.
-
 Endurecer la configuración del servidor
 =======================================
 
@@ -90,13 +37,15 @@ Algunas opciones típicas de ``/etc/ssh/sshd_config`` para asegurar un servidor 
 * ``Port 2222`` cambiar el puerto por defecto no aporta seguridad real, pero reduce el ruido de los escaneos automáticos.
 * ``AllowUsers user1 user2`` lista de usuarios que pueden conectarse.
 
-Ejercicios de SSH y rsync
-=========================
+Ejercicio 1: SSH sin contraseña
+===============================
 
 Vídeo de ayuda: `ssh y rsync <https://mediateca.educa.madrid.org/video/6h8aqs9h2qu2bw6d>`__.
 
-Ejercicio 1: SSH sin contraseña
--------------------------------
+Vamos a hacer que el usuario **root** de cada máquina pueda entrar en la otra por ssh sin contraseña, exportando la clave pública.
+
+Preparar las máquinas
+---------------------
 
 Haz dos clones enlazados de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC, y conéctalos entre sí con una **red interna**:
 
@@ -115,29 +64,92 @@ Configura las dos máquinas:
 
 * Cambia el nombre de compute-0-1 en ``/etc/hostname``.
 * Pon la IP de cada máquina en su archivo de ``/etc/netplan/``.
-* Añade los nombres y las IPs de las dos máquinas en el ``/etc/hosts`` de ambas.
+* Añade los nombres y las IPs de las dos máquinas en el ``/etc/hosts`` de ambas:
 
   .. image:: imagenes/ssh_ej_hosts.png
 
-* Configura el servidor SSH (consulta :ref:`Práctica: acceso sin contraseña con clave pública`) para que el usuario **root** pueda entrar de una máquina a la otra sin contraseña: crea la clave pública (``id_rsa.pub``) y la privada (``id_rsa``) y exporta la pública (se copia en ``authorized_keys``).
+Acceso sin contraseña con clave pública
+---------------------------------------
 
-  .. image:: imagenes/ssh_ej_keygen.png
+Haz estos pasos **en las dos máquinas**, porque cada una tiene que poder entrar en la otra.
 
-  Desde compute-0-1:
+Si no lo has hecho durante la instalación, instala el servidor de ssh:
 
-  .. image:: imagenes/ssh_ej_copy_id.png
+.. code-block:: bash
 
-Sube el **pantallazo**\ :sup:`1`, con la salida de los siguientes comandos, cada uno desde su máquina:
+  alumno@compute-0-0:~$ sudo su
+  root@compute-0-0:~# apt install openssh-server
+
+Para poder entrar por ssh con el usuario root, primero hay que asignarle una contraseña:
+
+.. code-block:: bash
+
+  root@compute-0-0:~# passwd
+
+En el archivo ``/etc/ssh/sshd_config`` descomenta o incluye la línea ``PermitRootLogin yes`` y reinicia el servicio ssh:
+
+.. code-block:: bash
+
+  root@compute-0-0:~# systemctl restart ssh.service
+
+.. note::
+
+   Permitir el login de root por ssh con contraseña es útil para esta práctica, pero en un servidor real es **mala práctica**: es la primera cuenta que atacan los bots por fuerza bruta. Al terminar, vuelve a dejar ``PermitRootLogin prohibit-password`` (o ``no``).
+
+Genera un par de claves, una privada y otra pública, en el home de root (pulsa Intro en todas las preguntas):
+
+.. code-block:: bash
+
+  root@compute-0-0:~# ssh-keygen
+
+Puedes comprobar que se han generado con ``ls .ssh/``: tendrán que aparecer las dos claves, ``id_ed25519`` (privada) e ``id_ed25519.pub`` (pública). En versiones antiguas de OpenSSH el tipo por defecto era rsa (``id_rsa`` e ``id_rsa.pub``), como en la imagen; puedes forzarlo con ``ssh-keygen -t rsa``.
+
+La **clave privada no sale nunca de su máquina**; lo que exportamos a la otra es la pública:
+
+.. code-block:: bash
+
+  root@compute-0-0:~# ssh-copy-id compute-0-1
+
+``ssh-copy-id`` añade nuestra clave pública al final del archivo ``~/.ssh/authorized_keys`` del usuario en la **otra máquina** (podríamos hacerlo a mano copiando el contenido de ``id_ed25519.pub``). Te pide la contraseña de root de la otra máquina por última vez; después ya puedes conectarte sin ella:
+
+.. code-block:: bash
+
+  root@compute-0-0:~# ssh compute-0-1 ls
+
+En compute-0-0 queda así: (1) ``ssh-keygen``, (2) ``ssh-copy-id compute-0-1`` y, a la derecha, la clave pública de compute-0-0 en el ``authorized_keys`` de compute-0-1:
+
+.. image:: imagenes/ssh_ej_keygen.png
+
+Y lo mismo desde compute-0-1, exportando su clave a compute-0-0:
+
+.. image:: imagenes/ssh_ej_copy_id.png
+
+¿Cómo funciona? Al conectar, el servidor comprueba si nuestra clave pública está en ``authorized_keys`` y lanza un **reto** que solo puede resolver quien tenga la **clave privada** correspondiente; el cliente lo resuelve y quedamos autenticados sin enviar ninguna contraseña por la red.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ssh-sin-contrasena"><summary>Entrega: Ejercicio SSH 1: SSH sin contraseña</summary>
+
+Sube el **pantallazo**\ :sup:`1` en el que se vea la salida de estos comandos, cada uno desde su máquina:
 
 .. code-block:: bash
 
    root@compute-0-0:~# ssh compute-0-1 ip a
    root@compute-0-1:~# ssh compute-0-0 ip a
 
-Ejercicio 2: Sincronizar carpetas con rsync
--------------------------------------------
+Tiene que verse:
 
-Crea la siguiente estructura de carpetas, cambiando **tunombre** por tu nombre:
+* Que ninguno de los dos pide contraseña.
+* En cada caso, la IP de la **otra** máquina (172.16.0.11 desde compute-0-0 y 172.16.0.10 desde compute-0-1).
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 2: Sincronizar carpetas con rsync
+===========================================
+
+Crea la siguiente estructura de carpetas en compute-0-0, cambiando **tunombre** por tu nombre:
 
 .. image:: imagenes/rsync_ej_tree.png
 
@@ -157,8 +169,79 @@ Comprueba que se ha creado la carpeta ``DOC_copy`` y que es igual que ``DOC``:
 
    diff -r DOC DOC_copy
 
-Escribe tu apellido en la factura ``DOC/DIC_tunombre/1-15/factura_DIC_tunombre_11.dat`` y sube el **pantallazo**\ :sup:`2`, donde se vean el ``diff``, la sincronización y otra vez el ``diff``, como en este ejemplo:
+Escribe tu apellido en la factura ``DOC/DIC_tunombre/1-15/factura_DIC_tunombre_11.dat``, compara con ``diff``, vuelve a sincronizar y compara otra vez.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-rsync"><summary>Entrega: Ejercicio SSH 2: Sincronizar carpetas con rsync</summary>
+
+Sube el **pantallazo**\ :sup:`2`, como este:
 
 .. image:: imagenes/rsync_ej_diff.png
 
-Ahora haz que la carpeta ``DOC_copy`` esté en compute-0-1, sincronizando por SSH. Escribe tu apellido en la factura ``DOC/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat``, vuelve a sincronizar y sube el **pantallazo**\ :sup:`3`, donde se vea el comando ``rsync`` haciendo la sincronización por SSH.
+Tiene que verse:
+
+* El ``diff`` que muestra el cambio en ``factura_DIC_tunombre_11.dat``.
+* La sincronización con ``rsync``.
+* Otra vez el ``diff``, ya sin diferencias.
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH
+===============================================================
+
+En el ejercicio 2 la copia estaba en la misma máquina: si se rompe el disco de compute-0-0, se pierden ``DOC`` y ``DOC_copy`` a la vez. Ahora vamos a guardar la copia en compute-0-1. ``rsync`` usa SSH para conectarse a la otra máquina y, como en el :ref:`Ejercicio 1: SSH sin contraseña` ya copiamos la clave pública, no pedirá contraseña (así se podría automatizar, por ejemplo con :ref:`Crontab`).
+
+Desde compute-0-0, sincroniza ``DOC`` con la carpeta ``DOC_copy`` del home de root en compute-0-1:
+
+.. code-block:: bash
+
+   rsync -av --delete DOC/ compute-0-1:DOC_copy
+
+No hace falta poner ``-e ssh``: cuando el origen o el destino lleva ``máquina:``, ``rsync`` usa SSH por defecto. Escribir ``rsync -av -e ssh --delete DOC/ compute-0-1:DOC_copy`` hace exactamente lo mismo.
+
+Comprueba, sin salir de compute-0-0, que la copia está en compute-0-1:
+
+.. code-block:: bash
+
+   ssh compute-0-1 ls -R DOC_copy
+
+Escribe tu apellido en la factura ``DOC/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat``. Antes de sincronizar, simula con ``-n`` para ver qué se va a copiar: solo tiene que salir esa factura, porque ``rsync`` únicamente envía lo que ha cambiado.
+
+.. code-block:: bash
+
+   rsync -avn --delete DOC/ compute-0-1:DOC_copy
+   rsync -av --delete DOC/ compute-0-1:DOC_copy
+   ssh compute-0-1 cat DOC_copy/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-rsync-ssh"><summary>Entrega: Ejercicio SSH 3: Copia de seguridad en otra máquina con rsync y SSH</summary>
+
+Sube el **pantallazo**\ :sup:`3` en el que se vean estos comandos, ejecutados en compute-0-0:
+
+.. code-block:: bash
+
+   rsync -avn --delete DOC/ compute-0-1:DOC_copy
+   rsync -av --delete DOC/ compute-0-1:DOC_copy
+   ssh compute-0-1 cat DOC_copy/SEP_tunombre/1-15/factura_SEP_tunombre_11.dat
+
+Tiene que verse:
+
+* Que el ``rsync -avn`` solo muestra ``factura_SEP_tunombre_11.dat``.
+* Que el ``rsync`` no pide contraseña.
+* Que el ``cat`` muestra la factura de compute-0-1 con tu nombre y tu apellido.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>

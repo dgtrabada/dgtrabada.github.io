@@ -362,69 +362,95 @@ La forma básica de acceder a los registros del sistema es:
  journalctl --since='2015-02-29 00:01' --until='2015-03-29 00:01' 
  #Filtrar por programas e intervalos
  journalctl _COMM=firefox --since='2015-02-29 00:01' --until='2015-03-29 00:01'
- journalctl -u sshd.service --since='2015-02-29 00:01' --until='2015-03-29 00:01' 
-
-
-Ejemplo de servicio encendido
-=============================
-
-.. code-block:: bash
- 
- $ cat /root/encendido.sh
- #!/bin/bash
- date >> /root/encendido.log
-
-Para que se inicie automáticamente utilizamos el sistema systemctl
-
-.. code-block:: bash
-
- $ cat /etc/systemd/system/encendido.service
- 
- [Unit]
- Description=Inicia registro encendido
- After=syslog.target 
-
- [Service]
- ExecStart=/root/encendido.sh
- User=root
- 
- [Install]
- WantedBy=multi-user.target
-
- $ chmod +x /root/encendido.sh
- $ systemctl daemon-reload           # recarga los archivos de unidades tras crear uno nuevo
- $ systemctl enable encendido.service
- $ systemctl start encendido.service
- $ systemctl list-unit-files
+ journalctl -u sshd.service --since='2015-02-29 00:01' --until='2015-03-29 00:01'
 
 Ejercicios de automatización de tareas
 ======================================
 
 Vídeo de ayuda: `automatización de tareas <https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1>`__.
 
-Crea el archivo ``/root/encendido.sh``:
+En los ejercicios 1 a 4 usamos el mismo script, que añade la fecha y la hora a un fichero de registro cada vez que se ejecuta. Créalo como root y dale permisos de ejecución (sin ellos, ni cron ni systemd pueden ejecutarlo):
 
 .. code-block:: bash
 
-   #!/bin/bash
-   date >> /root/encendido.log
+ # cat /root/encendido.sh
+ #!/bin/bash
+ date >> /root/encendido.log
+
+ # chmod +x /root/encendido.sh
 
 Ejercicio 1: crontab diario
----------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Haz que ``/root/encendido.sh`` se ejecute todos los días (consulta :ref:`Crontab`). Haz un **pantallazo**\ :sup:`1` del crontab en el que aparezca dicha tarea.
+Con ``crontab -e`` (como root), haz que ``/root/encendido.sh`` se ejecute todos los días (consulta :ref:`Crontab`).
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-automatizacion-1"><summary>Entrega: Ejercicio 1: crontab diario</summary>
+
+Sube el **pantallazo**\ :sup:`1` en el que se vea:
+
+* La salida de ``crontab -l`` con la línea que ejecuta ``/root/encendido.sh`` todos los días.
+
+.. raw:: html
+
+   </details>
 
 Ejercicio 2: crontab semanal
-----------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Haz que ``/root/encendido.sh`` se ejecute todos los domingos a las 0:00 h. Haz un **pantallazo**\ :sup:`2` del crontab en el que aparezca dicha tarea.
+Añade otra línea para que ``/root/encendido.sh`` se ejecute también todos los domingos a las 0:00 h.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-automatizacion-2"><summary>Entrega: Ejercicio 2: crontab semanal</summary>
+
+Sube el **pantallazo**\ :sup:`2` en el que se vea:
+
+* La salida de ``crontab -l`` con la línea que lo ejecuta los domingos a las 0:00 h.
+
+.. raw:: html
+
+   </details>
 
 Ejercicio 3: servicio con systemd
----------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Crea un servicio llamado ``/etc/systemd/system/encendido.service`` y haz que se ejecute al inicio de la sesión (consulta :ref:`Ejemplo de servicio encendido`).
+Ahora haremos que el script se ejecute cada vez que arranca el sistema, con un servicio de systemd. Crea el archivo ``/etc/systemd/system/encendido.service``:
 
-Sube al curso un **pantallazo**\ :sup:`3` de los siguientes comandos:
+.. code-block:: bash
+
+ # cat /etc/systemd/system/encendido.service
+ [Unit]
+ Description=Inicia registro encendido
+ After=syslog.target
+
+ [Service]
+ ExecStart=/root/encendido.sh
+ User=root
+
+ [Install]
+ WantedBy=multi-user.target
+
+* **ExecStart** es el programa que ejecuta el servicio.
+* **WantedBy=multi-user.target** hace que, al habilitarlo, se ejecute en cada arranque (ver :ref:`Los Targets`).
+
+Recarga systemd para que lea la unidad nueva, habilita el servicio y arráncalo:
+
+.. code-block:: bash
+
+ # systemctl daemon-reload           # recarga los archivos de unidades tras crear uno nuevo
+ # systemctl enable encendido.service
+ # systemctl start encendido.service
+ # systemctl list-unit-files | grep encendido
+
+Cada vez que se ejecuta el servicio (al arrancar o con ``systemctl restart``) se añade una línea a ``/root/encendido.log``.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-automatizacion-3"><summary>Entrega: Ejercicio 3: servicio con systemd</summary>
+
+Sube el **pantallazo**\ :sup:`3` en el que se vea la salida de estos comandos:
 
 .. code-block:: bash
 
@@ -432,3 +458,146 @@ Sube al curso un **pantallazo**\ :sup:`3` de los siguientes comandos:
    tail /root/encendido.log
    systemctl restart encendido.service
    tail /root/encendido.log
+
+Tiene que verse:
+
+* El servicio **encendido.service** cargado y **enabled**.
+* En el segundo ``tail``, una línea más en ``/root/encendido.log`` que en el primero, la del ``restart``.
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 4: tarea programada una sola vez con at
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Con :ref:`Comando at` ejecutaremos el script **una sola vez**, dentro de 2 minutos. Si no está instalado, instálalo con ``apt install at``.
+
+.. code-block:: bash
+
+ # at now + 2 minutes
+ at> /root/encendido.sh
+ at> <EOT>                  # pulsa CTRL+D para terminar
+ # atq                      # el trabajo está en la cola (equivale a at -l)
+
+Espera a que pasen los 2 minutos y comprueba que el trabajo ya no está en la cola y que se ha añadido una línea al registro:
+
+.. code-block:: bash
+
+ # atq
+ # tail /root/encendido.log
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-automatizacion-4"><summary>Entrega: Ejercicio 4: tarea programada una sola vez con at</summary>
+
+Sube el **pantallazo**\ :sup:`4` en el que se vea:
+
+* El ``at now + 2 minutes`` con ``/root/encendido.sh`` y el ``atq`` con el trabajo en la cola.
+* Pasados los 2 minutos, el ``atq`` vacío y el ``tail /root/encendido.log`` con una línea nueva a la hora programada.
+
+.. raw:: html
+
+   </details>
+
+Ejercicio 5: servicio que se reinicia solo
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+El servicio del ejercicio 3 se ejecuta y termina en un momento, por eso queda *inactive*. Los servicios como ``ssh`` o ``apache2`` están siempre en marcha (*active (running)*) y, si se caen, systemd los vuelve a arrancar. Vamos a crear uno así.
+
+Crea el script ``/root/reloj.sh``, que escribe la hora cada 10 segundos sin terminar nunca, y dale permisos de ejecución. Cambia **tunombre** por tu nombre:
+
+.. code-block:: bash
+
+ # cat /root/reloj.sh
+ #!/bin/bash
+ while true
+ do
+   echo "reloj de tunombre: $(date +%T)"
+   sleep 10
+ done
+
+ # chmod +x /root/reloj.sh
+
+Crea la unidad ``/etc/systemd/system/reloj.service``:
+
+.. code-block:: bash
+
+ # cat /etc/systemd/system/reloj.service
+ [Unit]
+ Description=Reloj de tunombre
+
+ [Service]
+ ExecStart=/root/reloj.sh
+ Restart=always
+ RestartSec=5
+
+ [Install]
+ WantedBy=multi-user.target
+
+* **Restart=always** hace que systemd vuelva a arrancar el servicio siempre que el proceso termine (salvo que lo pares con ``systemctl stop``).
+* **RestartSec=5** espera 5 segundos antes de volver a arrancarlo.
+* Lo que el script escribe con ``echo`` no va a un fichero: lo guarda el journal y se lee con :ref:`journalctl <Acceder a los registros del sistema>`.
+
+Recarga systemd, habilita el servicio y arráncalo (``--now`` hace el ``enable`` y el ``start`` a la vez):
+
+.. code-block:: bash
+
+ # systemctl daemon-reload
+ # systemctl enable --now reloj.service
+ # systemctl status reloj.service
+
+Fíjate en que está **active (running)** y en su **Main PID**. Ahora mata el proceso, como si el programa se hubiera caído, y comprueba que a los 5 segundos vuelve a estar en marcha con **otro PID**:
+
+.. code-block:: bash
+
+ # systemctl show -p MainPID reloj.service   # PID del proceso del servicio
+ # kill PID                                   # cambia PID por el número anterior
+ # sleep 6
+ # systemctl status reloj.service
+
+Por último, mira en el journal lo que ha pasado:
+
+.. code-block:: bash
+
+ # journalctl -u reloj.service -n 15
+
+Salen las líneas ``reloj de tunombre: ...`` y, en medio, que el proceso terminó y que systemd lo volvió a arrancar (``Scheduled restart job``).
+
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-automatizacion-5"><summary>Entrega: Ejercicio 5: servicio que se reinicia solo</summary>
+
+Sube el **pantallazo**\ :sup:`5` en el que se vea la salida de estos comandos:
+
+.. code-block:: bash
+
+   systemctl status reloj.service
+   kill PID
+   sleep 6
+   systemctl status reloj.service
+   journalctl -u reloj.service -n 15
+
+Tiene que verse:
+
+* El servicio **active (running)** antes y después del ``kill``, con un **Main PID distinto**.
+* En el journal, las líneas ``reloj de tunombre: ...`` y el ``Scheduled restart job`` del reinicio.
+
+.. raw:: html
+
+   </details>
+
+Cuando termines, para y deshabilita el servicio:
+
+.. code-block:: bash
+
+ # systemctl disable --now reloj.service
+
+.. raw:: html
+
+   <style>
+   details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+   details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   </style>
