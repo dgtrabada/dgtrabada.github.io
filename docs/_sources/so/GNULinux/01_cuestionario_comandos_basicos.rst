@@ -301,6 +301,18 @@ Cuestionario comandos básicos
         (x) tar -tvzf casas.tar.gz
         ( ) tar -lvzf casas.tar.gz
         ( ) cat casas.tar.gz
+      - 4. ¿Qué guarda una copia incremental?
+        (x) Solo los archivos nuevos o modificados desde la copia anterior
+        ( ) Todos los archivos, comprimidos
+        ( ) Solo los archivos borrados desde la copia anterior
+      - 5. ¿Qué opción de tar hace copias incrementales usando un archivo .snar?
+        (x) -g
+        ( ) -i
+        ( ) -u
+      - 6. ¿Cómo extraemos solo el archivo datos/a.txt de copia.tar.gz?
+        (x) tar -xzvf copia.tar.gz datos/a.txt
+        ( ) tar -czvf copia.tar.gz datos/a.txt
+        ( ) tar -xzvf datos/a.txt copia.tar.gz
 
    11. Instalar software:
       - 1. ¿Qué hace apt-get update?
