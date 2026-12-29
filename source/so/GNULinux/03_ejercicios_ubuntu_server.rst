@@ -203,7 +203,153 @@ Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tie
      sudo du -skh /home/*
      sudo repquota -vg /home
 
-Ejercicio 6: Recuperar la contraseña del administrador
+Ejercicio 6: RAID 5 en la instalación
+=====================================
+
+Vamos a instalar un Ubuntu Server con ``/home`` en un **RAID 5** por software, que crearemos desde el propio instalador. Después quitaremos un disco, comprobaremos que no se pierde nada y repararemos el RAID con ``mdadm``. Consulta la teoría de :ref:`RAID`.
+
+Para este ejercicio **no** uses un clon: crea una máquina virtual nueva llamada **Ubuntu Server RAID**:
+
+* 2048 MB de memoria y 2 procesadores.
+* **5 discos duros** VDI reservados dinámicamente de **25 GB**, todos en el controlador **SATA**: ``RAID_1.vdi`` en el puerto 0, ``RAID_2.vdi`` en el 1, etc.
+* La ISO de Ubuntu Server 26.04 en la unidad óptica.
+
+El disco ``RAID_1.vdi`` (puerto SATA 0) será el del sistema y los otros cuatro formarán el RAID 5. VirtualBox arranca desde el disco del **puerto 0**, así que el sistema tiene que ir en ese disco. El instalador no muestra los discos por su nombre en VirtualBox ni en orden, sino como ``VBOX_HARDDISK_VB`` seguido del principio de su **UUID**: mira el UUID de ``RAID_1.vdi`` en **Herramientas / Medios** de VirtualBox para saber cuál es.
+
+Particiones en el instalador
+----------------------------
+
+Instala Ubuntu Server como en el :ref:`Caso práctico: MV Ubuntu Server 26.04`, con el usuario **tunombre**, la contraseña **alumno** y el nombre de servidor **raid5**, pero con estas particiones:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_1.png
+         :alt: Paso 1: Custom storage layout
+
+      **Paso 1:** En **Guided storage configuration** elige **Custom storage layout** y pulsa **Hecho**.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_2.png
+         :alt: Paso 2: Create software RAID (md)
+
+      **Paso 2:** Aparecen los cinco discos. Primero creamos el RAID: elige **Create software RAID (md)**.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_3.png
+         :alt: Paso 3: RAID 5 md5 con cuatro discos
+
+      **Paso 3:** Llámalo **md5**, elige **RAID Level 5** y marca los **cuatro discos que no son** ``RAID_1.vdi``. Con cuatro discos de 25 GB, el RAID 5 tiene unos 75 GB: el espacio de un disco se usa para la paridad. Pulsa **Crear**.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_4.png
+         :alt: Paso 4: disco de arranque
+
+      **Paso 4:** En el disco que queda fuera del RAID (``RAID_1.vdi``) elige **Use As Boot Device**. El instalador crea en él una pequeña partición para GRUB.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_5.png
+         :alt: Paso 5: partición / de 23 GB
+
+      **Paso 5:** En el **espacio disponible** de ese disco, **Add GPT Partition** de **23G**, con formato **ext4** y montada en **/**.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_6.png
+         :alt: Paso 6: swap
+
+      **Paso 6:** En el espacio que queda en ese disco (unos 2 GB), otra partición con formato **swap**. Deja el tamaño vacío para usar todo el espacio.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_7.png
+         :alt: Paso 7: /home en md5
+
+      **Paso 7:** En el **espacio disponible** de **md5**, una partición **ext4** montada en **/home**, con todo el espacio.
+
+   .. container:: paso
+
+      .. image:: imagenes/raid_us_8.png
+         :alt: Paso 8: resumen
+
+      **Paso 8:** El resumen tiene que quedar así: ``/`` y ``SWAP`` en el disco local y ``/home`` en el software RAID 5. Pulsa **Hecho** y **Continuar**, y sigue con la instalación.
+
+Al terminar la instalación, si al pulsar **Reiniciar ahora** la pantalla se queda en negro, apaga la máquina desde VirtualBox y vuelve a arrancarla. Si no arranca, comprueba que el disco donde has instalado ``/`` está en el **puerto 0** del controlador SATA y cámbialo de puerto si hace falta.
+
+El RAID se sincroniza en segundo plano durante unos minutos después de crearlo; puedes seguirlo con ``watch cat /proc/mdstat``. Cuando acabe, entra con **tunombre**, crea unas carpetas en ``/home`` y comprueba las particiones y el estado del RAID:
+
+.. code-block:: bash
+
+   sudo mkdir -p /home/tuapellido/A/B /home/tuapellido/C
+   echo hola | sudo tee /home/tuapellido/A/B/prueba.txt
+   lsblk -e7 -o NAME,SIZE,TYPE,MOUNTPOINTS   # -e7 oculta los dispositivos loop de los snaps
+   cat /proc/mdstat
+   ls -R /home/tuapellido
+
+Sube el **pantallazo**\ :sup:`13`, como este:
+
+.. image:: imagenes/raid_us_ej_instalado.png
+   :scale: 70%
+
+Tiene que verse:
+
+* ``/`` y la swap en ``sda``.
+* ``/home`` en ``md5``, el RAID 5 formado por ``sdb``, ``sdc``, ``sdd`` y ``sde``.
+* ``[UUUU]`` en ``/proc/mdstat``: los cuatro discos del RAID funcionan.
+* El archivo **prueba.txt** dentro de las carpetas que has creado.
+
+Fallo de un disco y reparación
+------------------------------
+
+* Apaga la máquina y, en **Configuración / Almacenamiento**, quita un disco del RAID, por ejemplo ``RAID_3.vdi``.
+* Arranca la máquina. **El sistema arranca**: el RAID 5 sigue funcionando con un disco menos, en modo **degradado**, y los datos de ``/home`` siguen ahí. Compruébalo con ``cat /proc/mdstat``: aparece ``[4/3] [U_UU]``.
+* Apaga la máquina, crea un disco nuevo de 25 GB llamado **tuapellido.vdi** y conéctalo en el puerto SATA que ha quedado libre.
+* Arranca, busca el disco nuevo (es el que no tiene particiones en ``lsblk``) y añádelo al RAID. En nuestro caso es ``/dev/sdc``:
+
+  .. code-block:: bash
+
+     sudo -i
+     lsblk -e7 -o NAME,SIZE,TYPE,MOUNTPOINTS
+     cat /proc/mdstat                         # [4/3] [U_UU]: falta un disco
+     mdadm --manage /dev/md5 --add /dev/sdc   # añadimos el disco nuevo
+     cat /proc/mdstat                         # el RAID se está reconstruyendo (recovery)
+
+Sube el **pantallazo**\ :sup:`14`, como este:
+
+.. image:: imagenes/raid_us_ej_reparar.png
+   :scale: 70%
+
+Tiene que verse:
+
+* El disco nuevo sin particiones.
+* El RAID degradado, ``[U_UU]``.
+* ``mdadm: added /dev/sdc``.
+* La reconstrucción en marcha (``recovery``).
+
+Cuando termine la reconstrucción (unos minutos; síguela con ``watch cat /proc/mdstat``), comprueba el estado del RAID:
+
+.. code-block:: bash
+
+   mdadm --detail /dev/md5
+
+Sube el **pantallazo**\ :sup:`15`, como este:
+
+.. image:: imagenes/raid_us_ej_detail.png
+   :scale: 70%
+
+Tiene que verse:
+
+* ``State : clean`` y ``Active Devices : 4``.
+* Los cuatro discos en ``active sync``.
+
+Cuando termines y lo haya corregido el profesor, borra la máquina **Ubuntu Server RAID**.
+
+Ejercicio 7: Recuperar la contraseña del administrador
 ======================================================
 
 Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
@@ -220,7 +366,7 @@ Y en el menú de recuperación entramos en **root** (consola de superusuario):
 
 .. image:: imagenes/arranque_ej04_3.png
 
-Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`13` de este paso y súbelo al curso.
+Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`16` de este paso y súbelo al curso.
 
 .. code-block:: bash
 
@@ -242,3 +388,39 @@ Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario admi
    Guarda los cambios, ejecuta ``sudo update-grub`` en la terminal y reinicia con ``init 6``.
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.
+
+.. raw:: html
+
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
+   </script>

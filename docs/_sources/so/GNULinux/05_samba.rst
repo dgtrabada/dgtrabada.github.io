@@ -165,8 +165,8 @@ Sube el **pantallazo**\ :sup:`3` en el que se vea:
 
    </details>
 
-Ejercicio 3 (voluntario): Samba como controlador de dominio
-===========================================================
+Ejercicio 3: Samba como controlador de dominio
+==============================================
 
 Samba no solo comparte carpetas: también puede ser un **controlador de dominio de Active Directory**, como un Windows Server con AD DS (consulta :doc:`../windows/07_AD_DS`). Lleva dentro todo lo que necesita un dominio: el directorio (LDAP), la autenticación (Kerberos) y su propio servidor DNS. Los equipos Windows se unen a él y los usuarios inician sesión igual que con un dominio de Windows.
 
@@ -312,7 +312,7 @@ Ya en la sesión de tunombre1, abre un **Símbolo del sistema** y comprueba qui�
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-samba-ad"><summary>Entrega: Ejercicio Samba 3 (voluntario): Samba como controlador de dominio</summary>
+   <details class="entrega" id="entrega-samba-ad"><summary>Entrega: Ejercicio Samba 3: Samba como controlador de dominio</summary>
 
 Sube el **pantallazo**\ :sup:`4`, como este:
 

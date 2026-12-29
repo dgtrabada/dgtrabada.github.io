@@ -584,7 +584,12 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-listas-de-control-de-acceso">Ejercicio 4: Listas de control de acceso</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-cuotas">Ejercicio 5: Cuotas</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-recuperar-la-contrasena-del-administrador">Ejercicio 6: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-raid-5-en-la-instalacion">Ejercicio 6: RAID 5 en la instalación</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#particiones-en-el-instalador">Particiones en el instalador</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fallo-de-un-disco-y-reparacion">Fallo de un disco y reparación</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-7-recuperar-la-contrasena-del-administrador">Ejercicio 7: Recuperar la contraseña del administrador</a></li>
 </ul>
             </nav>
         </div>
@@ -775,8 +780,116 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 </li>
 </ul>
 </section>
-<section id="ejercicio-6-recuperar-la-contrasena-del-administrador">
-<h2>Ejercicio 6: Recuperar la contraseña del administrador<a class="headerlink" href="#ejercicio-6-recuperar-la-contrasena-del-administrador" title="Link to this heading">#</a></h2>
+<section id="ejercicio-6-raid-5-en-la-instalacion">
+<h2>Ejercicio 6: RAID 5 en la instalación<a class="headerlink" href="#ejercicio-6-raid-5-en-la-instalacion" title="Link to this heading">#</a></h2>
+<p>Vamos a instalar un Ubuntu Server con <code class="docutils literal notranslate"><span class="pre">/home</span></code> en un <strong>RAID 5</strong> por software, que crearemos desde el propio instalador. Después quitaremos un disco, comprobaremos que no se pierde nada y repararemos el RAID con <code class="docutils literal notranslate"><span class="pre">mdadm</span></code>. Consulta la teoría de <a class="reference internal" href="../../hardware/raid.html#raid"><span class="std std-ref">RAID</span></a>.</p>
+<p>Para este ejercicio <strong>no</strong> uses un clon: crea una máquina virtual nueva llamada <strong>Ubuntu Server RAID</strong>:</p>
+<ul class="simple">
+<li><p>2048 MB de memoria y 2 procesadores.</p></li>
+<li><p><strong>5 discos duros</strong> VDI reservados dinámicamente de <strong>25 GB</strong>, todos en el controlador <strong>SATA</strong>: <code class="docutils literal notranslate"><span class="pre">RAID_1.vdi</span></code> en el puerto 0, <code class="docutils literal notranslate"><span class="pre">RAID_2.vdi</span></code> en el 1, etc.</p></li>
+<li><p>La ISO de Ubuntu Server 26.04 en la unidad óptica.</p></li>
+</ul>
+<p>El disco <code class="docutils literal notranslate"><span class="pre">RAID_1.vdi</span></code> (puerto SATA 0) será el del sistema y los otros cuatro formarán el RAID 5. VirtualBox arranca desde el disco del <strong>puerto 0</strong>, así que el sistema tiene que ir en ese disco. El instalador no muestra los discos por su nombre en VirtualBox ni en orden, sino como <code class="docutils literal notranslate"><span class="pre">VBOX_HARDDISK_VB</span></code> seguido del principio de su <strong>UUID</strong>: mira el UUID de <code class="docutils literal notranslate"><span class="pre">RAID_1.vdi</span></code> en <strong>Herramientas / Medios</strong> de VirtualBox para saber cuál es.</p>
+<section id="particiones-en-el-instalador">
+<h3>Particiones en el instalador<a class="headerlink" href="#particiones-en-el-instalador" title="Link to this heading">#</a></h3>
+<p>Instala Ubuntu Server como en el <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-mv-ubuntu-server-26-04"><span class="std std-ref">Caso práctico: MV Ubuntu Server 26.04</span></a>, con el usuario <strong>tunombre</strong>, la contraseña <strong>alumno</strong> y el nombre de servidor <strong>raid5</strong>, pero con estas particiones:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: Custom storage layout" src="../../_images/raid_us_1.png" />
+<p><strong>Paso 1:</strong> En <strong>Guided storage configuration</strong> elige <strong>Custom storage layout</strong> y pulsa <strong>Hecho</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Create software RAID (md)" src="../../_images/raid_us_2.png" />
+<p><strong>Paso 2:</strong> Aparecen los cinco discos. Primero creamos el RAID: elige <strong>Create software RAID (md)</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: RAID 5 md5 con cuatro discos" src="../../_images/raid_us_3.png" />
+<p><strong>Paso 3:</strong> Llámalo <strong>md5</strong>, elige <strong>RAID Level 5</strong> y marca los <strong>cuatro discos que no son</strong> <code class="docutils literal notranslate"><span class="pre">RAID_1.vdi</span></code>. Con cuatro discos de 25 GB, el RAID 5 tiene unos 75 GB: el espacio de un disco se usa para la paridad. Pulsa <strong>Crear</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: disco de arranque" src="../../_images/raid_us_4.png" />
+<p><strong>Paso 4:</strong> En el disco que queda fuera del RAID (<code class="docutils literal notranslate"><span class="pre">RAID_1.vdi</span></code>) elige <strong>Use As Boot Device</strong>. El instalador crea en él una pequeña partición para GRUB.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: partición / de 23 GB" src="../../_images/raid_us_5.png" />
+<p><strong>Paso 5:</strong> En el <strong>espacio disponible</strong> de ese disco, <strong>Add GPT Partition</strong> de <strong>23G</strong>, con formato <strong>ext4</strong> y montada en <strong>/</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: swap" src="../../_images/raid_us_6.png" />
+<p><strong>Paso 6:</strong> En el espacio que queda en ese disco (unos 2 GB), otra partición con formato <strong>swap</strong>. Deja el tamaño vacío para usar todo el espacio.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: /home en md5" src="../../_images/raid_us_7.png" />
+<p><strong>Paso 7:</strong> En el <strong>espacio disponible</strong> de <strong>md5</strong>, una partición <strong>ext4</strong> montada en <strong>/home</strong>, con todo el espacio.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: resumen" src="../../_images/raid_us_8.png" />
+<p><strong>Paso 8:</strong> El resumen tiene que quedar así: <code class="docutils literal notranslate"><span class="pre">/</span></code> y <code class="docutils literal notranslate"><span class="pre">SWAP</span></code> en el disco local y <code class="docutils literal notranslate"><span class="pre">/home</span></code> en el software RAID 5. Pulsa <strong>Hecho</strong> y <strong>Continuar</strong>, y sigue con la instalación.</p>
+</div>
+</div>
+<p>Al terminar la instalación, si al pulsar <strong>Reiniciar ahora</strong> la pantalla se queda en negro, apaga la máquina desde VirtualBox y vuelve a arrancarla. Si no arranca, comprueba que el disco donde has instalado <code class="docutils literal notranslate"><span class="pre">/</span></code> está en el <strong>puerto 0</strong> del controlador SATA y cámbialo de puerto si hace falta.</p>
+<p>El RAID se sincroniza en segundo plano durante unos minutos después de crearlo; puedes seguirlo con <code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">cat</span> <span class="pre">/proc/mdstat</span></code>. Cuando acabe, entra con <strong>tunombre</strong>, crea unas carpetas en <code class="docutils literal notranslate"><span class="pre">/home</span></code> y comprueba las particiones y el estado del RAID:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/home/tuapellido/A/B<span class="w"> </span>/home/tuapellido/C
+<span class="nb">echo</span><span class="w"> </span>hola<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/home/tuapellido/A/B/prueba.txt
+lsblk<span class="w"> </span>-e7<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,MOUNTPOINTS<span class="w">   </span><span class="c1"># -e7 oculta los dispositivos loop de los snaps</span>
+cat<span class="w"> </span>/proc/mdstat
+ls<span class="w"> </span>-R<span class="w"> </span>/home/tuapellido
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>13</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/raid_us_ej_instalado.png"><img alt="../../_images/raid_us_ej_instalado.png" height="419" src="../../_images/raid_us_ej_instalado.png" width="546" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/</span></code> y la swap en <code class="docutils literal notranslate"><span class="pre">sda</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/home</span></code> en <code class="docutils literal notranslate"><span class="pre">md5</span></code>, el RAID 5 formado por <code class="docutils literal notranslate"><span class="pre">sdb</span></code>, <code class="docutils literal notranslate"><span class="pre">sdc</span></code>, <code class="docutils literal notranslate"><span class="pre">sdd</span></code> y <code class="docutils literal notranslate"><span class="pre">sde</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[UUUU]</span></code> en <code class="docutils literal notranslate"><span class="pre">/proc/mdstat</span></code>: los cuatro discos del RAID funcionan.</p></li>
+<li><p>El archivo <strong>prueba.txt</strong> dentro de las carpetas que has creado.</p></li>
+</ul>
+</section>
+<section id="fallo-de-un-disco-y-reparacion">
+<h3>Fallo de un disco y reparación<a class="headerlink" href="#fallo-de-un-disco-y-reparacion" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Apaga la máquina y, en <strong>Configuración / Almacenamiento</strong>, quita un disco del RAID, por ejemplo <code class="docutils literal notranslate"><span class="pre">RAID_3.vdi</span></code>.</p></li>
+<li><p>Arranca la máquina. <strong>El sistema arranca</strong>: el RAID 5 sigue funcionando con un disco menos, en modo <strong>degradado</strong>, y los datos de <code class="docutils literal notranslate"><span class="pre">/home</span></code> siguen ahí. Compruébalo con <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/proc/mdstat</span></code>: aparece <code class="docutils literal notranslate"><span class="pre">[4/3]</span> <span class="pre">[U_UU]</span></code>.</p></li>
+<li><p>Apaga la máquina, crea un disco nuevo de 25 GB llamado <strong>tuapellido.vdi</strong> y conéctalo en el puerto SATA que ha quedado libre.</p></li>
+<li><p>Arranca, busca el disco nuevo (es el que no tiene particiones en <code class="docutils literal notranslate"><span class="pre">lsblk</span></code>) y añádelo al RAID. En nuestro caso es <code class="docutils literal notranslate"><span class="pre">/dev/sdc</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+lsblk<span class="w"> </span>-e7<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,MOUNTPOINTS
+cat<span class="w"> </span>/proc/mdstat<span class="w">                         </span><span class="c1"># [4/3] [U_UU]: falta un disco</span>
+mdadm<span class="w"> </span>--manage<span class="w"> </span>/dev/md5<span class="w"> </span>--add<span class="w"> </span>/dev/sdc<span class="w">   </span><span class="c1"># añadimos el disco nuevo</span>
+cat<span class="w"> </span>/proc/mdstat<span class="w">                         </span><span class="c1"># el RAID se está reconstruyendo (recovery)</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>14</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/raid_us_ej_reparar.png"><img alt="../../_images/raid_us_ej_reparar.png" height="371" src="../../_images/raid_us_ej_reparar.png" width="546" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El disco nuevo sin particiones.</p></li>
+<li><p>El RAID degradado, <code class="docutils literal notranslate"><span class="pre">[U_UU]</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mdadm:</span> <span class="pre">added</span> <span class="pre">/dev/sdc</span></code>.</p></li>
+<li><p>La reconstrucción en marcha (<code class="docutils literal notranslate"><span class="pre">recovery</span></code>).</p></li>
+</ul>
+<p>Cuando termine la reconstrucción (unos minutos; síguela con <code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">cat</span> <span class="pre">/proc/mdstat</span></code>), comprueba el estado del RAID:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mdadm<span class="w"> </span>--detail<span class="w"> </span>/dev/md5
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>15</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/raid_us_ej_detail.png"><img alt="../../_images/raid_us_ej_detail.png" height="371" src="../../_images/raid_us_ej_detail.png" width="546" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">State</span> <span class="pre">:</span> <span class="pre">clean</span></code> y <code class="docutils literal notranslate"><span class="pre">Active</span> <span class="pre">Devices</span> <span class="pre">:</span> <span class="pre">4</span></code>.</p></li>
+<li><p>Los cuatro discos en <code class="docutils literal notranslate"><span class="pre">active</span> <span class="pre">sync</span></code>.</p></li>
+</ul>
+<p>Cuando termines y lo haya corregido el profesor, borra la máquina <strong>Ubuntu Server RAID</strong>.</p>
+</section>
+</section>
+<section id="ejercicio-7-recuperar-la-contrasena-del-administrador">
+<h2>Ejercicio 7: Recuperar la contraseña del administrador<a class="headerlink" href="#ejercicio-7-recuperar-la-contrasena-del-administrador" title="Link to this heading">#</a></h2>
 <p>Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).</p>
 <p>Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en <strong>Advanced options for Ubuntu</strong>:</p>
 <img alt="../../_images/arranque_ej04_1.png" src="../../_images/arranque_ej04_1.png" />
@@ -784,7 +897,7 @@ sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> 
 <img alt="../../_images/arranque_ej04_2.png" src="../../_images/arranque_ej04_2.png" />
 <p>Y en el menú de recuperación entramos en <strong>root</strong> (consola de superusuario):</p>
 <img alt="../../_images/arranque_ej04_3.png" src="../../_images/arranque_ej04_3.png" />
-<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>13</sup> de este paso y súbelo al curso.</p>
+<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>16</sup> de este paso y súbelo al curso.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>alumno
 init<span class="w"> </span><span class="m">6</span><span class="w">  </span><span class="c1"># reiniciamos el ordenador</span>
 </pre></div>
@@ -803,7 +916,39 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
 <p>Guarda los cambios, ejecuta <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">update-grub</span></code> en la terminal y reinicia con <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">6</span></code>.</p>
 </div>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
-</section>
+<style>
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script></section>
 </section>
 
 
@@ -858,7 +1003,12 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-sudo-y-permisos-especiales">Ejercicio 3: sudo y permisos especiales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-listas-de-control-de-acceso">Ejercicio 4: Listas de control de acceso</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-cuotas">Ejercicio 5: Cuotas</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-recuperar-la-contrasena-del-administrador">Ejercicio 6: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-raid-5-en-la-instalacion">Ejercicio 6: RAID 5 en la instalación</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#particiones-en-el-instalador">Particiones en el instalador</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fallo-de-un-disco-y-reparacion">Fallo de un disco y reparación</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-7-recuperar-la-contrasena-del-administrador">Ejercicio 7: Recuperar la contraseña del administrador</a></li>
 </ul>
   </nav></div>
 
