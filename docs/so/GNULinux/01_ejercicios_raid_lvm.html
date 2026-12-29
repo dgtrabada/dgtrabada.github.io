@@ -582,6 +582,11 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-raid-0">Ejercicio 1: RAID 0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-raid-5">Ejercicio 2: RAID 5</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-lvm">Ejercicio 3: LVM</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-ampliar-el-lvm-y-hacer-una-instantanea">Ejercicio 4: Ampliar el LVM y hacer una instantánea</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ampliar-el-volumen-logico">Ampliar el volumen lógico</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hacer-una-instantanea-y-volver-atras">Hacer una instantánea y volver atrás</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -681,6 +686,91 @@ df<span class="w"> </span>-h<span class="w">  </span><span class="c1"># comproba
 <p>Sube un <strong>pantallazo</strong><sup>6</sup> del comando <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code>. Ejemplo de salida:</p>
 <img alt="../../_images/lvm_ej03_df.png" src="../../_images/lvm_ej03_df.png" />
 </section>
+<section id="ejercicio-4-ampliar-el-lvm-y-hacer-una-instantanea">
+<h2>Ejercicio 4: Ampliar el LVM y hacer una instantánea<a class="headerlink" href="#ejercicio-4-ampliar-el-lvm-y-hacer-una-instantanea" title="Link to this heading">#</a></h2>
+<p>Seguimos con la máquina del Ejercicio 3: la gran ventaja de LVM es que un volumen lógico puede crecer añadiendo discos, y que podemos hacer <strong>instantáneas</strong> (<em>snapshots</em>) para volver atrás si algo sale mal.</p>
+<section id="ampliar-el-volumen-logico">
+<h3>Ampliar el volumen lógico<a class="headerlink" href="#ampliar-el-volumen-logico" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Crea la carpeta <strong>tuapellido</strong> en el volumen lógico:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/mnt/tuapellido
+</pre></div>
+</div>
+</li>
+<li><p>Apaga la máquina virtual, añade un quinto disco duro virtual y vuelve a arrancar drbl-live. Los datos del LVM siguen en los discos, pero hay que activar el grupo de volúmenes y volver a montarlo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>su
+vgchange<span class="w"> </span>-ay<span class="w"> </span>DatosLVM<span class="w">  </span><span class="c1"># activa el grupo de volúmenes (si ya está activo, no pasa nada)</span>
+mount<span class="w"> </span>/dev/DatosLVM/imagenes<span class="w"> </span>/mnt
+ls<span class="w"> </span>/mnt<span class="w">  </span><span class="c1"># la carpeta tuapellido sigue ahí</span>
+</pre></div>
+</div>
+</li>
+<li><p>Prepara el disco nuevo (<code class="docutils literal notranslate"><span class="pre">/dev/sde</span></code>) igual que los otros, con una partición de 1 GB de tipo <code class="docutils literal notranslate"><span class="pre">8e</span></code>, y añádelo al grupo de volúmenes:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>fdisk<span class="w"> </span>/dev/sde<span class="w">  </span><span class="c1"># n, p, 1, 2048, +1G, t, 8e, w</span>
+pvcreate<span class="w"> </span>/dev/sde1<span class="w">  </span><span class="c1"># crea el volumen físico</span>
+vgextend<span class="w"> </span>DatosLVM<span class="w"> </span>/dev/sde1<span class="w">  </span><span class="c1"># añade el volumen físico al grupo</span>
+vgs<span class="w">  </span><span class="c1"># ahora hay 5 PV y tiene espacio libre (VFree)</span>
+</pre></div>
+</div>
+</li>
+<li><p>Amplía el volumen lógico en 500 MB. La opción <code class="docutils literal notranslate"><span class="pre">-r</span></code> (<em>resizefs</em>) amplía también el sistema de archivos; sin ella el volumen crece, pero <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> seguiría mostrando el tamaño antiguo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>umount<span class="w"> </span>/mnt
+lvextend<span class="w"> </span>-r<span class="w"> </span>-L<span class="w"> </span>+500M<span class="w"> </span>/dev/DatosLVM/imagenes
+mount<span class="w"> </span>/dev/DatosLVM/imagenes<span class="w"> </span>/mnt
+df<span class="w"> </span>-h<span class="w"> </span>/mnt<span class="w">  </span><span class="c1"># ha crecido y los datos siguen ahí</span>
+ls<span class="w"> </span>/mnt
+</pre></div>
+</div>
+<p>En un sistema actual (por ejemplo, Ubuntu Server) se puede ampliar ext4 sin desmontar: <code class="docutils literal notranslate"><span class="pre">lvextend</span> <span class="pre">-r</span></code> funciona con el volumen montado y en uso. La versión de drbl-live que usamos es antigua y da un error de <em>checksum</em> si lo intentamos en caliente; por eso desmontamos antes.</p>
+</li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>7</sup>, como este:</p>
+<img alt="../../_images/lvm_ej04_ampliar.png" src="../../_images/lvm_ej04_ampliar.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El grupo <strong>DatosLVM</strong> con 5 volúmenes físicos y espacio libre.</p></li>
+<li><p>El mensaje de <code class="docutils literal notranslate"><span class="pre">lvextend</span></code> de que el volumen lógico se ha ampliado.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> con el nuevo tamaño de <code class="docutils literal notranslate"><span class="pre">/dev/mapper/DatosLVM-imagenes</span></code>.</p></li>
+<li><p>La carpeta <strong>tuapellido</strong>.</p></li>
+</ul>
+</section>
+<section id="hacer-una-instantanea-y-volver-atras">
+<h3>Hacer una instantánea y volver atrás<a class="headerlink" href="#hacer-una-instantanea-y-volver-atras" title="Link to this heading">#</a></h3>
+<p>Una instantánea es una «foto» del volumen lógico en un momento dado. Al crearla no se copia nada: LVM reserva un espacio y, cada vez que cambia un bloque del volumen original, guarda antes en ese espacio cómo estaba (<em>copy-on-write</em>). Por eso ocupa solo lo que cambia. Sirve para volver atrás después de un cambio que sale mal o para hacer una copia de seguridad del volumen mientras se sigue usando. No es una copia de seguridad por sí misma: si se rompen los discos, se pierden el volumen y la instantánea.</p>
+<ul>
+<li><p>Crea una instantánea de 400 MB del volumen <strong>imagenes</strong>, usando el espacio libre que queda en el grupo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lvcreate<span class="w"> </span>-s<span class="w"> </span>-n<span class="w"> </span>imagenes_snap<span class="w"> </span>-L<span class="w"> </span>400M<span class="w"> </span>/dev/DatosLVM/imagenes
+lvs<span class="w"> </span>-o<span class="w"> </span>lv_name,lv_size,origin,data_percent<span class="w">  </span><span class="c1"># imagenes_snap tiene como origen imagenes</span>
+</pre></div>
+</div>
+</li>
+<li><p>Simula un desastre: borra la carpeta <strong>tuapellido</strong>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>-r<span class="w"> </span>/mnt/tuapellido
+ls<span class="w"> </span>/mnt
+</pre></div>
+</div>
+</li>
+<li><p>Vuelve al estado de la instantánea fusionándola con el volumen original. El volumen tiene que estar desmontado; al terminar, la instantánea desaparece:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>umount<span class="w"> </span>/mnt
+lvconvert<span class="w"> </span>--merge<span class="w"> </span>/dev/DatosLVM/imagenes_snap<span class="w">  </span><span class="c1"># tarda unos segundos en llegar al 100 %</span>
+mount<span class="w"> </span>/dev/DatosLVM/imagenes<span class="w"> </span>/mnt
+ls<span class="w"> </span>/mnt<span class="w">  </span><span class="c1"># la carpeta tuapellido ha vuelto</span>
+lvs<span class="w"> </span>-o<span class="w"> </span>lv_name,lv_size,origin
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>8</sup>, como este:</p>
+<img alt="../../_images/lvm_ej04_instantanea.png" src="../../_images/lvm_ej04_instantanea.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La instantánea <strong>imagenes_snap</strong> con origen <strong>imagenes</strong>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/mnt</span></code> sin la carpeta <strong>tuapellido</strong> después de borrarla.</p></li>
+<li><p>La fusión de la instantánea al 100 %.</p></li>
+<li><p>La carpeta <strong>tuapellido</strong> recuperada.</p></li>
+</ul>
+</section>
+</section>
 </section>
 
 
@@ -733,6 +823,11 @@ df<span class="w"> </span>-h<span class="w">  </span><span class="c1"># comproba
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-raid-0">Ejercicio 1: RAID 0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-raid-5">Ejercicio 2: RAID 5</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-lvm">Ejercicio 3: LVM</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-ampliar-el-lvm-y-hacer-una-instantanea">Ejercicio 4: Ampliar el LVM y hacer una instantánea</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ampliar-el-volumen-logico">Ampliar el volumen lógico</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hacer-una-instantanea-y-volver-atras">Hacer una instantánea y volver atrás</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
