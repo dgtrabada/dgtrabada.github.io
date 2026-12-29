@@ -309,6 +309,85 @@ Tiene que verse, ejecutado en compute-0-0:
 
    </details>
 
+Ejercicio 5 (voluntario): Bloquear ataques de fuerza bruta con fail2ban
+=======================================================================
+
+Cualquier servidor SSH abierto a internet recibe cada día miles de intentos de bots que prueban usuarios y contraseñas (ataques de **fuerza bruta**). **fail2ban** es un servicio que vigila los registros del sistema y, cuando una IP falla demasiadas veces al iniciar sesión, añade una regla al cortafuegos (nftables) que la **bloquea** durante un tiempo. Pasado ese tiempo, la desbloquea sola.
+
+La defensa definitiva es ``PasswordAuthentication no`` (ver :ref:`Endurecer la configuración del servidor`): sin contraseñas no hay nada que adivinar. fail2ban es útil cuando hay que dejar el acceso con contraseña, y además reduce el ruido de los ataques en los registros.
+
+En compute-0-0, instala fail2ban:
+
+.. code-block:: bash
+
+   apt install fail2ban
+   fail2ban-client status   # en Ubuntu ya viene activada la «jaula» sshd
+
+Cada servicio vigilado es una **jaula** (*jail*). La configuración por defecto está en ``/etc/fail2ban/jail.conf``, pero no se edita: los cambios se ponen en ``/etc/fail2ban/jail.local``, que tiene prioridad y no se sobrescribe al actualizar. Crea ``/etc/fail2ban/jail.local`` con este contenido:
+
+.. code-block:: ini
+
+   [sshd]
+   enabled  = true
+   maxretry = 3
+   findtime = 10m
+   bantime  = 5m
+
+Si una IP falla **3** veces (``maxretry``) en **10 minutos** (``findtime``), se bloquea durante **5 minutos** (``bantime``). No pongas comentarios al final de estas líneas: fail2ban no los admite y el servicio no arrancaría.
+
+Y reinicia el servicio:
+
+.. code-block:: bash
+
+   systemctl restart fail2ban
+
+Desde compute-0-1, intenta entrar en compute-0-0 con el usuario **tunombre** escribiendo **mal** la contraseña tres veces (no uses root, que entra con la clave pública y no pide contraseña). Después vuelve a intentarlo: la conexión se rechaza aunque la contraseña sea buena, porque compute-0-0 ya no acepta nada de la IP de compute-0-1.
+
+.. code-block:: bash
+
+   ssh tunombre@compute-0-0   # tres contraseñas malas
+   ssh tunombre@compute-0-0   # Connection refused
+
+En compute-0-0, mira la IP bloqueada y los fallos que ha detectado fail2ban en el registro de SSH, y desbloquéala sin esperar los 5 minutos:
+
+.. code-block:: bash
+
+   cat /etc/fail2ban/jail.local
+   fail2ban-client status sshd                     # IP bloqueadas
+   journalctl -u ssh -n 3 -o cat | grep Failed     # los fallos que ha contado
+   fail2ban-client set sshd unbanip 172.16.0.11    # desbloquear
+   fail2ban-client status sshd | tail -3
+
+Si te interesa, ``nft list ruleset`` muestra la regla que ha añadido fail2ban al cortafuegos.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-fail2ban"><summary>Entrega: Ejercicio SSH 5: Bloquear ataques de fuerza bruta con fail2ban</summary>
+
+Sube el **pantallazo**\ :sup:`5`, como este:
+
+.. image:: imagenes/ssh_ej_f2b_cliente.png
+
+Tiene que verse, en compute-0-1:
+
+* Los tres intentos fallidos de contraseña.
+* El ``Connection refused`` del intento siguiente.
+
+Sube el **pantallazo**\ :sup:`6`, como este:
+
+.. image:: imagenes/ssh_ej_f2b_servidor.png
+
+Tiene que verse, en compute-0-0:
+
+* ``maxretry``, ``findtime`` y ``bantime`` en ``jail.local``.
+* La IP de compute-0-1 en **Banned IP list**.
+* Los ``Failed password`` de tunombre desde compute-0-1.
+* ``Currently banned: 0`` después de desbloquearla.
+
+.. raw:: html
+
+   </details>
+
 .. raw:: html
 
    <style>

@@ -107,6 +107,26 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) En compute-0-1
         ( ) En las dos máquinas
         ( ) En ninguna, solo se muestra en pantalla
+      - 21. ¿Qué hace **fail2ban**?
+        ( ) Cifra las contraseñas de SSH
+        (x) Vigila los registros y bloquea en el cortafuegos las IP que fallan demasiadas veces al iniciar sesión
+        ( ) Obliga a usar clave pública
+        ( ) Cambia el puerto de SSH cuando detecta un ataque
+      - 22. ¿En qué fichero se pone la configuración propia de fail2ban?
+        ( ) /etc/fail2ban/jail.conf, editándolo directamente
+        (x) /etc/fail2ban/jail.local, que tiene prioridad y no se sobrescribe al actualizar
+        ( ) /etc/ssh/sshd_config
+        ( ) /etc/nftables.conf
+      - 23. Con maxretry = 3, findtime = 10m y bantime = 5m, ¿qué ocurre?
+        ( ) Se bloquea la IP 3 minutos tras 10 fallos
+        (x) Si una IP falla 3 veces en 10 minutos, se bloquea durante 5 minutos
+        ( ) Se bloquea para siempre al tercer fallo
+        ( ) Se permiten 5 intentos cada 10 minutos
+      - 24. ¿Qué comando desbloquea la IP 172.16.0.11 en la jaula sshd?
+        ( ) fail2ban-client status sshd
+        (x) fail2ban-client set sshd unbanip 172.16.0.11
+        ( ) systemctl restart ssh
+        ( ) nft delete 172.16.0.11
 
    2. rsync:
       - 1. ¿Qué hace la opción --delete de rsync?
