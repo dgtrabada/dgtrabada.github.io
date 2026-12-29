@@ -586,6 +586,12 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-compartir-una-carpeta-con-usuario-y-contrasena">Ejercicio 2: Compartir una carpeta con usuario y contraseña</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-voluntario-samba-como-controlador-de-dominio">Ejercicio 3 (voluntario): Samba como controlador de dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-controlador-y-el-cliente">Preparar el controlador y el cliente</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-dominio">Crear el dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-windows-11-al-dominio">Unir Windows 11 al dominio</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -720,12 +726,175 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 <li><p>El recurso <strong>privado</strong> abierto en el administrador de archivos de tu ordenador, con el archivo <strong>tuapellido.txt</strong>.</p></li>
 <li><p>En el servidor, la salida de <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span> <span class="pre">/srv/samba/privado</span></code>: el propietario de <strong>tuapellido.txt</strong> es <strong>tunombre</strong>, porque Samba crea los archivos con el usuario que ha entrado.</p></li>
 </ul>
-</details><p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
+</details></section>
+<section id="ejercicio-3-voluntario-samba-como-controlador-de-dominio">
+<h2>Ejercicio 3 (voluntario): Samba como controlador de dominio<a class="headerlink" href="#ejercicio-3-voluntario-samba-como-controlador-de-dominio" title="Link to this heading">#</a></h2>
+<p>Samba no solo comparte carpetas: también puede ser un <strong>controlador de dominio de Active Directory</strong>, como un Windows Server con AD DS (consulta <a class="reference internal" href="../windows/07_AD_DS.html"><span class="doc">Active Directory Domain Services (AD DS)</span></a>). Lleva dentro todo lo que necesita un dominio: el directorio (LDAP), la autenticación (Kerberos) y su propio servidor DNS. Los equipos Windows se unen a él y los usuarios inician sesión igual que con un dominio de Windows.</p>
+<p>Vamos a crear el dominio <strong>tunombre.local</strong> en un Ubuntu Server, unir un Windows 11 e iniciar sesión con un usuario creado desde Linux.</p>
+<section id="preparar-el-controlador-y-el-cliente">
+<h3>Preparar el controlador y el cliente<a class="headerlink" href="#preparar-el-controlador-y-el-cliente" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Haz un clon enlazado de <strong>MV Ubuntu Server 26.04</strong>, generando nuevas direcciones MAC, con la tarjeta de red en modo <strong>Red NAT</strong> (la misma red NAT del <a class="reference internal" href="../windows/08_Caso_practico_AD_rednat.html#caso-practico-active-directory-con-red-nat-y-red-interna"><span class="std std-ref">Caso práctico: Active Directory con red NAT y red interna</span></a>). Será el controlador de dominio, con el nombre <strong>dc</strong> y la IP fija <strong>10.0.2.20</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cat /etc/netplan/00-installer-config.yaml</span>
+network:
+<span class="w">  </span>version:<span class="w"> </span><span class="m">2</span>
+<span class="w">  </span>ethernets:
+<span class="w">    </span>enp0s3:
+<span class="w">      </span>addresses:<span class="w"> </span><span class="o">[</span><span class="m">10</span>.0.2.20/24<span class="o">]</span>
+<span class="w">      </span>routes:
+<span class="w">        </span>-<span class="w"> </span>to:<span class="w"> </span>default
+<span class="w">          </span>via:<span class="w"> </span><span class="m">10</span>.0.2.1
+<span class="w">      </span>nameservers:
+<span class="w">        </span>addresses:<span class="w"> </span><span class="o">[</span><span class="m">8</span>.8.8.8<span class="o">]</span>
+
+<span class="c1"># netplan apply</span>
+<span class="c1"># hostnamectl set-hostname dc</span>
+</pre></div>
+</div>
+<p>En <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>, borra la línea con el nombre antiguo de la máquina y añade la del controlador con su nombre completo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="m">10</span>.0.2.20<span class="w"> </span>dc.tunombre.local<span class="w"> </span>dc
+</pre></div>
+</div>
+</li>
+<li><p>Haz un clon enlazado de <a class="reference internal" href="../virtualizacion/virtualbox.html#caso-practico-windows-11"><span class="std std-ref">Windows 11</span></a>, también en la <strong>Red NAT</strong>. Necesitas unos 6 GB de RAM libres para tener las dos máquinas encendidas.</p></li>
+</ul>
+</section>
+<section id="crear-el-dominio">
+<h3>Crear el dominio<a class="headerlink" href="#crear-el-dominio" title="Link to this heading">#</a></h3>
+<p>En <strong>dc</strong>, como root, instala Samba como controlador de dominio y el cliente de Kerberos. Durante la instalación, <code class="docutils literal notranslate"><span class="pre">krb5-user</span></code> pregunta el reino de Kerberos: escribe <strong>TUNOMBRE.LOCAL</strong> y deja vacíos los servidores (luego copiaremos la configuración que genera Samba):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>samba-ad-dc<span class="w"> </span>krb5-user<span class="w"> </span>bind9-dnsutils
+</pre></div>
+</div>
+<p>Un controlador de dominio no usa los servicios de Samba de los ejercicios anteriores (<code class="docutils literal notranslate"><span class="pre">smbd</span></code>, <code class="docutils literal notranslate"><span class="pre">nmbd</span></code> y <code class="docutils literal notranslate"><span class="pre">winbind</span></code>), sino uno solo, <code class="docutils literal notranslate"><span class="pre">samba-ad-dc</span></code>. Además, el DNS del dominio lo da el propio Samba, así que desactivamos <code class="docutils literal notranslate"><span class="pre">systemd-resolved</span></code> y hacemos que el servidor se pregunte a sí mismo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>smbd<span class="w"> </span>nmbd<span class="w"> </span>winbind
+systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>systemd-resolved
+rm<span class="w"> </span>/etc/resolv.conf
+<span class="nb">printf</span><span class="w"> </span><span class="s2">&quot;nameserver 127.0.0.1\nsearch tunombre.local\n&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/resolv.conf
+</pre></div>
+</div>
+<p>Guarda la configuración de Samba que viene por defecto y crea el dominio con <code class="docutils literal notranslate"><span class="pre">samba-tool</span> <span class="pre">domain</span> <span class="pre">provision</span></code>. La contraseña del administrador tiene que cumplir los requisitos de complejidad, como en Windows (al menos 7 caracteres, con mayúsculas, minúsculas, números o símbolos):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mv<span class="w"> </span>/etc/samba/smb.conf<span class="w"> </span>/etc/samba/smb.conf.orig
+samba-tool<span class="w"> </span>domain<span class="w"> </span>provision<span class="w"> </span>--realm<span class="o">=</span>TUNOMBRE.LOCAL<span class="w"> </span>--domain<span class="o">=</span>TUNOMBRE<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--server-role<span class="o">=</span>dc<span class="w"> </span>--dns-backend<span class="o">=</span>SAMBA_INTERNAL<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--option<span class="o">=</span><span class="s2">&quot;dns forwarder = 8.8.8.8&quot;</span><span class="w"> </span>--adminpass<span class="o">=</span><span class="s2">&quot;Admin_alumno1&quot;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>--realm</strong>: el nombre DNS del dominio, en mayúsculas (es el reino de Kerberos).</p></li>
+<li><p><strong>--domain</strong>: el nombre corto (NetBIOS), el que se pone delante del usuario: <code class="docutils literal notranslate"><span class="pre">TUNOMBRE\tunombre1</span></code>.</p></li>
+<li><p><strong>--dns-backend=SAMBA_INTERNAL</strong>: el DNS del dominio lo da el propio Samba, y lo que no sea del dominio lo reenvía al 8.8.8.8.</p></li>
+</ul>
+<p>Copia la configuración de Kerberos que ha generado Samba y arranca el controlador de dominio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>/var/lib/samba/private/krb5.conf<span class="w"> </span>/etc/krb5.conf
+systemctl<span class="w"> </span>unmask<span class="w"> </span>samba-ad-dc
+systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>samba-ad-dc
+</pre></div>
+</div>
+<p>Comprueba que funcionan el dominio, el DNS (los registros SRV son los que usan los clientes para encontrar el controlador) y Kerberos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>samba-tool<span class="w"> </span>domain<span class="w"> </span>level<span class="w"> </span>show
+host<span class="w"> </span>-t<span class="w"> </span>SRV<span class="w"> </span>_ldap._tcp.tunombre.local
+host<span class="w"> </span>-t<span class="w"> </span>A<span class="w"> </span>dc.tunombre.local
+kinit<span class="w"> </span>administrator<span class="w">      </span><span class="c1"># pide la contraseña del administrador del dominio</span>
+klist<span class="w">                    </span><span class="c1"># muestra el ticket de Kerberos</span>
+</pre></div>
+</div>
+<p>Crea dos usuarios y un grupo con ellos. Las contraseñas también deben cumplir la complejidad:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>samba-tool<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>tunombre1<span class="w"> </span><span class="s2">&quot;Alumno_123&quot;</span><span class="w"> </span>--given-name<span class="o">=</span>Tunombre<span class="w"> </span>--surname<span class="o">=</span>Uno
+samba-tool<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>tunombre2<span class="w"> </span><span class="s2">&quot;Alumno_123&quot;</span>
+samba-tool<span class="w"> </span>group<span class="w"> </span>add<span class="w"> </span>GA
+samba-tool<span class="w"> </span>group<span class="w"> </span>addmembers<span class="w"> </span>GA<span class="w"> </span>tunombre1,tunombre2
+samba-tool<span class="w"> </span>user<span class="w"> </span>list
+samba-tool<span class="w"> </span>group<span class="w"> </span>listmembers<span class="w"> </span>GA
+</pre></div>
+</div>
+</section>
+<section id="unir-windows-11-al-dominio">
+<h3>Unir Windows 11 al dominio<a class="headerlink" href="#unir-windows-11-al-dominio" title="Link to this heading">#</a></h3>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: DNS del controlador de dominio" src="../../_images/samba_ad_1.png" />
+<p><strong>Paso 1:</strong> El cliente tiene que usar como DNS el controlador de dominio, porque es el que conoce el dominio <strong>tunombre.local</strong>. Con <code class="docutils literal notranslate"><span class="pre">ncpa.cpl</span></code> abre las propiedades de <strong>Ethernet</strong>, entra en <strong>Protocolo de Internet versión 4 (TCP/IPv4)</strong> y pon como servidor DNS preferido <strong>10.0.2.20</strong>. La IP se sigue recibiendo automáticamente de la red NAT.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: Nombre del equipo y dominio" src="../../_images/samba_ad_2.png" />
+<p><strong>Paso 2:</strong> Con <code class="docutils literal notranslate"><span class="pre">sysdm.cpl</span></code>, en <strong>Nombre de equipo</strong>, pulsa <strong>Cambiar</strong>. Pon de nombre <strong>W11-tunombre</strong>, marca <strong>Dominio</strong>, escribe <strong>tunombre.local</strong> y pulsa <strong>Aceptar</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: Credenciales del dominio" src="../../_images/samba_ad_3.png" />
+<p><strong>Paso 3:</strong> Escribe el usuario <strong>administrator</strong> y la contraseña que pusiste al crear el dominio. Puede tardar un poco en aparecer esta ventana.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Unido al dominio" src="../../_images/samba_ad_4.png" />
+<p><strong>Paso 4:</strong> El equipo se ha unido al dominio, igual que si el controlador fuera un Windows Server. Acepta y reinicia el equipo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: Iniciar sesión con un usuario del dominio" src="../../_images/samba_ad_5.png" />
+<p><strong>Paso 5:</strong> En la pantalla de inicio, elige <strong>Otro usuario</strong> y entra como <strong>TUNOMBRE\tunombre1</strong>, el usuario que creaste desde Linux. Debajo aparece <strong>Iniciar sesión en TUNOMBRE</strong>. La primera vez tarda unos minutos, porque Windows crea el perfil del usuario.</p>
+</div>
+</div>
+<p>Ya en la sesión de tunombre1, abre un <strong>Símbolo del sistema</strong> y comprueba quién eres, qué controlador de dominio te ha validado y a qué grupos perteneces:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>whoami
+<span class="nb">echo</span><span class="w"> </span>%logonserver%
+net<span class="w"> </span>user<span class="w"> </span>tunombre1<span class="w"> </span>/domain<span class="w"> </span><span class="p">|</span><span class="w"> </span>findstr<span class="w"> </span>/c:Nombre<span class="w"> </span>/c:*
+</pre></div>
+</div>
+<details class="entrega" id="entrega-samba-ad"><summary>Entrega: Ejercicio Samba 3 (voluntario): Samba como controlador de dominio</summary><p>Sube el <strong>pantallazo</strong><sup>4</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/samba_ad_ej_dc.png"><img alt="../../_images/samba_ad_ej_dc.png" height="238" src="../../_images/samba_ad_ej_dc.png" width="392" />
+</a>
+<p>Tiene que verse, en <strong>dc</strong>:</p>
+<ul class="simple">
+<li><p>El registro SRV de LDAP, que apunta a <code class="docutils literal notranslate"><span class="pre">dc.tunombre.local</span></code>.</p></li>
+<li><p>Los usuarios <strong>tunombre1</strong> y <strong>tunombre2</strong>, miembros del grupo <strong>GA</strong>.</p></li>
+<li><p>El equipo <strong>W11-TUNOMBRE$</strong> en la lista de equipos del dominio.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>5</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/samba_ad_ej_w11.png"><img alt="../../_images/samba_ad_ej_w11.png" height="172" src="../../_images/samba_ad_ej_w11.png" width="607" />
+</a>
+<p>Tiene que verse, en <strong>W11-tunombre</strong> con la sesión de tunombre1:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tunombre\tunombre1</span></code> en <code class="docutils literal notranslate"><span class="pre">whoami</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">\\DC</span></code> como servidor que ha validado la sesión.</p></li>
+<li><p>Que tunombre1 es miembro del grupo <strong>GA</strong>, creado desde Linux.</p></li>
+</ul>
+</details><p>Cuando termines y lo haya corregido el profesor, borra los clones enlazados, pero deja las máquinas originales.</p>
 <style>
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
 details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
-</style></section>
+</style><style>
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script></section>
+</section>
 </section>
 
 
@@ -782,6 +951,12 @@ details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-compartir-una-carpeta-con-usuario-y-contrasena">Ejercicio 2: Compartir una carpeta con usuario y contraseña</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-voluntario-samba-como-controlador-de-dominio">Ejercicio 3 (voluntario): Samba como controlador de dominio</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-controlador-y-el-cliente">Preparar el controlador y el cliente</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-dominio">Crear el dominio</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unir-windows-11-al-dominio">Unir Windows 11 al dominio</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
