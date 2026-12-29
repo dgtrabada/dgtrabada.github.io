@@ -590,6 +590,11 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-7-recuperar-la-contrasena-del-administrador">Ejercicio 7: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-8-instalacion-desatendida">Ejercicio 8: Instalación desatendida</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-archivo-user-data">Preparar el archivo <code class="docutils literal notranslate"><span class="pre">user-data</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-la-maquina-nueva">Instalar la máquina nueva</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -915,6 +920,110 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
 </div>
 <p>Guarda los cambios, ejecuta <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">update-grub</span></code> en la terminal y reinicia con <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">6</span></code>.</p>
 </div>
+</section>
+<section id="ejercicio-8-instalacion-desatendida">
+<h2>Ejercicio 8: Instalación desatendida<a class="headerlink" href="#ejercicio-8-instalacion-desatendida" title="Link to this heading">#</a></h2>
+<p>Cuando hay que instalar muchos servidores iguales, no se contestan a mano las preguntas del instalador: se escriben las respuestas en un archivo y el instalador lo hace todo solo. Es una <strong>instalación desatendida</strong>.</p>
+<p>El instalador de Ubuntu Server lee las respuestas de un archivo YAML llamado <code class="docutils literal notranslate"><span class="pre">user-data</span></code>: idioma, teclado, usuario, discos, paquetes, órdenes que ejecutar al final… El archivo va dentro de un <strong>CD de datos</strong> (una ISO pequeña con la etiqueta <code class="docutils literal notranslate"><span class="pre">CIDATA</span></code>) que se pone en una segunda unidad óptica. Al arrancar, el instalador encuentra el archivo, pide una sola confirmación y hace el resto.</p>
+<section id="preparar-el-archivo-user-data">
+<h3>Preparar el archivo <code class="docutils literal notranslate"><span class="pre">user-data</span></code><a class="headerlink" href="#preparar-el-archivo-user-data" title="Link to this heading">#</a></h3>
+<p>Hazlo en tu <strong>MV Ubuntu Server 26.04</strong> (o en un clon). Al instalarla, el instalador guardó tus respuestas en formato autoinstall. Míralo para ver de dónde sale el formato:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>cat<span class="w"> </span>/var/log/installer/autoinstall-user-data
+</pre></div>
+</div>
+<p>Ahí aparecen tu usuario, la contraseña cifrada, la distribución del teclado, las particiones del disco con sus tamaños, etc. No lo copiamos entero: la parte de red y la de discos son de esta máquina (su MAC, su disco) y no servirían en otra. Escribimos uno más corto:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>~/auto<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/auto
+openssl<span class="w"> </span>passwd<span class="w"> </span>-6<span class="w"> </span>alumno<span class="w">     </span><span class="c1"># contraseña cifrada: copia la salida, empieza por $6$</span>
+nano<span class="w"> </span>user-data
+</pre></div>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1">#cloud-config</span>
+<span class="nt">autoinstall</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">locale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">es_ES.UTF-8</span>
+<span class="w">  </span><span class="nt">keyboard</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">layout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">es</span>
+<span class="w">  </span><span class="nt">identity</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tunombre-auto</span>
+<span class="w">    </span><span class="nt">realname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tunombre</span>
+<span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tunombre</span>
+<span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;$6$...la</span><span class="nv"> </span><span class="s">salida</span><span class="nv"> </span><span class="s">de</span><span class="nv"> </span><span class="s">openssl...&quot;</span>
+<span class="w">  </span><span class="nt">ssh</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">install-server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">allow-pw</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">layout</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lvm</span>
+<span class="w">  </span><span class="nt">packages</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tree</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">htop</span>
+<span class="w">  </span><span class="nt">late-commands</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo &quot;Instalado sin tocar el instalador por tunombre&quot; &gt; /target/etc/motd</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">identity</span></code>: nombre del servidor y usuario administrador. La contraseña va <strong>cifrada</strong>, nunca en claro.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storage</span></code>: usa todo el disco con <strong>LVM</strong>, como la opción por defecto del instalador.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">packages</span></code>: paquetes que se instalan además del sistema base.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">late-commands</span></code>: órdenes que se ejecutan al final. El sistema nuevo está montado en <code class="docutils literal notranslate"><span class="pre">/target</span></code>, por eso escribimos en <code class="docutils literal notranslate"><span class="pre">/target/etc/motd</span></code> (el mensaje que sale al iniciar sesión).</p></li>
+</ul>
+<p>Respeta los espacios: en YAML la sangría indica qué va dentro de qué, y no se pueden usar tabuladores.</p>
+<p>Crea el CD de datos. Además de <code class="docutils literal notranslate"><span class="pre">user-data</span></code> necesita un archivo <code class="docutils literal notranslate"><span class="pre">meta-data</span></code>, que puede estar vacío:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>cloud-image-utils
+touch<span class="w"> </span>meta-data
+cloud-localds<span class="w"> </span>seed.iso<span class="w"> </span>user-data<span class="w"> </span>meta-data
+cat<span class="w"> </span>user-data
+ls<span class="w"> </span>-l
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>17</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/auto_user_data.png"><img alt="../../_images/auto_user_data.png" height="316" src="../../_images/auto_user_data.png" width="693" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El usuario y el nombre del servidor con <em>tunombre</em>.</p></li>
+<li><p>El disco con <code class="docutils literal notranslate"><span class="pre">lvm</span></code> y los paquetes <code class="docutils literal notranslate"><span class="pre">tree</span></code> y <code class="docutils literal notranslate"><span class="pre">htop</span></code>.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">late-commands</span></code> que escribe el <code class="docutils literal notranslate"><span class="pre">/etc/motd</span></code> con <em>tunombre</em>.</p></li>
+<li><p>El archivo <code class="docutils literal notranslate"><span class="pre">seed.iso</span></code>.</p></li>
+</ul>
+</section>
+<section id="instalar-la-maquina-nueva">
+<h3>Instalar la máquina nueva<a class="headerlink" href="#instalar-la-maquina-nueva" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Copia <code class="docutils literal notranslate"><span class="pre">seed.iso</span></code> al ordenador anfitrión: con MobaXterm, desde el panel de archivos de la izquierda, o con <code class="docutils literal notranslate"><span class="pre">scp</span></code> desde el anfitrión, como hiciste en el <a class="reference internal" href="#ejercicio-1-instalacion-de-ubuntu-server"><span class="std std-ref">Ejercicio 1: Instalación de Ubuntu Server</span></a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scp<span class="w"> </span>tunombre@IP_DEL_SERVIDOR:auto/seed.iso<span class="w"> </span>.
+</pre></div>
+</div>
+</li>
+<li><p>Crea una máquina virtual nueva llamada <strong>Ubuntu Server Auto</strong>, con 4096 MB de memoria, 2 procesadores y un disco de 25 GB, con la ISO de Ubuntu Server 26.04 en la unidad óptica. Si VirtualBox ofrece su propia instalación desatendida, <strong>omítela</strong>: queremos que se use nuestro archivo.</p></li>
+<li><p>En <strong>Configuración / Almacenamiento</strong>, añade una <strong>segunda unidad óptica</strong> en el mismo controlador y pon en ella <code class="docutils literal notranslate"><span class="pre">seed.iso</span></code>.</p></li>
+<li><p>Arranca la máquina. El instalador encuentra el <code class="docutils literal notranslate"><span class="pre">user-data</span></code> y pide confirmación. Escribe <code class="docutils literal notranslate"><span class="pre">yes</span></code> y pulsa Intro:</p>
+<img alt="../../_images/auto_confirmar.png" src="../../_images/auto_confirmar.png" />
+</li>
+<li><p>No toques nada más. La instalación tarda un buen rato, porque al final descarga las actualizaciones de seguridad. Cuando termina, la máquina se reinicia sola y arranca el sistema instalado.</p>
+<p>Si vuelve a aparecer el instalador, contesta <code class="docutils literal notranslate"><span class="pre">no</span></code>, apaga la máquina, quita las dos ISO de las unidades ópticas y arranca de nuevo.</p>
+</li>
+<li><p>Entra con <strong>tunombre</strong> y la contraseña <strong>alumno</strong>, y comprueba que se ha aplicado todo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/etc/motd
+hostname
+lsblk<span class="w"> </span>-e7<span class="w"> </span>/dev/sda
+tree<span class="w"> </span>--version
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>18</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/auto_instalada.png"><img alt="../../_images/auto_instalada.png" height="160" src="../../_images/auto_instalada.png" width="588" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El mensaje de <code class="docutils literal notranslate"><span class="pre">/etc/motd</span></code> con <em>tunombre</em>.</p></li>
+<li><p>El nombre del servidor, <strong>tunombre-auto</strong>.</p></li>
+<li><p>La raíz <code class="docutils literal notranslate"><span class="pre">/</span></code> en un volumen lógico (<code class="docutils literal notranslate"><span class="pre">lvm</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tree</span></code> instalado.</p></li>
+</ul>
+<p>Cuando lo haya corregido el profesor, borra la máquina <strong>Ubuntu Server Auto</strong>.</p>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
 <style>
 .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
@@ -949,6 +1058,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script></section>
+</section>
 </section>
 
 
@@ -1009,6 +1119,11 @@ document.addEventListener('DOMContentLoaded', function () {
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-7-recuperar-la-contrasena-del-administrador">Ejercicio 7: Recuperar la contraseña del administrador</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-8-instalacion-desatendida">Ejercicio 8: Instalación desatendida</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-archivo-user-data">Preparar el archivo <code class="docutils literal notranslate"><span class="pre">user-data</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-la-maquina-nueva">Instalar la máquina nueva</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

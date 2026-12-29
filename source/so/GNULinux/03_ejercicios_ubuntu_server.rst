@@ -387,6 +387,127 @@ Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario admi
 
    Guarda los cambios, ejecuta ``sudo update-grub`` en la terminal y reinicia con ``init 6``.
 
+Ejercicio 8: Instalación desatendida
+====================================
+
+Cuando hay que instalar muchos servidores iguales, no se contestan a mano las preguntas del instalador: se escriben las respuestas en un archivo y el instalador lo hace todo solo. Es una **instalación desatendida**.
+
+El instalador de Ubuntu Server lee las respuestas de un archivo YAML llamado ``user-data``: idioma, teclado, usuario, discos, paquetes, órdenes que ejecutar al final… El archivo va dentro de un **CD de datos** (una ISO pequeña con la etiqueta ``CIDATA``) que se pone en una segunda unidad óptica. Al arrancar, el instalador encuentra el archivo, pide una sola confirmación y hace el resto.
+
+Preparar el archivo ``user-data``
+---------------------------------
+
+Hazlo en tu **MV Ubuntu Server 26.04** (o en un clon). Al instalarla, el instalador guardó tus respuestas en formato autoinstall. Míralo para ver de dónde sale el formato:
+
+.. code-block:: bash
+
+   sudo cat /var/log/installer/autoinstall-user-data
+
+Ahí aparecen tu usuario, la contraseña cifrada, la distribución del teclado, las particiones del disco con sus tamaños, etc. No lo copiamos entero: la parte de red y la de discos son de esta máquina (su MAC, su disco) y no servirían en otra. Escribimos uno más corto:
+
+.. code-block:: bash
+
+   mkdir ~/auto && cd ~/auto
+   openssl passwd -6 alumno     # contraseña cifrada: copia la salida, empieza por $6$
+   nano user-data
+
+.. code-block:: yaml
+
+   #cloud-config
+   autoinstall:
+     version: 1
+     locale: es_ES.UTF-8
+     keyboard:
+       layout: es
+     identity:
+       hostname: tunombre-auto
+       realname: tunombre
+       username: tunombre
+       password: "$6$...la salida de openssl..."
+     ssh:
+       install-server: true
+       allow-pw: true
+     storage:
+       layout:
+         name: lvm
+     packages:
+       - tree
+       - htop
+     late-commands:
+       - echo "Instalado sin tocar el instalador por tunombre" > /target/etc/motd
+
+* ``identity``: nombre del servidor y usuario administrador. La contraseña va **cifrada**, nunca en claro.
+* ``storage``: usa todo el disco con **LVM**, como la opción por defecto del instalador.
+* ``packages``: paquetes que se instalan además del sistema base.
+* ``late-commands``: órdenes que se ejecutan al final. El sistema nuevo está montado en ``/target``, por eso escribimos en ``/target/etc/motd`` (el mensaje que sale al iniciar sesión).
+
+Respeta los espacios: en YAML la sangría indica qué va dentro de qué, y no se pueden usar tabuladores.
+
+Crea el CD de datos. Además de ``user-data`` necesita un archivo ``meta-data``, que puede estar vacío:
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt install cloud-image-utils
+   touch meta-data
+   cloud-localds seed.iso user-data meta-data
+   cat user-data
+   ls -l
+
+Sube el **pantallazo**\ :sup:`17`, como este:
+
+.. image:: imagenes/auto_user_data.png
+   :scale: 70%
+
+Tiene que verse:
+
+* El usuario y el nombre del servidor con *tunombre*.
+* El disco con ``lvm`` y los paquetes ``tree`` y ``htop``.
+* El ``late-commands`` que escribe el ``/etc/motd`` con *tunombre*.
+* El archivo ``seed.iso``.
+
+Instalar la máquina nueva
+-------------------------
+
+* Copia ``seed.iso`` al ordenador anfitrión: con MobaXterm, desde el panel de archivos de la izquierda, o con ``scp`` desde el anfitrión, como hiciste en el :ref:`Ejercicio 1: Instalación de Ubuntu Server`:
+
+  .. code-block:: bash
+
+     scp tunombre@IP_DEL_SERVIDOR:auto/seed.iso .
+
+* Crea una máquina virtual nueva llamada **Ubuntu Server Auto**, con 4096 MB de memoria, 2 procesadores y un disco de 25 GB, con la ISO de Ubuntu Server 26.04 en la unidad óptica. Si VirtualBox ofrece su propia instalación desatendida, **omítela**: queremos que se use nuestro archivo.
+* En **Configuración / Almacenamiento**, añade una **segunda unidad óptica** en el mismo controlador y pon en ella ``seed.iso``.
+* Arranca la máquina. El instalador encuentra el ``user-data`` y pide confirmación. Escribe ``yes`` y pulsa Intro:
+
+  .. image:: imagenes/auto_confirmar.png
+
+* No toques nada más. La instalación tarda un buen rato, porque al final descarga las actualizaciones de seguridad. Cuando termina, la máquina se reinicia sola y arranca el sistema instalado.
+
+  Si vuelve a aparecer el instalador, contesta ``no``, apaga la máquina, quita las dos ISO de las unidades ópticas y arranca de nuevo.
+
+* Entra con **tunombre** y la contraseña **alumno**, y comprueba que se ha aplicado todo:
+
+  .. code-block:: bash
+
+     cat /etc/motd
+     hostname
+     lsblk -e7 /dev/sda
+     tree --version
+
+Sube el **pantallazo**\ :sup:`18`, como este:
+
+.. image:: imagenes/auto_instalada.png
+   :scale: 70%
+
+Tiene que verse:
+
+* El mensaje de ``/etc/motd`` con *tunombre*.
+* El nombre del servidor, **tunombre-auto**.
+* La raíz ``/`` en un volumen lógico (``lvm``).
+* ``tree`` instalado.
+
+Cuando lo haya corregido el profesor, borra la máquina **Ubuntu Server Auto**.
+
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.
 
 .. raw:: html
