@@ -238,6 +238,77 @@ Tiene que verse:
 
    </details>
 
+Ejercicio 4: Tuberías a través de SSH
+=====================================
+
+Cuando ejecutamos ``ssh máquina comando``, la entrada y la salida estándar del comando remoto quedan conectadas con nuestra terminal. Por eso podemos usar tuberías (``|``) y redirecciones (``>``) entre dos máquinas, igual que entre dos comandos de la misma máquina.
+
+Lo importante es saber **dónde se ejecuta cada parte**. Lo que va entre comillas se ejecuta en la máquina remota; lo que queda fuera, en la nuestra:
+
+.. code-block:: bash
+
+   ssh compute-0-1 cat /etc/hostname > nombre.txt     # cat en compute-0-1, el archivo se crea en compute-0-0
+   ssh compute-0-1 "cat /etc/hostname > nombre.txt"   # todo en compute-0-1, el archivo se crea allí
+
+Las tuberías funcionan en los dos sentidos:
+
+* **De la otra máquina a la nuestra**: el comando remoto escribe en su salida y un comando local la lee.
+
+  .. code-block:: bash
+
+     ssh compute-0-1 cat /etc/passwd | grep bash   # cat en compute-0-1, grep en compute-0-0
+
+* **De la nuestra a la otra máquina**: un comando local escribe en su salida y el comando remoto la lee por su entrada. Con ``tar``, el ``-`` en lugar del nombre del archivo significa «la salida estándar» (al crear, ``c``) o «la entrada estándar» (al extraer, ``x``). Así podemos copiar una carpeta comprimida sin crear ningún archivo intermedio:
+
+  .. code-block:: bash
+
+     tar czf - DOC | ssh compute-0-1 "mkdir -p DOC_tar && tar xzf - -C DOC_tar"
+
+  ``tar czf - DOC`` comprime ``DOC`` en compute-0-0 y lo envía por la tubería; ``ssh`` lo transmite cifrado y, en compute-0-1, ``tar xzf - -C DOC_tar`` lo lee de su entrada y lo descomprime dentro de ``DOC_tar``.
+
+Haz lo siguiente desde compute-0-0, como root, con la carpeta ``DOC`` del :ref:`Ejercicio 2: Sincronizar carpetas con rsync`:
+
+* Busca en ``/etc/passwd`` de compute-0-1 los usuarios que usan ``bash``, filtrando en compute-0-0:
+
+  .. code-block:: bash
+
+     ssh compute-0-1 cat /etc/passwd | grep bash
+
+* Copia ``DOC`` a compute-0-1 con una tubería y comprueba que tiene los mismos archivos en las dos máquinas:
+
+  .. code-block:: bash
+
+     tar czf - DOC | ssh compute-0-1 "mkdir -p DOC_tar && tar xzf - -C DOC_tar"
+     find DOC -type f | wc -l
+     ssh compute-0-1 "find DOC_tar -type f | wc -l"
+
+* Guarda una copia de seguridad comprimida de ``DOC`` en compute-0-1, sin crearla antes en compute-0-0, y comprueba cuántas facturas tiene. Fíjate en que ``grep -c`` se ejecuta en compute-0-0:
+
+  .. code-block:: bash
+
+     tar czf - DOC | ssh compute-0-1 "cat > DOC_tunombre.tar.gz"
+     ssh compute-0-1 "ls -l DOC_tunombre.tar.gz"
+     ssh compute-0-1 "tar tzf DOC_tunombre.tar.gz" | grep -c dat
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ssh-tuberias"><summary>Entrega: Ejercicio SSH 4: Tuberías a través de SSH</summary>
+
+Sube el **pantallazo**\ :sup:`4`, como este:
+
+.. image:: imagenes/ssh_ej_tuberia.png
+
+Tiene que verse, ejecutado en compute-0-0:
+
+* El usuario **tunombre** de compute-0-1 en la salida del ``grep bash``.
+* El mismo número de archivos en ``DOC`` y en ``DOC_tar`` de compute-0-1.
+* El archivo **DOC_tunombre.tar.gz** en compute-0-1.
+* El número de facturas dentro de ``DOC_tunombre.tar.gz``, el mismo que en ``DOC``.
+
+.. raw:: html
+
+   </details>
+
 .. raw:: html
 
    <style>

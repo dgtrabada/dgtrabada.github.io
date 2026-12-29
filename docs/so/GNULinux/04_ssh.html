@@ -588,6 +588,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tuberias-a-traves-de-ssh">Ejercicio 4: Tuberías a través de SSH</a></li>
 </ul>
             </nav>
         </div>
@@ -765,6 +766,60 @@ ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"
 <li><p>Que el <code class="docutils literal notranslate"><span class="pre">rsync</span></code> no pide contraseña.</p></li>
 <li><p>Que el <code class="docutils literal notranslate"><span class="pre">cat</span></code> muestra la factura de compute-0-1 con tu nombre y tu apellido.</p></li>
 </ul>
+</details></section>
+<section id="ejercicio-4-tuberias-a-traves-de-ssh">
+<h2>Ejercicio 4: Tuberías a través de SSH<a class="headerlink" href="#ejercicio-4-tuberias-a-traves-de-ssh" title="Link to this heading">#</a></h2>
+<p>Cuando ejecutamos <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">máquina</span> <span class="pre">comando</span></code>, la entrada y la salida estándar del comando remoto quedan conectadas con nuestra terminal. Por eso podemos usar tuberías (<code class="docutils literal notranslate"><span class="pre">|</span></code>) y redirecciones (<code class="docutils literal notranslate"><span class="pre">&gt;</span></code>) entre dos máquinas, igual que entre dos comandos de la misma máquina.</p>
+<p>Lo importante es saber <strong>dónde se ejecuta cada parte</strong>. Lo que va entre comillas se ejecuta en la máquina remota; lo que queda fuera, en la nuestra:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"> </span>/etc/hostname<span class="w"> </span>&gt;<span class="w"> </span>nombre.txt<span class="w">     </span><span class="c1"># cat en compute-0-1, el archivo se crea en compute-0-0</span>
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;cat /etc/hostname &gt; nombre.txt&quot;</span><span class="w">   </span><span class="c1"># todo en compute-0-1, el archivo se crea allí</span>
+</pre></div>
+</div>
+<p>Las tuberías funcionan en los dos sentidos:</p>
+<ul>
+<li><p><strong>De la otra máquina a la nuestra</strong>: el comando remoto escribe en su salida y un comando local la lee.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"> </span>/etc/passwd<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bash<span class="w">   </span><span class="c1"># cat en compute-0-1, grep en compute-0-0</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>De la nuestra a la otra máquina</strong>: un comando local escribe en su salida y el comando remoto la lee por su entrada. Con <code class="docutils literal notranslate"><span class="pre">tar</span></code>, el <code class="docutils literal notranslate"><span class="pre">-</span></code> en lugar del nombre del archivo significa «la salida estándar» (al crear, <code class="docutils literal notranslate"><span class="pre">c</span></code>) o «la entrada estándar» (al extraer, <code class="docutils literal notranslate"><span class="pre">x</span></code>). Así podemos copiar una carpeta comprimida sin crear ningún archivo intermedio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>czf<span class="w"> </span>-<span class="w"> </span>DOC<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;mkdir -p DOC_tar &amp;&amp; tar xzf - -C DOC_tar&quot;</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">czf</span> <span class="pre">-</span> <span class="pre">DOC</span></code> comprime <code class="docutils literal notranslate"><span class="pre">DOC</span></code> en compute-0-0 y lo envía por la tubería; <code class="docutils literal notranslate"><span class="pre">ssh</span></code> lo transmite cifrado y, en compute-0-1, <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">xzf</span> <span class="pre">-</span> <span class="pre">-C</span> <span class="pre">DOC_tar</span></code> lo lee de su entrada y lo descomprime dentro de <code class="docutils literal notranslate"><span class="pre">DOC_tar</span></code>.</p>
+</li>
+</ul>
+<p>Haz lo siguiente desde compute-0-0, como root, con la carpeta <code class="docutils literal notranslate"><span class="pre">DOC</span></code> del <a class="reference internal" href="#ejercicio-2-sincronizar-carpetas-con-rsync"><span class="std std-ref">Ejercicio 2: Sincronizar carpetas con rsync</span></a>:</p>
+<ul>
+<li><p>Busca en <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code> de compute-0-1 los usuarios que usan <code class="docutils literal notranslate"><span class="pre">bash</span></code>, filtrando en compute-0-0:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span>cat<span class="w"> </span>/etc/passwd<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bash
+</pre></div>
+</div>
+</li>
+<li><p>Copia <code class="docutils literal notranslate"><span class="pre">DOC</span></code> a compute-0-1 con una tubería y comprueba que tiene los mismos archivos en las dos máquinas:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>czf<span class="w"> </span>-<span class="w"> </span>DOC<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;mkdir -p DOC_tar &amp;&amp; tar xzf - -C DOC_tar&quot;</span>
+find<span class="w"> </span>DOC<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;find DOC_tar -type f | wc -l&quot;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Guarda una copia de seguridad comprimida de <code class="docutils literal notranslate"><span class="pre">DOC</span></code> en compute-0-1, sin crearla antes en compute-0-0, y comprueba cuántas facturas tiene. Fíjate en que <code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">-c</span></code> se ejecuta en compute-0-0:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>czf<span class="w"> </span>-<span class="w"> </span>DOC<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;cat &gt; DOC_tunombre.tar.gz&quot;</span>
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;ls -l DOC_tunombre.tar.gz&quot;</span>
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span><span class="s2">&quot;tar tzf DOC_tunombre.tar.gz&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>dat
+</pre></div>
+</div>
+</li>
+</ul>
+<details class="entrega" id="entrega-ssh-tuberias"><summary>Entrega: Ejercicio SSH 4: Tuberías a través de SSH</summary><p>Sube el <strong>pantallazo</strong><sup>4</sup>, como este:</p>
+<img alt="../../_images/ssh_ej_tuberia.png" src="../../_images/ssh_ej_tuberia.png" />
+<p>Tiene que verse, ejecutado en compute-0-0:</p>
+<ul class="simple">
+<li><p>El usuario <strong>tunombre</strong> de compute-0-1 en la salida del <code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">bash</span></code>.</p></li>
+<li><p>El mismo número de archivos en <code class="docutils literal notranslate"><span class="pre">DOC</span></code> y en <code class="docutils literal notranslate"><span class="pre">DOC_tar</span></code> de compute-0-1.</p></li>
+<li><p>El archivo <strong>DOC_tunombre.tar.gz</strong> en compute-0-1.</p></li>
+<li><p>El número de facturas dentro de <code class="docutils literal notranslate"><span class="pre">DOC_tunombre.tar.gz</span></code>, el mismo que en <code class="docutils literal notranslate"><span class="pre">DOC</span></code>.</p></li>
+</ul>
 </details><style>
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
@@ -828,6 +883,7 @@ details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-sincronizar-carpetas-con-rsync">Ejercicio 2: Sincronizar carpetas con rsync</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tuberias-a-traves-de-ssh">Ejercicio 4: Tuberías a través de SSH</a></li>
 </ul>
   </nav></div>
 

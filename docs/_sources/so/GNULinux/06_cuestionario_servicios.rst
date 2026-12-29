@@ -87,6 +87,26 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) Porque es la primera cuenta que atacan los bots por fuerza bruta
         ( ) Porque la contraseña viaja sin cifrar
         ( ) Porque bloquea al resto de usuarios
+      - 17. En ssh compute-0-1 cat /etc/passwd | grep bash, ¿dónde se ejecuta **grep**?
+        ( ) En compute-0-1, porque va detrás de ssh
+        (x) En la máquina local: la tubería queda fuera de ssh
+        ( ) En las dos máquinas
+        ( ) En ninguna, da error
+      - 18. ¿Cómo haces que una tubería se ejecute entera en la máquina remota?
+        ( ) Poniendo el comando detrás de -p
+        (x) Poniendo el comando remoto entre comillas: ssh compute-0-1 "ps aux | wc -l"
+        ( ) Con dos tuberías seguidas
+        ( ) No se puede
+      - 19. En tar czf - DOC | ssh compute-0-1 "cat > DOC.tar.gz", ¿qué significa el **-** de tar?
+        ( ) Que no comprima
+        (x) Que escriba el archivo en la salida estándar, para mandarlo por la tubería
+        ( ) Que borre DOC al terminar
+        ( ) Que lea la lista de archivos del teclado
+      - 20. Tras tar czf - DOC | ssh compute-0-1 "cat > DOC.tar.gz", ¿dónde queda **DOC.tar.gz**?
+        ( ) En la máquina local
+        (x) En compute-0-1
+        ( ) En las dos máquinas
+        ( ) En ninguna, solo se muestra en pantalla
 
    2. rsync:
       - 1. ¿Qué hace la opción --delete de rsync?
