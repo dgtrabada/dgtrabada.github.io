@@ -22,6 +22,7 @@ GNU/Linux
    14_kubernetes.rst
    15_shell_scripting.rst
    15_ejercicios_shell_scripting.rst
+   16_ejercicios_administracion.rst
 
 * :doc:`00_historia`
 * :doc:`00_instalaciones`
@@ -75,3 +76,5 @@ GNU/Linux
 * :doc:`15_shell_scripting`
 
   * :doc:`15_ejercicios_shell_scripting`
+
+* :doc:`16_ejercicios_administracion`

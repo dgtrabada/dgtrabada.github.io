@@ -13,11 +13,11 @@ else
     grupo=$(echo $archivo | sed 's/.dat//')
     for usuario in $(cat $archivo | cut -d' ' -f1 )
     do
-      if [[ $(grep -c $usuario /etc/passwd) -gt 0 ]]
+      if [[ $(grep -c "^$usuario:" /etc/passwd) -gt 0 ]]
       then
         echo -e "\033[31m No se crea el usuario, el usuario $usuario ya existe.\033[0m"
       else
-        if [[ $(grep -c $grupo /etc/group) -eq 0 ]]
+        if [[ $(grep -c "^$grupo:" /etc/group) -eq 0 ]]
         then
           groupadd $grupo
           echo -e "\033[34m Creamos el grupo $grupo \033[0m"

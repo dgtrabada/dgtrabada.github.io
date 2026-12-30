@@ -12,7 +12,7 @@ else
     idg=$(grep $grupo /etc/group | cut -d':' -f3)
     for usuario in $(cat $archivo | cut -d' ' -f1 )
     do
-      if [[ $(grep -c $usuario /etc/passwd) -gt 0 ]]
+      if [[ $(grep -c "^$usuario:" /etc/passwd) -gt 0 ]]
       then
         userdel -r $usuario
         echo  -e "\033[34m Borramos el usuario $usuario $grupo \033[0m"

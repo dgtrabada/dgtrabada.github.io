@@ -274,6 +274,7 @@
 </details></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="16_ejercicios_administracion.html">Ejercicios de administración de sistemas</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../windows/index.html">Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -583,6 +584,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bucles-y-condicionales">Bucles y condicionales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#propiedades-de-archivos-y-carpetas">Propiedades de archivos y carpetas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#funciones">Funciones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#opciones-con-getopts">Opciones con getopts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limpiar-al-terminar-con-trap">Limpiar al terminar con trap</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arrays">Arrays</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#escritura-de-archivos">Escritura de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#awk">AWK</a></li>
@@ -689,6 +692,41 @@ $<span class="w"> </span>./args.sh
 Hola,<span class="w"> </span>¿Cómo<span class="w"> </span>te<span class="w"> </span>llamas?
 dani
 Hola<span class="w"> </span>dani
+</pre></div>
+</div>
+<p>Con la opción <strong>-p</strong> la pregunta se escribe en la misma orden y se responde en la misma línea:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>args.sh
+<span class="c1">#!/bin/bash</span>
+<span class="nb">read</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;¿Cómo te llamas? &quot;</span><span class="w"> </span>X
+<span class="nb">echo</span><span class="w"> </span>Hola<span class="w"> </span><span class="nv">$X</span>
+
+$<span class="w"> </span>./args.sh
+¿Cómo<span class="w"> </span>te<span class="w"> </span>llamas?<span class="w"> </span>dani
+Hola<span class="w"> </span>dani
+</pre></div>
+</div>
+</li>
+<li><p>Mostrar datos con formato: <strong>printf</strong></p>
+<p>Funciona como <code class="docutils literal notranslate"><span class="pre">echo</span></code>, pero podemos elegir el formato: <code class="docutils literal notranslate"><span class="pre">%s</span></code> es un texto y <code class="docutils literal notranslate"><span class="pre">%d</span></code> un número entero. No salta de línea solo, hay que poner <code class="docutils literal notranslate"><span class="pre">\n</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s2">&quot;pc-%02d\n&quot;</span><span class="w"> </span><span class="m">7</span><span class="w">            </span><span class="c1"># número con 2 cifras, rellena con ceros</span>
+pc-07
+
+$<span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s2">&quot;%-10s %5s\n&quot;</span><span class="w"> </span>pc-01<span class="w"> </span><span class="m">8</span><span class="w">    </span><span class="c1"># columnas: 10 a la izquierda, 5 a la derecha</span>
+pc-01<span class="w">          </span><span class="m">8</span>
+</pre></div>
+</div>
+</li>
+<li><p>Archivos temporales con <strong>$$</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">$$</span></code> es el PID del script. Si lo ponemos en el nombre de un archivo temporal, dos ejecuciones a la vez no usan el mismo archivo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>temporal.sh
+<span class="c1">#!/bin/bash</span>
+<span class="nv">tmp</span><span class="o">=</span>/tmp/lista.<span class="nv">$$</span>
+ls<span class="w"> </span>/etc<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$tmp</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;He guardado </span><span class="k">$(</span>wc<span class="w"> </span>-l<span class="w"> </span>&lt;<span class="w"> </span><span class="nv">$tmp</span><span class="k">)</span><span class="s2"> nombres en </span><span class="nv">$tmp</span><span class="s2">&quot;</span>
+rm<span class="w"> </span><span class="nv">$tmp</span>
+
+$<span class="w"> </span>./temporal.sh
+He<span class="w"> </span>guardado<span class="w"> </span><span class="m">246</span><span class="w"> </span>nombres<span class="w"> </span>en<span class="w"> </span>/tmp/lista.1472681
 </pre></div>
 </div>
 </li>
@@ -945,6 +983,28 @@ La<span class="w"> </span>cadena<span class="w"> </span>no<span class="w"> </spa
 </pre></div>
 </div>
 </li>
+<li><p>Comprobar si un texto cumple una expresión regular con <strong>=~</strong></p>
+<p>Solo funciona con los corchetes dobles <code class="docutils literal notranslate"><span class="pre">[[</span> <span class="pre">]]</span></code> y la expresión regular va sin comillas:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>numero.sh
+<span class="c1">#!/bin/bash</span>
+<span class="nb">read</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;Dime un número: &quot;</span><span class="w"> </span>num
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$num</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^<span class="o">[</span><span class="m">0</span>-9<span class="o">]</span>+$<span class="w"> </span><span class="o">]]</span><span class="w">     </span><span class="c1"># de principio (^) a fin ($), solo cifras</span>
+<span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$num</span><span class="s2"> es un número&quot;</span>
+<span class="k">else</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$num</span><span class="s2"> no es un número&quot;</span>
+<span class="k">fi</span>
+
+$<span class="w"> </span>./numero.sh
+Dime<span class="w"> </span>un<span class="w"> </span>número:<span class="w"> </span><span class="m">25</span>
+<span class="m">25</span><span class="w"> </span>es<span class="w"> </span>un<span class="w"> </span>número
+
+$<span class="w"> </span>./numero.sh
+Dime<span class="w"> </span>un<span class="w"> </span>número:<span class="w"> </span>2a
+2a<span class="w"> </span>no<span class="w"> </span>es<span class="w"> </span>un<span class="w"> </span>número
+</pre></div>
+</div>
+</li>
 <li><p>Otras forma de hacer bucles</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span>b<span class="w"> </span>c
 <span class="k">do</span>
@@ -1001,6 +1061,38 @@ Fin<span class="w"> </span>del<span class="w"> </span>bucle
 </pre></div>
 </div>
 <p>Con bucles anidados, <code class="docutils literal notranslate"><span class="pre">break</span> <span class="pre">2</span></code> sale de los dos bucles a la vez. Y aunque <code class="docutils literal notranslate"><span class="pre">break</span></code> esté escrito dentro de un <code class="docutils literal notranslate"><span class="pre">case</span></code> (como en el menú con <code class="docutils literal notranslate"><span class="pre">select</span></code>), sale del bucle, porque el <code class="docutils literal notranslate"><span class="pre">case</span></code> no es un bucle: cada opción del <code class="docutils literal notranslate"><span class="pre">case</span></code> termina con <code class="docutils literal notranslate"><span class="pre">;;</span></code>.</p>
+</li>
+<li><p>Saltar a la siguiente vuelta con <strong>continue</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">continue</span></code> no sale del bucle: deja la vuelta actual a medias y pasa a la siguiente. Si en <code class="docutils literal notranslate"><span class="pre">break.sh</span></code> cambiamos <code class="docutils literal notranslate"><span class="pre">break</span></code> por <code class="docutils literal notranslate"><span class="pre">continue</span></code>, solo se salta el 3:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./continue.sh
+<span class="m">1</span>
+<span class="m">2</span>
+<span class="m">4</span>
+<span class="m">5</span>
+Fin<span class="w"> </span>del<span class="w"> </span>bucle
+</pre></div>
+</div>
+</li>
+<li><p>Leer un archivo línea a línea con <strong>while read</strong></p>
+<p>En cada vuelta <code class="docutils literal notranslate"><span class="pre">read</span></code> lee una línea del archivo que ponemos después del <code class="docutils literal notranslate"><span class="pre">done</span></code> y guarda cada campo en una variable. <code class="docutils literal notranslate"><span class="pre">IFS</span></code> es el carácter que separa los campos, y <code class="docutils literal notranslate"><span class="pre">-r</span></code> hace que las barras invertidas se lean tal cual:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>equipos.csv
+nombre,ip,ram
+pc-01,192.168.1.10,8
+pc-02,192.168.1.11,16
+
+$<span class="w"> </span>cat<span class="w"> </span>equipos.sh
+<span class="c1">#!/bin/bash</span>
+<span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="s1">&#39;,&#39;</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>nombre<span class="w"> </span>ip<span class="w"> </span>ram
+<span class="k">do</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$nombre</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">&quot;nombre&quot;</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span><span class="w">   </span><span class="c1"># saltamos la cabecera</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$nombre</span><span class="s2"> tiene la IP </span><span class="nv">$ip</span><span class="s2"> y </span><span class="nv">$ram</span><span class="s2"> GB&quot;</span>
+<span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>equipos.csv
+
+$<span class="w"> </span>./equipos.sh
+pc-01<span class="w"> </span>tiene<span class="w"> </span>la<span class="w"> </span>IP<span class="w"> </span><span class="m">192</span>.168.1.10<span class="w"> </span>y<span class="w"> </span><span class="m">8</span><span class="w"> </span>GB
+pc-02<span class="w"> </span>tiene<span class="w"> </span>la<span class="w"> </span>IP<span class="w"> </span><span class="m">192</span>.168.1.11<span class="w"> </span>y<span class="w"> </span><span class="m">16</span><span class="w"> </span>GB
+</pre></div>
+</div>
 </li>
 </ul>
 </section>
@@ -1067,6 +1159,125 @@ $<span class="w"> </span>Suma<span class="w"> </span><span class="m">1</span><sp
 <span class="m">3</span>
 </pre></div>
 </div>
+<p>Una función recibe los argumentos igual que un script: <code class="docutils literal notranslate"><span class="pre">$1</span></code>, <code class="docutils literal notranslate"><span class="pre">$2</span></code>, <code class="docutils literal notranslate"><span class="pre">$#</span></code> ... Se puede escribir <code class="docutils literal notranslate"><span class="pre">function</span> <span class="pre">Suma(){</span></code> o solo <code class="docutils literal notranslate"><span class="pre">Suma(){</span></code>.</p>
+<ul>
+<li><p>Guardar el resultado en una variable con <strong>$( )</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>suma.sh
+<span class="c1">#!/bin/bash</span>
+<span class="k">function</span><span class="w"> </span>Suma<span class="o">(){</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="k">$((</span><span class="nv">$1</span><span class="o">+</span><span class="nv">$2</span><span class="k">))</span>
+<span class="o">}</span>
+
+<span class="nv">total</span><span class="o">=</span><span class="k">$(</span>Suma<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="k">)</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;El total es </span><span class="nv">$total</span><span class="s2">&quot;</span>
+
+$<span class="w"> </span>./suma.sh
+El<span class="w"> </span>total<span class="w"> </span>es<span class="w"> </span><span class="m">7</span>
+</pre></div>
+</div>
+</li>
+<li><p>Variables que solo existen dentro de la función con <strong>local</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>local.sh
+<span class="c1">#!/bin/bash</span>
+<span class="k">function</span><span class="w"> </span>Saludo<span class="o">(){</span>
+<span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">nombre</span><span class="o">=</span><span class="s2">&quot;Ana&quot;</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Dentro: </span><span class="nv">$nombre</span><span class="s2">&quot;</span>
+<span class="o">}</span>
+
+<span class="nv">nombre</span><span class="o">=</span><span class="s2">&quot;Luis&quot;</span>
+Saludo
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Fuera: </span><span class="nv">$nombre</span><span class="s2">&quot;</span>
+
+$<span class="w"> </span>./local.sh
+Dentro:<span class="w"> </span>Ana
+Fuera:<span class="w"> </span>Luis
+</pre></div>
+</div>
+<p>Si quitamos <code class="docutils literal notranslate"><span class="pre">local</span></code>, la función cambia la variable del script y la última línea muestra <code class="docutils literal notranslate"><span class="pre">Fuera:</span> <span class="pre">Ana</span></code>.</p>
+</li>
+<li><p>Funciones que responden sí o no con <strong>return</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">return</span> <span class="pre">0</span></code> es sí y <code class="docutils literal notranslate"><span class="pre">return</span> <span class="pre">1</span></code> es no. Se usan directamente en un <code class="docutils literal notranslate"><span class="pre">if</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>par.sh
+<span class="c1">#!/bin/bash</span>
+<span class="k">function</span><span class="w"> </span>EsPar<span class="o">(){</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="k">$((</span><span class="nv">$1</span><span class="o">%</span><span class="m">2</span><span class="k">))</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span>
+<span class="w">  </span><span class="k">then</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="m">0</span><span class="w">     </span><span class="c1"># sí</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="m">1</span><span class="w">     </span><span class="c1"># no</span>
+<span class="w">  </span><span class="k">fi</span>
+<span class="o">}</span>
+
+<span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span>
+<span class="k">do</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span>EsPar<span class="w"> </span><span class="nv">$i</span>
+<span class="w">  </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$i</span><span class="s2"> es par&quot;</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$i</span><span class="s2"> es impar&quot;</span>
+<span class="w">  </span><span class="k">fi</span>
+<span class="k">done</span>
+
+$<span class="w"> </span>./par.sh
+<span class="m">1</span><span class="w"> </span>es<span class="w"> </span>impar
+<span class="m">2</span><span class="w"> </span>es<span class="w"> </span>par
+<span class="m">3</span><span class="w"> </span>es<span class="w"> </span>impar
+<span class="m">4</span><span class="w"> </span>es<span class="w"> </span>par
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">return</span></code> no sirve para devolver un resultado como 7: para eso se usa <code class="docutils literal notranslate"><span class="pre">echo</span></code> dentro de la función y se recoge con <code class="docutils literal notranslate"><span class="pre">$(</span> <span class="pre">)</span></code>, como en <code class="docutils literal notranslate"><span class="pre">suma.sh</span></code>.</p>
+</li>
+</ul>
+</section>
+<section id="opciones-con-getopts">
+<h2>Opciones con getopts<a class="headerlink" href="#opciones-con-getopts" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">getopts</span></code> lee las opciones de un script, como <code class="docutils literal notranslate"><span class="pre">-u</span> <span class="pre">usuario</span> <span class="pre">-g</span> <span class="pre">grupo</span></code>, en cualquier orden. En <code class="docutils literal notranslate"><span class="pre">&quot;u:g:h&quot;</span></code> van las letras permitidas: las que llevan <code class="docutils literal notranslate"><span class="pre">:</span></code> detrás necesitan un valor, que se guarda en <code class="docutils literal notranslate"><span class="pre">$OPTARG</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>opciones.sh
+<span class="c1">#!/bin/bash</span>
+<span class="nv">grupo</span><span class="o">=</span>alumnos<span class="w">     </span><span class="c1"># valor por defecto</span>
+
+<span class="k">while</span><span class="w"> </span><span class="nb">getopts</span><span class="w"> </span><span class="s2">&quot;u:g:h&quot;</span><span class="w"> </span>opcion
+<span class="k">do</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="nv">$opcion</span><span class="w"> </span><span class="k">in</span>
+<span class="w">    </span>u<span class="o">)</span><span class="w"> </span><span class="nv">usuario</span><span class="o">=</span><span class="nv">$OPTARG</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">    </span>g<span class="o">)</span><span class="w"> </span><span class="nv">grupo</span><span class="o">=</span><span class="nv">$OPTARG</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">    </span>h<span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Uso: </span><span class="nv">$0</span><span class="s2"> -u usuario [-g grupo]&quot;</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">    </span>*<span class="o">)</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">;;</span><span class="w">     </span><span class="c1"># opción que no existe</span>
+<span class="w">  </span><span class="k">esac</span>
+<span class="k">done</span>
+
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Usuario: </span><span class="nv">$usuario</span><span class="s2">, grupo: </span><span class="nv">$grupo</span><span class="s2">&quot;</span>
+
+$<span class="w"> </span>./opciones.sh<span class="w"> </span>-g<span class="w"> </span>profes<span class="w"> </span>-u<span class="w"> </span>luis
+Usuario:<span class="w"> </span>luis,<span class="w"> </span>grupo:<span class="w"> </span>profes
+
+$<span class="w"> </span>./opciones.sh<span class="w"> </span>-u<span class="w"> </span>ana
+Usuario:<span class="w"> </span>ana,<span class="w"> </span>grupo:<span class="w"> </span>alumnos
+
+$<span class="w"> </span>./opciones.sh<span class="w"> </span>-x
+./opciones.sh:<span class="w"> </span>illegal<span class="w"> </span>option<span class="w"> </span>--<span class="w"> </span>x
+</pre></div>
+</div>
+</section>
+<section id="limpiar-al-terminar-con-trap">
+<h2>Limpiar al terminar con trap<a class="headerlink" href="#limpiar-al-terminar-con-trap" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">trap</span> <span class="pre">'orden'</span> <span class="pre">EXIT</span></code> ejecuta la orden cuando termina el script, aunque se corte con Ctrl+C. Se usa sobre todo para borrar los archivos temporales:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>trap.sh
+<span class="c1">#!/bin/bash</span>
+<span class="nv">tmp</span><span class="o">=</span>/tmp/lista.<span class="nv">$$</span>
+<span class="nb">trap</span><span class="w"> </span><span class="s1">&#39;rm -f $tmp; echo &quot;Borrado $tmp&quot;&#39;</span><span class="w"> </span>EXIT
+
+ls<span class="w"> </span>/etc<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$tmp</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Trabajando con </span><span class="nv">$tmp</span><span class="s2"> ...&quot;</span>
+sleep<span class="w"> </span><span class="m">30</span>
+
+$<span class="w"> </span>./trap.sh
+Trabajando<span class="w"> </span>con<span class="w"> </span>/tmp/lista.1489536<span class="w"> </span>...
+^C
+Borrado<span class="w"> </span>/tmp/lista.1489536
+</pre></div>
+</div>
+<p>Con <code class="docutils literal notranslate"><span class="pre">kill</span> <span class="pre">-9</span></code> no funciona, porque esa señal termina el script sin dejarle hacer nada más.</p>
 </section>
 <section id="arrays">
 <h2>Arrays<a class="headerlink" href="#arrays" title="Link to this heading">#</a></h2>
@@ -1326,6 +1537,8 @@ $<span class="w"> </span>cat<span class="w"> </span>/etc/passwd<span class="w"> 
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bucles-y-condicionales">Bucles y condicionales</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#propiedades-de-archivos-y-carpetas">Propiedades de archivos y carpetas</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#funciones">Funciones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#opciones-con-getopts">Opciones con getopts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limpiar-al-terminar-con-trap">Limpiar al terminar con trap</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arrays">Arrays</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#escritura-de-archivos">Escritura de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#awk">AWK</a></li>

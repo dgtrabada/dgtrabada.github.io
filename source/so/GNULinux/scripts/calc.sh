@@ -2,7 +2,7 @@
 
 # Función para mostrar ayuda
 mostrar_ayuda() {
-    echo"
+    echo "
 	Uso: ./calc.sh [número] [operación] [número] ...
 
 	Este script realiza operaciones aritméticas (suma y resta) con los números que se le proporcionen.

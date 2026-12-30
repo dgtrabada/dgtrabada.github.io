@@ -40,8 +40,8 @@ for ((i=1; i<=num_alumnos; i++))
 
 done
 
-porcentaje_aprobados=$(echo "scale=2; ($todos_aprobados / $num_alumnos) * 100" | bc)
-porcentaje_suspensos=$(echo "scale=2; (($num_alumnos-$todos_aprobados) / $num_alumnos) * 100" | bc)
+porcentaje_aprobados=$(echo "scale=2; $todos_aprobados * 100 / $num_alumnos" | bc)
+porcentaje_suspensos=$(echo "scale=2; ($num_alumnos-$todos_aprobados) * 100 / $num_alumnos" | bc)
 
 echo -e "\033[34m-------------- Resultados ---------------- \033[0m"
 echo -e "Número total de alumnos matriculados:\033[32m $num_alumnos \033[0m"

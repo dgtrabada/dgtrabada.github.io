@@ -13,7 +13,7 @@ if [[ $# -gt 0 ]]
 then
   if [[ $1 == "-addgroup" ]]
   then
-    if [[ $(grep -c $2 /etc/group) -gt 0 ]]
+    if [[ $(grep -c "^$2:" /etc/group) -gt 0 ]]
     then
       echo "No se crea el grupo, el grupo $2 existe."
     else
@@ -31,11 +31,11 @@ then
     usuario=$2
     grupo=${3:-$usuario}
     echo "creamos el $usuario en $grupo"
-    if [[ $(grep -c $usuario /etc/passwd) -gt 0 ]]
+    if [[ $(grep -c "^$usuario:" /etc/passwd) -gt 0 ]]
     then
       echo "No se crea el usuario, el usuario $usuario ya existe."
     else
-      if [[ $(grep -c $grupo /etc/group) -eq 0 ]]
+      if [[ $(grep -c "^$grupo:" /etc/group) -eq 0 ]]
       then
         groupadd $grupo
         echo "Creamos el grupo $grupo"
@@ -46,7 +46,7 @@ then
   fi
   if [[ $1 == "-deluser" ]]
   then
-    if [[ $(grep -c $2 /etc/passwd) -gt 0 ]]
+    if [[ $(grep -c "^$2:" /etc/passwd) -gt 0 ]]
     then
       userdel -r $2
       echo "Usuario $2 eliminado."

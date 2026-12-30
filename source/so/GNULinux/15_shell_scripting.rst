@@ -103,6 +103,47 @@ Entrada de datos
    dani
    Hola dani
 
+  Con la opción **-p** la pregunta se escribe en la misma orden y se responde en la misma línea:
+
+  .. code-block:: bash
+
+   $ cat args.sh
+   #!/bin/bash
+   read -p "¿Cómo te llamas? " X
+   echo Hola $X
+
+   $ ./args.sh
+   ¿Cómo te llamas? dani
+   Hola dani
+
+* Mostrar datos con formato: **printf**
+
+  Funciona como ``echo``, pero podemos elegir el formato: ``%s`` es un texto y ``%d`` un número entero. No salta de línea solo, hay que poner ``\n``:
+
+  .. code-block:: bash
+
+   $ printf "pc-%02d\n" 7            # número con 2 cifras, rellena con ceros
+   pc-07
+
+   $ printf "%-10s %5s\n" pc-01 8    # columnas: 10 a la izquierda, 5 a la derecha
+   pc-01          8
+
+* Archivos temporales con **$$**
+
+  ``$$`` es el PID del script. Si lo ponemos en el nombre de un archivo temporal, dos ejecuciones a la vez no usan el mismo archivo:
+
+  .. code-block:: bash
+
+   $ cat temporal.sh
+   #!/bin/bash
+   tmp=/tmp/lista.$$
+   ls /etc > $tmp
+   echo "He guardado $(wc -l < $tmp) nombres en $tmp"
+   rm $tmp
+
+   $ ./temporal.sh
+   He guardado 246 nombres en /tmp/lista.1472681
+
 Bucles y condicionales
 **********************
 
@@ -377,6 +418,30 @@ Bucles y condicionales
    La cadena no está vacía
 
 
+* Comprobar si un texto cumple una expresión regular con **=~**
+
+  Solo funciona con los corchetes dobles ``[[ ]]`` y la expresión regular va sin comillas:
+
+  .. code-block:: bash
+
+   $ cat numero.sh
+   #!/bin/bash
+   read -p "Dime un número: " num
+   if [[ "$num" =~ ^[0-9]+$ ]]     # de principio (^) a fin ($), solo cifras
+   then
+     echo "$num es un número"
+   else
+     echo "$num no es un número"
+   fi
+
+   $ ./numero.sh
+   Dime un número: 25
+   25 es un número
+
+   $ ./numero.sh
+   Dime un número: 2a
+   2a no es un número
+
 * Otras forma de hacer bucles
 
   .. code-block:: bash
@@ -439,6 +504,42 @@ Bucles y condicionales
    2
 
   Con bucles anidados, ``break 2`` sale de los dos bucles a la vez. Y aunque ``break`` esté escrito dentro de un ``case`` (como en el menú con ``select``), sale del bucle, porque el ``case`` no es un bucle: cada opción del ``case`` termina con ``;;``.
+
+* Saltar a la siguiente vuelta con **continue**
+
+  ``continue`` no sale del bucle: deja la vuelta actual a medias y pasa a la siguiente. Si en ``break.sh`` cambiamos ``break`` por ``continue``, solo se salta el 3:
+
+  .. code-block:: bash
+
+   $ ./continue.sh
+   1
+   2
+   4
+   5
+   Fin del bucle
+
+* Leer un archivo línea a línea con **while read**
+
+  En cada vuelta ``read`` lee una línea del archivo que ponemos después del ``done`` y guarda cada campo en una variable. ``IFS`` es el carácter que separa los campos, y ``-r`` hace que las barras invertidas se lean tal cual:
+
+  .. code-block:: bash
+
+   $ cat equipos.csv
+   nombre,ip,ram
+   pc-01,192.168.1.10,8
+   pc-02,192.168.1.11,16
+
+   $ cat equipos.sh
+   #!/bin/bash
+   while IFS=',' read -r nombre ip ram
+   do
+     if [[ $nombre == "nombre" ]]; then continue; fi   # saltamos la cabecera
+     echo "$nombre tiene la IP $ip y $ram GB"
+   done < equipos.csv
+
+   $ ./equipos.sh
+   pc-01 tiene la IP 192.168.1.10 y 8 GB
+   pc-02 tiene la IP 192.168.1.11 y 16 GB
 
 Propiedades de archivos y carpetas
 **********************************
@@ -508,6 +609,135 @@ Funciones
  $ Suma 1 2
  3
 
+Una función recibe los argumentos igual que un script: ``$1``, ``$2``, ``$#`` ... Se puede escribir ``function Suma(){`` o solo ``Suma(){``.
+
+* Guardar el resultado en una variable con **$( )**
+
+  .. code-block:: bash
+
+   $ cat suma.sh
+   #!/bin/bash
+   function Suma(){
+     echo $(($1+$2))
+   }
+
+   total=$(Suma 3 4)
+   echo "El total es $total"
+
+   $ ./suma.sh
+   El total es 7
+
+* Variables que solo existen dentro de la función con **local**
+
+  .. code-block:: bash
+
+   $ cat local.sh
+   #!/bin/bash
+   function Saludo(){
+     local nombre="Ana"
+     echo "Dentro: $nombre"
+   }
+
+   nombre="Luis"
+   Saludo
+   echo "Fuera: $nombre"
+
+   $ ./local.sh
+   Dentro: Ana
+   Fuera: Luis
+
+  Si quitamos ``local``, la función cambia la variable del script y la última línea muestra ``Fuera: Ana``.
+
+* Funciones que responden sí o no con **return**
+
+  ``return 0`` es sí y ``return 1`` es no. Se usan directamente en un ``if``:
+
+  .. code-block:: bash
+
+   $ cat par.sh
+   #!/bin/bash
+   function EsPar(){
+     if [ $(($1%2)) -eq 0 ]
+     then
+       return 0     # sí
+     else
+       return 1     # no
+     fi
+   }
+
+   for i in 1 2 3 4
+   do
+     if EsPar $i
+     then
+       echo "$i es par"
+     else
+       echo "$i es impar"
+     fi
+   done
+
+   $ ./par.sh
+   1 es impar
+   2 es par
+   3 es impar
+   4 es par
+
+  ``return`` no sirve para devolver un resultado como 7: para eso se usa ``echo`` dentro de la función y se recoge con ``$( )``, como en ``suma.sh``.
+
+
+Opciones con getopts
+********************
+
+``getopts`` lee las opciones de un script, como ``-u usuario -g grupo``, en cualquier orden. En ``"u:g:h"`` van las letras permitidas: las que llevan ``:`` detrás necesitan un valor, que se guarda en ``$OPTARG``.
+
+.. code-block:: bash
+
+ $ cat opciones.sh
+ #!/bin/bash
+ grupo=alumnos     # valor por defecto
+
+ while getopts "u:g:h" opcion
+ do
+   case $opcion in
+     u) usuario=$OPTARG ;;
+     g) grupo=$OPTARG ;;
+     h) echo "Uso: $0 -u usuario [-g grupo]"; exit 0 ;;
+     *) exit 1 ;;     # opción que no existe
+   esac
+ done
+
+ echo "Usuario: $usuario, grupo: $grupo"
+
+ $ ./opciones.sh -g profes -u luis
+ Usuario: luis, grupo: profes
+
+ $ ./opciones.sh -u ana
+ Usuario: ana, grupo: alumnos
+
+ $ ./opciones.sh -x
+ ./opciones.sh: illegal option -- x
+
+Limpiar al terminar con trap
+****************************
+
+``trap 'orden' EXIT`` ejecuta la orden cuando termina el script, aunque se corte con Ctrl+C. Se usa sobre todo para borrar los archivos temporales:
+
+.. code-block:: bash
+
+ $ cat trap.sh
+ #!/bin/bash
+ tmp=/tmp/lista.$$
+ trap 'rm -f $tmp; echo "Borrado $tmp"' EXIT
+
+ ls /etc > $tmp
+ echo "Trabajando con $tmp ..."
+ sleep 30
+
+ $ ./trap.sh
+ Trabajando con /tmp/lista.1489536 ...
+ ^C
+ Borrado /tmp/lista.1489536
+
+Con ``kill -9`` no funciona, porque esa señal termina el script sin dejarle hacer nada más.
 
 Arrays
 ******
