@@ -590,6 +590,11 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tuberias-a-traves-de-ssh">Ejercicio 4: Tuberías a través de SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-voluntario-bloquear-ataques-de-fuerza-bruta-con-fail2ban">Ejercicio 5 (voluntario): Bloquear ataques de fuerza bruta con fail2ban</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-tuneles-ssh-y-sshfs">Ejercicio 6: Túneles SSH y sshfs</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tunel-local-con-l">Túnel local con -L</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#montar-una-carpeta-remota-con-sshfs">Montar una carpeta remota con sshfs</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -874,11 +879,83 @@ fail2ban-client<span class="w"> </span>status<span class="w"> </span>sshd<span c
 <li><p>Los <code class="docutils literal notranslate"><span class="pre">Failed</span> <span class="pre">password</span></code> de tunombre desde compute-0-1.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Currently</span> <span class="pre">banned:</span> <span class="pre">0</span></code> después de desbloquearla.</p></li>
 </ul>
+</details></section>
+<section id="ejercicio-6-tuneles-ssh-y-sshfs">
+<h2>Ejercicio 6: Túneles SSH y sshfs<a class="headerlink" href="#ejercicio-6-tuneles-ssh-y-sshfs" title="Link to this heading">#</a></h2>
+<p>Además de comandos y archivos, por una conexión SSH pueden viajar <strong>conexiones de red</strong>: es un <strong>túnel SSH</strong>. También podemos <strong>montar</strong> una carpeta de otra máquina por SSH y trabajar con ella como si fuera local: es <strong>sshfs</strong>.</p>
+<section id="tunel-local-con-l">
+<h3>Túnel local con -L<a class="headerlink" href="#tunel-local-con-l" title="Link to this heading">#</a></h3>
+<p>Muchos servicios solo escuchan en <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> (localhost), por seguridad: un panel de administración, una base de datos… Desde otra máquina no se puede llegar a ellos. Con un túnel SSH sí, porque la conexión entra por el puerto 22, cifrada, y sale <strong>dentro</strong> del servidor:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-f<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">9000</span>:127.0.0.1:8000<span class="w"> </span>compute-0-0
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-L</span> <span class="pre">9000:127.0.0.1:8000</span></code>: abre el puerto <strong>9000</strong> en nuestra máquina; lo que llegue ahí sale por el otro extremo hacia <code class="docutils literal notranslate"><span class="pre">127.0.0.1:8000</span></code>, visto <strong>desde compute-0-0</strong>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-N</span></code>: no ejecuta ningún comando, solo mantiene el túnel.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-f</span></code>: se queda en segundo plano y nos devuelve la terminal.</p></li>
+</ul>
+<p>En <strong>compute-0-0</strong>, crea una página web y sírvela con el servidor web de Python, escuchando <strong>solo en localhost</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/root/web
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;&lt;h1&gt;Web de tunombre en compute-0-0&lt;/h1&gt;&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>/root/web/index.html
+<span class="nb">cd</span><span class="w"> </span>/root/web
+python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8000</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="p">&amp;</span>
+ss<span class="w"> </span>-ltn<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">8000</span><span class="w">       </span><span class="c1"># escucha en 127.0.0.1:8000, no en todas las IPs</span>
+</pre></div>
+</div>
+<p>En <strong>compute-0-1</strong>, intenta ver la web directamente: no se puede. Después abre el túnel y pide la web a tu propio puerto 9000:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>http://compute-0-0:8000<span class="w">      </span><span class="c1"># falla: el servidor solo escucha en localhost</span>
+ssh<span class="w"> </span>-f<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">9000</span>:127.0.0.1:8000<span class="w"> </span>compute-0-0
+ss<span class="w"> </span>-ltn<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">9000</span><span class="w">               </span><span class="c1"># el puerto 9000 lo ha abierto ssh en compute-0-1</span>
+curl<span class="w"> </span>http://localhost:9000<span class="w">        </span><span class="c1"># la web de compute-0-0, a través del túnel</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Ponemos <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> y no <code class="docutils literal notranslate"><span class="pre">localhost</span></code> en el <code class="docutils literal notranslate"><span class="pre">-L</span></code>: en compute-0-0, <code class="docutils literal notranslate"><span class="pre">localhost</span></code> puede resolverse a la dirección IPv6 <code class="docutils literal notranslate"><span class="pre">::1</span></code>, donde el servidor web no escucha, y la conexión se cortaría (<code class="docutils literal notranslate"><span class="pre">Connection</span> <span class="pre">reset</span> <span class="pre">by</span> <span class="pre">peer</span></code>).</p>
+<p>Si al hacer <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">compute-0-0</span></code> desde compute-0-1 entras en la propia compute-0-1, revisa <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code>: la línea <code class="docutils literal notranslate"><span class="pre">127.0.1.1</span></code> tiene que tener el nombre de <strong>esa</strong> máquina.</p>
+</div>
+</section>
+<section id="montar-una-carpeta-remota-con-sshfs">
+<h3>Montar una carpeta remota con sshfs<a class="headerlink" href="#montar-una-carpeta-remota-con-sshfs" title="Link to this heading">#</a></h3>
+<p>En <strong>compute-0-1</strong>, crea una carpeta con un archivo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/root/compartida
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;creado en compute-0-1 por tunombre&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>/root/compartida/hola.txt
+</pre></div>
+</div>
+<p>En <strong>compute-0-0</strong> (es la que tiene internet), instala <code class="docutils literal notranslate"><span class="pre">sshfs</span></code> y monta esa carpeta en <code class="docutils literal notranslate"><span class="pre">c01</span></code>. A partir de ahí, <code class="docutils literal notranslate"><span class="pre">c01</span></code> es la carpeta de compute-0-1: lo que leas o escribas en ella, lo lees o escribes allí:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>sshfs
+mkdir<span class="w"> </span>c01
+sshfs<span class="w"> </span>compute-0-1:/root/compartida<span class="w"> </span>c01
+df<span class="w"> </span>-h<span class="w"> </span>c01<span class="w">                                  </span><span class="c1"># el sistema de archivos es compute-0-1:/root/compartida</span>
+cat<span class="w"> </span>c01/hola.txt
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;creado en compute-0-0 por tunombre&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>c01/adios.txt
+ssh<span class="w"> </span>compute-0-1<span class="w"> </span>ls<span class="w"> </span>/root/compartida<span class="w">        </span><span class="c1"># adios.txt está en compute-0-1</span>
+umount<span class="w"> </span>c01
+ls<span class="w"> </span>c01<span class="w">                                     </span><span class="c1"># vacía: ya no está montada</span>
+</pre></div>
+</div>
+<details class="entrega" id="entrega-ssh-tuneles"><summary>Entrega: Ejercicio SSH 6: Túneles SSH y sshfs</summary><p>Sube el <strong>pantallazo</strong><sup>7</sup>, en compute-0-1, como este:</p>
+<img alt="../../_images/ssh_ej_tunel.png" src="../../_images/ssh_ej_tunel.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El <code class="docutils literal notranslate"><span class="pre">curl</span></code> directo a <code class="docutils literal notranslate"><span class="pre">compute-0-0:8000</span></code> que falla.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">-L</span></code> que abre el túnel.</p></li>
+<li><p>La web con <em>tunombre</em> a través de <code class="docutils literal notranslate"><span class="pre">localhost:9000</span></code>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>8</sup>, en compute-0-0, como este:</p>
+<img alt="../../_images/ssh_ej_sshfs.png" src="../../_images/ssh_ej_sshfs.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">c01</span></code> montada desde <code class="docutils literal notranslate"><span class="pre">compute-0-1:/root/compartida</span></code>.</p></li>
+<li><p>El contenido de <code class="docutils literal notranslate"><span class="pre">hola.txt</span></code>, creado en compute-0-1, con <em>tunombre</em>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">adios.txt</span></code> en compute-0-1, escrito desde compute-0-0.</p></li>
+</ul>
 </details><style>
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
 details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 </style></section>
+</section>
 </section>
 
 
@@ -939,6 +1016,11 @@ details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh">Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-4-tuberias-a-traves-de-ssh">Ejercicio 4: Tuberías a través de SSH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-5-voluntario-bloquear-ataques-de-fuerza-bruta-con-fail2ban">Ejercicio 5 (voluntario): Bloquear ataques de fuerza bruta con fail2ban</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-6-tuneles-ssh-y-sshfs">Ejercicio 6: Túneles SSH y sshfs</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tunel-local-con-l">Túnel local con -L</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#montar-una-carpeta-remota-con-sshfs">Montar una carpeta remota con sshfs</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

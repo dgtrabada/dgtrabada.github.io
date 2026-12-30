@@ -127,6 +127,24 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) fail2ban-client set sshd unbanip 172.16.0.11
         ( ) systemctl restart ssh
         ( ) nft delete 172.16.0.11
+      - 25. Con ssh -L 9000:127.0.0.1:8000 compute-0-0, ¿dónde se abre el puerto **9000**?
+        (x) En nuestra máquina, la que lanza el ssh
+        ( ) En compute-0-0
+        ( ) En las dos máquinas
+      - 26. En ese mismo túnel, ¿a qué máquina se refiere **127.0.0.1:8000**?
+        ( ) A nuestra máquina
+        (x) A compute-0-0, el otro extremo del túnel
+        ( ) A cualquier máquina de la red
+      - 27. ¿Para qué sirven las opciones **-f -N** al abrir un túnel?
+        (x) Para que no ejecute ningún comando y se quede en segundo plano
+        ( ) Para forzar la conexión sin contraseña
+        ( ) Para que el túnel use IPv4
+      - 28. ¿Qué hace **sshfs** compute-0-1:/root/compartida c01?
+        ( ) Copia la carpeta de compute-0-1 en c01
+        (x) Monta la carpeta de compute-0-1 en c01: lo que se escribe en c01 queda en compute-0-1
+        ( ) Sincroniza las dos carpetas como rsync
+      - 29. ¿Cómo se desmonta la carpeta c01 montada con sshfs?
+        [umount c01|fusermount -u c01|fusermount3 -u c01]
 
    2. rsync:
       - 1. ¿Qué hace la opción --delete de rsync?

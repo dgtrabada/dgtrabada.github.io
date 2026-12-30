@@ -388,6 +388,101 @@ Tiene que verse, en compute-0-0:
 
    </details>
 
+Ejercicio 6: Túneles SSH y sshfs
+================================
+
+Además de comandos y archivos, por una conexión SSH pueden viajar **conexiones de red**: es un **túnel SSH**. También podemos **montar** una carpeta de otra máquina por SSH y trabajar con ella como si fuera local: es **sshfs**.
+
+Túnel local con -L
+------------------
+
+Muchos servicios solo escuchan en ``127.0.0.1`` (localhost), por seguridad: un panel de administración, una base de datos… Desde otra máquina no se puede llegar a ellos. Con un túnel SSH sí, porque la conexión entra por el puerto 22, cifrada, y sale **dentro** del servidor:
+
+.. code-block:: bash
+
+   ssh -f -N -L 9000:127.0.0.1:8000 compute-0-0
+
+* ``-L 9000:127.0.0.1:8000``: abre el puerto **9000** en nuestra máquina; lo que llegue ahí sale por el otro extremo hacia ``127.0.0.1:8000``, visto **desde compute-0-0**.
+* ``-N``: no ejecuta ningún comando, solo mantiene el túnel.
+* ``-f``: se queda en segundo plano y nos devuelve la terminal.
+
+En **compute-0-0**, crea una página web y sírvela con el servidor web de Python, escuchando **solo en localhost**:
+
+.. code-block:: bash
+
+   mkdir /root/web
+   echo "<h1>Web de tunombre en compute-0-0</h1>" > /root/web/index.html
+   cd /root/web
+   python3 -m http.server 8000 --bind 127.0.0.1 &
+   ss -ltn | grep 8000       # escucha en 127.0.0.1:8000, no en todas las IPs
+
+En **compute-0-1**, intenta ver la web directamente: no se puede. Después abre el túnel y pide la web a tu propio puerto 9000:
+
+.. code-block:: bash
+
+   curl http://compute-0-0:8000      # falla: el servidor solo escucha en localhost
+   ssh -f -N -L 9000:127.0.0.1:8000 compute-0-0
+   ss -ltn | grep 9000               # el puerto 9000 lo ha abierto ssh en compute-0-1
+   curl http://localhost:9000        # la web de compute-0-0, a través del túnel
+
+.. note::
+
+   Ponemos ``127.0.0.1`` y no ``localhost`` en el ``-L``: en compute-0-0, ``localhost`` puede resolverse a la dirección IPv6 ``::1``, donde el servidor web no escucha, y la conexión se cortaría (``Connection reset by peer``).
+
+   Si al hacer ``ssh compute-0-0`` desde compute-0-1 entras en la propia compute-0-1, revisa ``/etc/hosts``: la línea ``127.0.1.1`` tiene que tener el nombre de **esa** máquina.
+
+Montar una carpeta remota con sshfs
+-----------------------------------
+
+En **compute-0-1**, crea una carpeta con un archivo:
+
+.. code-block:: bash
+
+   mkdir /root/compartida
+   echo "creado en compute-0-1 por tunombre" > /root/compartida/hola.txt
+
+En **compute-0-0** (es la que tiene internet), instala ``sshfs`` y monta esa carpeta en ``c01``. A partir de ahí, ``c01`` es la carpeta de compute-0-1: lo que leas o escribas en ella, lo lees o escribes allí:
+
+.. code-block:: bash
+
+   apt install sshfs
+   mkdir c01
+   sshfs compute-0-1:/root/compartida c01
+   df -h c01                                  # el sistema de archivos es compute-0-1:/root/compartida
+   cat c01/hola.txt
+   echo 'creado en compute-0-0 por tunombre' > c01/adios.txt
+   ssh compute-0-1 ls /root/compartida        # adios.txt está en compute-0-1
+   umount c01
+   ls c01                                     # vacía: ya no está montada
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ssh-tuneles"><summary>Entrega: Ejercicio SSH 6: Túneles SSH y sshfs</summary>
+
+Sube el **pantallazo**\ :sup:`7`, en compute-0-1, como este:
+
+.. image:: imagenes/ssh_ej_tunel.png
+
+Tiene que verse:
+
+* El ``curl`` directo a ``compute-0-0:8000`` que falla.
+* El ``ssh -L`` que abre el túnel.
+* La web con *tunombre* a través de ``localhost:9000``.
+
+Sube el **pantallazo**\ :sup:`8`, en compute-0-0, como este:
+
+.. image:: imagenes/ssh_ej_sshfs.png
+
+Tiene que verse:
+
+* ``c01`` montada desde ``compute-0-1:/root/compartida``.
+* El contenido de ``hola.txt``, creado en compute-0-1, con *tunombre*.
+* ``adios.txt`` en compute-0-1, escrito desde compute-0-0.
+
+.. raw:: html
+
+   </details>
+
 .. raw:: html
 
    <style>
