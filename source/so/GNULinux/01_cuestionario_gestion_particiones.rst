@@ -105,6 +105,12 @@ Cuestionario gestión de particiones
         = swapoff /dev/sdb2 | sudo swapoff /dev/sdb2
       - 5. ¿Qué utilidad detecta, verifica y corrige los errores del sistema de archivos?
         [fsck]
+      - 6. Para usar el archivo /swapfile como swap, después de crearlo con fallocate, ¿qué permisos le damos?
+        (x) 600, para que solo root pueda leerlo
+        ( ) 755, como un programa
+        ( ) 644, para que todos puedan leerlo
+      - 7. ¿Qué comando muestra las swap activas, tanto particiones como archivos?
+        = swapon --show | sudo swapon --show
 
    10. fdisk y otras utilidades:
       - 1. ¿Qué comando muestra los discos y particiones que hay en el sistema?
@@ -163,3 +169,5 @@ Cuestionario gestión de particiones
         ( ) Porque /dev/sdb1 solo vale para discos SATA
       - 10. ¿Qué comando muestra el UUID de cada partición?
         = blkid | sudo blkid | lsblk -f
+      - 11. ¿Qué comando comprueba que /etc/fstab no tiene errores antes de reiniciar?
+        = findmnt --verify | sudo findmnt --verify

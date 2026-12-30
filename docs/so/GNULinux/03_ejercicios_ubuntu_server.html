@@ -595,6 +595,11 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-la-maquina-nueva">Instalar la máquina nueva</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo">Ejercicio 9: Mover /home a otro disco y swap en un archivo</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mover-home-a-un-disco-nuevo">Mover /home a un disco nuevo</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#swap-en-un-archivo">Swap en un archivo</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -1024,6 +1029,98 @@ tree<span class="w"> </span>--version
 <li><p><code class="docutils literal notranslate"><span class="pre">tree</span></code> instalado.</p></li>
 </ul>
 <p>Cuando lo haya corregido el profesor, borra la máquina <strong>Ubuntu Server Auto</strong>.</p>
+</section>
+</section>
+<section id="ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo">
+<h2>Ejercicio 9: Mover /home a otro disco y swap en un archivo<a class="headerlink" href="#ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo" title="Link to this heading">#</a></h2>
+<p>Cuando <code class="docutils literal notranslate"><span class="pre">/home</span></code> se llena, una solución es pasarlo a un disco nuevo y más grande. Y si falta memoria de intercambio (swap), no hace falta reparticionar: se puede usar un <strong>archivo</strong> como swap. En los dos casos el cambio se hace permanente en <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>.</p>
+<p>Haz este ejercicio en un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong>. Antes de empezar, haz una <strong>instantánea</strong> del clon en VirtualBox: si te equivocas en <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>, el sistema puede no arrancar y así vuelves atrás en un momento.</p>
+<section id="mover-home-a-un-disco-nuevo">
+<h3>Mover /home a un disco nuevo<a class="headerlink" href="#mover-home-a-un-disco-nuevo" title="Link to this heading">#</a></h3>
+<p>Con la máquina apagada, añade en <strong>Configuración / Almacenamiento</strong> un disco nuevo de <strong>10 GB</strong> llamado <strong>home_tunombre.vdi</strong>. Arranca, entra como <strong>tunombre</strong> y hazte root. El disco nuevo es el que no tiene particiones (en nuestro caso <code class="docutils literal notranslate"><span class="pre">/dev/sdb</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+lsblk<span class="w"> </span>-e7
+</pre></div>
+</div>
+<p>Crea una partición que ocupe todo el disco, dale formato y móntala en una carpeta provisional:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>parted<span class="w"> </span>/dev/sdb<span class="w"> </span>--script<span class="w"> </span>mklabel<span class="w"> </span>gpt<span class="w"> </span>mkpart<span class="w"> </span>home<span class="w"> </span>ext4<span class="w"> </span><span class="m">0</span>%<span class="w"> </span><span class="m">100</span>%
+mkfs.ext4<span class="w"> </span>-L<span class="w"> </span>home2<span class="w"> </span>/dev/sdb1
+mkdir<span class="w"> </span>/mnt/home2
+mount<span class="w"> </span>/dev/sdb1<span class="w"> </span>/mnt/home2
+</pre></div>
+</div>
+<p>Copia todo <code class="docutils literal notranslate"><span class="pre">/home</span></code> al disco nuevo con <code class="docutils literal notranslate"><span class="pre">rsync</span></code>. Las opciones <code class="docutils literal notranslate"><span class="pre">-aAX</span></code> conservan dueños, permisos, ACL y fechas; la barra al final de <code class="docutils literal notranslate"><span class="pre">/home/</span></code> copia el <strong>contenido</strong> de la carpeta, no la carpeta:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rsync<span class="w"> </span>-aAX<span class="w"> </span>/home/<span class="w"> </span>/mnt/home2/
+ls<span class="w"> </span>-l<span class="w"> </span>/mnt/home2
+umount<span class="w"> </span>/mnt/home2
+</pre></div>
+</div>
+<p>Ahora le decimos al sistema que monte el disco nuevo en <code class="docutils literal notranslate"><span class="pre">/home</span></code> al arrancar. Mira el <strong>UUID</strong> de la partición nueva:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>blkid<span class="w"> </span>/dev/sdb1
+</pre></div>
+</div>
+<p>Edita <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code> con <code class="docutils literal notranslate"><span class="pre">nano</span></code>: <strong>comenta</strong> (con <code class="docutils literal notranslate"><span class="pre">#</span></code> delante) la línea de <code class="docutils literal notranslate"><span class="pre">/home</span></code> que hay y añade una nueva con el UUID de <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># /dev/disk/by-uuid/02724912-... /home ext4 defaults 0 1</span>
+<span class="nv">UUID</span><span class="o">=</span>757f3711-...<span class="w">  </span>/home<span class="w">  </span>ext4<span class="w">  </span>defaults<span class="w">  </span><span class="m">0</span><span class="w">  </span><span class="m">2</span>
+</pre></div>
+</div>
+<p>Antes de reiniciar, comprueba que <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code> no tiene errores. Si <code class="docutils literal notranslate"><span class="pre">findmnt</span> <span class="pre">--verify</span></code> da algún error (<code class="docutils literal notranslate"><span class="pre">[E]</span></code>), corrígelo antes de reiniciar; los avisos (<code class="docutils literal notranslate"><span class="pre">[W]</span></code>) no impiden arrancar:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>findmnt<span class="w"> </span>--verify
+reboot
+</pre></div>
+</div>
+<p>Al arrancar, entra como <strong>tunombre</strong> y comprueba que tu carpeta personal está ahora en el disco nuevo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lsblk<span class="w"> </span>-e7<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,MOUNTPOINTS
+grep<span class="w"> </span>home<span class="w"> </span>/etc/fstab
+df<span class="w"> </span>-h<span class="w"> </span>/home
+ls<span class="w"> </span>/home
+pwd<span class="p">;</span><span class="w"> </span>touch<span class="w"> </span>prueba_tunombre<span class="p">;</span><span class="w"> </span>ls
+</pre></div>
+</div>
+<p>La partición antigua (<code class="docutils literal notranslate"><span class="pre">sda3</span></code>) sigue teniendo los datos, pero ya no se monta: se podría borrar o usar para otra cosa.</p>
+<p>Sube el <strong>pantallazo</strong><sup>19</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/us_ej_home.png"><img alt="../../_images/us_ej_home.png" height="259" src="../../_images/us_ej_home.png" width="455" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/home</span></code> montado en <code class="docutils literal notranslate"><span class="pre">sdb1</span></code>, el disco nuevo.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>, la línea antigua comentada y la nueva con el UUID.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span> <span class="pre">/home</span></code> con <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>.</p></li>
+</ul>
+</section>
+<section id="swap-en-un-archivo">
+<h3>Swap en un archivo<a class="headerlink" href="#swap-en-un-archivo" title="Link to this heading">#</a></h3>
+<p>Crea un archivo de 1 GB, protégelo para que solo lo lea root (tiene trozos de la memoria de los procesos), dale formato de swap y actívalo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+fallocate<span class="w"> </span>-l<span class="w"> </span>1G<span class="w"> </span>/swapfile
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/swapfile
+mkswap<span class="w"> </span>/swapfile
+swapon<span class="w"> </span>/swapfile
+swapon<span class="w"> </span>--show
+</pre></div>
+</div>
+<p>Para que se active en cada arranque, añade esta línea al final de <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>/swapfile<span class="w">  </span>none<span class="w">  </span>swap<span class="w">  </span>sw<span class="w">  </span><span class="m">0</span><span class="w">  </span><span class="m">0</span>
+</pre></div>
+</div>
+<p>Comprueba con <code class="docutils literal notranslate"><span class="pre">findmnt</span> <span class="pre">--verify</span></code>, reinicia y, como <strong>tunombre</strong>, comprueba que la swap ahora es la partición más el archivo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-lh<span class="w"> </span>/swapfile
+grep<span class="w"> </span>swap<span class="w"> </span>/etc/fstab
+swapon<span class="w"> </span>--show
+free<span class="w"> </span>-h
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>20</sup>, como este:</p>
+<a class="reference internal image-reference" href="../../_images/us_ej_swapfile.png"><img alt="../../_images/us_ej_swapfile.png" height="158" src="../../_images/us_ej_swapfile.png" width="451" />
+</a>
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/swapfile</span></code> con permisos <code class="docutils literal notranslate"><span class="pre">-rw-------</span></code> y de dueño root.</p></li>
+<li><p>La línea de <code class="docutils literal notranslate"><span class="pre">/swapfile</span></code> en <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>.</p></li>
+<li><p>El archivo y la partición en <code class="docutils literal notranslate"><span class="pre">swapon</span> <span class="pre">--show</span></code>, después de reiniciar.</p></li>
+<li><p>La swap total en <code class="docutils literal notranslate"><span class="pre">free</span> <span class="pre">-h</span></code>: 2 GB de la partición más 1 GB del archivo.</p></li>
+</ul>
+<p>Cuando lo haya corregido el profesor, borra el clon.</p>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
 <style>
 .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
@@ -1122,6 +1219,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-8-instalacion-desatendida">Ejercicio 8: Instalación desatendida</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preparar-el-archivo-user-data">Preparar el archivo <code class="docutils literal notranslate"><span class="pre">user-data</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-la-maquina-nueva">Instalar la máquina nueva</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo">Ejercicio 9: Mover /home a otro disco y swap en un archivo</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mover-home-a-un-disco-nuevo">Mover /home a un disco nuevo</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#swap-en-un-archivo">Swap en un archivo</a></li>
 </ul>
 </li>
 </ul>

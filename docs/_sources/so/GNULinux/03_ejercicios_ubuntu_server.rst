@@ -508,6 +508,126 @@ Tiene que verse:
 
 Cuando lo haya corregido el profesor, borra la máquina **Ubuntu Server Auto**.
 
+Ejercicio 9: Mover /home a otro disco y swap en un archivo
+==========================================================
+
+Cuando ``/home`` se llena, una solución es pasarlo a un disco nuevo y más grande. Y si falta memoria de intercambio (swap), no hace falta reparticionar: se puede usar un **archivo** como swap. En los dos casos el cambio se hace permanente en ``/etc/fstab``.
+
+Haz este ejercicio en un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**. Antes de empezar, haz una **instantánea** del clon en VirtualBox: si te equivocas en ``/etc/fstab``, el sistema puede no arrancar y así vuelves atrás en un momento.
+
+Mover /home a un disco nuevo
+----------------------------
+
+Con la máquina apagada, añade en **Configuración / Almacenamiento** un disco nuevo de **10 GB** llamado **home_tunombre.vdi**. Arranca, entra como **tunombre** y hazte root. El disco nuevo es el que no tiene particiones (en nuestro caso ``/dev/sdb``):
+
+.. code-block:: bash
+
+   sudo -i
+   lsblk -e7
+
+Crea una partición que ocupe todo el disco, dale formato y móntala en una carpeta provisional:
+
+.. code-block:: bash
+
+   parted /dev/sdb --script mklabel gpt mkpart home ext4 0% 100%
+   mkfs.ext4 -L home2 /dev/sdb1
+   mkdir /mnt/home2
+   mount /dev/sdb1 /mnt/home2
+
+Copia todo ``/home`` al disco nuevo con ``rsync``. Las opciones ``-aAX`` conservan dueños, permisos, ACL y fechas; la barra al final de ``/home/`` copia el **contenido** de la carpeta, no la carpeta:
+
+.. code-block:: bash
+
+   rsync -aAX /home/ /mnt/home2/
+   ls -l /mnt/home2
+   umount /mnt/home2
+
+Ahora le decimos al sistema que monte el disco nuevo en ``/home`` al arrancar. Mira el **UUID** de la partición nueva:
+
+.. code-block:: bash
+
+   blkid /dev/sdb1
+
+Edita ``/etc/fstab`` con ``nano``: **comenta** (con ``#`` delante) la línea de ``/home`` que hay y añade una nueva con el UUID de ``/dev/sdb1``:
+
+.. code-block:: bash
+
+   # /dev/disk/by-uuid/02724912-... /home ext4 defaults 0 1
+   UUID=757f3711-...  /home  ext4  defaults  0  2
+
+Antes de reiniciar, comprueba que ``/etc/fstab`` no tiene errores. Si ``findmnt --verify`` da algún error (``[E]``), corrígelo antes de reiniciar; los avisos (``[W]``) no impiden arrancar:
+
+.. code-block:: bash
+
+   findmnt --verify
+   reboot
+
+Al arrancar, entra como **tunombre** y comprueba que tu carpeta personal está ahora en el disco nuevo:
+
+.. code-block:: bash
+
+   lsblk -e7 -o NAME,SIZE,TYPE,MOUNTPOINTS
+   grep home /etc/fstab
+   df -h /home
+   ls /home
+   pwd; touch prueba_tunombre; ls
+
+La partición antigua (``sda3``) sigue teniendo los datos, pero ya no se monta: se podría borrar o usar para otra cosa.
+
+Sube el **pantallazo**\ :sup:`19`, como este:
+
+.. image:: imagenes/us_ej_home.png
+   :scale: 70%
+
+Tiene que verse:
+
+* ``/home`` montado en ``sdb1``, el disco nuevo.
+* En ``/etc/fstab``, la línea antigua comentada y la nueva con el UUID.
+* ``df -h /home`` con ``/dev/sdb1``.
+
+Swap en un archivo
+------------------
+
+Crea un archivo de 1 GB, protégelo para que solo lo lea root (tiene trozos de la memoria de los procesos), dale formato de swap y actívalo:
+
+.. code-block:: bash
+
+   sudo -i
+   fallocate -l 1G /swapfile
+   chmod 600 /swapfile
+   mkswap /swapfile
+   swapon /swapfile
+   swapon --show
+
+Para que se active en cada arranque, añade esta línea al final de ``/etc/fstab``:
+
+.. code-block:: bash
+
+   /swapfile  none  swap  sw  0  0
+
+Comprueba con ``findmnt --verify``, reinicia y, como **tunombre**, comprueba que la swap ahora es la partición más el archivo:
+
+.. code-block:: bash
+
+   ls -lh /swapfile
+   grep swap /etc/fstab
+   swapon --show
+   free -h
+
+Sube el **pantallazo**\ :sup:`20`, como este:
+
+.. image:: imagenes/us_ej_swapfile.png
+   :scale: 70%
+
+Tiene que verse:
+
+* ``/swapfile`` con permisos ``-rw-------`` y de dueño root.
+* La línea de ``/swapfile`` en ``/etc/fstab``.
+* El archivo y la partición en ``swapon --show``, después de reiniciar.
+* La swap total en ``free -h``: 2 GB de la partición más 1 GB del archivo.
+
+Cuando lo haya corregido el profesor, borra el clon.
+
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.
 
 .. raw:: html
