@@ -274,6 +274,7 @@
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="16_ejercicios_administracion.html">Ejercicios de administración de sistemas</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../windows/index.html">Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -584,6 +585,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizadores-de-archivos">Visualizadores de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#editor-vi">Editor vi</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#la-variable-path">La variable PATH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-software">Instalar software</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-la-red">Configuración de la red</a></li>
@@ -811,6 +813,32 @@ filetype<span class="w"> </span>indent<span class="w"> </span>off
 </li>
 </ul>
 </section>
+<section id="la-variable-path">
+<h2>La variable PATH<a class="headerlink" href="#la-variable-path" title="Link to this heading">#</a></h2>
+<p>Cuando escribimos un comando, bash lo busca en las carpetas que hay en la variable <strong>PATH</strong>, separadas por <code class="docutils literal notranslate"><span class="pre">:</span></code>. La carpeta actual no está en la lista, por eso para ejecutar un script nuestro hay que poner <code class="docutils literal notranslate"><span class="pre">./</span></code> delante:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$PATH</span>
+/usr/local/bin:/usr/bin:/bin
+
+$<span class="w"> </span>which<span class="w"> </span>ls<span class="w">            </span><span class="c1"># en qué carpeta está un comando</span>
+/usr/bin/ls
+
+$<span class="w"> </span>hola.sh
+hola.sh:<span class="w"> </span><span class="nb">command</span><span class="w"> </span>not<span class="w"> </span>found
+
+$<span class="w"> </span>./hola.sh
+Hola
+</pre></div>
+</div>
+<p>Para ejecutar nuestros scripts desde cualquier carpeta, los guardamos en <code class="docutils literal notranslate"><span class="pre">~/bin</span></code> y la añadimos al PATH:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/bin
+mv<span class="w"> </span>hola.sh<span class="w"> </span>~/bin
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=$PATH:~/bin&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+hola.sh
+</pre></div>
+</div>
+<p>No olvides poner <code class="docutils literal notranslate"><span class="pre">$PATH:</span></code> delante: si escribes solo <code class="docutils literal notranslate"><span class="pre">PATH=~/bin</span></code>, la terminal deja de encontrar los demás comandos. Se arregla abriendo otra terminal, si no lo has guardado en <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code>.</p>
+</section>
 <section id="compresion">
 <h2>Compresión<a class="headerlink" href="#compresion" title="Link to this heading">#</a></h2>
 <ul>
@@ -841,7 +869,25 @@ unzip<span class="w"> </span>A.zip<span class="w">                   </span><spa
 <li><p><strong>apt-get install -f</strong> resuelve las dependencias de paquetes rotos instalando lo necesario.</p></li>
 <li><p><strong>dpkg --configure -a</strong> intenta reconfigurar todos los paquetes desplegados no configurados</p></li>
 <li><p><strong>dpkg -i</strong> instalación manual</p></li>
+<li><p><strong>dpkg -l</strong> lista los paquetes instalados</p></li>
+<li><p><strong>dpkg -L paquete</strong> muestra qué archivos ha instalado un paquete</p></li>
+<li><p><strong>dpkg -S archivo</strong> dice a qué paquete pertenece un archivo</p></li>
 </ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>openssh<span class="w">          </span><span class="c1"># ii = instalado correctamente</span>
+ii<span class="w">  </span>openssh-client<span class="w">        </span><span class="m">1</span>:9.6p1-3ubuntu13.20<span class="w">   </span>amd64<span class="w">   </span>secure<span class="w"> </span>shell<span class="w"> </span><span class="o">(</span>SSH<span class="o">)</span><span class="w"> </span>client,<span class="w"> </span>...
+ii<span class="w">  </span>openssh-server<span class="w">        </span><span class="m">1</span>:9.6p1-3ubuntu13.20<span class="w">   </span>amd64<span class="w">   </span>secure<span class="w"> </span>shell<span class="w"> </span><span class="o">(</span>SSH<span class="o">)</span><span class="w"> </span>server,<span class="w"> </span>...
+
+$<span class="w"> </span>dpkg<span class="w"> </span>-L<span class="w"> </span>openssh-client<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bin
+/usr/bin
+/usr/bin/scp
+/usr/bin/sftp
+/usr/bin/ssh
+...
+
+$<span class="w"> </span>dpkg<span class="w"> </span>-S<span class="w"> </span>/usr/bin/scp
+openssh-client:<span class="w"> </span>/usr/bin/scp
+</pre></div>
+</div>
 <p>En las versiones recientes puede usarse el comando <strong>apt</strong> (<code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code>, <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code>, <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span></code>...), que unifica las funciones de apt-get y apt-cache con una salida más amigable.</p>
 </section>
 <section id="configuracion-de-la-red">
@@ -1080,6 +1126,7 @@ rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizadores-de-archivos">Visualizadores de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#editor-vi">Editor vi</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#la-variable-path">La variable PATH</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-software">Instalar software</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-la-red">Configuración de la red</a></li>

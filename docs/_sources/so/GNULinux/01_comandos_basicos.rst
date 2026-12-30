@@ -220,6 +220,37 @@ Editor vi
     echo 'export EDITOR=/usr/bin/vim' >> ~/.bashrc
     source ~/.bashrc     # recarga la configuración en la sesión actual
    
+La variable PATH
+================
+
+Cuando escribimos un comando, bash lo busca en las carpetas que hay en la variable **PATH**, separadas por ``:``. La carpeta actual no está en la lista, por eso para ejecutar un script nuestro hay que poner ``./`` delante:
+
+.. code-block:: bash
+
+  $ echo $PATH
+  /usr/local/bin:/usr/bin:/bin
+
+  $ which ls            # en qué carpeta está un comando
+  /usr/bin/ls
+
+  $ hola.sh
+  hola.sh: command not found
+
+  $ ./hola.sh
+  Hola
+
+Para ejecutar nuestros scripts desde cualquier carpeta, los guardamos en ``~/bin`` y la añadimos al PATH:
+
+.. code-block:: bash
+
+  mkdir -p ~/bin
+  mv hola.sh ~/bin
+  echo 'export PATH=$PATH:~/bin' >> ~/.bashrc
+  source ~/.bashrc
+  hola.sh
+
+No olvides poner ``$PATH:`` delante: si escribes solo ``PATH=~/bin``, la terminal deja de encontrar los demás comandos. Se arregla abriendo otra terminal, si no lo has guardado en ``.bashrc``.
+
 Compresión
 ==========
             
@@ -249,6 +280,25 @@ Instalar software
 * **apt-get install -f** resuelve las dependencias de paquetes rotos instalando lo necesario.
 * **dpkg --configure -a** intenta reconfigurar todos los paquetes desplegados no configurados
 * **dpkg -i** instalación manual
+* **dpkg -l** lista los paquetes instalados
+* **dpkg -L paquete** muestra qué archivos ha instalado un paquete
+* **dpkg -S archivo** dice a qué paquete pertenece un archivo
+
+.. code-block:: bash
+
+  $ dpkg -l | grep openssh          # ii = instalado correctamente
+  ii  openssh-client        1:9.6p1-3ubuntu13.20   amd64   secure shell (SSH) client, ...
+  ii  openssh-server        1:9.6p1-3ubuntu13.20   amd64   secure shell (SSH) server, ...
+
+  $ dpkg -L openssh-client | grep bin
+  /usr/bin
+  /usr/bin/scp
+  /usr/bin/sftp
+  /usr/bin/ssh
+  ...
+
+  $ dpkg -S /usr/bin/scp
+  openssh-client: /usr/bin/scp
 
 En las versiones recientes puede usarse el comando **apt** (``apt update``, ``apt upgrade``, ``apt install``...), que unifica las funciones de apt-get y apt-cache con una salida más amigable.
 

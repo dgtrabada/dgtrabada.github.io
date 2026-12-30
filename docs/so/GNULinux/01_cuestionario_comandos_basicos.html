@@ -274,6 +274,7 @@
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="15_shell_scripting.html">Shell Scripting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="15_ejercicios_shell_scripting.html">Ejercicios de shell scripting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="16_ejercicios_administracion.html">Ejercicios de administración de sistemas</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../windows/index.html">Windows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1172,6 +1173,34 @@ $ ls A1/B2</pre>
        <p class="qp-q">8. ¿Cómo volvemos al directorio anterior?</p>
        <input type="text" data-a="cd -">
      </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">9. ¿Qué contiene la variable PATH?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_54" value="0">Las carpetas donde bash busca los comandos</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="1">La carpeta en la que estamos</label>
+         <label class="qp-opt"><input type="radio" name="q0_54" value="2">La lista de comandos instalados</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">10. El script hola.sh está en la carpeta actual y tiene permiso de ejecución. Al escribir hola.sh sale "command not found", ¿por qué?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_55" value="0">Porque la carpeta actual no está en el PATH, hay que escribir ./hola.sh</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="1">Porque los scripts solo los puede ejecutar root</label>
+         <label class="qp-opt"><input type="radio" name="q0_55" value="2">Porque el nombre no puede llevar .sh</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">11. ¿Cómo añadimos la carpeta ~/bin al PATH sin perder las que ya tiene?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_56" value="0">export PATH=$PATH:~/bin</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="1">export PATH=~/bin</label>
+         <label class="qp-opt"><input type="radio" name="q0_56" value="2">export ~/bin=PATH</label>
+       </div>
+     </div>
+     <div class="qp-bloq">
+       <p class="qp-q">12. ¿Qué comando nos dice en qué carpeta está el comando ls?</p>
+       <input type="text" data-a="which ls|whereis ls|type ls|command -v ls">
+     </div>
      <button onclick="qpCorregir(this)">Corregir</button>
      <button onclick="qpSolucion(this)">Solución</button>
      <button onclick="qpLimpiar(this)">Reintentar</button>
@@ -1183,49 +1212,49 @@ $ ls A1/B2</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Cómo creamos casas.tar.gz, comprimido con gzip, a partir del directorio casas?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_54" value="0">tar -czvf casas.tar.gz casas</label>
-         <label class="qp-opt"><input type="radio" name="q0_54" value="1">tar -xzvf casas.tar.gz casas</label>
-         <label class="qp-opt"><input type="radio" name="q0_54" value="2">gzip -r casas casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="0">tar -czvf casas.tar.gz casas</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="1">tar -xzvf casas.tar.gz casas</label>
+         <label class="qp-opt"><input type="radio" name="q0_57" value="2">gzip -r casas casas.tar.gz</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. ¿Cómo lo extraemos?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_55" value="0">tar -xzvf casas.tar.gz</label>
-         <label class="qp-opt"><input type="radio" name="q0_55" value="1">tar -czvf casas.tar.gz</label>
-         <label class="qp-opt"><input type="radio" name="q0_55" value="2">unzip casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="0">tar -xzvf casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="1">tar -czvf casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_58" value="2">unzip casas.tar.gz</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Cómo listamos su contenido sin descomprimirlo?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_56" value="0">tar -tvzf casas.tar.gz</label>
-         <label class="qp-opt"><input type="radio" name="q0_56" value="1">tar -lvzf casas.tar.gz</label>
-         <label class="qp-opt"><input type="radio" name="q0_56" value="2">cat casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="0">tar -tvzf casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="1">tar -lvzf casas.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_59" value="2">cat casas.tar.gz</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Qué guarda una copia incremental?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_57" value="0">Solo los archivos nuevos o modificados desde la copia anterior</label>
-         <label class="qp-opt"><input type="radio" name="q0_57" value="1">Todos los archivos, comprimidos</label>
-         <label class="qp-opt"><input type="radio" name="q0_57" value="2">Solo los archivos borrados desde la copia anterior</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="0">Solo los archivos nuevos o modificados desde la copia anterior</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="1">Todos los archivos, comprimidos</label>
+         <label class="qp-opt"><input type="radio" name="q0_60" value="2">Solo los archivos borrados desde la copia anterior</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Qué opción de tar hace copias incrementales usando un archivo .snar?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_58" value="0">-g</label>
-         <label class="qp-opt"><input type="radio" name="q0_58" value="1">-i</label>
-         <label class="qp-opt"><input type="radio" name="q0_58" value="2">-u</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="0">-g</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="1">-i</label>
+         <label class="qp-opt"><input type="radio" name="q0_61" value="2">-u</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Cómo extraemos solo el archivo datos/a.txt de copia.tar.gz?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_59" value="0">tar -xzvf copia.tar.gz datos/a.txt</label>
-         <label class="qp-opt"><input type="radio" name="q0_59" value="1">tar -czvf copia.tar.gz datos/a.txt</label>
-         <label class="qp-opt"><input type="radio" name="q0_59" value="2">tar -xzvf datos/a.txt copia.tar.gz</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="0">tar -xzvf copia.tar.gz datos/a.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="1">tar -czvf copia.tar.gz datos/a.txt</label>
+         <label class="qp-opt"><input type="radio" name="q0_62" value="2">tar -xzvf datos/a.txt copia.tar.gz</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
@@ -1239,33 +1268,49 @@ $ ls A1/B2</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Qué hace apt-get update?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_60" value="0">Actualiza la lista de paquetes disponibles</label>
-         <label class="qp-opt"><input type="radio" name="q0_60" value="1">Actualiza todos los paquetes instalados</label>
-         <label class="qp-opt"><input type="radio" name="q0_60" value="2">Instala un paquete</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="0">Actualiza la lista de paquetes disponibles</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="1">Actualiza todos los paquetes instalados</label>
+         <label class="qp-opt"><input type="radio" name="q0_63" value="2">Instala un paquete</label>
        </div>
      </div>
      <div class="qp-item" data-a="1">
        <p class="qp-q">2. ¿Qué hace apt-get upgrade?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_61" value="0">Actualiza la lista de paquetes disponibles</label>
-         <label class="qp-opt"><input type="radio" name="q0_61" value="1">Actualiza todos los paquetes instalados</label>
-         <label class="qp-opt"><input type="radio" name="q0_61" value="2">Reinstala el sistema</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="0">Actualiza la lista de paquetes disponibles</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="1">Actualiza todos los paquetes instalados</label>
+         <label class="qp-opt"><input type="radio" name="q0_64" value="2">Reinstala el sistema</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">3. ¿Qué comando desinstala un paquete eliminando también sus ficheros de configuración?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_62" value="0">apt-get purge</label>
-         <label class="qp-opt"><input type="radio" name="q0_62" value="1">apt-get remove</label>
-         <label class="qp-opt"><input type="radio" name="q0_62" value="2">apt-get clean</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="0">apt-get purge</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="1">apt-get remove</label>
+         <label class="qp-opt"><input type="radio" name="q0_65" value="2">apt-get clean</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">4. ¿Cómo instalamos manualmente un paquete .deb ya descargado?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_63" value="0">dpkg -i paquete.deb</label>
-         <label class="qp-opt"><input type="radio" name="q0_63" value="1">apt-get update paquete.deb</label>
-         <label class="qp-opt"><input type="radio" name="q0_63" value="2">install paquete.deb</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="0">dpkg -i paquete.deb</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="1">apt-get update paquete.deb</label>
+         <label class="qp-opt"><input type="radio" name="q0_66" value="2">install paquete.deb</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">5. ¿Qué comando nos dice a qué paquete pertenece el archivo /usr/bin/scp?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_67" value="0">dpkg -S /usr/bin/scp</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="1">dpkg -L /usr/bin/scp</label>
+         <label class="qp-opt"><input type="radio" name="q0_67" value="2">dpkg -i /usr/bin/scp</label>
+       </div>
+     </div>
+     <div class="qp-item" data-a="0">
+       <p class="qp-q">6. ¿Qué comando muestra los archivos que ha instalado el paquete openssh-client?</p>
+       <div class="qp-opts">
+         <label class="qp-opt"><input type="radio" name="q0_68" value="0">dpkg -L openssh-client</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="1">dpkg -S openssh-client</label>
+         <label class="qp-opt"><input type="radio" name="q0_68" value="2">apt-get install openssh-client</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>
@@ -1279,17 +1324,17 @@ $ ls A1/B2</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">1. ¿Qué comando muestra la IP local?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_64" value="0">ip a</label>
-         <label class="qp-opt"><input type="radio" name="q0_64" value="1">ipconfig</label>
-         <label class="qp-opt"><input type="radio" name="q0_64" value="2">ifshow</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="0">ip a</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="1">ipconfig</label>
+         <label class="qp-opt"><input type="radio" name="q0_69" value="2">ifshow</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">2. En un Ubuntu moderno, ¿dónde se configura la red con NetPlan?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_65" value="0">En /etc/netplan/01-*.yaml</label>
-         <label class="qp-opt"><input type="radio" name="q0_65" value="1">En /etc/network/interfaces</label>
-         <label class="qp-opt"><input type="radio" name="q0_65" value="2">En /etc/ip.conf</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="0">En /etc/netplan/01-*.yaml</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="1">En /etc/network/interfaces</label>
+         <label class="qp-opt"><input type="radio" name="q0_70" value="2">En /etc/ip.conf</label>
        </div>
      </div>
      <div class="qp-bloq">
@@ -1303,17 +1348,17 @@ $ ls A1/B2</pre>
      <div class="qp-item" data-a="0">
        <p class="qp-q">5. ¿Qué opción de rsync simula la sincronización sin realizar cambios?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_66" value="0">-n (dry-run)</label>
-         <label class="qp-opt"><input type="radio" name="q0_66" value="1">-s</label>
-         <label class="qp-opt"><input type="radio" name="q0_66" value="2">-x</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="0">-n (dry-run)</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="1">-s</label>
+         <label class="qp-opt"><input type="radio" name="q0_71" value="2">-x</label>
        </div>
      </div>
      <div class="qp-item" data-a="0">
        <p class="qp-q">6. ¿Cómo arrancamos la máquina 'ubuntu-server' de VirtualBox sin interfaz gráfica?</p>
        <div class="qp-opts">
-         <label class="qp-opt"><input type="radio" name="q0_67" value="0">VBoxManage startvm 'ubuntu-server' --type headless</label>
-         <label class="qp-opt"><input type="radio" name="q0_67" value="1">VBoxManage list runningvms</label>
-         <label class="qp-opt"><input type="radio" name="q0_67" value="2">VBoxManage controlvm 'ubuntu-server' savestate</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="0">VBoxManage startvm 'ubuntu-server' --type headless</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="1">VBoxManage list runningvms</label>
+         <label class="qp-opt"><input type="radio" name="q0_72" value="2">VBoxManage controlvm 'ubuntu-server' savestate</label>
        </div>
      </div>
      <button onclick="qpCorregir(this)">Corregir</button>

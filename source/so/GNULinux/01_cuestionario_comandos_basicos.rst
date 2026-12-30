@@ -287,6 +287,20 @@ Cuestionario comandos básicos
         [touch]
       - 8. ¿Cómo volvemos al directorio anterior?
         = cd -
+      - 9. ¿Qué contiene la variable PATH?
+        (x) Las carpetas donde bash busca los comandos
+        ( ) La carpeta en la que estamos
+        ( ) La lista de comandos instalados
+      - 10. El script hola.sh está en la carpeta actual y tiene permiso de ejecución. Al escribir hola.sh sale "command not found", ¿por qué?
+        (x) Porque la carpeta actual no está en el PATH, hay que escribir ./hola.sh
+        ( ) Porque los scripts solo los puede ejecutar root
+        ( ) Porque el nombre no puede llevar .sh
+      - 11. ¿Cómo añadimos la carpeta ~/bin al PATH sin perder las que ya tiene?
+        (x) export PATH=$PATH:~/bin
+        ( ) export PATH=~/bin
+        ( ) export ~/bin=PATH
+      - 12. ¿Qué comando nos dice en qué carpeta está el comando ls?
+        = which ls | whereis ls | type ls | command -v ls
 
    10. Compresión:
       - 1. ¿Cómo creamos casas.tar.gz, comprimido con gzip, a partir del directorio casas?
@@ -331,6 +345,14 @@ Cuestionario comandos básicos
         (x) dpkg -i paquete.deb
         ( ) apt-get update paquete.deb
         ( ) install paquete.deb
+      - 5. ¿Qué comando nos dice a qué paquete pertenece el archivo /usr/bin/scp?
+        (x) dpkg -S /usr/bin/scp
+        ( ) dpkg -L /usr/bin/scp
+        ( ) dpkg -i /usr/bin/scp
+      - 6. ¿Qué comando muestra los archivos que ha instalado el paquete openssh-client?
+        (x) dpkg -L openssh-client
+        ( ) dpkg -S openssh-client
+        ( ) apt-get install openssh-client
 
    12. Red, copias de seguridad y máquinas virtuales:
       - 1. ¿Qué comando muestra la IP local?
