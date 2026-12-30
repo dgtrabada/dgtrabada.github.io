@@ -1025,11 +1025,11 @@ analizar_cal.sh
 
            ./analizar_cal.sh -resumen horas
            De 10:00-10:59 hay 87 citas
-           De 11:00-10:59 hay 80 citas
-           De 12:00-10:59 hay 99 citas
-           De 13:00-10:59 hay 97 citas
-           De 14:00-10:59 hay 79 citas
-           De 15:00-10:59 hay 101 citas
+           De 11:00-11:59 hay 80 citas
+           De 12:00-12:59 hay 99 citas
+           De 13:00-13:59 hay 97 citas
+           De 14:00-14:59 hay 79 citas
+           De 15:00-15:59 hay 101 citas
 
     .. tab:: Solución
 

@@ -39,7 +39,7 @@ then
       do
         c=$((c+1))
         cita=$(cat $archivo | tr -s ' ' | cut -d' ' -f3 | cut -d':' -f1 | sort | uniq -c | tr -s ' '| grep $i | cut -d' ' -f2 | head -$c | tail -1)
-        echo De $i:00-10:59 hay $cita citas
+        echo De $i:00-$i:59 hay $cita citas
       done
     fi
   fi
