@@ -600,6 +600,16 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#swap-en-un-archivo">Swap en un archivo</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-10-mantenimiento-del-servidor">Ejercicio 10: Mantenimiento del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizaciones">Actualizaciones</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analizar-los-logs">Analizar los logs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-11-el-informe-del-servidor">Ejercicio 11: El informe del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-informe">Crear el informe</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#proponer-un-cambio-con-sed-y-diff">Proponer un cambio con sed y diff</a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -806,33 +816,154 @@ su<span class="w"> </span>tunombre3
 </section>
 <section id="ejercicio-3-sudo-y-permisos-especiales">
 <h2>Ejercicio 3: sudo y permisos especiales<a class="headerlink" href="#ejercicio-3-sudo-y-permisos-especiales" title="Link to this heading">#</a></h2>
-<p><strong>sudo</strong></p>
-<p>Como has visto en <a class="reference internal" href="03_usuarios.html#visudo"><span class="std std-ref">visudo</span></a>, el archivo <code class="docutils literal notranslate"><span class="pre">/etc/sudoers</span></code> indica qué usuarios pueden usar <code class="docutils literal notranslate"><span class="pre">sudo</span></code>. Con <code class="docutils literal notranslate"><span class="pre">visudo</span></code>, añade a tunombre1:</p>
+<p>Vídeos de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9">bit setuid</a> y <a class="reference external" href="https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke">sticky bit</a>. Teoría: <a class="reference internal" href="03_usuarios.html#visudo"><span class="std std-ref">visudo</span></a> y <a class="reference internal" href="02_permisos.html#permisos-especiales-setuid-setgid-sticky-bit"><span class="std std-ref">Permisos especiales (setuid, setgid, sticky bit)</span></a>.</p>
+<p>Seguimos con los usuarios y grupos del ejercicio 2: en <strong>GA</strong> están tunombre1, tunombre2 y tunombre3, y en <strong>GB</strong> solo tunombre4. Vamos a:</p>
+<ul class="simple">
+<li><p>Dejar que tunombre1 use <code class="docutils literal notranslate"><span class="pre">sudo</span></code>, pero no tunombre2.</p></li>
+<li><p>Usar el bit <strong>setuid</strong> para que tunombre4 pueda ejecutar <code class="docutils literal notranslate"><span class="pre">fdisk</span> <span class="pre">-l</span></code>.</p></li>
+<li><p>Crear una carpeta compartida con el <strong>sticky bit</strong>, en la que cada usuario solo pueda borrar sus propios archivos.</p></li>
+</ul>
+<p>Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-i</span></code>).</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: añadir tunombre1 a sudoers con visudo" src="../../_images/us3_1.png" />
+<p><strong>Paso 1:</strong> el archivo <code class="docutils literal notranslate"><span class="pre">/etc/sudoers</span></code> dice quién puede usar <code class="docutils literal notranslate"><span class="pre">sudo</span></code>. No se edita directamente, sino con <code class="docutils literal notranslate"><span class="pre">visudo</span></code>, que comprueba que no hay errores antes de guardar: un error en este archivo puede dejar a todos sin <code class="docutils literal notranslate"><span class="pre">sudo</span></code>. <code class="docutils literal notranslate"><span class="pre">EDITOR=vi</span></code> hace que lo abra con <code class="docutils literal notranslate"><span class="pre">vi</span></code>.</p>
+<p>Busca la línea de <code class="docutils literal notranslate"><span class="pre">root</span></code> en <strong>User privilege specification</strong>, pon el cursor en ella y pulsa <code class="docutils literal notranslate"><span class="pre">o</span></code> para escribir en una línea nueva debajo. Añade la de tunombre1, pulsa <code class="docutils literal notranslate"><span class="pre">Esc</span></code> y guarda con <code class="docutils literal notranslate"><span class="pre">:wq</span></code>. La línea quiere decir: tunombre1, en cualquier máquina, puede ejecutar como cualquier usuario y grupo cualquier comando.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+<span class="nv">EDITOR</span><span class="o">=</span>vi<span class="w"> </span>visudo
+</pre></div>
+</div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tunombre1 ALL=(ALL:ALL) ALL
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>1</sup>, con la salida de:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>tunombre1
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: probar sudo con tunombre1 y tunombre2" src="../../_images/us3_2.png" />
+<p><strong>Paso 2:</strong> creamos un archivo en la carpeta de root y probamos a verla con <code class="docutils literal notranslate"><span class="pre">sudo</span></code> desde los dos usuarios. <code class="docutils literal notranslate"><span class="pre">sudo</span></code> pide la contraseña <strong>del propio usuario</strong> (tunombre1), no la de root, y a tunombre1 le deja. A tunombre2, que no está en <code class="docutils literal notranslate"><span class="pre">sudoers</span></code>, ni siquiera le pide la contraseña: le dice que no.</p>
+<p>En Ubuntu, el usuario que se crea al instalar puede usar <code class="docutils literal notranslate"><span class="pre">sudo</span></code> porque está en el grupo <strong>sudo</strong> (<code class="docutils literal notranslate"><span class="pre">%sudo</span> <span class="pre">ALL=(ALL:ALL)</span> <span class="pre">ALL</span></code>, más abajo en el mismo archivo). Otra forma de dar <code class="docutils literal notranslate"><span class="pre">sudo</span></code> a un usuario es <code class="docutils literal notranslate"><span class="pre">usermod</span> <span class="pre">-aG</span> <span class="pre">sudo</span> <span class="pre">usuario</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>touch<span class="w"> </span>/root/solo_root.txt
+su<span class="w"> </span>-<span class="w"> </span>tunombre1
 sudo<span class="w"> </span>ls<span class="w"> </span>/root
-su<span class="w"> </span>tunombre2
+<span class="nb">exit</span>
+su<span class="w"> </span>-<span class="w"> </span>tunombre2
 sudo<span class="w"> </span>ls<span class="w"> </span>/root
+<span class="nb">exit</span>
 </pre></div>
 </div>
-<p>Ten en cuenta que tunombre2 no tiene que estar en <code class="docutils literal notranslate"><span class="pre">/etc/sudoers</span></code>.</p>
-<p><strong>Bit setuid</strong></p>
-<p>Consulta <a class="reference internal" href="02_permisos.html#permisos-especiales-setuid-setgid-sticky-bit"><span class="std std-ref">Permisos especiales (setuid, setgid, sticky bit)</span></a>. Usa el bit setuid para que tunombre4 pueda ejecutar <code class="docutils literal notranslate"><span class="pre">fdisk</span> <span class="pre">-l</span></code> (<a class="reference external" href="https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9">vídeo</a>).</p>
-<p>Sube el <strong>pantallazo</strong><sup>2</sup>, con la salida de los siguientes comandos ejecutados como tunombre4:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>whoami
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: tunombre4 no puede usar fdisk" src="../../_images/us3_3.png" />
+<p><strong>Paso 3:</strong> como tunombre4, <code class="docutils literal notranslate"><span class="pre">fdisk</span> <span class="pre">-l</span> <span class="pre">/dev/sda</span></code> no puede leer el disco: <code class="docutils literal notranslate"><span class="pre">Permission</span> <span class="pre">denied</span></code>. El programa sí lo puede ejecutar (<code class="docutils literal notranslate"><span class="pre">x</span></code> para todos), pero se ejecuta con los permisos de tunombre4, y el disco solo lo puede leer root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre4
+whoami
 ls<span class="w"> </span>-l<span class="w"> </span>/sbin/fdisk
-fdisk<span class="w"> </span>-l
+fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sda
+<span class="nb">exit</span>
 </pre></div>
 </div>
-<p><strong>Sticky bit</strong></p>
-<p>Crea un directorio compartido que pertenezca al usuario tunombre2 y al grupo GA. Añádele el sticky bit para que nadie, salvo el dueño de cada archivo, pueda borrarlo (<a class="reference external" href="https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke">vídeo</a>). Crea archivos con varios usuarios del grupo GA y responde:</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: poner el bit setuid a fdisk" src="../../_images/us3_4.png" />
+<p><strong>Paso 4:</strong> el bit <strong>setuid</strong> hace que un programa se ejecute con los permisos de <strong>su dueño</strong>, no con los de quien lo lanza. Como <code class="docutils literal notranslate"><span class="pre">fdisk</span></code> es de root, cualquiera que lo ejecute lo hará como root. En <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span></code> aparece una <code class="docutils literal notranslate"><span class="pre">s</span></code> en lugar de la <code class="docutils literal notranslate"><span class="pre">x</span></code> del dueño: <code class="docutils literal notranslate"><span class="pre">-rwsr-xr-x</span></code>. En número es un 4 delante: <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">4755</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>u+s<span class="w"> </span>/sbin/fdisk
+ls<span class="w"> </span>-l<span class="w"> </span>/sbin/fdisk
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: tunombre4 ya puede usar fdisk" src="../../_images/us3_5.png" />
+<p><strong>Paso 5:</strong> repetimos lo del paso 3. <code class="docutils literal notranslate"><span class="pre">whoami</span></code> sigue diciendo tunombre4, pero <code class="docutils literal notranslate"><span class="pre">fdisk</span></code> ya lee el disco, porque se ejecuta como root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre4
+whoami
+ls<span class="w"> </span>-l<span class="w"> </span>/sbin/fdisk
+fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sda
+<span class="nb">exit</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: quitar el bit setuid" src="../../_images/us3_6.png" />
+<p><strong>Paso 6:</strong> dejar <code class="docutils literal notranslate"><span class="pre">fdisk</span></code> con setuid es peligroso: cualquier usuario podría ver y modificar las particiones. Por eso los programas con setuid son pocos y están muy vigilados (por ejemplo <code class="docutils literal notranslate"><span class="pre">passwd</span></code>, que tiene que escribir en <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code>). Se lo quitamos y comprobamos que tunombre4 vuelve a no poder.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>u-s<span class="w"> </span>/sbin/fdisk
+ls<span class="w"> </span>-l<span class="w"> </span>/sbin/fdisk
+su<span class="w"> </span>-<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;fdisk -l /dev/sda&#39;</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: carpeta compartida con sticky bit" src="../../_images/us3_7.png" />
+<p><strong>Paso 7:</strong> creamos la carpeta compartida, de tunombre2 y del grupo GA, con todos los permisos para el dueño y el grupo y el <strong>sticky bit</strong> (el 1 delante de <code class="docutils literal notranslate"><span class="pre">770</span></code>). En <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-ld</span></code> aparece como una <code class="docutils literal notranslate"><span class="pre">t</span></code> al final; sale en mayúscula, <code class="docutils literal notranslate"><span class="pre">T</span></code>, porque los demás no tienen <code class="docutils literal notranslate"><span class="pre">x</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/home/compartida
+chown<span class="w"> </span>tunombre2:GA<span class="w"> </span>/home/compartida
+chmod<span class="w"> </span><span class="m">1770</span><span class="w"> </span>/home/compartida
+ls<span class="w"> </span>-ld<span class="w"> </span>/home/compartida
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: cada usuario crea un archivo" src="../../_images/us3_8.png" />
+<p><strong>Paso 8:</strong> tres usuarios del grupo GA crean un archivo cada uno. <code class="docutils literal notranslate"><span class="pre">su</span> <span class="pre">-</span> <span class="pre">usuario</span> <span class="pre">-c</span> <span class="pre">'orden'</span></code> ejecuta una sola orden como ese usuario, sin quedarse en su sesión.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre1<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo Hola de tunombre1 &gt; /home/compartida/t1.txt&#39;</span>
+su<span class="w"> </span>-<span class="w"> </span>tunombre2<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo Hola de tunombre2 &gt; /home/compartida/t2.txt&#39;</span>
+su<span class="w"> </span>-<span class="w"> </span>tunombre3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo Hola de tunombre3 &gt; /home/compartida/t3.txt&#39;</span>
+ls<span class="w"> </span>-l<span class="w"> </span>/home/compartida
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: tunombre3 puede leer y copiar, pero no borrar lo de otros" src="../../_images/us3_9.png" />
+<p><strong>Paso 9:</strong> entramos como tunombre3 y probamos con el archivo de tunombre1:</p>
 <ul class="simple">
-<li><p><strong>3.1</strong> ¿Puedes copiar los archivos de otros usuarios?</p></li>
-<li><p><strong>3.2</strong> ¿Puedes ver los archivos de otros usuarios?</p></li>
-<li><p><strong>3.3</strong> ¿Puedes borrarlos?</p></li>
+<li><p><strong>Verlo</strong>: sí, el archivo tiene <code class="docutils literal notranslate"><span class="pre">r</span></code> para el grupo.</p></li>
+<li><p><strong>Copiarlo</strong>: sí, porque se puede leer. La copia es de tunombre3.</p></li>
+<li><p><strong>Borrarlo</strong>: no, <code class="docutils literal notranslate"><span class="pre">Operation</span> <span class="pre">not</span> <span class="pre">permitted</span></code>. Es lo que hace el sticky bit: en la carpeta solo puede borrar un archivo su dueño (o el dueño de la carpeta, o root).</p></li>
+</ul>
+<p>Su propio archivo, <code class="docutils literal notranslate"><span class="pre">t3.txt</span></code>, sí lo puede borrar. <code class="docutils literal notranslate"><span class="pre">rm</span> <span class="pre">-f</span></code> borra sin preguntar.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre3
+<span class="nb">cd</span><span class="w"> </span>/home/compartida
+cat<span class="w"> </span>t1.txt
+cp<span class="w"> </span>t1.txt<span class="w"> </span>copia_t1.txt
+rm<span class="w"> </span>-f<span class="w"> </span>t1.txt
+rm<span class="w"> </span>-f<span class="w"> </span>t3.txt
+ls<span class="w"> </span>-l
+<span class="nb">exit</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: sin sticky bit sí se puede borrar" src="../../_images/us3_10.png" />
+<p><strong>Paso 10:</strong> para ver la diferencia, quitamos el sticky bit (<code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">-t</span></code>) y repetimos: ahora tunombre3 <strong>sí</strong> borra el archivo de tunombre1. Borrar un archivo no depende de los permisos del archivo, sino de poder escribir en la <strong>carpeta</strong>, y el grupo GA tiene <code class="docutils literal notranslate"><span class="pre">w</span></code> en ella. Al final se lo volvemos a poner con <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+t</span></code>. Es lo que tiene <code class="docutils literal notranslate"><span class="pre">/tmp</span></code>: todos pueden escribir, pero nadie borra lo de los demás (<code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-ld</span> <span class="pre">/tmp</span></code>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>-t<span class="w"> </span>/home/compartida
+ls<span class="w"> </span>-ld<span class="w"> </span>/home/compartida
+su<span class="w"> </span>-<span class="w"> </span>tunombre3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;rm -f /home/compartida/t1.txt&#39;</span>
+ls<span class="w"> </span>-l<span class="w"> </span>/home/compartida
+chmod<span class="w"> </span>+t<span class="w"> </span>/home/compartida
+</pre></div>
+</div>
+</div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, después del paso 2, como este:</p>
+<img alt="../../_images/us_ej3_entrega1.png" src="../../_images/us_ej3_entrega1.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>tunombre1 ve el contenido de <code class="docutils literal notranslate"><span class="pre">/root</span></code> con <code class="docutils literal notranslate"><span class="pre">sudo</span></code>.</p></li>
+<li><p>tunombre2 no puede usar <code class="docutils literal notranslate"><span class="pre">sudo</span></code>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, después del paso 5, como este:</p>
+<img alt="../../_images/us_ej3_entrega2.png" src="../../_images/us_ej3_entrega2.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">whoami</span></code> con tunombre4.</p></li>
+<li><p>La <code class="docutils literal notranslate"><span class="pre">s</span></code> del setuid en <code class="docutils literal notranslate"><span class="pre">/sbin/fdisk</span></code>.</p></li>
+<li><p>La información del disco que muestra <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, después del paso 9, como este:</p>
+<img alt="../../_images/us_ej3_entrega3.png" src="../../_images/us_ej3_entrega3.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>tunombre3 lee y copia el archivo de tunombre1.</p></li>
+<li><p>El <code class="docutils literal notranslate"><span class="pre">Operation</span> <span class="pre">not</span> <span class="pre">permitted</span></code> al intentar borrarlo.</p></li>
+<li><p>La copia de tunombre3 y el archivo de tunombre1, que sigue ahí.</p></li>
 </ul>
 </section>
 <section id="ejercicio-4-listas-de-control-de-acceso">
@@ -1345,6 +1476,190 @@ free<span class="w"> </span>-h
 <li><p>La swap total en <code class="docutils literal notranslate"><span class="pre">free</span> <span class="pre">-h</span></code>: 2 GB de la partición más 1 GB del archivo.</p></li>
 </ul>
 <p>Cuando lo haya corregido el profesor, borra el clon.</p>
+</section>
+</section>
+<section id="ejercicio-10-mantenimiento-del-servidor">
+<h2>Ejercicio 10: Mantenimiento del servidor<a class="headerlink" href="#ejercicio-10-mantenimiento-del-servidor" title="Link to this heading">#</a></h2>
+<p>Te dejan a cargo de un servidor que ya funciona y tienes que mantenerlo: que se actualice solo y que no se rompa nada. La teoría está en <a class="reference internal" href="06_automatizacion_tareas.html#mantenimiento-del-servidor"><span class="std std-ref">Mantenimiento del servidor</span></a>.</p>
+<p>Haz este ejercicio en un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong>, con conexión a Internet.</p>
+<section id="actualizaciones">
+<h3>Actualizaciones<a class="headerlink" href="#actualizaciones" title="Link to this heading">#</a></h3>
+<p>Primero pon el servidor al día. La primera vez puede tardar varios minutos. Si dice que no puede bloquear <code class="docutils literal notranslate"><span class="pre">/var/lib/dpkg/lock-frontend</span></code>, es que se está actualizando solo: espera un poco y repite.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>upgrade
+sudo<span class="w"> </span>apt<span class="w"> </span>autoremove
+sudo<span class="w"> </span>reboot
+</pre></div>
+</div>
+<p>Al volver a entrar, comprueba que las actualizaciones automáticas están activadas (los dos valores a <code class="docutils literal notranslate"><span class="pre">&quot;1&quot;</span></code>) y cuándo les toca:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/etc/apt/apt.conf.d/20auto-upgrades
+systemctl<span class="w"> </span>list-timers<span class="w"> </span><span class="s1">&#39;apt-daily*&#39;</span>
+</pre></div>
+</div>
+<p>Con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span> <span class="pre">/etc/apt/apt.conf.d/52tunombre</span></code> crea tu propio archivo de configuración, para que el servidor se reinicie solo a las 4 de la mañana si algún parche lo necesita y quite lo que sobre:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Unattended-Upgrade::Automatic-Reboot &quot;true&quot;;
+Unattended-Upgrade::Automatic-Reboot-Time &quot;04:00&quot;;
+Unattended-Upgrade::Remove-Unused-Dependencies &quot;true&quot;;
+</pre></div>
+</div>
+<p>Comprueba que el sistema lo ha leído. Si te has dejado un <code class="docutils literal notranslate"><span class="pre">;</span></code> o unas comillas, saldrá un error:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt-config<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Unattended-Upgrade::
+</pre></div>
+</div>
+<p>Imagina ahora que una aplicación de la empresa solo funciona con la <strong>primera versión</strong> de <code class="docutils literal notranslate"><span class="pre">wget</span></code> que salió con Ubuntu 26.04. Mira las versiones disponibles e instala la más antigua, la última de la lista:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>policy<span class="w"> </span>wget
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="nv">wget</span><span class="o">=</span><span class="m">1</span>.25.0-2ubuntu4
+</pre></div>
+</div>
+<p>El problema es que las actualizaciones automáticas lo volverían a actualizar esta noche. Compruébalo con una <strong>simulación</strong>, congela el paquete y repítela:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>clear
+cat<span class="w"> </span>/etc/apt/apt.conf.d/52tunombre
+sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>upgraded
+sudo<span class="w"> </span>apt-mark<span class="w"> </span>hold<span class="w"> </span>wget
+apt-mark<span class="w"> </span>showhold
+sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>upgraded
+sudo<span class="w"> </span>apt<span class="w"> </span>upgrade
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/us_ej10_actualizaciones.png" src="../../_images/us_ej10_actualizaciones.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Tu archivo <code class="docutils literal notranslate"><span class="pre">52tunombre</span></code> con las tres opciones.</p></li>
+<li><p>En la primera simulación, que <code class="docutils literal notranslate"><span class="pre">wget</span></code> se iba a actualizar (<code class="docutils literal notranslate"><span class="pre">Packages</span> <span class="pre">that</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">upgraded:</span> <span class="pre">wget</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wget</span></code> en la lista de paquetes congelados.</p></li>
+<li><p>En la segunda simulación, que ya no hay nada que actualizar.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code>, <code class="docutils literal notranslate"><span class="pre">wget</span></code> en <strong>No actualizando</strong>.</p></li>
+</ul>
+<p>No borres el clon: lo seguirás usando en este ejercicio.</p>
+</section>
+<section id="analizar-los-logs">
+<h3>Analizar los logs<a class="headerlink" href="#analizar-los-logs" title="Link to this heading">#</a></h3>
+<p>El servidor lo apunta todo en <code class="docutils literal notranslate"><span class="pre">/var/log</span></code>. Vamos a usar tuberías para sacar de ahí lo que nos interesa (<a class="reference internal" href="06_automatizacion_tareas.html#analizar-un-log-con-tuberias"><span class="std std-ref">Analizar un log con tuberías</span></a>).</p>
+<p><strong>¿Cuántos paquetes se han actualizado cada día?</strong> Está en <code class="docutils literal notranslate"><span class="pre">/var/log/dpkg.log</span></code>. Mira primero cómo son las líneas y añade un paso cada vez:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span><span class="s2">&quot; upgrade &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3
+grep<span class="w"> </span><span class="s2">&quot; upgrade &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f1
+grep<span class="w"> </span><span class="s2">&quot; upgrade &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+</pre></div>
+</div>
+<p>La última línea es de hoy: son los paquetes que has actualizado en el apartado anterior.</p>
+<p><strong>¿Qué se ha hecho con sudo?</strong> Cada <code class="docutils literal notranslate"><span class="pre">sudo</span></code> queda en <code class="docutils literal notranslate"><span class="pre">/var/log/auth.log</span></code>, con el usuario y el comando. Saca los cinco más repetidos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span><span class="s2">&quot;COMMAND=&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3
+grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;COMMAND=.*&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3
+grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;COMMAND=.*&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+</pre></div>
+</div>
+<p><strong>¿Quién ha intentado entrar sin permiso?</strong> Haz de atacante: desde el propio servidor, intenta entrar por SSH con dos usuarios que no existen. Escribe una contraseña cualquiera las tres veces que la pide, y con <code class="docutils literal notranslate"><span class="pre">intruso1</span></code> repítelo dos veces:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>intruso1_tunombre@localhost
+ssh<span class="w"> </span>intruso1_tunombre@localhost
+ssh<span class="w"> </span>intruso2_tunombre@localhost
+</pre></div>
+</div>
+<p>Busca los intentos en el log y cuenta cuántos hay de cada usuario. El nombre es la columna 9, separando por espacios:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span><span class="s2">&quot;Failed password for invalid user&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-2
+grep<span class="w"> </span><span class="s2">&quot;Failed password for invalid user&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-2<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f9
+grep<span class="w"> </span><span class="s2">&quot;Failed password for invalid user&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f9<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+</pre></div>
+</div>
+<p>En un servidor conectado a Internet esta lista tendría cientos de nombres: por eso se usa fail2ban (<a class="reference internal" href="04_ssh.html"><span class="doc">SSH</span></a>).</p>
+<p>Para la entrega, ejecuta seguidas las tuberías terminadas:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>clear
+grep<span class="w"> </span><span class="s2">&quot; upgrade &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;COMMAND=.*&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+grep<span class="w"> </span><span class="s2">&quot;Failed password for invalid user&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-2
+grep<span class="w"> </span><span class="s2">&quot;Failed password for invalid user&quot;</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f9<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/us_ej10_logs.png" src="../../_images/us_ej10_logs.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Los paquetes actualizados cada día, con el día de hoy.</p></li>
+<li><p>Los cinco comandos más repetidos con <code class="docutils literal notranslate"><span class="pre">sudo</span></code>.</p></li>
+<li><p>Los intentos de <code class="docutils literal notranslate"><span class="pre">intruso1_tunombre</span></code> (6) y de <code class="docutils literal notranslate"><span class="pre">intruso2_tunombre</span></code> (3).</p></li>
+</ul>
+</section>
+</section>
+<section id="ejercicio-11-el-informe-del-servidor">
+<h2>Ejercicio 11: El informe del servidor<a class="headerlink" href="#ejercicio-11-el-informe-del-servidor" title="Link to this heading">#</a></h2>
+<p>Tu jefe quiere un resumen del servidor en un archivo de texto. Lo vas a hacer con lo que has visto en <a class="reference internal" href="07_comandos_avanzados.html"><span class="doc">Comandos avanzados</span></a>: cada apartado saca un dato con una tubería y lo añade a <code class="docutils literal notranslate"><span class="pre">informe_tunombre.txt</span></code>.</p>
+<p>Puedes usar el mismo clon del ejercicio 10. Hazlo todo como <strong>tunombre</strong>, en tu carpeta personal, sin <code class="docutils literal notranslate"><span class="pre">sudo</span></code>. Monta cada tubería <strong>poco a poco</strong>: mira primero qué sale en pantalla y, cuando esté bien, repite el comando añadiendo la redirección al archivo.</p>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p><code class="docutils literal notranslate"><span class="pre">&gt;</span></code> crea el archivo de nuevo y borra lo que tenía; <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code> añade al final. Solo el primer comando lleva <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>. Si te equivocas, empieza el informe otra vez.</p>
+</div>
+<section id="crear-el-informe">
+<h3>Crear el informe<a class="headerlink" href="#crear-el-informe" title="Link to this heading">#</a></h3>
+<p><strong>La cabecera</strong>, con tu nombre, la fecha y el nombre del servidor. Lo que va dentro de <code class="docutils literal notranslate"><span class="pre">$(</span> <span class="pre">)</span></code> se ejecuta y se cambia por su resultado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;INFORME DE tunombre, </span><span class="k">$(</span>date<span class="w"> </span>+%d/%m/%Y<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>informe_tunombre.txt
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Servidor: </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+cat<span class="w"> </span>informe_tunombre.txt
+</pre></div>
+</div>
+<p><strong>Los usuarios que pueden entrar.</strong> En <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code> hay muchos usuarios del sistema que no pueden iniciar sesión: su shell, la última columna, es <code class="docutils literal notranslate"><span class="pre">nologin</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code> o <code class="docutils literal notranslate"><span class="pre">sync</span></code>. Los quitamos con <code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">-v</span></code> y nos quedamos con el nombre (columna 1) y el shell (columna 7), separando por <code class="docutils literal notranslate"><span class="pre">:</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/etc/passwd
+grep<span class="w"> </span>-vE<span class="w"> </span><span class="s2">&quot;nologin|false|sync&quot;</span><span class="w"> </span>/etc/passwd
+grep<span class="w"> </span>-vE<span class="w"> </span><span class="s2">&quot;nologin|false|sync&quot;</span><span class="w"> </span>/etc/passwd<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1,7<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+</pre></div>
+</div>
+<p>Cuando esté bien, añádelo al informe con un título:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;--- Usuarios que pueden entrar&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+grep<span class="w"> </span>-vE<span class="w"> </span><span class="s2">&quot;nologin|false|sync&quot;</span><span class="w"> </span>/etc/passwd<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1,7<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+</pre></div>
+</div>
+<p><strong>Las particiones, de más llena a menos.</strong> <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> separa las columnas con varios espacios, y <code class="docutils literal notranslate"><span class="pre">cut</span></code> contaría cada espacio como una columna. <code class="docutils literal notranslate"><span class="pre">tr</span> <span class="pre">-s</span> <span class="pre">&quot;</span> <span class="pre">&quot;</span></code> los junta en uno solo. El porcentaje de uso es la columna 5 y el punto de montaje la 6:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>df<span class="w"> </span>-h
+df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">&quot;^/dev&quot;</span>
+df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">&quot;^/dev&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot; &quot;</span>
+df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">&quot;^/dev&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot; &quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f5,6<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;--- Particiones, de más llena a menos&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">&quot;^/dev&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot; &quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f5,6<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr<span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+</pre></div>
+</div>
+<p><strong>Las cinco carpetas que más ocupan en /var</strong>, en MB. Como no eres root, <code class="docutils literal notranslate"><span class="pre">du</span></code> da errores en las carpetas que no puedes leer. Los errores van por otra salida, la 2: con <code class="docutils literal notranslate"><span class="pre">2&gt;</span> <span class="pre">/dev/null</span></code> los descartamos. Por eso los tamaños son aproximados:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>du<span class="w"> </span>-sm<span class="w"> </span>/var/*
+du<span class="w"> </span>-sm<span class="w"> </span>/var/*<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
+du<span class="w"> </span>-sm<span class="w"> </span>/var/*<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;--- Lo que más ocupa en /var (MB)&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+du<span class="w"> </span>-sm<span class="w"> </span>/var/*<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5<span class="w"> </span>&gt;&gt;<span class="w"> </span>informe_tunombre.txt
+</pre></div>
+</div>
+<p>Mira el informe terminado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>clear
+cat<span class="w"> </span>informe_tunombre.txt
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/us_ej11_informe.png" src="../../_images/us_ej11_informe.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La cabecera, con tu nombre y la fecha.</p></li>
+<li><p>Los usuarios que pueden entrar, con su shell.</p></li>
+<li><p>Las particiones, de más llena a menos.</p></li>
+<li><p>Las cinco carpetas de <code class="docutils literal notranslate"><span class="pre">/var</span></code>, de mayor a menor.</p></li>
+</ul>
+</section>
+<section id="proponer-un-cambio-con-sed-y-diff">
+<h3>Proponer un cambio con sed y diff<a class="headerlink" href="#proponer-un-cambio-con-sed-y-diff" title="Link to this heading">#</a></h3>
+<p>Quieres proponer que SSH escuche en el puerto 2222. En vez de tocar la configuración del servidor, haces una <strong>copia cambiada</strong> y enseñas la diferencia.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sed</span></code> sustituye un texto por otro y saca el resultado por pantalla, sin modificar el original. Lo guardamos en <code class="docutils literal notranslate"><span class="pre">sshd_tunombre</span></code> y con <code class="docutils literal notranslate"><span class="pre">diff</span></code> vemos qué líneas cambian: <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> es la del original y <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> la de la copia. El último comando enseña la configuración que cuenta, sin los comentarios (<code class="docutils literal notranslate"><span class="pre">^#</span></code>) ni las líneas vacías (<code class="docutils literal notranslate"><span class="pre">^$</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>clear
+sed<span class="w"> </span><span class="s2">&quot;s/#Port 22/Port 2222/&quot;</span><span class="w"> </span>/etc/ssh/sshd_config<span class="w"> </span>&gt;<span class="w"> </span>sshd_tunombre
+diff<span class="w"> </span>/etc/ssh/sshd_config<span class="w"> </span>sshd_tunombre
+grep<span class="w"> </span>-vE<span class="w"> </span><span class="s2">&quot;^#|^</span>$<span class="s2">&quot;</span><span class="w"> </span>sshd_tunombre
+</pre></div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/us_ej11_diff.png" src="../../_images/us_ej11_diff.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En el <code class="docutils literal notranslate"><span class="pre">diff</span></code>, una sola línea distinta: <code class="docutils literal notranslate"><span class="pre">#Port</span> <span class="pre">22</span></code> en el original y <code class="docutils literal notranslate"><span class="pre">Port</span> <span class="pre">2222</span></code> en tu copia.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Port</span> <span class="pre">2222</span></code> en la configuración sin comentarios.</p></li>
+</ul>
 <p>Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
 <style>
 .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
@@ -1448,6 +1763,16 @@ document.addEventListener('DOMContentLoaded', function () {
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo">Ejercicio 9: Mover /home a otro disco y swap en un archivo</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mover-home-a-un-disco-nuevo">Mover /home a un disco nuevo</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#swap-en-un-archivo">Swap en un archivo</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-10-mantenimiento-del-servidor">Ejercicio 10: Mantenimiento del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizaciones">Actualizaciones</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analizar-los-logs">Analizar los logs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-11-el-informe-del-servidor">Ejercicio 11: El informe del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crear-el-informe">Crear el informe</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#proponer-un-cambio-con-sed-y-diff">Proponer un cambio con sed y diff</a></li>
 </ul>
 </li>
 </ul>

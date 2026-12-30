@@ -364,6 +364,112 @@ La forma básica de acceder a los registros del sistema es:
  journalctl _COMM=firefox --since='2015-02-29 00:01' --until='2015-03-29 00:01'
  journalctl -u sshd.service --since='2015-02-29 00:01' --until='2015-03-29 00:01'
 
+Mantenimiento del servidor
+==========================
+
+Un servidor instalado no se puede dejar solo: hay que ponerle los parches de seguridad y vigilar que las actualizaciones no rompan lo que ya funciona. En Ubuntu casi todo esto se puede automatizar.
+
+Actualizaciones automáticas
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Con ``apt update`` y ``apt upgrade`` actualizamos **a mano**. El paquete ``unattended-upgrades`` lo hace **solo**, todos los días, y sin tocar nada más que los parches de seguridad. En Ubuntu Server ya viene instalado y activado:
+
+.. code-block:: bash
+
+ $ cat /etc/apt/apt.conf.d/20auto-upgrades
+ APT::Periodic::Update-Package-Lists "1";     # apt update cada día
+ APT::Periodic::Unattended-Upgrade "1";       # instala los parches cada día (0 = nunca)
+
+Quien lo pone en marcha no es cron, sino dos **temporizadores** de systemd, unidades ``.timer`` que arrancan un servicio a una hora:
+
+.. code-block:: bash
+
+ systemctl list-timers 'apt-daily*'     # cuándo toca la próxima vez y cuándo fue la última
+
+* **apt-daily.timer**: descarga la lista de paquetes (como ``apt update``).
+* **apt-daily-upgrade.timer**: instala los parches de seguridad.
+
+La configuración está en ``/etc/apt/apt.conf.d/``. Los archivos se leen por orden alfabético y, si una opción se repite, vale la última. Por eso no se modifica ``50unattended-upgrades``, que es el del paquete: se crea uno propio con un número mayor, por ejemplo ``52tunombre``. Las opciones más útiles son:
+
+.. code-block:: bash
+
+ Unattended-Upgrade::Automatic-Reboot "true";              # reinicia si algún parche lo necesita (el kernel, por ejemplo)
+ Unattended-Upgrade::Automatic-Reboot-Time "04:00";        # a esa hora, no en mitad de la mañana
+ Unattended-Upgrade::Remove-Unused-Dependencies "true";    # quita lo que ya no hace falta
+
+Si no dejamos que reinicie solo, el sistema avisa de que hay un reinicio pendiente creando el archivo ``/var/run/reboot-required``.
+
+Para comprobarlo:
+
+.. code-block:: bash
+
+ apt-config dump | grep Unattended-Upgrade           # la configuración que vale, juntando todos los archivos
+ sudo unattended-upgrade --dry-run -v                # simula: dice qué actualizaría, pero no lo instala
+ cat /var/log/unattended-upgrades/unattended-upgrades.log   # lo que ha hecho cada día
+
+.. note::
+
+   Si al usar ``apt`` sale que no se pudo bloquear ``/var/lib/dpkg/lock-frontend``, es que las actualizaciones automáticas están trabajando en ese momento. Espera a que terminen; no borres el archivo de bloqueo.
+
+Congelar un paquete
+^^^^^^^^^^^^^^^^^^^
+
+A veces **no** queremos que un programa se actualice: por ejemplo, una aplicación que solo funciona con una versión concreta de la base de datos. ``apt-mark hold`` lo congela, y ni ``apt upgrade`` ni las actualizaciones automáticas lo tocan:
+
+.. code-block:: bash
+
+ apt policy wget                     # versión instalada, la candidata y todas las disponibles
+ sudo apt install wget=VERSION       # instala una versión concreta de las que salen en apt policy
+ sudo apt-mark hold wget             # congela el paquete
+ apt-mark showhold                   # lista los paquetes congelados
+ sudo apt-mark unhold wget           # lo descongela
+
+.. warning::
+
+   Un paquete congelado tampoco recibe los **parches de seguridad**. Congela solo lo imprescindible y descongélalo en cuanto puedas.
+
+Quitar lo que sobra
+^^^^^^^^^^^^^^^^^^^
+
+Al actualizar o desinstalar programas quedan dependencias que ya nadie usa, y los paquetes descargados se guardan en ``/var/cache/apt/archives``:
+
+.. code-block:: bash
+
+ sudo apt autoremove            # quita las dependencias que ya no necesita ningún programa y los kernels viejos
+ sudo apt clean                 # borra los paquetes .deb descargados
+ sudo du -sh /var/cache/apt/archives   # lo que ocupan
+
+Los archivos de /var/log
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Todo lo que pasa en un servidor queda apuntado en los **logs**. Además del journal, que se lee con ``journalctl`` (:ref:`Acceder a los registros del sistema`), en ``/var/log`` hay archivos de texto, que se leen con ``less``, ``tail`` o ``grep``:
+
+* **/var/log/syslog**: casi todo lo que pasa en el sistema.
+* **/var/log/auth.log**: inicios de sesión, ``sudo`` y SSH.
+* **/var/log/kern.log**: mensajes del kernel.
+* **/var/log/dpkg.log**: cada paquete que se instala, se actualiza o se quita.
+* **/var/log/apt/history.log**: las órdenes de ``apt`` que se han dado y cuándo.
+
+Para que no llenen el disco, el programa **logrotate** los **rota**: cada cierto tiempo guarda el archivo con otro nombre, lo comprime, empieza uno nuevo y borra los más viejos. Por eso encontrarás archivos como ``auth.log.1`` (el anterior) o ``auth.log.2.gz`` (más antiguo y comprimido, que se lee con ``zcat`` o ``zgrep``).
+
+Analizar un log con tuberías
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Un log tiene miles de líneas y no se lee entero: se filtra y se cuenta con los comandos de :doc:`07_comandos_avanzados`. La tubería se monta **poco a poco**, mirando lo que sale en cada paso antes de añadir el siguiente:
+
+.. code-block:: bash
+
+ grep " install " /var/log/dpkg.log | head -3                                # 1. las líneas que interesan
+ grep " install " /var/log/dpkg.log | head -3 | cut -d" " -f1                # 2. solo la columna de la fecha
+ grep " install " /var/log/dpkg.log | cut -d" " -f1 | sort | uniq -c         # 3. cuántas hay de cada día
+
+Casi siempre se repite el mismo esquema:
+
+* ``grep`` se queda con las líneas que interesan. Con ``-o`` saca solo el trozo que coincide, no la línea entera.
+* ``cut -d" " -f1`` se queda con una columna, separando por espacios.
+* ``sort | uniq -c`` cuenta cuántas veces sale cada cosa. Hay que ordenar antes, porque ``uniq`` solo junta líneas seguidas.
+* ``sort -nr | head -5`` deja las cinco que más se repiten.
+
 Ejercicios de automatización de tareas
 ======================================
 

@@ -247,44 +247,205 @@ Tiene que verse:
 Ejercicio 3: sudo y permisos especiales
 =======================================
 
-**sudo**
+Vídeos de ayuda: `bit setuid <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9>`__ y `sticky bit <https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke>`__. Teoría: :ref:`visudo` y :ref:`Permisos especiales (setuid, setgid, sticky bit)`.
 
-Como has visto en :ref:`visudo`, el archivo ``/etc/sudoers`` indica qué usuarios pueden usar ``sudo``. Con ``visudo``, añade a tunombre1:
+Seguimos con los usuarios y grupos del ejercicio 2: en **GA** están tunombre1, tunombre2 y tunombre3, y en **GB** solo tunombre4. Vamos a:
 
-.. code-block:: text
+* Dejar que tunombre1 use ``sudo``, pero no tunombre2.
+* Usar el bit **setuid** para que tunombre4 pueda ejecutar ``fdisk -l``.
+* Crear una carpeta compartida con el **sticky bit**, en la que cada usuario solo pueda borrar sus propios archivos.
 
-   tunombre1 ALL=(ALL:ALL) ALL
+Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (``sudo -i``).
 
-Sube el **pantallazo**\ :sup:`1`, con la salida de:
+.. container:: visor-pasos
 
-.. code-block:: bash
+   .. container:: paso
 
-   su tunombre1
-   sudo ls /root
-   su tunombre2
-   sudo ls /root
+      .. image:: imagenes/us3_1.png
+         :alt: Paso 1: añadir tunombre1 a sudoers con visudo
 
-Ten en cuenta que tunombre2 no tiene que estar en ``/etc/sudoers``.
+      **Paso 1:** el archivo ``/etc/sudoers`` dice quién puede usar ``sudo``. No se edita directamente, sino con ``visudo``, que comprueba que no hay errores antes de guardar: un error en este archivo puede dejar a todos sin ``sudo``. ``EDITOR=vi`` hace que lo abra con ``vi``.
 
-**Bit setuid**
+      Busca la línea de ``root`` en **User privilege specification**, pon el cursor en ella y pulsa ``o`` para escribir en una línea nueva debajo. Añade la de tunombre1, pulsa ``Esc`` y guarda con ``:wq``. La línea quiere decir: tunombre1, en cualquier máquina, puede ejecutar como cualquier usuario y grupo cualquier comando.
 
-Consulta :ref:`Permisos especiales (setuid, setgid, sticky bit)`. Usa el bit setuid para que tunombre4 pueda ejecutar ``fdisk -l`` (`vídeo <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9>`__).
+      .. code-block:: bash
 
-Sube el **pantallazo**\ :sup:`2`, con la salida de los siguientes comandos ejecutados como tunombre4:
+         sudo -i
+         EDITOR=vi visudo
 
-.. code-block:: bash
+      .. code-block:: text
 
-   whoami
-   ls -l /sbin/fdisk
-   fdisk -l
+         tunombre1 ALL=(ALL:ALL) ALL
 
-**Sticky bit**
+   .. container:: paso
 
-Crea un directorio compartido que pertenezca al usuario tunombre2 y al grupo GA. Añádele el sticky bit para que nadie, salvo el dueño de cada archivo, pueda borrarlo (`vídeo <https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke>`__). Crea archivos con varios usuarios del grupo GA y responde:
+      .. image:: imagenes/us3_2.png
+         :alt: Paso 2: probar sudo con tunombre1 y tunombre2
 
-* **3.1** ¿Puedes copiar los archivos de otros usuarios?
-* **3.2** ¿Puedes ver los archivos de otros usuarios?
-* **3.3** ¿Puedes borrarlos?
+      **Paso 2:** creamos un archivo en la carpeta de root y probamos a verla con ``sudo`` desde los dos usuarios. ``sudo`` pide la contraseña **del propio usuario** (tunombre1), no la de root, y a tunombre1 le deja. A tunombre2, que no está en ``sudoers``, ni siquiera le pide la contraseña: le dice que no.
+
+      En Ubuntu, el usuario que se crea al instalar puede usar ``sudo`` porque está en el grupo **sudo** (``%sudo ALL=(ALL:ALL) ALL``, más abajo en el mismo archivo). Otra forma de dar ``sudo`` a un usuario es ``usermod -aG sudo usuario``.
+
+      .. code-block:: bash
+
+         touch /root/solo_root.txt
+         su - tunombre1
+         sudo ls /root
+         exit
+         su - tunombre2
+         sudo ls /root
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_3.png
+         :alt: Paso 3: tunombre4 no puede usar fdisk
+
+      **Paso 3:** como tunombre4, ``fdisk -l /dev/sda`` no puede leer el disco: ``Permission denied``. El programa sí lo puede ejecutar (``x`` para todos), pero se ejecuta con los permisos de tunombre4, y el disco solo lo puede leer root.
+
+      .. code-block:: bash
+
+         su - tunombre4
+         whoami
+         ls -l /sbin/fdisk
+         fdisk -l /dev/sda
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_4.png
+         :alt: Paso 4: poner el bit setuid a fdisk
+
+      **Paso 4:** el bit **setuid** hace que un programa se ejecute con los permisos de **su dueño**, no con los de quien lo lanza. Como ``fdisk`` es de root, cualquiera que lo ejecute lo hará como root. En ``ls -l`` aparece una ``s`` en lugar de la ``x`` del dueño: ``-rwsr-xr-x``. En número es un 4 delante: ``chmod 4755``.
+
+      .. code-block:: bash
+
+         chmod u+s /sbin/fdisk
+         ls -l /sbin/fdisk
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_5.png
+         :alt: Paso 5: tunombre4 ya puede usar fdisk
+
+      **Paso 5:** repetimos lo del paso 3. ``whoami`` sigue diciendo tunombre4, pero ``fdisk`` ya lee el disco, porque se ejecuta como root.
+
+      .. code-block:: bash
+
+         su - tunombre4
+         whoami
+         ls -l /sbin/fdisk
+         fdisk -l /dev/sda
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_6.png
+         :alt: Paso 6: quitar el bit setuid
+
+      **Paso 6:** dejar ``fdisk`` con setuid es peligroso: cualquier usuario podría ver y modificar las particiones. Por eso los programas con setuid son pocos y están muy vigilados (por ejemplo ``passwd``, que tiene que escribir en ``/etc/shadow``). Se lo quitamos y comprobamos que tunombre4 vuelve a no poder.
+
+      .. code-block:: bash
+
+         chmod u-s /sbin/fdisk
+         ls -l /sbin/fdisk
+         su - tunombre4 -c 'fdisk -l /dev/sda'
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_7.png
+         :alt: Paso 7: carpeta compartida con sticky bit
+
+      **Paso 7:** creamos la carpeta compartida, de tunombre2 y del grupo GA, con todos los permisos para el dueño y el grupo y el **sticky bit** (el 1 delante de ``770``). En ``ls -ld`` aparece como una ``t`` al final; sale en mayúscula, ``T``, porque los demás no tienen ``x``.
+
+      .. code-block:: bash
+
+         mkdir /home/compartida
+         chown tunombre2:GA /home/compartida
+         chmod 1770 /home/compartida
+         ls -ld /home/compartida
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_8.png
+         :alt: Paso 8: cada usuario crea un archivo
+
+      **Paso 8:** tres usuarios del grupo GA crean un archivo cada uno. ``su - usuario -c 'orden'`` ejecuta una sola orden como ese usuario, sin quedarse en su sesión.
+
+      .. code-block:: bash
+
+         su - tunombre1 -c 'echo Hola de tunombre1 > /home/compartida/t1.txt'
+         su - tunombre2 -c 'echo Hola de tunombre2 > /home/compartida/t2.txt'
+         su - tunombre3 -c 'echo Hola de tunombre3 > /home/compartida/t3.txt'
+         ls -l /home/compartida
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_9.png
+         :alt: Paso 9: tunombre3 puede leer y copiar, pero no borrar lo de otros
+
+      **Paso 9:** entramos como tunombre3 y probamos con el archivo de tunombre1:
+
+      * **Verlo**: sí, el archivo tiene ``r`` para el grupo.
+      * **Copiarlo**: sí, porque se puede leer. La copia es de tunombre3.
+      * **Borrarlo**: no, ``Operation not permitted``. Es lo que hace el sticky bit: en la carpeta solo puede borrar un archivo su dueño (o el dueño de la carpeta, o root).
+
+      Su propio archivo, ``t3.txt``, sí lo puede borrar. ``rm -f`` borra sin preguntar.
+
+      .. code-block:: bash
+
+         su - tunombre3
+         cd /home/compartida
+         cat t1.txt
+         cp t1.txt copia_t1.txt
+         rm -f t1.txt
+         rm -f t3.txt
+         ls -l
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us3_10.png
+         :alt: Paso 10: sin sticky bit sí se puede borrar
+
+      **Paso 10:** para ver la diferencia, quitamos el sticky bit (``chmod -t``) y repetimos: ahora tunombre3 **sí** borra el archivo de tunombre1. Borrar un archivo no depende de los permisos del archivo, sino de poder escribir en la **carpeta**, y el grupo GA tiene ``w`` en ella. Al final se lo volvemos a poner con ``chmod +t``. Es lo que tiene ``/tmp``: todos pueden escribir, pero nadie borra lo de los demás (``ls -ld /tmp``).
+
+      .. code-block:: bash
+
+         chmod -t /home/compartida
+         ls -ld /home/compartida
+         su - tunombre3 -c 'rm -f /home/compartida/t1.txt'
+         ls -l /home/compartida
+         chmod +t /home/compartida
+
+Sube el **pantallazo**\ :sup:`1`, después del paso 2, como este:
+
+.. image:: imagenes/us_ej3_entrega1.png
+
+Tiene que verse:
+
+* tunombre1 ve el contenido de ``/root`` con ``sudo``.
+* tunombre2 no puede usar ``sudo``.
+
+Sube el **pantallazo**\ :sup:`2`, después del paso 5, como este:
+
+.. image:: imagenes/us_ej3_entrega2.png
+
+Tiene que verse:
+
+* ``whoami`` con tunombre4.
+* La ``s`` del setuid en ``/sbin/fdisk``.
+* La información del disco que muestra ``fdisk``.
+
+Sube el **pantallazo**\ :sup:`3`, después del paso 9, como este:
+
+.. image:: imagenes/us_ej3_entrega3.png
+
+Tiene que verse:
+
+* tunombre3 lee y copia el archivo de tunombre1.
+* El ``Operation not permitted`` al intentar borrarlo.
+* La copia de tunombre3 y el archivo de tunombre1, que sigue ahí.
 
 Ejercicio 4: Listas de control de acceso
 ========================================
@@ -945,6 +1106,245 @@ Tiene que verse:
 * La swap total en ``free -h``: 2 GB de la partición más 1 GB del archivo.
 
 Cuando lo haya corregido el profesor, borra el clon.
+
+Ejercicio 10: Mantenimiento del servidor
+========================================
+
+Te dejan a cargo de un servidor que ya funciona y tienes que mantenerlo: que se actualice solo y que no se rompa nada. La teoría está en :ref:`Mantenimiento del servidor`.
+
+Haz este ejercicio en un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, con conexión a Internet.
+
+Actualizaciones
+---------------
+
+Primero pon el servidor al día. La primera vez puede tardar varios minutos. Si dice que no puede bloquear ``/var/lib/dpkg/lock-frontend``, es que se está actualizando solo: espera un poco y repite.
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt upgrade
+   sudo apt autoremove
+   sudo reboot
+
+Al volver a entrar, comprueba que las actualizaciones automáticas están activadas (los dos valores a ``"1"``) y cuándo les toca:
+
+.. code-block:: bash
+
+   cat /etc/apt/apt.conf.d/20auto-upgrades
+   systemctl list-timers 'apt-daily*'
+
+Con ``sudo vi /etc/apt/apt.conf.d/52tunombre`` crea tu propio archivo de configuración, para que el servidor se reinicie solo a las 4 de la mañana si algún parche lo necesita y quite lo que sobre:
+
+.. code-block:: text
+
+   Unattended-Upgrade::Automatic-Reboot "true";
+   Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+   Unattended-Upgrade::Remove-Unused-Dependencies "true";
+
+Comprueba que el sistema lo ha leído. Si te has dejado un ``;`` o unas comillas, saldrá un error:
+
+.. code-block:: bash
+
+   apt-config dump | grep Unattended-Upgrade::
+
+Imagina ahora que una aplicación de la empresa solo funciona con la **primera versión** de ``wget`` que salió con Ubuntu 26.04. Mira las versiones disponibles e instala la más antigua, la última de la lista:
+
+.. code-block:: bash
+
+   apt policy wget
+   sudo apt install wget=1.25.0-2ubuntu4
+
+El problema es que las actualizaciones automáticas lo volverían a actualizar esta noche. Compruébalo con una **simulación**, congela el paquete y repítela:
+
+.. code-block:: bash
+
+   clear
+   cat /etc/apt/apt.conf.d/52tunombre
+   sudo unattended-upgrade --dry-run -v | grep upgraded
+   sudo apt-mark hold wget
+   apt-mark showhold
+   sudo unattended-upgrade --dry-run -v | grep upgraded
+   sudo apt upgrade
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/us_ej10_actualizaciones.png
+
+Tiene que verse:
+
+* Tu archivo ``52tunombre`` con las tres opciones.
+* En la primera simulación, que ``wget`` se iba a actualizar (``Packages that will be upgraded: wget``).
+* ``wget`` en la lista de paquetes congelados.
+* En la segunda simulación, que ya no hay nada que actualizar.
+* En ``apt upgrade``, ``wget`` en **No actualizando**.
+
+No borres el clon: lo seguirás usando en este ejercicio.
+
+Analizar los logs
+-----------------
+
+El servidor lo apunta todo en ``/var/log``. Vamos a usar tuberías para sacar de ahí lo que nos interesa (:ref:`Analizar un log con tuberías`).
+
+**¿Cuántos paquetes se han actualizado cada día?** Está en ``/var/log/dpkg.log``. Mira primero cómo son las líneas y añade un paso cada vez:
+
+.. code-block:: bash
+
+   grep " upgrade " /var/log/dpkg.log | tail -3
+   grep " upgrade " /var/log/dpkg.log | tail -3 | cut -d" " -f1
+   grep " upgrade " /var/log/dpkg.log | cut -d" " -f1 | sort | uniq -c
+
+La última línea es de hoy: son los paquetes que has actualizado en el apartado anterior.
+
+**¿Qué se ha hecho con sudo?** Cada ``sudo`` queda en ``/var/log/auth.log``, con el usuario y el comando. Saca los cinco más repetidos:
+
+.. code-block:: bash
+
+   grep "COMMAND=" /var/log/auth.log | tail -3
+   grep -o "COMMAND=.*" /var/log/auth.log | tail -3
+   grep -o "COMMAND=.*" /var/log/auth.log | sort | uniq -c | sort -nr | head -5
+
+**¿Quién ha intentado entrar sin permiso?** Haz de atacante: desde el propio servidor, intenta entrar por SSH con dos usuarios que no existen. Escribe una contraseña cualquiera las tres veces que la pide, y con ``intruso1`` repítelo dos veces:
+
+.. code-block:: bash
+
+   ssh intruso1_tunombre@localhost
+   ssh intruso1_tunombre@localhost
+   ssh intruso2_tunombre@localhost
+
+Busca los intentos en el log y cuenta cuántos hay de cada usuario. El nombre es la columna 9, separando por espacios:
+
+.. code-block:: bash
+
+   grep "Failed password for invalid user" /var/log/auth.log | tail -2
+   grep "Failed password for invalid user" /var/log/auth.log | tail -2 | cut -d" " -f9
+   grep "Failed password for invalid user" /var/log/auth.log | cut -d" " -f9 | sort | uniq -c
+
+En un servidor conectado a Internet esta lista tendría cientos de nombres: por eso se usa fail2ban (:doc:`04_ssh`).
+
+Para la entrega, ejecuta seguidas las tuberías terminadas:
+
+.. code-block:: bash
+
+   clear
+   grep " upgrade " /var/log/dpkg.log | cut -d" " -f1 | sort | uniq -c
+   grep -o "COMMAND=.*" /var/log/auth.log | sort | uniq -c | sort -nr | head -5
+   grep "Failed password for invalid user" /var/log/auth.log | tail -2
+   grep "Failed password for invalid user" /var/log/auth.log | cut -d" " -f9 | sort | uniq -c
+
+Sube el **pantallazo**\ :sup:`2`, como este:
+
+.. image:: imagenes/us_ej10_logs.png
+
+Tiene que verse:
+
+* Los paquetes actualizados cada día, con el día de hoy.
+* Los cinco comandos más repetidos con ``sudo``.
+* Los intentos de ``intruso1_tunombre`` (6) y de ``intruso2_tunombre`` (3).
+
+Ejercicio 11: El informe del servidor
+=====================================
+
+Tu jefe quiere un resumen del servidor en un archivo de texto. Lo vas a hacer con lo que has visto en :doc:`07_comandos_avanzados`: cada apartado saca un dato con una tubería y lo añade a ``informe_tunombre.txt``.
+
+Puedes usar el mismo clon del ejercicio 10. Hazlo todo como **tunombre**, en tu carpeta personal, sin ``sudo``. Monta cada tubería **poco a poco**: mira primero qué sale en pantalla y, cuando esté bien, repite el comando añadiendo la redirección al archivo.
+
+.. important::
+
+   ``>`` crea el archivo de nuevo y borra lo que tenía; ``>>`` añade al final. Solo el primer comando lleva ``>``. Si te equivocas, empieza el informe otra vez.
+
+Crear el informe
+----------------
+
+**La cabecera**, con tu nombre, la fecha y el nombre del servidor. Lo que va dentro de ``$( )`` se ejecuta y se cambia por su resultado:
+
+.. code-block:: bash
+
+   echo "INFORME DE tunombre, $(date +%d/%m/%Y)" > informe_tunombre.txt
+   echo "Servidor: $(hostname)" >> informe_tunombre.txt
+   cat informe_tunombre.txt
+
+**Los usuarios que pueden entrar.** En ``/etc/passwd`` hay muchos usuarios del sistema que no pueden iniciar sesión: su shell, la última columna, es ``nologin``, ``false`` o ``sync``. Los quitamos con ``grep -v`` y nos quedamos con el nombre (columna 1) y el shell (columna 7), separando por ``:``:
+
+.. code-block:: bash
+
+   cat /etc/passwd
+   grep -vE "nologin|false|sync" /etc/passwd
+   grep -vE "nologin|false|sync" /etc/passwd | cut -d: -f1,7 | sort
+
+Cuando esté bien, añádelo al informe con un título:
+
+.. code-block:: bash
+
+   echo "--- Usuarios que pueden entrar" >> informe_tunombre.txt
+   grep -vE "nologin|false|sync" /etc/passwd | cut -d: -f1,7 | sort >> informe_tunombre.txt
+
+**Las particiones, de más llena a menos.** ``df -h`` separa las columnas con varios espacios, y ``cut`` contaría cada espacio como una columna. ``tr -s " "`` los junta en uno solo. El porcentaje de uso es la columna 5 y el punto de montaje la 6:
+
+.. code-block:: bash
+
+   df -h
+   df -h | grep "^/dev"
+   df -h | grep "^/dev" | tr -s " "
+   df -h | grep "^/dev" | tr -s " " | cut -d" " -f5,6 | sort -nr
+
+.. code-block:: bash
+
+   echo "--- Particiones, de más llena a menos" >> informe_tunombre.txt
+   df -h | grep "^/dev" | tr -s " " | cut -d" " -f5,6 | sort -nr >> informe_tunombre.txt
+
+**Las cinco carpetas que más ocupan en /var**, en MB. Como no eres root, ``du`` da errores en las carpetas que no puedes leer. Los errores van por otra salida, la 2: con ``2> /dev/null`` los descartamos. Por eso los tamaños son aproximados:
+
+.. code-block:: bash
+
+   du -sm /var/*
+   du -sm /var/* 2> /dev/null
+   du -sm /var/* 2> /dev/null | sort -nr | head -5
+
+.. code-block:: bash
+
+   echo "--- Lo que más ocupa en /var (MB)" >> informe_tunombre.txt
+   du -sm /var/* 2> /dev/null | sort -nr | head -5 >> informe_tunombre.txt
+
+Mira el informe terminado:
+
+.. code-block:: bash
+
+   clear
+   cat informe_tunombre.txt
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/us_ej11_informe.png
+
+Tiene que verse:
+
+* La cabecera, con tu nombre y la fecha.
+* Los usuarios que pueden entrar, con su shell.
+* Las particiones, de más llena a menos.
+* Las cinco carpetas de ``/var``, de mayor a menor.
+
+Proponer un cambio con sed y diff
+---------------------------------
+
+Quieres proponer que SSH escuche en el puerto 2222. En vez de tocar la configuración del servidor, haces una **copia cambiada** y enseñas la diferencia.
+
+``sed`` sustituye un texto por otro y saca el resultado por pantalla, sin modificar el original. Lo guardamos en ``sshd_tunombre`` y con ``diff`` vemos qué líneas cambian: ``<`` es la del original y ``>`` la de la copia. El último comando enseña la configuración que cuenta, sin los comentarios (``^#``) ni las líneas vacías (``^$``):
+
+.. code-block:: bash
+
+   clear
+   sed "s/#Port 22/Port 2222/" /etc/ssh/sshd_config > sshd_tunombre
+   diff /etc/ssh/sshd_config sshd_tunombre
+   grep -vE "^#|^$" sshd_tunombre
+
+Sube el **pantallazo**\ :sup:`2`, como este:
+
+.. image:: imagenes/us_ej11_diff.png
+
+Tiene que verse:
+
+* En el ``diff``, una sola línea distinta: ``#Port 22`` en el original y ``Port 2222`` en tu copia.
+* ``Port 2222`` en la configuración sin comentarios.
 
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.
 

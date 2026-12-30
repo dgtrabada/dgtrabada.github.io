@@ -593,6 +593,14 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mantenimiento-del-servidor">Mantenimiento del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizaciones-automaticas">Actualizaciones automáticas</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#congelar-un-paquete">Congelar un paquete</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-lo-que-sobra">Quitar lo que sobra</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#los-archivos-de-var-log">Los archivos de /var/log</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analizar-un-log-con-tuberias">Analizar un log con tuberías</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-1-crontab-diario">Ejercicio 1: crontab diario</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-2-crontab-semanal">Ejercicio 2: crontab semanal</a></li>
@@ -910,6 +918,96 @@ journalctl<span class="w"> </span>-u<span class="w"> </span>sshd.service<span cl
 </div>
 </section>
 </section>
+<section id="mantenimiento-del-servidor">
+<h2>Mantenimiento del servidor<a class="headerlink" href="#mantenimiento-del-servidor" title="Link to this heading">#</a></h2>
+<p>Un servidor instalado no se puede dejar solo: hay que ponerle los parches de seguridad y vigilar que las actualizaciones no rompan lo que ya funciona. En Ubuntu casi todo esto se puede automatizar.</p>
+<section id="actualizaciones-automaticas">
+<h3>Actualizaciones automáticas<a class="headerlink" href="#actualizaciones-automaticas" title="Link to this heading">#</a></h3>
+<p>Con <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code> y <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code> actualizamos <strong>a mano</strong>. El paquete <code class="docutils literal notranslate"><span class="pre">unattended-upgrades</span></code> lo hace <strong>solo</strong>, todos los días, y sin tocar nada más que los parches de seguridad. En Ubuntu Server ya viene instalado y activado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>/etc/apt/apt.conf.d/20auto-upgrades
+APT::Periodic::Update-Package-Lists<span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">;</span><span class="w">     </span><span class="c1"># apt update cada día</span>
+APT::Periodic::Unattended-Upgrade<span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">;</span><span class="w">       </span><span class="c1"># instala los parches cada día (0 = nunca)</span>
+</pre></div>
+</div>
+<p>Quien lo pone en marcha no es cron, sino dos <strong>temporizadores</strong> de systemd, unidades <code class="docutils literal notranslate"><span class="pre">.timer</span></code> que arrancan un servicio a una hora:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>list-timers<span class="w"> </span><span class="s1">&#39;apt-daily*&#39;</span><span class="w">     </span><span class="c1"># cuándo toca la próxima vez y cuándo fue la última</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>apt-daily.timer</strong>: descarga la lista de paquetes (como <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code>).</p></li>
+<li><p><strong>apt-daily-upgrade.timer</strong>: instala los parches de seguridad.</p></li>
+</ul>
+<p>La configuración está en <code class="docutils literal notranslate"><span class="pre">/etc/apt/apt.conf.d/</span></code>. Los archivos se leen por orden alfabético y, si una opción se repite, vale la última. Por eso no se modifica <code class="docutils literal notranslate"><span class="pre">50unattended-upgrades</span></code>, que es el del paquete: se crea uno propio con un número mayor, por ejemplo <code class="docutils literal notranslate"><span class="pre">52tunombre</span></code>. Las opciones más útiles son:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>Unattended-Upgrade::Automatic-Reboot<span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="p">;</span><span class="w">              </span><span class="c1"># reinicia si algún parche lo necesita (el kernel, por ejemplo)</span>
+Unattended-Upgrade::Automatic-Reboot-Time<span class="w"> </span><span class="s2">&quot;04:00&quot;</span><span class="p">;</span><span class="w">        </span><span class="c1"># a esa hora, no en mitad de la mañana</span>
+Unattended-Upgrade::Remove-Unused-Dependencies<span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="p">;</span><span class="w">    </span><span class="c1"># quita lo que ya no hace falta</span>
+</pre></div>
+</div>
+<p>Si no dejamos que reinicie solo, el sistema avisa de que hay un reinicio pendiente creando el archivo <code class="docutils literal notranslate"><span class="pre">/var/run/reboot-required</span></code>.</p>
+<p>Para comprobarlo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt-config<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Unattended-Upgrade<span class="w">           </span><span class="c1"># la configuración que vale, juntando todos los archivos</span>
+sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-v<span class="w">                </span><span class="c1"># simula: dice qué actualizaría, pero no lo instala</span>
+cat<span class="w"> </span>/var/log/unattended-upgrades/unattended-upgrades.log<span class="w">   </span><span class="c1"># lo que ha hecho cada día</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Si al usar <code class="docutils literal notranslate"><span class="pre">apt</span></code> sale que no se pudo bloquear <code class="docutils literal notranslate"><span class="pre">/var/lib/dpkg/lock-frontend</span></code>, es que las actualizaciones automáticas están trabajando en ese momento. Espera a que terminen; no borres el archivo de bloqueo.</p>
+</div>
+</section>
+<section id="congelar-un-paquete">
+<h3>Congelar un paquete<a class="headerlink" href="#congelar-un-paquete" title="Link to this heading">#</a></h3>
+<p>A veces <strong>no</strong> queremos que un programa se actualice: por ejemplo, una aplicación que solo funciona con una versión concreta de la base de datos. <code class="docutils literal notranslate"><span class="pre">apt-mark</span> <span class="pre">hold</span></code> lo congela, y ni <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code> ni las actualizaciones automáticas lo tocan:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>policy<span class="w"> </span>wget<span class="w">                     </span><span class="c1"># versión instalada, la candidata y todas las disponibles</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="nv">wget</span><span class="o">=</span>VERSION<span class="w">       </span><span class="c1"># instala una versión concreta de las que salen en apt policy</span>
+sudo<span class="w"> </span>apt-mark<span class="w"> </span>hold<span class="w"> </span>wget<span class="w">             </span><span class="c1"># congela el paquete</span>
+apt-mark<span class="w"> </span>showhold<span class="w">                   </span><span class="c1"># lista los paquetes congelados</span>
+sudo<span class="w"> </span>apt-mark<span class="w"> </span>unhold<span class="w"> </span>wget<span class="w">           </span><span class="c1"># lo descongela</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p>Un paquete congelado tampoco recibe los <strong>parches de seguridad</strong>. Congela solo lo imprescindible y descongélalo en cuanto puedas.</p>
+</div>
+</section>
+<section id="quitar-lo-que-sobra">
+<h3>Quitar lo que sobra<a class="headerlink" href="#quitar-lo-que-sobra" title="Link to this heading">#</a></h3>
+<p>Al actualizar o desinstalar programas quedan dependencias que ya nadie usa, y los paquetes descargados se guardan en <code class="docutils literal notranslate"><span class="pre">/var/cache/apt/archives</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>autoremove<span class="w">            </span><span class="c1"># quita las dependencias que ya no necesita ningún programa y los kernels viejos</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>clean<span class="w">                 </span><span class="c1"># borra los paquetes .deb descargados</span>
+sudo<span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span>/var/cache/apt/archives<span class="w">   </span><span class="c1"># lo que ocupan</span>
+</pre></div>
+</div>
+</section>
+<section id="los-archivos-de-var-log">
+<h3>Los archivos de /var/log<a class="headerlink" href="#los-archivos-de-var-log" title="Link to this heading">#</a></h3>
+<p>Todo lo que pasa en un servidor queda apuntado en los <strong>logs</strong>. Además del journal, que se lee con <code class="docutils literal notranslate"><span class="pre">journalctl</span></code> (<a class="reference internal" href="#acceder-a-los-registros-del-sistema"><span class="std std-ref">Acceder a los registros del sistema</span></a>), en <code class="docutils literal notranslate"><span class="pre">/var/log</span></code> hay archivos de texto, que se leen con <code class="docutils literal notranslate"><span class="pre">less</span></code>, <code class="docutils literal notranslate"><span class="pre">tail</span></code> o <code class="docutils literal notranslate"><span class="pre">grep</span></code>:</p>
+<ul class="simple">
+<li><p><strong>/var/log/syslog</strong>: casi todo lo que pasa en el sistema.</p></li>
+<li><p><strong>/var/log/auth.log</strong>: inicios de sesión, <code class="docutils literal notranslate"><span class="pre">sudo</span></code> y SSH.</p></li>
+<li><p><strong>/var/log/kern.log</strong>: mensajes del kernel.</p></li>
+<li><p><strong>/var/log/dpkg.log</strong>: cada paquete que se instala, se actualiza o se quita.</p></li>
+<li><p><strong>/var/log/apt/history.log</strong>: las órdenes de <code class="docutils literal notranslate"><span class="pre">apt</span></code> que se han dado y cuándo.</p></li>
+</ul>
+<p>Para que no llenen el disco, el programa <strong>logrotate</strong> los <strong>rota</strong>: cada cierto tiempo guarda el archivo con otro nombre, lo comprime, empieza uno nuevo y borra los más viejos. Por eso encontrarás archivos como <code class="docutils literal notranslate"><span class="pre">auth.log.1</span></code> (el anterior) o <code class="docutils literal notranslate"><span class="pre">auth.log.2.gz</span></code> (más antiguo y comprimido, que se lee con <code class="docutils literal notranslate"><span class="pre">zcat</span></code> o <code class="docutils literal notranslate"><span class="pre">zgrep</span></code>).</p>
+</section>
+<section id="analizar-un-log-con-tuberias">
+<h3>Analizar un log con tuberías<a class="headerlink" href="#analizar-un-log-con-tuberias" title="Link to this heading">#</a></h3>
+<p>Un log tiene miles de líneas y no se lee entero: se filtra y se cuenta con los comandos de <a class="reference internal" href="07_comandos_avanzados.html"><span class="doc">Comandos avanzados</span></a>. La tubería se monta <strong>poco a poco</strong>, mirando lo que sale en cada paso antes de añadir el siguiente:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span><span class="s2">&quot; install &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3<span class="w">                                </span><span class="c1"># 1. las líneas que interesan</span>
+grep<span class="w"> </span><span class="s2">&quot; install &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f1<span class="w">                </span><span class="c1"># 2. solo la columna de la fecha</span>
+grep<span class="w"> </span><span class="s2">&quot; install &quot;</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">&quot; &quot;</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w">         </span><span class="c1"># 3. cuántas hay de cada día</span>
+</pre></div>
+</div>
+<p>Casi siempre se repite el mismo esquema:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">grep</span></code> se queda con las líneas que interesan. Con <code class="docutils literal notranslate"><span class="pre">-o</span></code> saca solo el trozo que coincide, no la línea entera.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cut</span> <span class="pre">-d&quot;</span> <span class="pre">&quot;</span> <span class="pre">-f1</span></code> se queda con una columna, separando por espacios.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sort</span> <span class="pre">|</span> <span class="pre">uniq</span> <span class="pre">-c</span></code> cuenta cuántas veces sale cada cosa. Hay que ordenar antes, porque <code class="docutils literal notranslate"><span class="pre">uniq</span></code> solo junta líneas seguidas.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sort</span> <span class="pre">-nr</span> <span class="pre">|</span> <span class="pre">head</span> <span class="pre">-5</span></code> deja las cinco que más se repiten.</p></li>
+</ul>
+</section>
+</section>
 <section id="ejercicios-de-automatizacion-de-tareas">
 <h2>Ejercicios de automatización de tareas<a class="headerlink" href="#ejercicios-de-automatizacion-de-tareas" title="Link to this heading">#</a></h2>
 <p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1">automatización de tareas</a>.</p>
@@ -1134,6 +1232,14 @@ details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemctl">Systemctl</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-encadenamiento-de-servicios">Ejemplo de encadenamiento de servicios</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mantenimiento-del-servidor">Mantenimiento del servidor</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizaciones-automaticas">Actualizaciones automáticas</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#congelar-un-paquete">Congelar un paquete</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#quitar-lo-que-sobra">Quitar lo que sobra</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#los-archivos-de-var-log">Los archivos de /var/log</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analizar-un-log-con-tuberias">Analizar un log con tuberías</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicios-de-automatizacion-de-tareas">Ejercicios de automatización de tareas</a><ul class="visible nav section-nav flex-column">
