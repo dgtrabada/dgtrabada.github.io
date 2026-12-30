@@ -1167,7 +1167,7 @@ init<span class="w"> </span><span class="m">6</span><span class="w">  </span><sp
 <p>Ahí aparecen tu usuario, la contraseña cifrada, la distribución del teclado, las particiones del disco con sus tamaños, etc. No lo copiamos entero: la parte de red y la de discos son de esta máquina (su MAC, su disco) y no servirían en otra. Escribimos uno más corto:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>~/auto<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/auto
 openssl<span class="w"> </span>passwd<span class="w"> </span>-6<span class="w"> </span>alumno<span class="w">     </span><span class="c1"># contraseña cifrada: copia la salida, empieza por $6$</span>
-nano<span class="w"> </span>user-data
+vi<span class="w"> </span>user-data
 </pre></div>
 </div>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1">#cloud-config</span>
@@ -1285,7 +1285,7 @@ umount<span class="w"> </span>/mnt/home2
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>blkid<span class="w"> </span>/dev/sdb1
 </pre></div>
 </div>
-<p>Edita <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code> con <code class="docutils literal notranslate"><span class="pre">nano</span></code>: <strong>comenta</strong> (con <code class="docutils literal notranslate"><span class="pre">#</span></code> delante) la línea de <code class="docutils literal notranslate"><span class="pre">/home</span></code> que hay y añade una nueva con el UUID de <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>:</p>
+<p>Edita <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code> con <code class="docutils literal notranslate"><span class="pre">vi</span></code>: <strong>comenta</strong> (con <code class="docutils literal notranslate"><span class="pre">#</span></code> delante) la línea de <code class="docutils literal notranslate"><span class="pre">/home</span></code> que hay y añade una nueva con el UUID de <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># /dev/disk/by-uuid/02724912-... /home ext4 defaults 0 1</span>
 <span class="nv">UUID</span><span class="o">=</span>757f3711-...<span class="w">  </span>/home<span class="w">  </span>ext4<span class="w">  </span>defaults<span class="w">  </span><span class="m">0</span><span class="w">  </span><span class="m">2</span>
 </pre></div>

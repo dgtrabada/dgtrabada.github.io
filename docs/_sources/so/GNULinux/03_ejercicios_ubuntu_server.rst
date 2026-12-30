@@ -731,7 +731,7 @@ Ahí aparecen tu usuario, la contraseña cifrada, la distribución del teclado, 
 
    mkdir ~/auto && cd ~/auto
    openssl passwd -6 alumno     # contraseña cifrada: copia la salida, empieza por $6$
-   nano user-data
+   vi user-data
 
 .. code-block:: yaml
 
@@ -868,7 +868,7 @@ Ahora le decimos al sistema que monte el disco nuevo en ``/home`` al arrancar. M
 
    blkid /dev/sdb1
 
-Edita ``/etc/fstab`` con ``nano``: **comenta** (con ``#`` delante) la línea de ``/home`` que hay y añade una nueva con el UUID de ``/dev/sdb1``:
+Edita ``/etc/fstab`` con ``vi``: **comenta** (con ``#`` delante) la línea de ``/home`` que hay y añade una nueva con el UUID de ``/dev/sdb1``:
 
 .. code-block:: bash
 
