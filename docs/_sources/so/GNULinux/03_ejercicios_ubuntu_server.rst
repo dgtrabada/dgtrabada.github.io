@@ -31,46 +31,218 @@ Ejercicio 2: Usuarios, grupos y permisos
 
 Vídeo de ayuda: `Gestión de usuarios <https://mediateca.educa.madrid.org/video/7koaa9my5wzg1zwq>`__.
 
-* Crea los siguientes usuarios y grupos **sin entorno gráfico**:
+Vamos a hacer, **sin entorno gráfico**:
+
+* Los grupos **GA** y **GB** y estos usuarios:
 
   * **tunombre1**, con contraseña tunombre1, dentro del grupo **GA**
   * **tunombre2**, con contraseña tunombre2, dentro del grupo **GA**
   * **tunombre3**, con contraseña tunombre3, dentro del grupo **GB**
   * **tunombre4**, con contraseña tunombre4, dentro del grupo **GB**
 
-  **2.1** ¿Qué comandos has utilizado para crear el grupo GA y el usuario tunombre1?
+* En ``/home``, una carpeta **carpetaGA**, del usuario root y del grupo GA, con permisos de lectura, escritura y ejecución para los miembros del grupo y ninguno para los demás. Cada usuario intentará crear dentro su carpeta (**u1**, **u2**, **u3** y **u4**).
+* Pasar a tunombre3 del grupo GB al grupo GA.
+* Ver cómo se prepara la carpeta personal de los usuarios nuevos (``/etc/skel``) y poner un mensaje de bienvenida a tunombre3.
 
-* Sube el **pantallazo**\ :sup:`3`, con la salida de:
+Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (``sudo -i``).
 
-  .. code-block:: bash
+.. container:: visor-pasos
 
-     tail -4 /etc/passwd
-     tail -2 /etc/group
+   .. container:: paso
 
-* Crea en ``/home`` una carpeta llamada **carpetaGA**, del usuario root y del grupo GA, con permisos de lectura, escritura y ejecución para los miembros del grupo y ninguno para los demás.
+      .. image:: imagenes/us2_1.png
+         :alt: Paso 1: crear los grupos
 
-  **2.2** ¿Puedes entrar en ella como tunombre1?
+      **Paso 1:** creamos los dos grupos. Cada grupo es una línea de ``/etc/group`` con el formato ``nombre:x:GID:miembros``. El **GID** es el número que identifica al grupo: el sistema trabaja con números, el nombre es para nosotros.
 
-* Intenta crear dentro de ``/home/carpetaGA`` una carpeta **u1** con tunombre1, **u2** con tunombre2, **u3** con tunombre3 y **u4** con tunombre4. Sube el **pantallazo**\ :sup:`4`, con la salida de:
+      .. code-block:: bash
 
-  .. code-block:: bash
+         sudo -i
+         groupadd GA
+         groupadd GB
+         tail -2 /etc/group
 
-     ls -la /home/carpetaGA
+   .. container:: paso
 
-* Quita a tunombre3 del grupo GB y mételo en el grupo GA.
+      .. image:: imagenes/us2_2.png
+         :alt: Paso 2: crear tunombre1
 
-  **2.3** ¿Qué comando has utilizado? Sube el **pantallazo**\ :sup:`5`, con la salida de ``tail -4 /etc/passwd``.
+      **Paso 2:** creamos el primer usuario y le ponemos contraseña. ``passwd`` la pide dos veces y no muestra nada mientras escribes.
 
-* **2.4** Cuando se crea un usuario, ¿dónde está la carpeta que se usa como molde para su directorio personal? ¿Cómo harías para que todos los usuarios nuevos tengan unas preferencias determinadas?
+      * ``-m`` crea su carpeta personal, ``/home/tunombre1``.
+      * ``-s /bin/bash`` le pone bash como intérprete de comandos.
+      * ``-g GA`` hace que GA sea su **grupo principal**: los archivos que cree serán de ese grupo.
 
-* **2.5** ¿Qué archivo se lee cuando el usuario inicia sesión? ¿Qué escribirías en él para que aparezca el siguiente mensaje?
+      .. code-block:: bash
 
-  .. code-block:: text
+         useradd -m -s /bin/bash -g GA tunombre1
+         passwd tunombre1
 
-     root@compute-0-0:~# su tunombre3
-     Hola tunombre3
-     Te encuentras en compute-0-0
-     mar 27 oct 2026 19:30:12 CET
+   .. container:: paso
+
+      .. image:: imagenes/us2_3.png
+         :alt: Paso 3: crear los otros tres usuarios
+
+      **Paso 3:** igual con los otros tres usuarios. Fíjate en el grupo de cada uno.
+
+      .. code-block:: bash
+
+         useradd -m -s /bin/bash -g GA tunombre2
+         passwd tunombre2
+         useradd -m -s /bin/bash -g GB tunombre3
+         passwd tunombre3
+         useradd -m -s /bin/bash -g GB tunombre4
+         passwd tunombre4
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_4.png
+         :alt: Paso 4: comprobar /etc/passwd y /etc/group
+
+      **Paso 4:** comprobamos. Cada usuario es una línea de ``/etc/passwd``: ``nombre:x:UID:GID:comentario:carpeta personal:shell``. El cuarto campo es el GID de su grupo principal: 1001 es GA y 1002 es GB. La contraseña no está aquí, sino cifrada en ``/etc/shadow``.
+
+      En ``/etc/group`` el último campo está vacío porque solo lista los miembros que tienen el grupo como **secundario**. ``id`` muestra todo junto.
+
+      .. code-block:: bash
+
+         tail -4 /etc/passwd
+         tail -2 /etc/group
+         id tunombre1
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_5.png
+         :alt: Paso 5: crear carpetaGA
+
+      **Paso 5:** creamos la carpeta, la hacemos del usuario root y del grupo GA (``chown usuario:grupo``) y le damos permisos **770**: ``7`` (rwx) para el dueño, ``7`` (rwx) para el grupo y ``0`` (nada) para los demás. ``ls -ld`` muestra la propia carpeta, no su contenido: ``drwxrwx--- root GA``.
+
+      .. code-block:: bash
+
+         mkdir /home/carpetaGA
+         chown root:GA /home/carpetaGA
+         chmod 770 /home/carpetaGA
+         ls -ld /home/carpetaGA
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_6.png
+         :alt: Paso 6: tunombre1 y tunombre2 crean su carpeta
+
+      **Paso 6:** entramos como tunombre1 y tunombre2 con ``su -`` (root no necesita su contraseña) y cada uno crea su carpeta. Pueden, porque son del grupo GA, que tiene rwx. ``exit`` vuelve a root.
+
+      .. code-block:: bash
+
+         su - tunombre1
+         cd /home/carpetaGA
+         mkdir u1
+         exit
+         su - tunombre2
+         mkdir /home/carpetaGA/u2
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_7.png
+         :alt: Paso 7: tunombre3 y tunombre4 no pueden
+
+      **Paso 7:** lo mismo con tunombre3 y tunombre4. **No pueden** ni entrar (``cd``) ni crear nada: son del grupo GB, así que para carpetaGA son «los demás», que no tienen ningún permiso. Como root, ``ls -la`` muestra que solo están ``u1`` y ``u2``, del grupo GA.
+
+      .. code-block:: bash
+
+         su - tunombre3
+         cd /home/carpetaGA
+         mkdir /home/carpetaGA/u3
+         exit
+         su - tunombre4
+         mkdir /home/carpetaGA/u4
+         exit
+         ls -la /home/carpetaGA
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_8.png
+         :alt: Paso 8: pasar tunombre3 al grupo GA
+
+      **Paso 8:** pasamos tunombre3 a GA cambiando su grupo principal con ``usermod -g``. En ``/etc/passwd`` su GID pasa de 1002 a 1001, y ahora sí puede crear ``u3``.
+
+      No confundas ``-g`` con ``-aG``: ``usermod -aG GA tunombre3`` **añadiría** GA como grupo secundario, pero tunombre3 seguiría en GB. Si el usuario tenía una sesión abierta, el cambio se nota al volver a entrar.
+
+      .. code-block:: bash
+
+         usermod -g GA tunombre3
+         id tunombre3
+         tail -4 /etc/passwd
+         su - tunombre3
+         mkdir /home/carpetaGA/u3
+         exit
+         ls -l /home/carpetaGA
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_9.png
+         :alt: Paso 9: /etc/skel, el molde de la carpeta personal
+
+      **Paso 9:** al crear un usuario con ``-m``, su carpeta personal es una **copia de** ``/etc/skel``. Si queremos que todos los usuarios nuevos tengan un archivo o unas preferencias (por ejemplo, unos alias en ``.bashrc``), lo ponemos en ``/etc/skel``. Lo probamos con un usuario nuevo, tunombre5, y luego lo borramos con su carpeta (``userdel -r``). A los usuarios que ya existen no les afecta.
+
+      .. code-block:: bash
+
+         ls -A /etc/skel
+         echo 'Normas del servidor: no guardes archivos grandes' > /etc/skel/LEEME.txt
+         useradd -m -s /bin/bash -g GB tunombre5
+         ls -A /home/tunombre5
+         cat /home/tunombre5/LEEME.txt
+         userdel -r tunombre5
+
+   .. container:: paso
+
+      .. image:: imagenes/us2_10.png
+         :alt: Paso 10: mensaje de bienvenida para tunombre3
+
+      **Paso 10:** cada vez que el usuario abre una terminal bash, se ejecuta su ``~/.bashrc``. Añadimos al final del de tunombre3 tres comandos que muestran un saludo, el nombre de la máquina y la fecha. ``cat >> archivo <<'EOF'`` añade al archivo las líneas que escribas hasta ``EOF``. Después lo probamos con ``su tunombre3``.
+
+      .. code-block:: bash
+
+         cat >> /home/tunombre3/.bashrc <<'EOF'
+         echo "Hola $USER"
+         echo "Te encuentras en $(hostname)"
+         date
+         EOF
+         tail -3 /home/tunombre3/.bashrc
+         su tunombre3
+
+Sube el **pantallazo**\ :sup:`1`, después del paso 4, como este:
+
+.. image:: imagenes/us_ej2_entrega1.png
+
+Tiene que verse:
+
+* Los cuatro usuarios en ``/etc/passwd``, con el GID de su grupo.
+* Los grupos GA y GB en ``/etc/group``.
+
+Sube el **pantallazo**\ :sup:`2`, después del paso 7, como este:
+
+.. image:: imagenes/us_ej2_entrega2.png
+
+Tiene que verse:
+
+* tunombre3 y tunombre4 sin permiso para entrar en carpetaGA ni crear su carpeta.
+* Solo ``u1`` y ``u2`` dentro de carpetaGA.
+
+Sube el **pantallazo**\ :sup:`3`, al terminar, con la salida de estos comandos, como este:
+
+.. code-block:: bash
+
+   id tunombre3
+   ls -l /home/carpetaGA
+   su tunombre3
+
+.. image:: imagenes/us_ej2_entrega3.png
+
+Tiene que verse:
+
+* tunombre3 en el grupo GA.
+* ``u3`` creada por tunombre3.
+* El mensaje de bienvenida de tunombre3.
 
 Ejercicio 3: sudo y permisos especiales
 =======================================
@@ -83,7 +255,7 @@ Como has visto en :ref:`visudo`, el archivo ``/etc/sudoers`` indica qué usuario
 
    tunombre1 ALL=(ALL:ALL) ALL
 
-Sube el **pantallazo**\ :sup:`6`, con la salida de:
+Sube el **pantallazo**\ :sup:`1`, con la salida de:
 
 .. code-block:: bash
 
@@ -98,7 +270,7 @@ Ten en cuenta que tunombre2 no tiene que estar en ``/etc/sudoers``.
 
 Consulta :ref:`Permisos especiales (setuid, setgid, sticky bit)`. Usa el bit setuid para que tunombre4 pueda ejecutar ``fdisk -l`` (`vídeo <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9>`__).
 
-Sube el **pantallazo**\ :sup:`7`, con la salida de los siguientes comandos ejecutados como tunombre4:
+Sube el **pantallazo**\ :sup:`2`, con la salida de los siguientes comandos ejecutados como tunombre4:
 
 .. code-block:: bash
 
@@ -145,7 +317,7 @@ Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda l
      su tunombre4 -c "cat /home/informes/informe1.txt"
      su tunombre4 -c "echo 'Cambio de tunombre4' >> /home/informes/informe1.txt"
 
-* Sube el **pantallazo**\ :sup:`8`, con la salida de los comandos anteriores y de:
+* Sube el **pantallazo**\ :sup:`1`, con la salida de los comandos anteriores y de:
 
   .. code-block:: bash
 
@@ -171,7 +343,7 @@ Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda l
      setfacl -x u:tunombre4 /home/informes/informe1.txt
      su tunombre4 -c "echo 'Otro cambio' >> /home/informes/informe1.txt"
 
-* Sube el **pantallazo**\ :sup:`9`, con la salida de estos comandos. Tiene que verse:
+* Sube el **pantallazo**\ :sup:`2`, con la salida de estos comandos. Tiene que verse:
 
   * La entrada ``user:tunombre4:rw-`` en el ``getfacl``.
   * La línea ``Revisado por tunombre4`` dentro del informe.
@@ -180,28 +352,181 @@ Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda l
 Ejercicio 5: Cuotas
 ===================
 
-Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tiene los usuarios. Consulta :ref:`Añadir Quotas a los usuarios` (`vídeo <https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi>`__).
+Vídeo de ayuda: `cuotas <https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi>`__. Teoría: :ref:`Añadir Quotas a los usuarios`.
 
-* Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`10`, con el comando que has utilizado.
-* Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el **pantallazo**\ :sup:`11`, con el comando que has utilizado.
-* Inicia sesión con tunombre1 (grupo GA) y ejecuta:
+Para este ejercicio utiliza un **nuevo clon enlazado** de la máquina que ya tiene los usuarios del ejercicio 2: en **GA** están tunombre1, tunombre2 y tunombre3, y en **GB** solo tunombre4. Vamos a:
 
-  .. code-block:: bash
+* Activar las cuotas en la partición ``/home``.
+* Poner a tunombre1 una cuota dura de 10 MB.
+* Poner al grupo GB una cuota blanda de 5 MB y una dura de 10 MB.
+* Comprobar qué pasa cuando un usuario intenta pasarse.
 
-     dd if=/dev/zero of=test.img bs=20M count=1
+Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (``sudo -i``).
 
-* Inicia sesión con un usuario del grupo GB y ejecuta:
+.. container:: visor-pasos
 
-  .. code-block:: bash
+   .. container:: paso
 
-     dd if=/dev/zero of=test.img bs=6M count=1
+      .. image:: imagenes/us5_1.png
+         :alt: Paso 1: instalar quota
 
-* Sube el **pantallazo**\ :sup:`12`, con la salida de:
+      **Paso 1:** instalamos el paquete ``quota``, que trae los comandos para gestionar las cuotas (``quotacheck``, ``quotaon``, ``setquota``, ``quota``, ``repquota``…).
 
-  .. code-block:: bash
+      .. code-block:: bash
 
-     sudo du -skh /home/*
-     sudo repquota -vg /home
+         sudo -i
+         apt install -y quota
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_2.png
+         :alt: Paso 2: añadir usrquota y grpquota en /etc/fstab
+
+      **Paso 2:** las cuotas se activan por sistema de archivos. Abrimos ``/etc/fstab`` y, en la línea de ``/home``, cambiamos ``defaults`` por ``defaults,usrquota,grpquota``: ``usrquota`` para las cuotas de usuario y ``grpquota`` para las de grupo. Deja el resto de la línea como está (tu UUID será otro).
+
+      En ``vi``: ve a la línea con las flechas, pon el cursor justo después de ``defaults``, pulsa ``i`` para escribir, añade ``,usrquota,grpquota``, pulsa ``Esc`` y guarda y sal con ``:wq``. Si te equivocas, ``Esc`` y ``:q!`` sale sin guardar.
+
+      .. code-block:: bash
+
+         vi /etc/fstab
+
+      .. code-block:: text
+
+         /dev/disk/by-uuid/XXXX /home ext4 defaults,usrquota,grpquota 0 1
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_3.png
+         :alt: Paso 3: remontar /home
+
+      **Paso 3:** para que el cambio se aplique sin reiniciar, avisamos a systemd de que ha cambiado el fstab y volvemos a montar ``/home``. ``findmnt`` muestra con qué opciones está montado: tienen que salir ``usrquota`` y ``grpquota``. Si sale algún error, revisa la línea del fstab.
+
+      .. code-block:: bash
+
+         systemctl daemon-reload
+         mount -o remount /home
+         findmnt /home
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_4.png
+         :alt: Paso 4: crear los ficheros de cuotas con quotacheck
+
+      **Paso 4:** ``quotacheck`` recorre ``/home``, calcula lo que ocupa cada usuario y cada grupo, y lo guarda en dos ficheros nuevos, ``aquota.user`` y ``aquota.group``. Las opciones: ``-c`` crea los ficheros, ``-u`` usuarios, ``-g`` grupos y ``-m`` no hace falta desmontar.
+
+      Puedes ignorar los avisos: ``Cannot stat() mounted device tmpfs`` sale en todos los comandos de cuotas y no afecta; el otro dice que ext4 tiene otra forma más moderna de llevar las cuotas, pero esta sigue funcionando.
+
+      .. code-block:: bash
+
+         quotacheck -cugm /home
+         ls -l /home/aquota.*
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_5.png
+         :alt: Paso 5: activar las cuotas con quotaon
+
+      **Paso 5:** activamos las cuotas de usuarios y grupos en ``/home`` y comprobamos que están en ``on``. Las de proyecto (``project``) no las usamos.
+
+      .. code-block:: bash
+
+         quotaon -ugv /home
+         quotaon -pa
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_6.png
+         :alt: Paso 6: cuota dura de 10 MB para tunombre1
+
+      **Paso 6:** ``setquota`` recibe cuatro límites y el punto de montaje: espacio blando, espacio duro, ficheros blando y ficheros duro. Un ``0`` es «sin límite». A tunombre1 le ponemos solo una cuota **dura** de 10 MB, que no podrá superar nunca.
+
+      ``quota -s`` muestra su uso en unidades legibles: ``space`` es lo que ocupa ahora, ``quota`` el límite blando y ``limit`` el duro (10240K = 10 MB).
+
+      .. code-block:: bash
+
+         setquota -u tunombre1 0 10M 0 0 /home
+         quota -s -u tunombre1
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_7.png
+         :alt: Paso 7: cuota blanda y dura para el grupo GB
+
+      **Paso 7:** al grupo GB le ponemos una cuota **blanda** de 5 MB y una **dura** de 10 MB. Cuenta todo lo que ocupan, juntos, los archivos del grupo GB. La blanda se puede pasar durante un **periodo de gracia** (7 días); la dura, nunca.
+
+      .. code-block:: bash
+
+         setquota -g GB 5M 10M 0 0 /home
+         quota -s -g GB
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_8.png
+         :alt: Paso 8: tunombre1 intenta escribir 20 MB
+
+      **Paso 8:** entramos como tunombre1 e intentamos crear un fichero de 20 MB con ``dd`` (copia ceros de ``/dev/zero``). La escritura se corta con ``Disk quota exceeded`` y el fichero se queda a medias, por debajo de los 10 MB. ``exit`` vuelve a root.
+
+      .. code-block:: bash
+
+         su - tunombre1
+         dd if=/dev/zero of=test.img bs=20M count=1
+         ls -lh test.img
+         quota -s
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_9.png
+         :alt: Paso 9: tunombre4 pasa la cuota blanda de GB
+
+      **Paso 9:** ahora entramos con tunombre4, que es del grupo GB, y creamos un fichero de 6 MB. Pasa la cuota blanda (5 MB) pero no la dura (10 MB), así que se escribe entero. ``quota -s -g`` marca el límite pasado con un ``*`` y en ``grace`` aparecen los 7 días que tiene el grupo para bajar de 5 MB. Si no lo hace, la cuota blanda empezará a funcionar como dura.
+
+      .. code-block:: bash
+
+         su - tunombre4
+         dd if=/dev/zero of=test.img bs=6M count=1
+         ls -lh test.img
+         quota -s -g
+         exit
+
+   .. container:: paso
+
+      .. image:: imagenes/us5_10.png
+         :alt: Paso 10: du y repquota
+
+      **Paso 10:** como root, vemos lo que ocupa cada carpeta de ``/home`` y el informe de cuotas de los grupos. En ``repquota`` los bloques son de 1 KB. En la fila de GB, el ``+-`` indica que ha pasado el límite de espacio (``+``) pero no el de ficheros (``-``), y ``7days`` el periodo de gracia. Para ver el informe de los usuarios: ``repquota -vu /home``.
+
+      .. code-block:: bash
+
+         du -skh /home/*
+         repquota -vg /home
+
+Sube el **pantallazo**\ :sup:`1`, después del paso 6, como este:
+
+.. image:: imagenes/us_ej5_entrega1.png
+
+Tiene que verse:
+
+* El comando ``setquota`` con la cuota de tunombre1.
+* El límite duro (``limit``) de 10240K.
+
+Sube el **pantallazo**\ :sup:`2`, después del paso 7, como este:
+
+.. image:: imagenes/us_ej5_entrega2.png
+
+Tiene que verse:
+
+* El comando ``setquota`` con la cuota del grupo GB.
+* El límite blando (``quota``) de 5120K y el duro (``limit``) de 10240K.
+
+Sube el **pantallazo**\ :sup:`3`, al terminar, como el del paso 10:
+
+.. image:: imagenes/us_ej5_entrega3.png
+
+Tiene que verse:
+
+* La carpeta de tunombre1 por debajo de 10 MB y la de tunombre4 con unos 6 MB.
+* En ``repquota``, el grupo GB con ``+-`` y el periodo de gracia.
 
 Ejercicio 6: RAID 5 en la instalación
 =====================================
@@ -291,10 +616,9 @@ El RAID se sincroniza en segundo plano durante unos minutos después de crearlo;
    cat /proc/mdstat
    ls -R /home/tuapellido
 
-Sube el **pantallazo**\ :sup:`13`, como este:
+Sube el **pantallazo**\ :sup:`1`, como este:
 
 .. image:: imagenes/raid_us_ej_instalado.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -319,10 +643,9 @@ Fallo de un disco y reparación
      mdadm --manage /dev/md5 --add /dev/sdc   # añadimos el disco nuevo
      cat /proc/mdstat                         # el RAID se está reconstruyendo (recovery)
 
-Sube el **pantallazo**\ :sup:`14`, como este:
+Sube el **pantallazo**\ :sup:`2`, como este:
 
 .. image:: imagenes/raid_us_ej_reparar.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -337,10 +660,9 @@ Cuando termine la reconstrucción (unos minutos; síguela con ``watch cat /proc/
 
    mdadm --detail /dev/md5
 
-Sube el **pantallazo**\ :sup:`15`, como este:
+Sube el **pantallazo**\ :sup:`3`, como este:
 
 .. image:: imagenes/raid_us_ej_detail.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -366,7 +688,7 @@ Y en el menú de recuperación entramos en **root** (consola de superusuario):
 
 .. image:: imagenes/arranque_ej04_3.png
 
-Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`16` de este paso y súbelo al curso.
+Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`1` de este paso y súbelo al curso.
 
 .. code-block:: bash
 
@@ -454,10 +776,9 @@ Crea el CD de datos. Además de ``user-data`` necesita un archivo ``meta-data``,
    cat user-data
    ls -l
 
-Sube el **pantallazo**\ :sup:`17`, como este:
+Sube el **pantallazo**\ :sup:`1`, como este:
 
 .. image:: imagenes/auto_user_data.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -494,10 +815,9 @@ Instalar la máquina nueva
      lsblk -e7 /dev/sda
      tree --version
 
-Sube el **pantallazo**\ :sup:`18`, como este:
+Sube el **pantallazo**\ :sup:`2`, como este:
 
 .. image:: imagenes/auto_instalada.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -574,10 +894,9 @@ Al arrancar, entra como **tunombre** y comprueba que tu carpeta personal está a
 
 La partición antigua (``sda3``) sigue teniendo los datos, pero ya no se monta: se podría borrar o usar para otra cosa.
 
-Sube el **pantallazo**\ :sup:`19`, como este:
+Sube el **pantallazo**\ :sup:`1`, como este:
 
 .. image:: imagenes/us_ej_home.png
-   :scale: 70%
 
 Tiene que verse:
 
@@ -614,10 +933,9 @@ Comprueba con ``findmnt --verify``, reinicia y, como **tunombre**, comprueba que
    swapon --show
    free -h
 
-Sube el **pantallazo**\ :sup:`20`, como este:
+Sube el **pantallazo**\ :sup:`2`, como este:
 
 .. image:: imagenes/us_ej_swapfile.png
-   :scale: 70%
 
 Tiene que verse:
 

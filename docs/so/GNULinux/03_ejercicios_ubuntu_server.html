@@ -638,42 +638,170 @@
 <section id="ejercicio-2-usuarios-grupos-y-permisos">
 <h2>Ejercicio 2: Usuarios, grupos y permisos<a class="headerlink" href="#ejercicio-2-usuarios-grupos-y-permisos" title="Link to this heading">#</a></h2>
 <p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/7koaa9my5wzg1zwq">Gestión de usuarios</a>.</p>
-<ul>
-<li><p>Crea los siguientes usuarios y grupos <strong>sin entorno gráfico</strong>:</p>
+<p>Vamos a hacer, <strong>sin entorno gráfico</strong>:</p>
 <ul class="simple">
+<li><p>Los grupos <strong>GA</strong> y <strong>GB</strong> y estos usuarios:</p>
+<ul>
 <li><p><strong>tunombre1</strong>, con contraseña tunombre1, dentro del grupo <strong>GA</strong></p></li>
 <li><p><strong>tunombre2</strong>, con contraseña tunombre2, dentro del grupo <strong>GA</strong></p></li>
 <li><p><strong>tunombre3</strong>, con contraseña tunombre3, dentro del grupo <strong>GB</strong></p></li>
 <li><p><strong>tunombre4</strong>, con contraseña tunombre4, dentro del grupo <strong>GB</strong></p></li>
 </ul>
-<p><strong>2.1</strong> ¿Qué comandos has utilizado para crear el grupo GA y el usuario tunombre1?</p>
 </li>
-<li><p>Sube el <strong>pantallazo</strong><sup>3</sup>, con la salida de:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tail<span class="w"> </span>-4<span class="w"> </span>/etc/passwd
+<li><p>En <code class="docutils literal notranslate"><span class="pre">/home</span></code>, una carpeta <strong>carpetaGA</strong>, del usuario root y del grupo GA, con permisos de lectura, escritura y ejecución para los miembros del grupo y ninguno para los demás. Cada usuario intentará crear dentro su carpeta (<strong>u1</strong>, <strong>u2</strong>, <strong>u3</strong> y <strong>u4</strong>).</p></li>
+<li><p>Pasar a tunombre3 del grupo GB al grupo GA.</p></li>
+<li><p>Ver cómo se prepara la carpeta personal de los usuarios nuevos (<code class="docutils literal notranslate"><span class="pre">/etc/skel</span></code>) y poner un mensaje de bienvenida a tunombre3.</p></li>
+</ul>
+<p>Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-i</span></code>).</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: crear los grupos" src="../../_images/us2_1.png" />
+<p><strong>Paso 1:</strong> creamos los dos grupos. Cada grupo es una línea de <code class="docutils literal notranslate"><span class="pre">/etc/group</span></code> con el formato <code class="docutils literal notranslate"><span class="pre">nombre:x:GID:miembros</span></code>. El <strong>GID</strong> es el número que identifica al grupo: el sistema trabaja con números, el nombre es para nosotros.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+groupadd<span class="w"> </span>GA
+groupadd<span class="w"> </span>GB
 tail<span class="w"> </span>-2<span class="w"> </span>/etc/group
 </pre></div>
 </div>
-</li>
-<li><p>Crea en <code class="docutils literal notranslate"><span class="pre">/home</span></code> una carpeta llamada <strong>carpetaGA</strong>, del usuario root y del grupo GA, con permisos de lectura, escritura y ejecución para los miembros del grupo y ninguno para los demás.</p>
-<p><strong>2.2</strong> ¿Puedes entrar en ella como tunombre1?</p>
-</li>
-<li><p>Intenta crear dentro de <code class="docutils literal notranslate"><span class="pre">/home/carpetaGA</span></code> una carpeta <strong>u1</strong> con tunombre1, <strong>u2</strong> con tunombre2, <strong>u3</strong> con tunombre3 y <strong>u4</strong> con tunombre4. Sube el <strong>pantallazo</strong><sup>4</sup>, con la salida de:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-la<span class="w"> </span>/home/carpetaGA
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: crear tunombre1" src="../../_images/us2_2.png" />
+<p><strong>Paso 2:</strong> creamos el primer usuario y le ponemos contraseña. <code class="docutils literal notranslate"><span class="pre">passwd</span></code> la pide dos veces y no muestra nada mientras escribes.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-m</span></code> crea su carpeta personal, <code class="docutils literal notranslate"><span class="pre">/home/tunombre1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-s</span> <span class="pre">/bin/bash</span></code> le pone bash como intérprete de comandos.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-g</span> <span class="pre">GA</span></code> hace que GA sea su <strong>grupo principal</strong>: los archivos que cree serán de ese grupo.</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-g<span class="w"> </span>GA<span class="w"> </span>tunombre1
+passwd<span class="w"> </span>tunombre1
 </pre></div>
 </div>
-</li>
-<li><p>Quita a tunombre3 del grupo GB y mételo en el grupo GA.</p>
-<p><strong>2.3</strong> ¿Qué comando has utilizado? Sube el <strong>pantallazo</strong><sup>5</sup>, con la salida de <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">-4</span> <span class="pre">/etc/passwd</span></code>.</p>
-</li>
-<li><p><strong>2.4</strong> Cuando se crea un usuario, ¿dónde está la carpeta que se usa como molde para su directorio personal? ¿Cómo harías para que todos los usuarios nuevos tengan unas preferencias determinadas?</p></li>
-<li><p><strong>2.5</strong> ¿Qué archivo se lee cuando el usuario inicia sesión? ¿Qué escribirías en él para que aparezca el siguiente mensaje?</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>root@compute-0-0:~# su tunombre3
-Hola tunombre3
-Te encuentras en compute-0-0
-mar 27 oct 2026 19:30:12 CET
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: crear los otros tres usuarios" src="../../_images/us2_3.png" />
+<p><strong>Paso 3:</strong> igual con los otros tres usuarios. Fíjate en el grupo de cada uno.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-g<span class="w"> </span>GA<span class="w"> </span>tunombre2
+passwd<span class="w"> </span>tunombre2
+useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-g<span class="w"> </span>GB<span class="w"> </span>tunombre3
+passwd<span class="w"> </span>tunombre3
+useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-g<span class="w"> </span>GB<span class="w"> </span>tunombre4
+passwd<span class="w"> </span>tunombre4
 </pre></div>
 </div>
-</li>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: comprobar /etc/passwd y /etc/group" src="../../_images/us2_4.png" />
+<p><strong>Paso 4:</strong> comprobamos. Cada usuario es una línea de <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code>: <code class="docutils literal notranslate"><span class="pre">nombre:x:UID:GID:comentario:carpeta</span> <span class="pre">personal:shell</span></code>. El cuarto campo es el GID de su grupo principal: 1001 es GA y 1002 es GB. La contraseña no está aquí, sino cifrada en <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code>.</p>
+<p>En <code class="docutils literal notranslate"><span class="pre">/etc/group</span></code> el último campo está vacío porque solo lista los miembros que tienen el grupo como <strong>secundario</strong>. <code class="docutils literal notranslate"><span class="pre">id</span></code> muestra todo junto.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tail<span class="w"> </span>-4<span class="w"> </span>/etc/passwd
+tail<span class="w"> </span>-2<span class="w"> </span>/etc/group
+id<span class="w"> </span>tunombre1
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: crear carpetaGA" src="../../_images/us2_5.png" />
+<p><strong>Paso 5:</strong> creamos la carpeta, la hacemos del usuario root y del grupo GA (<code class="docutils literal notranslate"><span class="pre">chown</span> <span class="pre">usuario:grupo</span></code>) y le damos permisos <strong>770</strong>: <code class="docutils literal notranslate"><span class="pre">7</span></code> (rwx) para el dueño, <code class="docutils literal notranslate"><span class="pre">7</span></code> (rwx) para el grupo y <code class="docutils literal notranslate"><span class="pre">0</span></code> (nada) para los demás. <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-ld</span></code> muestra la propia carpeta, no su contenido: <code class="docutils literal notranslate"><span class="pre">drwxrwx---</span> <span class="pre">root</span> <span class="pre">GA</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>/home/carpetaGA
+chown<span class="w"> </span>root:GA<span class="w"> </span>/home/carpetaGA
+chmod<span class="w"> </span><span class="m">770</span><span class="w"> </span>/home/carpetaGA
+ls<span class="w"> </span>-ld<span class="w"> </span>/home/carpetaGA
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: tunombre1 y tunombre2 crean su carpeta" src="../../_images/us2_6.png" />
+<p><strong>Paso 6:</strong> entramos como tunombre1 y tunombre2 con <code class="docutils literal notranslate"><span class="pre">su</span> <span class="pre">-</span></code> (root no necesita su contraseña) y cada uno crea su carpeta. Pueden, porque son del grupo GA, que tiene rwx. <code class="docutils literal notranslate"><span class="pre">exit</span></code> vuelve a root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre1
+<span class="nb">cd</span><span class="w"> </span>/home/carpetaGA
+mkdir<span class="w"> </span>u1
+<span class="nb">exit</span>
+su<span class="w"> </span>-<span class="w"> </span>tunombre2
+mkdir<span class="w"> </span>/home/carpetaGA/u2
+<span class="nb">exit</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: tunombre3 y tunombre4 no pueden" src="../../_images/us2_7.png" />
+<p><strong>Paso 7:</strong> lo mismo con tunombre3 y tunombre4. <strong>No pueden</strong> ni entrar (<code class="docutils literal notranslate"><span class="pre">cd</span></code>) ni crear nada: son del grupo GB, así que para carpetaGA son «los demás», que no tienen ningún permiso. Como root, <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-la</span></code> muestra que solo están <code class="docutils literal notranslate"><span class="pre">u1</span></code> y <code class="docutils literal notranslate"><span class="pre">u2</span></code>, del grupo GA.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre3
+<span class="nb">cd</span><span class="w"> </span>/home/carpetaGA
+mkdir<span class="w"> </span>/home/carpetaGA/u3
+<span class="nb">exit</span>
+su<span class="w"> </span>-<span class="w"> </span>tunombre4
+mkdir<span class="w"> </span>/home/carpetaGA/u4
+<span class="nb">exit</span>
+ls<span class="w"> </span>-la<span class="w"> </span>/home/carpetaGA
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: pasar tunombre3 al grupo GA" src="../../_images/us2_8.png" />
+<p><strong>Paso 8:</strong> pasamos tunombre3 a GA cambiando su grupo principal con <code class="docutils literal notranslate"><span class="pre">usermod</span> <span class="pre">-g</span></code>. En <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code> su GID pasa de 1002 a 1001, y ahora sí puede crear <code class="docutils literal notranslate"><span class="pre">u3</span></code>.</p>
+<p>No confundas <code class="docutils literal notranslate"><span class="pre">-g</span></code> con <code class="docutils literal notranslate"><span class="pre">-aG</span></code>: <code class="docutils literal notranslate"><span class="pre">usermod</span> <span class="pre">-aG</span> <span class="pre">GA</span> <span class="pre">tunombre3</span></code> <strong>añadiría</strong> GA como grupo secundario, pero tunombre3 seguiría en GB. Si el usuario tenía una sesión abierta, el cambio se nota al volver a entrar.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>usermod<span class="w"> </span>-g<span class="w"> </span>GA<span class="w"> </span>tunombre3
+id<span class="w"> </span>tunombre3
+tail<span class="w"> </span>-4<span class="w"> </span>/etc/passwd
+su<span class="w"> </span>-<span class="w"> </span>tunombre3
+mkdir<span class="w"> </span>/home/carpetaGA/u3
+<span class="nb">exit</span>
+ls<span class="w"> </span>-l<span class="w"> </span>/home/carpetaGA
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: /etc/skel, el molde de la carpeta personal" src="../../_images/us2_9.png" />
+<p><strong>Paso 9:</strong> al crear un usuario con <code class="docutils literal notranslate"><span class="pre">-m</span></code>, su carpeta personal es una <strong>copia de</strong> <code class="docutils literal notranslate"><span class="pre">/etc/skel</span></code>. Si queremos que todos los usuarios nuevos tengan un archivo o unas preferencias (por ejemplo, unos alias en <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code>), lo ponemos en <code class="docutils literal notranslate"><span class="pre">/etc/skel</span></code>. Lo probamos con un usuario nuevo, tunombre5, y luego lo borramos con su carpeta (<code class="docutils literal notranslate"><span class="pre">userdel</span> <span class="pre">-r</span></code>). A los usuarios que ya existen no les afecta.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-A<span class="w"> </span>/etc/skel
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;Normas del servidor: no guardes archivos grandes&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/skel/LEEME.txt
+useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-g<span class="w"> </span>GB<span class="w"> </span>tunombre5
+ls<span class="w"> </span>-A<span class="w"> </span>/home/tunombre5
+cat<span class="w"> </span>/home/tunombre5/LEEME.txt
+userdel<span class="w"> </span>-r<span class="w"> </span>tunombre5
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: mensaje de bienvenida para tunombre3" src="../../_images/us2_10.png" />
+<p><strong>Paso 10:</strong> cada vez que el usuario abre una terminal bash, se ejecuta su <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code>. Añadimos al final del de tunombre3 tres comandos que muestran un saludo, el nombre de la máquina y la fecha. <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;&gt;</span> <span class="pre">archivo</span> <span class="pre">&lt;&lt;'EOF'</span></code> añade al archivo las líneas que escribas hasta <code class="docutils literal notranslate"><span class="pre">EOF</span></code>. Después lo probamos con <code class="docutils literal notranslate"><span class="pre">su</span> <span class="pre">tunombre3</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>/home/tunombre3/.bashrc<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+<span class="s">echo &quot;Hola $USER&quot;</span>
+<span class="s">echo &quot;Te encuentras en $(hostname)&quot;</span>
+<span class="s">date</span>
+<span class="s">EOF</span>
+tail<span class="w"> </span>-3<span class="w"> </span>/home/tunombre3/.bashrc
+su<span class="w"> </span>tunombre3
+</pre></div>
+</div>
+</div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, después del paso 4, como este:</p>
+<img alt="../../_images/us_ej2_entrega1.png" src="../../_images/us_ej2_entrega1.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Los cuatro usuarios en <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code>, con el GID de su grupo.</p></li>
+<li><p>Los grupos GA y GB en <code class="docutils literal notranslate"><span class="pre">/etc/group</span></code>.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, después del paso 7, como este:</p>
+<img alt="../../_images/us_ej2_entrega2.png" src="../../_images/us_ej2_entrega2.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>tunombre3 y tunombre4 sin permiso para entrar en carpetaGA ni crear su carpeta.</p></li>
+<li><p>Solo <code class="docutils literal notranslate"><span class="pre">u1</span></code> y <code class="docutils literal notranslate"><span class="pre">u2</span></code> dentro de carpetaGA.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, al terminar, con la salida de estos comandos, como este:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>id<span class="w"> </span>tunombre3
+ls<span class="w"> </span>-l<span class="w"> </span>/home/carpetaGA
+su<span class="w"> </span>tunombre3
+</pre></div>
+</div>
+<img alt="../../_images/us_ej2_entrega3.png" src="../../_images/us_ej2_entrega3.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>tunombre3 en el grupo GA.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u3</span></code> creada por tunombre3.</p></li>
+<li><p>El mensaje de bienvenida de tunombre3.</p></li>
 </ul>
 </section>
 <section id="ejercicio-3-sudo-y-permisos-especiales">
@@ -683,7 +811,7 @@ mar 27 oct 2026 19:30:12 CET
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tunombre1 ALL=(ALL:ALL) ALL
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>6</sup>, con la salida de:</p>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, con la salida de:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>tunombre1
 sudo<span class="w"> </span>ls<span class="w"> </span>/root
 su<span class="w"> </span>tunombre2
@@ -693,7 +821,7 @@ sudo<span class="w"> </span>ls<span class="w"> </span>/root
 <p>Ten en cuenta que tunombre2 no tiene que estar en <code class="docutils literal notranslate"><span class="pre">/etc/sudoers</span></code>.</p>
 <p><strong>Bit setuid</strong></p>
 <p>Consulta <a class="reference internal" href="02_permisos.html#permisos-especiales-setuid-setgid-sticky-bit"><span class="std std-ref">Permisos especiales (setuid, setgid, sticky bit)</span></a>. Usa el bit setuid para que tunombre4 pueda ejecutar <code class="docutils literal notranslate"><span class="pre">fdisk</span> <span class="pre">-l</span></code> (<a class="reference external" href="https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9">vídeo</a>).</p>
-<p>Sube el <strong>pantallazo</strong><sup>7</sup>, con la salida de los siguientes comandos ejecutados como tunombre4:</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, con la salida de los siguientes comandos ejecutados como tunombre4:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>whoami
 ls<span class="w"> </span>-l<span class="w"> </span>/sbin/fdisk
 fdisk<span class="w"> </span>-l
@@ -733,7 +861,7 @@ su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </
 </pre></div>
 </div>
 </li>
-<li><p>Sube el <strong>pantallazo</strong><sup>8</sup>, con la salida de los comandos anteriores y de:</p>
+<li><p>Sube el <strong>pantallazo</strong><sup>1</sup>, con la salida de los comandos anteriores y de:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-ld<span class="w"> </span>/home/informes
 getfacl<span class="w"> </span>/home/informes
 getfacl<span class="w"> </span>/home/informes/informe1.txt
@@ -757,7 +885,7 @@ su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </
 </pre></div>
 </div>
 </li>
-<li><p>Sube el <strong>pantallazo</strong><sup>9</sup>, con la salida de estos comandos. Tiene que verse:</p>
+<li><p>Sube el <strong>pantallazo</strong><sup>2</sup>, con la salida de estos comandos. Tiene que verse:</p>
 <ul class="simple">
 <li><p>La entrada <code class="docutils literal notranslate"><span class="pre">user:tunombre4:rw-</span></code> en el <code class="docutils literal notranslate"><span class="pre">getfacl</span></code>.</p></li>
 <li><p>La línea <code class="docutils literal notranslate"><span class="pre">Revisado</span> <span class="pre">por</span> <span class="pre">tunombre4</span></code> dentro del informe.</p></li>
@@ -768,26 +896,129 @@ su<span class="w"> </span>tunombre4<span class="w"> </span>-c<span class="w"> </
 </section>
 <section id="ejercicio-5-cuotas">
 <h2>Ejercicio 5: Cuotas<a class="headerlink" href="#ejercicio-5-cuotas" title="Link to this heading">#</a></h2>
-<p>Para este ejercicio utiliza un <strong>nuevo clon enlazado</strong> de la máquina que ya tiene los usuarios. Consulta <a class="reference internal" href="03_usuarios.html#anadir-quotas-a-los-usuarios"><span class="std std-ref">Añadir Quotas a los usuarios</span></a> (<a class="reference external" href="https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi">vídeo</a>).</p>
-<ul>
-<li><p>Haz que el usuario tunombre1 tenga una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>10</sup>, con el comando que has utilizado.</p></li>
-<li><p>Haz que el grupo GB tenga una cuota blanda de 5 MB y una cuota dura de 10 MB. Sube el <strong>pantallazo</strong><sup>11</sup>, con el comando que has utilizado.</p></li>
-<li><p>Inicia sesión con tunombre1 (grupo GA) y ejecuta:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>test.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>20M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
+<p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi">cuotas</a>. Teoría: <a class="reference internal" href="03_usuarios.html#anadir-quotas-a-los-usuarios"><span class="std std-ref">Añadir Quotas a los usuarios</span></a>.</p>
+<p>Para este ejercicio utiliza un <strong>nuevo clon enlazado</strong> de la máquina que ya tiene los usuarios del ejercicio 2: en <strong>GA</strong> están tunombre1, tunombre2 y tunombre3, y en <strong>GB</strong> solo tunombre4. Vamos a:</p>
+<ul class="simple">
+<li><p>Activar las cuotas en la partición <code class="docutils literal notranslate"><span class="pre">/home</span></code>.</p></li>
+<li><p>Poner a tunombre1 una cuota dura de 10 MB.</p></li>
+<li><p>Poner al grupo GB una cuota blanda de 5 MB y una dura de 10 MB.</p></li>
+<li><p>Comprobar qué pasa cuando un usuario intenta pasarse.</p></li>
+</ul>
+<p>Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los comandos, para copiarlos. Hazlo todo como root (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-i</span></code>).</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: instalar quota" src="../../_images/us5_1.png" />
+<p><strong>Paso 1:</strong> instalamos el paquete <code class="docutils literal notranslate"><span class="pre">quota</span></code>, que trae los comandos para gestionar las cuotas (<code class="docutils literal notranslate"><span class="pre">quotacheck</span></code>, <code class="docutils literal notranslate"><span class="pre">quotaon</span></code>, <code class="docutils literal notranslate"><span class="pre">setquota</span></code>, <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">repquota</span></code>…).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>-i
+apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>quota
 </pre></div>
 </div>
-</li>
-<li><p>Inicia sesión con un usuario del grupo GB y ejecuta:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>test.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>6M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: añadir usrquota y grpquota en /etc/fstab" src="../../_images/us5_2.png" />
+<p><strong>Paso 2:</strong> las cuotas se activan por sistema de archivos. Abrimos <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code> y, en la línea de <code class="docutils literal notranslate"><span class="pre">/home</span></code>, cambiamos <code class="docutils literal notranslate"><span class="pre">defaults</span></code> por <code class="docutils literal notranslate"><span class="pre">defaults,usrquota,grpquota</span></code>: <code class="docutils literal notranslate"><span class="pre">usrquota</span></code> para las cuotas de usuario y <code class="docutils literal notranslate"><span class="pre">grpquota</span></code> para las de grupo. Deja el resto de la línea como está (tu UUID será otro).</p>
+<p>En <code class="docutils literal notranslate"><span class="pre">vi</span></code>: ve a la línea con las flechas, pon el cursor justo después de <code class="docutils literal notranslate"><span class="pre">defaults</span></code>, pulsa <code class="docutils literal notranslate"><span class="pre">i</span></code> para escribir, añade <code class="docutils literal notranslate"><span class="pre">,usrquota,grpquota</span></code>, pulsa <code class="docutils literal notranslate"><span class="pre">Esc</span></code> y guarda y sal con <code class="docutils literal notranslate"><span class="pre">:wq</span></code>. Si te equivocas, <code class="docutils literal notranslate"><span class="pre">Esc</span></code> y <code class="docutils literal notranslate"><span class="pre">:q!</span></code> sale sin guardar.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vi<span class="w"> </span>/etc/fstab
 </pre></div>
 </div>
-</li>
-<li><p>Sube el <strong>pantallazo</strong><sup>12</sup>, con la salida de:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>du<span class="w"> </span>-skh<span class="w"> </span>/home/*
-sudo<span class="w"> </span>repquota<span class="w"> </span>-vg<span class="w"> </span>/home
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/dev/disk/by-uuid/XXXX /home ext4 defaults,usrquota,grpquota 0 1
 </pre></div>
 </div>
-</li>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: remontar /home" src="../../_images/us5_3.png" />
+<p><strong>Paso 3:</strong> para que el cambio se aplique sin reiniciar, avisamos a systemd de que ha cambiado el fstab y volvemos a montar <code class="docutils literal notranslate"><span class="pre">/home</span></code>. <code class="docutils literal notranslate"><span class="pre">findmnt</span></code> muestra con qué opciones está montado: tienen que salir <code class="docutils literal notranslate"><span class="pre">usrquota</span></code> y <code class="docutils literal notranslate"><span class="pre">grpquota</span></code>. Si sale algún error, revisa la línea del fstab.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>daemon-reload
+mount<span class="w"> </span>-o<span class="w"> </span>remount<span class="w"> </span>/home
+findmnt<span class="w"> </span>/home
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: crear los ficheros de cuotas con quotacheck" src="../../_images/us5_4.png" />
+<p><strong>Paso 4:</strong> <code class="docutils literal notranslate"><span class="pre">quotacheck</span></code> recorre <code class="docutils literal notranslate"><span class="pre">/home</span></code>, calcula lo que ocupa cada usuario y cada grupo, y lo guarda en dos ficheros nuevos, <code class="docutils literal notranslate"><span class="pre">aquota.user</span></code> y <code class="docutils literal notranslate"><span class="pre">aquota.group</span></code>. Las opciones: <code class="docutils literal notranslate"><span class="pre">-c</span></code> crea los ficheros, <code class="docutils literal notranslate"><span class="pre">-u</span></code> usuarios, <code class="docutils literal notranslate"><span class="pre">-g</span></code> grupos y <code class="docutils literal notranslate"><span class="pre">-m</span></code> no hace falta desmontar.</p>
+<p>Puedes ignorar los avisos: <code class="docutils literal notranslate"><span class="pre">Cannot</span> <span class="pre">stat()</span> <span class="pre">mounted</span> <span class="pre">device</span> <span class="pre">tmpfs</span></code> sale en todos los comandos de cuotas y no afecta; el otro dice que ext4 tiene otra forma más moderna de llevar las cuotas, pero esta sigue funcionando.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>quotacheck<span class="w"> </span>-cugm<span class="w"> </span>/home
+ls<span class="w"> </span>-l<span class="w"> </span>/home/aquota.*
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: activar las cuotas con quotaon" src="../../_images/us5_5.png" />
+<p><strong>Paso 5:</strong> activamos las cuotas de usuarios y grupos en <code class="docutils literal notranslate"><span class="pre">/home</span></code> y comprobamos que están en <code class="docutils literal notranslate"><span class="pre">on</span></code>. Las de proyecto (<code class="docutils literal notranslate"><span class="pre">project</span></code>) no las usamos.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>quotaon<span class="w"> </span>-ugv<span class="w"> </span>/home
+quotaon<span class="w"> </span>-pa
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: cuota dura de 10 MB para tunombre1" src="../../_images/us5_6.png" />
+<p><strong>Paso 6:</strong> <code class="docutils literal notranslate"><span class="pre">setquota</span></code> recibe cuatro límites y el punto de montaje: espacio blando, espacio duro, ficheros blando y ficheros duro. Un <code class="docutils literal notranslate"><span class="pre">0</span></code> es «sin límite». A tunombre1 le ponemos solo una cuota <strong>dura</strong> de 10 MB, que no podrá superar nunca.</p>
+<p><code class="docutils literal notranslate"><span class="pre">quota</span> <span class="pre">-s</span></code> muestra su uso en unidades legibles: <code class="docutils literal notranslate"><span class="pre">space</span></code> es lo que ocupa ahora, <code class="docutils literal notranslate"><span class="pre">quota</span></code> el límite blando y <code class="docutils literal notranslate"><span class="pre">limit</span></code> el duro (10240K = 10 MB).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setquota<span class="w"> </span>-u<span class="w"> </span>tunombre1<span class="w"> </span><span class="m">0</span><span class="w"> </span>10M<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/home
+quota<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>tunombre1
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: cuota blanda y dura para el grupo GB" src="../../_images/us5_7.png" />
+<p><strong>Paso 7:</strong> al grupo GB le ponemos una cuota <strong>blanda</strong> de 5 MB y una <strong>dura</strong> de 10 MB. Cuenta todo lo que ocupan, juntos, los archivos del grupo GB. La blanda se puede pasar durante un <strong>periodo de gracia</strong> (7 días); la dura, nunca.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setquota<span class="w"> </span>-g<span class="w"> </span>GB<span class="w"> </span>5M<span class="w"> </span>10M<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/home
+quota<span class="w"> </span>-s<span class="w"> </span>-g<span class="w"> </span>GB
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: tunombre1 intenta escribir 20 MB" src="../../_images/us5_8.png" />
+<p><strong>Paso 8:</strong> entramos como tunombre1 e intentamos crear un fichero de 20 MB con <code class="docutils literal notranslate"><span class="pre">dd</span></code> (copia ceros de <code class="docutils literal notranslate"><span class="pre">/dev/zero</span></code>). La escritura se corta con <code class="docutils literal notranslate"><span class="pre">Disk</span> <span class="pre">quota</span> <span class="pre">exceeded</span></code> y el fichero se queda a medias, por debajo de los 10 MB. <code class="docutils literal notranslate"><span class="pre">exit</span></code> vuelve a root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre1
+dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>test.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>20M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
+ls<span class="w"> </span>-lh<span class="w"> </span>test.img
+quota<span class="w"> </span>-s
+<span class="nb">exit</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: tunombre4 pasa la cuota blanda de GB" src="../../_images/us5_9.png" />
+<p><strong>Paso 9:</strong> ahora entramos con tunombre4, que es del grupo GB, y creamos un fichero de 6 MB. Pasa la cuota blanda (5 MB) pero no la dura (10 MB), así que se escribe entero. <code class="docutils literal notranslate"><span class="pre">quota</span> <span class="pre">-s</span> <span class="pre">-g</span></code> marca el límite pasado con un <code class="docutils literal notranslate"><span class="pre">*</span></code> y en <code class="docutils literal notranslate"><span class="pre">grace</span></code> aparecen los 7 días que tiene el grupo para bajar de 5 MB. Si no lo hace, la cuota blanda empezará a funcionar como dura.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>su<span class="w"> </span>-<span class="w"> </span>tunombre4
+dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>test.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>6M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
+ls<span class="w"> </span>-lh<span class="w"> </span>test.img
+quota<span class="w"> </span>-s<span class="w"> </span>-g
+<span class="nb">exit</span>
+</pre></div>
+</div>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: du y repquota" src="../../_images/us5_10.png" />
+<p><strong>Paso 10:</strong> como root, vemos lo que ocupa cada carpeta de <code class="docutils literal notranslate"><span class="pre">/home</span></code> y el informe de cuotas de los grupos. En <code class="docutils literal notranslate"><span class="pre">repquota</span></code> los bloques son de 1 KB. En la fila de GB, el <code class="docutils literal notranslate"><span class="pre">+-</span></code> indica que ha pasado el límite de espacio (<code class="docutils literal notranslate"><span class="pre">+</span></code>) pero no el de ficheros (<code class="docutils literal notranslate"><span class="pre">-</span></code>), y <code class="docutils literal notranslate"><span class="pre">7days</span></code> el periodo de gracia. Para ver el informe de los usuarios: <code class="docutils literal notranslate"><span class="pre">repquota</span> <span class="pre">-vu</span> <span class="pre">/home</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>du<span class="w"> </span>-skh<span class="w"> </span>/home/*
+repquota<span class="w"> </span>-vg<span class="w"> </span>/home
+</pre></div>
+</div>
+</div>
+</div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, después del paso 6, como este:</p>
+<img alt="../../_images/us_ej5_entrega1.png" src="../../_images/us_ej5_entrega1.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El comando <code class="docutils literal notranslate"><span class="pre">setquota</span></code> con la cuota de tunombre1.</p></li>
+<li><p>El límite duro (<code class="docutils literal notranslate"><span class="pre">limit</span></code>) de 10240K.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, después del paso 7, como este:</p>
+<img alt="../../_images/us_ej5_entrega2.png" src="../../_images/us_ej5_entrega2.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El comando <code class="docutils literal notranslate"><span class="pre">setquota</span></code> con la cuota del grupo GB.</p></li>
+<li><p>El límite blando (<code class="docutils literal notranslate"><span class="pre">quota</span></code>) de 5120K y el duro (<code class="docutils literal notranslate"><span class="pre">limit</span></code>) de 10240K.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, al terminar, como el del paso 10:</p>
+<img alt="../../_images/us_ej5_entrega3.png" src="../../_images/us_ej5_entrega3.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La carpeta de tunombre1 por debajo de 10 MB y la de tunombre4 con unos 6 MB.</p></li>
+<li><p>En <code class="docutils literal notranslate"><span class="pre">repquota</span></code>, el grupo GB con <code class="docutils literal notranslate"><span class="pre">+-</span></code> y el periodo de gracia.</p></li>
 </ul>
 </section>
 <section id="ejercicio-6-raid-5-en-la-instalacion">
@@ -846,9 +1077,8 @@ cat<span class="w"> </span>/proc/mdstat
 ls<span class="w"> </span>-R<span class="w"> </span>/home/tuapellido
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>13</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/raid_us_ej_instalado.png"><img alt="../../_images/raid_us_ej_instalado.png" height="419" src="../../_images/raid_us_ej_instalado.png" width="546" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/raid_us_ej_instalado.png" src="../../_images/raid_us_ej_instalado.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">/</span></code> y la swap en <code class="docutils literal notranslate"><span class="pre">sda</span></code>.</p></li>
@@ -873,9 +1103,8 @@ cat<span class="w"> </span>/proc/mdstat<span class="w">                         
 </div>
 </li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>14</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/raid_us_ej_reparar.png"><img alt="../../_images/raid_us_ej_reparar.png" height="371" src="../../_images/raid_us_ej_reparar.png" width="546" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/raid_us_ej_reparar.png" src="../../_images/raid_us_ej_reparar.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>El disco nuevo sin particiones.</p></li>
@@ -887,9 +1116,8 @@ cat<span class="w"> </span>/proc/mdstat<span class="w">                         
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mdadm<span class="w"> </span>--detail<span class="w"> </span>/dev/md5
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>15</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/raid_us_ej_detail.png"><img alt="../../_images/raid_us_ej_detail.png" height="371" src="../../_images/raid_us_ej_detail.png" width="546" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>3</sup>, como este:</p>
+<img alt="../../_images/raid_us_ej_detail.png" src="../../_images/raid_us_ej_detail.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">State</span> <span class="pre">:</span> <span class="pre">clean</span></code> y <code class="docutils literal notranslate"><span class="pre">Active</span> <span class="pre">Devices</span> <span class="pre">:</span> <span class="pre">4</span></code>.</p></li>
@@ -907,7 +1135,7 @@ cat<span class="w"> </span>/proc/mdstat<span class="w">                         
 <img alt="../../_images/arranque_ej04_2.png" src="../../_images/arranque_ej04_2.png" />
 <p>Y en el menú de recuperación entramos en <strong>root</strong> (consola de superusuario):</p>
 <img alt="../../_images/arranque_ej04_3.png" src="../../_images/arranque_ej04_3.png" />
-<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>16</sup> de este paso y súbelo al curso.</p>
+<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>1</sup> de este paso y súbelo al curso.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>alumno
 init<span class="w"> </span><span class="m">6</span><span class="w">  </span><span class="c1"># reiniciamos el ordenador</span>
 </pre></div>
@@ -982,9 +1210,8 @@ cat<span class="w"> </span>user-data
 ls<span class="w"> </span>-l
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>17</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/auto_user_data.png"><img alt="../../_images/auto_user_data.png" height="316" src="../../_images/auto_user_data.png" width="693" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/auto_user_data.png" src="../../_images/auto_user_data.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>El usuario y el nombre del servidor con <em>tunombre</em>.</p></li>
@@ -1018,9 +1245,8 @@ tree<span class="w"> </span>--version
 </div>
 </li>
 </ul>
-<p>Sube el <strong>pantallazo</strong><sup>18</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/auto_instalada.png"><img alt="../../_images/auto_instalada.png" height="160" src="../../_images/auto_instalada.png" width="588" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/auto_instalada.png" src="../../_images/auto_instalada.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>El mensaje de <code class="docutils literal notranslate"><span class="pre">/etc/motd</span></code> con <em>tunombre</em>.</p></li>
@@ -1078,9 +1304,8 @@ pwd<span class="p">;</span><span class="w"> </span>touch<span class="w"> </span>
 </pre></div>
 </div>
 <p>La partición antigua (<code class="docutils literal notranslate"><span class="pre">sda3</span></code>) sigue teniendo los datos, pero ya no se monta: se podría borrar o usar para otra cosa.</p>
-<p>Sube el <strong>pantallazo</strong><sup>19</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/us_ej_home.png"><img alt="../../_images/us_ej_home.png" height="259" src="../../_images/us_ej_home.png" width="455" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/us_ej_home.png" src="../../_images/us_ej_home.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">/home</span></code> montado en <code class="docutils literal notranslate"><span class="pre">sdb1</span></code>, el disco nuevo.</p></li>
@@ -1110,9 +1335,8 @@ swapon<span class="w"> </span>--show
 free<span class="w"> </span>-h
 </pre></div>
 </div>
-<p>Sube el <strong>pantallazo</strong><sup>20</sup>, como este:</p>
-<a class="reference internal image-reference" href="../../_images/us_ej_swapfile.png"><img alt="../../_images/us_ej_swapfile.png" height="158" src="../../_images/us_ej_swapfile.png" width="451" />
-</a>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/us_ej_swapfile.png" src="../../_images/us_ej_swapfile.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">/swapfile</span></code> con permisos <code class="docutils literal notranslate"><span class="pre">-rw-------</span></code> y de dueño root.</p></li>
