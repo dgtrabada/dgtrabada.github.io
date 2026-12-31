@@ -2,16 +2,193 @@
 Ejercicios de configuración
 ****************************
 
-Estos ejercicios se hacen sobre la máquina virtual de Windows 11 Education del :ref:`Caso práctico: Windows 11`. En cada pantallazo tiene que aparecer **tunombre**.
+Estos ejercicios se hacen sobre la máquina virtual de Windows 11 Education que se instala en el Ejercicio 1. En cada pantallazo tiene que aparecer **tunombre**.
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-1-informacion-del-sistema"><summary>Ejercicio 1: Información del sistema</summary>
+   <details class="ejercicio" id="ejercicio-1-instalacion-de-windows-11"><summary>Ejercicio 1: Instalación de Windows 11</summary>
+
+
+.. _instalacion_windows_11:
+
+Vídeo: `Instalación de Windows 11 en VirtualBox <https://mediateca.educa.madrid.org/video/6dt2sxke3wyubdno>`__
+
+Sigue los pasos en el siguiente visor (mueve la barra o usa los botones). Las capturas son de VirtualBox 7.2 y Windows 11 26H2; en otras versiones puede cambiar alguna pantalla:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_01.png
+         :alt: Paso 1: elegir la ISO
+
+      **Paso 1:** entra en la página de `Microsoft <https://www.microsoft.com/es-es/software-download/windows11>`__ y baja hasta **Descargar una imagen de disco (archivo ISO)**. Elige la ISO para dispositivos x64 y pulsa **Descargar ahora**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_02.png
+         :alt: Paso 2: idioma de la ISO
+
+      **Paso 2:** elige **Español** (no *Español (México)*) y pulsa **Confirmar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_03.png
+         :alt: Paso 3: descargar la ISO
+
+      **Paso 3:** pulsa **64 bits Descargar**. Ocupa unos 8,5 GB.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_04.png
+         :alt: Paso 4: nombre e imagen ISO
+
+      **Paso 4:** en VirtualBox, pulsa **Nueva**. Llama a la máquina **Windows11**, elige la ISO en **ISO Image** y **desmarca** *Proceed with Unattended Installation* (instalación desatendida), que se marca sola. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_05.png
+         :alt: Paso 5: memoria, procesadores y disco
+
+      **Paso 5:** pon **4096 MB** de memoria, **4** procesadores y **100 GB** de disco, con **Use EFI** marcado. Pulsa **Siguiente** y después **Terminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_06.png
+         :alt: Paso 6: red en puente y cable desconectado
+
+      **Paso 6:** entra en **Configuración / Red** y pulsa **Expert** para ver todas las opciones. Elige **Adaptador puente** y **desmarca** *Virtual Cable Connected* (cable conectado): sin red, Windows deja crear una cuenta local. Pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_07.png
+         :alt: Paso 7: iniciar la máquina
+
+      **Paso 7:** comprueba que la máquina tiene TPM 2.0, EFI, Secure Boot y 128 MB de memoria de vídeo (VirtualBox los pone solos) y pulsa **Iniciar**. Si aparece *Press any key to boot from CD or DVD*, pulsa una tecla enseguida.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_08.png
+         :alt: Paso 8: instalar Windows 11
+
+      **Paso 8:** deja el idioma y el teclado en español. Elige **Instalar Windows 11**, marca **Acepto que se elimine todo** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_09.png
+         :alt: Paso 9: sin clave de producto
+
+      **Paso 9:** pulsa **No tengo clave de producto**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_10.png
+         :alt: Paso 10: Windows 11 Education
+
+      **Paso 10:** elige **Windows 11 Education** y pulsa **Siguiente**. Acepta los términos de licencia.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_11.png
+         :alt: Paso 11: elegir el disco
+
+      **Paso 11:** elige el disco de 100 GB, que está sin asignar, y pulsa **Siguiente**. Windows crea las particiones que necesita.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_12.png
+         :alt: Paso 12: listo para instalar
+
+      **Paso 12:** comprueba que pone **Windows 11 Education** y pulsa **Instalar**. La máquina se reinicia varias veces: no pulses ninguna tecla, para que no vuelva a arrancar desde la ISO.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_13.png
+         :alt: Paso 13: país y teclado
+
+      **Paso 13:** elige **España** y el teclado **Español**. Cuando pregunte por una segunda distribución de teclado, pulsa **Omitir**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_14.png
+         :alt: Paso 14: sin conexión a internet
+
+      **Paso 14:** como el cable está desconectado, aparece **No tengo Internet**: púlsalo. [#f1]_
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_15.png
+         :alt: Paso 15: usuario local
+
+      **Paso 15:** escribe **tunombre** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_16.png
+         :alt: Paso 16: contraseña
+
+      **Paso 16:** escribe la contraseña **@lumn0** y repítela para confirmarla.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_17.png
+         :alt: Paso 17: preguntas de seguridad
+
+      **Paso 17:** contesta **@lumn0** a estas tres preguntas: el nombre de tu primera mascota, la ciudad en la que naciste y tu apodo de infancia.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_18.png
+         :alt: Paso 18: privacidad
+
+      **Paso 18:** contesta **No** a todas las preguntas de privacidad (ubicación, encontrar mi dispositivo, escritura y ofertas) y **Solo obligatorios** en los datos de diagnóstico, para dar a Microsoft los mínimos permisos.
+
+   .. container:: paso
+
+      .. image:: imagenes/w11_inst_19.png
+         :alt: Paso 19: Windows instalado
+
+      **Paso 19:** Windows ya está instalado, con la cuenta **tunombre**. Vuelve a marcar *Virtual Cable Connected* en **Configuración / Red** para tener internet.
+
+**Comprueba la instalación:**
+
+* Crea en el escritorio una carpeta con **tunombre**.
+* Crea en el disco C: una carpeta llamada **DATOS**.
+* Dentro de ``C:\DATOS`` crea con el Bloc de notas el fichero ``tunombre.txt`` y escribe en él tu apellido.
+* Haz clic con el botón derecho en el fichero, abre **Propiedades** y marca **Solo lectura**.
+* Abre el fichero, añade tu dirección e intenta guardarlo: comprueba que Windows no te deja guardar los cambios en ese fichero.
+* Vuelve a **Propiedades** y marca también **Oculto**. Para seguir viéndolo sin quitarle el atributo, activa en el explorador **Ver / Mostrar / Elementos ocultos**.
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/w11_inst_entrega.png
+
+Tiene que verse:
+
+* La carpeta con **tunombre** en el escritorio.
+* El fichero ``tunombre.txt`` en ``C:\DATOS``.
+* Sus propiedades, con **Solo lectura** y **Oculto** marcados.
+
+.. rubric:: Notas
+  
+.. [#f1] Si no aparece, haz la instalación como si el equipo fuera a formar parte de un dominio.
+
+.. raw:: html
+
+   </details>
+
+.. tip::
+
+   Cuando tengas que hacer los ejercicios del 2 al 7, hazlos en una **clonación enlazada** de **Windows11**. Usa **el mismo clon para todos**, porque unos ejercicios aprovechan lo que has hecho en los anteriores. Si algo sale mal, borras el clon y haces otro, sin tener que volver a instalar. **No borres Windows11 mientras uses el clon**, porque sin la máquina original no arranca.
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-informacion-del-sistema"><summary>Ejercicio 2: Información del sistema</summary>
 
 
 **Información del sistema**
 
-* Crea en el escritorio una carpeta con **tunombre**.
+* En el escritorio tiene que estar la carpeta con **tunombre** del Ejercicio 1. Si no está, créala.
 * Instala Firefox desde Microsoft Store y ánclalo a la barra de tareas.
 * Haz que Firefox sea el navegador predeterminado:
 
@@ -44,13 +221,13 @@ Consulta el apartado :ref:`Administrador de tareas` y sube:
 
 **Hardware y software**
 
-* **1.1** Abre la información del sistema con el comando ``msinfo32``. Esta herramienta muestra un resumen del equipo (sistema operativo, procesador, BIOS, memoria) y, en el árbol de la izquierda, el detalle de los recursos de hardware, los componentes y el entorno de software. Escribe:
+* **2.1** Abre la información del sistema con el comando ``msinfo32``. Esta herramienta muestra un resumen del equipo (sistema operativo, procesador, BIOS, memoria) y, en el árbol de la izquierda, el detalle de los recursos de hardware, los componentes y el entorno de software. Escribe:
 
   * El procesador.
   * La versión y fecha de la BIOS.
   * La memoria física total.
 
-* **1.2** Abre la herramienta de diagnóstico de DirectX con el comando ``dxdiag``. Si te pregunta si quieres comprobar las firmas de los controladores, pulsa **No**. Esta herramienta informa de los componentes y controladores de DirectX instalados. Busca y escribe:
+* **2.2** Abre la herramienta de diagnóstico de DirectX con el comando ``dxdiag``. Si te pregunta si quieres comprobar las firmas de los controladores, pulsa **No**. Esta herramienta informa de los componentes y controladores de DirectX instalados. Busca y escribe:
 
   * En la pestaña **Sistema**, la versión de DirectX.
   * En la pestaña **Sistema**, la arquitectura del sistema operativo: x64 o x86 (es decir, 64 bits o 32 bits).
@@ -89,8 +266,8 @@ Sube el **pantallazo**\ :sup:`7`, con el resultado del análisis y tu carpeta de
 
 Responde:
 
-* **1.3** ¿Bajo qué licencia está publicado?
-* **1.4** ¿Existe una versión para Linux y macOS?
+* **2.3** ¿Bajo qué licencia está publicado?
+* **2.4** ¿Existe una versión para Linux y macOS?
 
 .. raw:: html
 
@@ -98,7 +275,7 @@ Responde:
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-2-escritorio-y-explorador"><summary>Ejercicio 2: Escritorio y explorador</summary>
+   <details class="ejercicio" id="ejercicio-2-escritorio-y-explorador"><summary>Ejercicio 3: Escritorio y explorador</summary>
 
 
 **Acceso directo en el escritorio**
@@ -108,7 +285,7 @@ Responde:
 
 **Opciones de Windows**
 
-* **2.1** Cambia el protector de pantalla y configúralo para que el monitor se apague a los 15 minutos y los discos duros no se apaguen nunca. ¿Cómo lo has hecho?
+* **3.1** Cambia el protector de pantalla y configúralo para que el monitor se apague a los 15 minutos y los discos duros no se apaguen nunca. ¿Cómo lo has hecho?
 * Haz que se vean los archivos ocultos.
 * Comprime la carpeta con tunombre que tienes en el escritorio.
 * Abre el explorador y ve a ``C:\Usuarios\tunombre``.
@@ -121,12 +298,12 @@ Sube el **pantallazo**\ :sup:`2`, en el que se vea lo que está recuadrado en ro
 
 Consulta el apartado :ref:`Explorador de Windows` y responde:
 
-* **2.2** Busca todos los archivos de C: que empiecen por **no** y acaben por **exe**. ¿Cómo lo has hecho?
-* **2.3** ¿Cómo buscarías todos los ficheros de ``C:\Windows`` (incluidas las subcarpetas) que empiecen por **M**, con cualquier extensión?
-* **2.4** ¿Cómo buscarías todos los ficheros creados hace un mes?
-* **2.5** ¿Cómo buscarías todos los ficheros de ``C:\Windows`` (incluidas las subcarpetas) que contengan la palabra **Multimedia**?
-* **2.6** ¿Cómo buscarías todos los ficheros creados entre el 1 de enero de 1999 y hoy que contengan la palabra **Screen**?
-* **2.7** ¿Cómo buscarías todos los ficheros con un tamaño máximo de 300 KB?
+* **3.2** Busca todos los archivos de C: que empiecen por **no** y acaben por **exe**. ¿Cómo lo has hecho?
+* **3.3** ¿Cómo buscarías todos los ficheros de ``C:\Windows`` (incluidas las subcarpetas) que empiecen por **M**, con cualquier extensión?
+* **3.4** ¿Cómo buscarías todos los ficheros creados hace un mes?
+* **3.5** ¿Cómo buscarías todos los ficheros de ``C:\Windows`` (incluidas las subcarpetas) que contengan la palabra **Multimedia**?
+* **3.6** ¿Cómo buscarías todos los ficheros creados entre el 1 de enero de 1999 y hoy que contengan la palabra **Screen**?
+* **3.7** ¿Cómo buscarías todos los ficheros con un tamaño máximo de 300 KB?
 
 **La papelera**
 
@@ -139,8 +316,8 @@ Consulta el apartado :ref:`Explorador de Windows` y responde:
 
   .. image:: imagenes/conf2_papelera.png
 
-* Restáurala. **2.8** ¿Cuánto espacio disponible tiene la papelera?
-* Vuelve a seleccionar la carpeta con tunombre en el escritorio y pulsa **Mayús + Supr**. **2.9** ¿Puedes volver a restaurarla?
+* Restáurala. **3.8** ¿Cuánto espacio disponible tiene la papelera?
+* Vuelve a seleccionar la carpeta con tunombre en el escritorio y pulsa **Mayús + Supr**. **3.9** ¿Puedes volver a restaurarla?
 
 .. raw:: html
 
@@ -148,7 +325,7 @@ Consulta el apartado :ref:`Explorador de Windows` y responde:
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-3-equipo-y-red"><summary>Ejercicio 3: Equipo y red</summary>
+   <details class="ejercicio" id="ejercicio-3-equipo-y-red"><summary>Ejercicio 4: Equipo y red</summary>
 
 
 **Cambiar el nombre del equipo**
@@ -189,7 +366,7 @@ Tiene que verse lo que está recuadrado en rojo:
 
 Por defecto, el cortafuegos de Windows no responde al ``ping`` que llega de otros equipos.
 
-* Desde el anfitrión, haz ``ping`` a la IP de la máquina virtual (10.4.X.Y). **3.1** ¿Responde?
+* Desde el anfitrión, haz ``ping`` a la IP de la máquina virtual (10.4.X.Y). **4.1** ¿Responde?
 
 En la máquina virtual, crea una regla de entrada en el cortafuegos que permita el ``ping``:
 
@@ -216,7 +393,7 @@ Vuelve a hacer ``ping`` desde el anfitrión y sube el **pantallazo**\ :sup:`2`, 
 
 .. image:: imagenes/conf3_firewall_ping.png
 
-* **3.2** Windows ya trae una regla para esto, deshabilitada. Búscala en **Reglas de entrada** de ``wf.msc`` (contiene "ICMPv4" en el nombre). ¿Cómo se llama?
+* **4.2** Windows ya trae una regla para esto, deshabilitada. Búscala en **Reglas de entrada** de ``wf.msc`` (contiene "ICMPv4" en el nombre). ¿Cómo se llama?
 
 .. note::
 
@@ -274,9 +451,9 @@ Conéctate a Windows por escritorio remoto. Antes tienes que habilitarlo en Conf
 
 Consulta el apartado :ref:`Resolución de nombres en Windows` y responde:
 
-* **3.3** Ejecuta ``ipconfig /all``. ¿Qué servidores DNS tiene configurados tu tarjeta de red?
-* **3.4** Ejecuta ``nslookup www.educa.madrid.org``. ¿Qué servidor ha respondido y qué IP tiene ese nombre?
-* **3.5** Ejecuta ``nslookup www.educa.madrid.org 1.1.1.1``. ¿Qué ha cambiado en la respuesta?
+* **4.3** Ejecuta ``ipconfig /all``. ¿Qué servidores DNS tiene configurados tu tarjeta de red?
+* **4.4** Ejecuta ``nslookup www.educa.madrid.org``. ¿Qué servidor ha respondido y qué IP tiene ese nombre?
+* **4.5** Ejecuta ``nslookup www.educa.madrid.org 1.1.1.1``. ¿Qué ha cambiado en la respuesta?
 
 Ahora vas a dar un nombre a tu equipo sin usar el DNS:
 
@@ -293,8 +470,8 @@ Ahora vas a dar un nombre a tu equipo sin usar el DNS:
 
 Responde:
 
-* **3.6** ¿Por qué ``ping`` encuentra el nombre y ``nslookup`` no?
-* **3.7** Ejecuta ``ipconfig /displaydns`` y después ``ipconfig /flushdns``. ¿Qué hace cada uno?
+* **4.6** ¿Por qué ``ping`` encuentra el nombre y ``nslookup`` no?
+* **4.7** Ejecuta ``ipconfig /displaydns`` y después ``ipconfig /flushdns``. ¿Qué hace cada uno?
 
 **NAT y reenvío de puertos**
 
@@ -309,8 +486,8 @@ Cambia la red a NAT:
 
 Responde:
 
-* **3.8** ¿Qué IP, puerta de enlace y servidor DNS tiene ahora la máquina virtual? ¿Quién se los ha dado?
-* **3.9** Desde el anfitrión, haz ``ping`` a la IP de la máquina virtual. ¿Responde? ¿Y el ``ping`` a internet desde la máquina virtual?
+* **4.8** ¿Qué IP, puerta de enlace y servidor DNS tiene ahora la máquina virtual? ¿Quién se los ha dado?
+* **4.9** Desde el anfitrión, haz ``ping`` a la IP de la máquina virtual. ¿Responde? ¿Y el ``ping`` a internet desde la máquina virtual?
 
 Ahora crea el reenvío de puertos para el escritorio remoto. En VirtualBox, en Configuración / Red / Adaptador 1 / **Avanzadas** / **Reenvío de puertos**, añade esta regla:
 
@@ -432,8 +609,8 @@ El servidor de ``ssh`` es un servicio de Windows, **sshd**, que se instala deten
 
 Responde:
 
-* **3.10** En el ``netstat`` de la máquina virtual, ¿desde qué IP y a qué puerto llega la conexión de ``ssh``? ¿Por qué es el 22 y no el 2222?
-* **3.11** ¿Qué diferencia hay entre conectarte por escritorio remoto y por ``ssh``?
+* **4.10** En el ``netstat`` de la máquina virtual, ¿desde qué IP y a qué puerto llega la conexión de ``ssh``? ¿Por qué es el 22 y no el 2222?
+* **4.11** ¿Qué diferencia hay entre conectarte por escritorio remoto y por ``ssh``?
 
 .. raw:: html
 
@@ -441,7 +618,7 @@ Responde:
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-4-discos-y-copias-de-seguridad"><summary>Ejercicio 4: Discos y copias de seguridad</summary>
+   <details class="ejercicio" id="ejercicio-4-discos-y-copias-de-seguridad"><summary>Ejercicio 5: Discos y copias de seguridad</summary>
 
 
 **Disco duro nuevo**
@@ -539,8 +716,8 @@ Tiene que verse lo que está recuadrado en rojo: la fecha y la hora de la copia 
 
 Responde:
 
-* **4.1** ¿Cada cuánto hace la copia y cuánto tiempo la conserva, según la **Configuración avanzada**?
-* **4.2** Busca en E: dónde guarda las copias. ¿En qué carpeta están?
+* **5.1** ¿Cada cuánto hace la copia y cuánto tiempo la conserva, según la **Configuración avanzada**?
+* **5.2** Busca en E: dónde guarda las copias. ¿En qué carpeta están?
 
 **Imagen del sistema**
 
@@ -581,9 +758,9 @@ Restaura la imagen:
 
 Responde:
 
-* **4.3** ¿Qué ha pasado con la carpeta ``tunombre_despues``? ¿Por qué?
-* **4.4** ¿Qué diferencia hay entre la imagen del sistema, el Historial de archivos y un punto de restauración?
-* **4.5** ¿Por qué la imagen no puede guardarse en la unidad C:?
+* **5.3** ¿Qué ha pasado con la carpeta ``tunombre_despues``? ¿Por qué?
+* **5.4** ¿Qué diferencia hay entre la imagen del sistema, el Historial de archivos y un punto de restauración?
+* **5.5** ¿Por qué la imagen no puede guardarse en la unidad C:?
 
 **Guest Additions de VirtualBox**
 
@@ -726,7 +903,7 @@ Tiene que verse lo que está recuadrado en rojo:
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-5-recuperacion-y-registro"><summary>Ejercicio 5: Recuperación y registro</summary>
+   <details class="ejercicio" id="ejercicio-5-recuperacion-y-registro"><summary>Ejercicio 6: Recuperación y registro</summary>
 
 
 **Punto de restauración**
@@ -836,9 +1013,9 @@ Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Pers
 
   Para no equivocarte con la ruta, haz clic con el botón derecho sobre la imagen en el explorador y elige **Copiar como ruta de acceso** (o **Ctrl + Mayús + C**), y luego pégala quitando las comillas. Verás que la carpeta **Descargas** es en realidad ``C:\Users\tunombre\Downloads``: el explorador muestra los nombres de las carpetas del usuario traducidos (**Descargas**, **Escritorio**, **Documentos**...), pero en el disco se llaman en inglés (``Downloads``, ``Desktop``, ``Documents``...).
 
-* Cierra la sesión y vuelve a entrar (no hace falta reiniciar). **5.1** ¿Qué fondo tiene ahora?
+* Cierra la sesión y vuelve a entrar (no hace falta reiniciar). **6.1** ¿Qué fondo tiene ahora?
 * Restaura la copia ``desktop.reg`` que dejaste en el escritorio.
-* Cierra la sesión y vuelve a entrar. **5.2** ¿Qué fondo tiene ahora?
+* Cierra la sesión y vuelve a entrar. **6.2** ¿Qué fondo tiene ahora?
 
 .. raw:: html
 
@@ -846,14 +1023,14 @@ Ahora vuelve al tema claro sin tocar el registro. Aunque **Configuración / Pers
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-6-raid-1"><summary>Ejercicio 6: RAID 1 con Espacios de almacenamiento</summary>
+   <details class="ejercicio" id="ejercicio-6-raid-1"><summary>Ejercicio 7: RAID 1 con Espacios de almacenamiento</summary>
 
 
 Consulta el apartado :ref:`RAID en Windows` antes de empezar.
 
 **Discos nuevos**
 
-* Con la máquina de Windows 11 apagada, añade dos discos nuevos de **20 GB** reservados dinámicamente, llamados ``tunombre_raid1.vdi`` y ``tunombre_raid2.vdi``, y marca **Conectable en caliente** en los dos (como en el Ejercicio 4).
+* Con la máquina de Windows 11 apagada, añade dos discos nuevos de **20 GB** reservados dinámicamente, llamados ``tunombre_raid1.vdi`` y ``tunombre_raid2.vdi``, y marca **Conectable en caliente** en los dos (como en el Ejercicio 5).
 
 **Crear el RAID 1**
 
@@ -978,6 +1155,8 @@ Arranca Windows y sigue los pasos del visor:
 
    <style>
    details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover{text-decoration:underline}
    details.ejercicio>summary{font-size:1.4em;font-weight:bold;cursor:pointer;padding:.3em 0}
    details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    </style>
@@ -1014,6 +1193,38 @@ Arranca Windows y sigue los pasos del visor:
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>

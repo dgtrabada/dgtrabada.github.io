@@ -20,3 +20,6 @@ Apuntes
    redes/index
    odoo/index
    python/index
+
+.. raw:: html
+   :file: frase_portada.html

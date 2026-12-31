@@ -5,15 +5,15 @@ Hardware
 .. toctree::
    :maxdepth: 1
    
-   ../teoria/medida_representacion_informacion.rst
+   Medida y representación de la información <https://dgtrabada.github.io/teoria/medida_representacion_informacion.html>
    mantenimiento.rst
    bios.rst
    uefi.rst
    diccionario.rst
    dispositivos_almacenamiento.rst
-   ../so/particiones.rst
+   Particiones <https://dgtrabada.github.io/so/particiones.html>
    buses.rst
-   raid.rst
+   RAID <https://dgtrabada.github.io/hardware/raid.html>
    historia_microprocesador.rst
    microprocesadores.rst
    encapsulados.rst

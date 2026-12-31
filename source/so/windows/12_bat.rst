@@ -143,8 +143,9 @@ Cuando se escribe el nombre del programa de procesamiento por lotes en la línea
 Ejercicios
 ==========
 
-Ejercicio 01: firma con type
-----------------------------
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-01-firma-con-type"><summary>Ejercicio 01: firma con type</summary>
 
 * Crea un archivo llamado **signat.dat** con un dibujo parecido al siguiente:
 
@@ -168,8 +169,13 @@ Ejercicio 01: firma con type
      type Ejercicio_01.bat
      Ejercicio_01.bat
 
-Ejercicio 02: comparar dos números
-----------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-02-comparar-dos-numeros"><summary>Ejercicio 02: comparar dos números</summary>
 
 * Crea un archivo llamado **Ejercicio_02.bat** que reciba dos números como argumentos y diga si son iguales o si el primero es mayor o menor que el segundo.
 
@@ -182,8 +188,13 @@ Ejercicio 02: comparar dos números
      Ejercicio_02.bat 1 2
      Ejercicio_02.bat 2 2
 
-Ejercicio 03: comprobar si existe un archivo
---------------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-03-comprobar-si-existe-un-archivo"><summary>Ejercicio 03: comprobar si existe un archivo</summary>
 
 * Crea un archivo llamado **Ejercicio_03.bat** que reciba un archivo como argumento y diga si existe. Si tiene extensión **txt**, que además muestre su contenido por pantalla.
 
@@ -194,8 +205,13 @@ Ejercicio 03: comprobar si existe un archivo
      type Ejercicio_03.bat
      Ejercicio_03.bat archivo.txt
 
-Ejercicio 04: menú con etiquetas
---------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-04-menu-con-etiquetas"><summary>Ejercicio 04: menú con etiquetas</summary>
 
 * Crea un archivo llamado **Ejercicio_04.bat** que te dé a elegir entre tres opciones (a/b/c) y que cada opción vaya a una etiqueta diferente:
 
@@ -206,10 +222,61 @@ Ejercicio 04: menú con etiquetas
 
 * Sube el **pantallazo**\ :sup:`4`, con la salida de ``type Ejercicio_04.bat`` y de ejecutar ``Ejercicio_04.bat`` tres veces, eligiendo **a**, **b** y **x**.
 
-Ejercicio 05: analizar ScriptMenu.bat
--------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-05-analizar-scriptmenu-bat"><summary>Ejercicio 05: analizar ScriptMenu.bat</summary>
 
 Descárgate :download:`ScriptMenu.bat <12_bat/ScriptMenu.bat>`, míralo, estúdialo y explica con tus palabras qué hace.
 
 .. literalinclude:: 12_bat/ScriptMenu.bat
    :language: bat
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
+   </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

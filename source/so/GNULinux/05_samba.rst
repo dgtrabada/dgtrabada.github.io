@@ -6,13 +6,15 @@ Samba es una implementación libre del protocolo de archivos compartidos de Micr
 
 El servidor son dos servicios: **smbd**, que sirve los archivos y las impresoras (puerto 445), y **nmbd**, que se encarga de la resolución de nombres NetBIOS en redes antiguas. La configuración está en ``/etc/samba/smb.conf``.
 
-Ejercicio 1: Compartir una carpeta sin autenticación
-====================================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-compartir-una-carpeta-sin-autenticacion"><summary>Ejercicio 1: Compartir una carpeta sin autenticación</summary>
 
 Podemos ver el `vídeo <https://mediateca.educa.madrid.org/video/hpxp95mqhnryu8v7>`_.
 
-Preparar la máquina
--------------------
+.. _preparar-la-maquina:
+
+**Preparar la máquina**
 
 Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC. Para poder entrar en la carpeta compartida desde tu ordenador, la máquina tiene que estar en su misma red:
 
@@ -34,8 +36,9 @@ Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas d
     sudo netplan apply
     ip -4 a show enp0s3
 
-Instalar y configurar Samba
----------------------------
+.. _instalar-y-configurar-samba:
+
+**Instalar y configurar Samba**
 
 Instalamos el servidor de samba:
 
@@ -81,8 +84,9 @@ Comprobamos que no hay errores en la configuración y reiniciamos el servicio:
   testparm
   sudo systemctl restart smbd
 
-Acceder al recurso
-------------------
+.. _acceder-al-recurso:
+
+**Acceder al recurso**
 
 * Desde GNU/Linux, en el administrador de archivos: ``smb://IP/share/``
 * Desde la terminal podemos listar los recursos que comparte un servidor y también montarlos:
@@ -114,8 +118,13 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 2: Compartir una carpeta con usuario y contraseña
-===========================================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-compartir-una-carpeta-con-usuario-y-contrasena"><summary>Ejercicio 2: Compartir una carpeta con usuario y contraseña</summary>
 
 En la misma máquina vamos a compartir otra carpeta a la que solo pueda entrar un usuario, con contraseña.
 
@@ -165,15 +174,21 @@ Sube el **pantallazo**\ :sup:`3` en el que se vea:
 
    </details>
 
-Ejercicio 3: Samba como controlador de dominio
-==============================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-samba-como-controlador-de-dominio"><summary>Ejercicio 3: Samba como controlador de dominio</summary>
 
 Samba no solo comparte carpetas: también puede ser un **controlador de dominio de Active Directory**, como un Windows Server con AD DS (consulta :doc:`../windows/07_AD_DS`). Lleva dentro todo lo que necesita un dominio: el directorio (LDAP), la autenticación (Kerberos) y su propio servidor DNS. Los equipos Windows se unen a él y los usuarios inician sesión igual que con un dominio de Windows.
 
 Vamos a crear el dominio **tunombre.local** en un Ubuntu Server, unir un Windows 11 e iniciar sesión con un usuario creado desde Linux.
 
-Preparar el controlador y el cliente
-------------------------------------
+.. _preparar-el-controlador-y-el-cliente:
+
+**Preparar el controlador y el cliente**
 
 * Haz un clon enlazado de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC, con la tarjeta de red en modo **Red NAT** (la misma red NAT del :ref:`Caso práctico: Active Directory con red NAT y red interna`). Será el controlador de dominio, con el nombre **dc** y la IP fija **10.0.2.20**:
 
@@ -200,10 +215,11 @@ Preparar el controlador y el cliente
 
     10.0.2.20 dc.tunombre.local dc
 
-* Haz un clon enlazado de :ref:`Windows 11 <Caso práctico: Windows 11>`, también en la **Red NAT**. Necesitas unos 6 GB de RAM libres para tener las dos máquinas encendidas.
+* Haz un clon enlazado de :ref:`Windows 11 <instalacion_windows_11>`, también en la **Red NAT**. Necesitas unos 6 GB de RAM libres para tener las dos máquinas encendidas.
 
-Crear el dominio
-----------------
+.. _crear-el-dominio:
+
+**Crear el dominio**
 
 En **dc**, como root, instala Samba como controlador de dominio y el cliente de Kerberos. Durante la instalación, ``krb5-user`` pregunta el reino de Kerberos: escribe **TUNOMBRE.LOCAL** y deja vacíos los servidores (luego copiaremos la configuración que genera Samba):
 
@@ -262,8 +278,9 @@ Crea dos usuarios y un grupo con ellos. Las contraseñas también deben cumplir 
   samba-tool user list
   samba-tool group listmembers GA
 
-Unir Windows 11 al dominio
---------------------------
+.. _unir-windows-11-al-dominio:
+
+**Unir Windows 11 al dominio**
 
 .. container:: visor-pasos
 
@@ -340,11 +357,20 @@ Tiene que verse, en **W11-tunombre** con la sesión de tunombre1:
 
    </details>
 
+.. raw:: html
+
+   </details>
+
 Cuando termines y lo haya corregido el profesor, borra los clones enlazados, pero deja las máquinas originales.
 
 .. raw:: html
 
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
@@ -382,6 +408,38 @@ Cuando termines y lo haya corregido el profesor, borra los clones enlazados, per
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>

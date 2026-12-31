@@ -19,7 +19,7 @@ Unos meses después de cada LTS sale la primera *point release*, por ejemplo la 
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-ubuntu"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -425,7 +425,7 @@ Fedora tiene varias ediciones. La de escritorio es **Fedora Workstation**, con e
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-fedora"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -664,7 +664,7 @@ Igual que Fedora, usa paquetes **RPM**, pero los gestiona con **zypper** en luga
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-opensuse"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -939,7 +939,7 @@ Mint ha desarrollado su propio escritorio, **Cinnamon**, que es el principal, y 
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-linux-mint"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -1169,7 +1169,7 @@ Una de sus particularidades es el sistema de inicio (*init*), el primer programa
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-mx-linux"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -1375,7 +1375,7 @@ https://distrowatch.com/ es una web que recoge información de cientos de distri
 
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="enunciado" id="enunciado-distrowatch"><summary>Ver el enunciado</summary>
 
 .. rubric:: Ejercicio 01
 
@@ -1435,6 +1435,8 @@ Para repasar lo que has visto en las instalaciones, haz el :doc:`00_cuestionario
 
    <style>
    details.enunciado{border:1px solid #ddd;border-radius:6px;margin:0 0 1em;padding:.3em 1em}
+   details.enunciado>summary>a{color:inherit;text-decoration:none}
+   details.enunciado>summary>a:hover{text-decoration:underline}
    details.enunciado>summary{cursor:pointer;padding:.2em 0;color:#666}
    details.enunciado[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
@@ -1471,6 +1473,38 @@ Para repasar lo que has visto en las instalaciones, haz el :doc:`00_cuestionario
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada enunciado es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.enunciado[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>

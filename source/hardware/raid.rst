@@ -190,109 +190,7 @@ En el dibujo, con 9 discos de 120 GB: capacidad **720 GB** (6 × 120 GB).
 * **En el mejor caso** se pueden romper **3** discos: uno de cada RAID 5 (por ejemplo, Disk 0, Disk 3 y Disk 6).
 * **En el peor caso** solo se garantiza **1**: si se rompen dos discos del mismo RAID 5 (Disk 0 y Disk 1), se pierden los datos.
 
-Caso práctico: Crear un RAID 0
-==============================
-
-Antes de crear el RAID 0 podemos mirar en el fichero /proc/mdstat por si hay algún otro RAID:
-
-.. code-block:: bash
-
-  cat /proc/mdstat
-
-Proseguimos a la creación del md en el que crearemos el RAID. Para ello utilizaremos el comando mknod (en los sistemas actuales este paso no es necesario, mdadm crea el dispositivo automáticamente):
-
-.. code-block:: bash
-
-  mknod /dev/md0 b 9 0
-
-Si ya tuviéramos algún otro RAID llamado md0, podemos crear un md diferente: md1, md2, ...
-Procedemos ahora a crear finalmente el RAID 0.
-
-.. code-block:: bash
-
-  mdadm --create /dev/md0 --level=raid0 --raid-devices=2 /dev/sda /dev/sdb
-
-Podemos ver el estado del conjunto (discos activos, degradado, en reconstrucción...) con:
-
-.. code-block:: bash
-
-  mdadm --detail /dev/md0
-
-Para formatear el RAID utilizaremos el comando
-
-.. code-block:: bash
-
-  mkfs.ext4 /dev/md0
-
-Podemos montarlo en /mnt
-
-.. code-block:: bash
-
-  mount /dev/md0 /mnt/
-
-Si quisiéramos montar el RAID de forma automática cuando se inicia el ordenador, podríamos añadir algo parecido a ``/dev/md0 /punto_de_montaje ext4 defaults 0 0`` en el fichero **/etc/fstab**
-
-Para que el conjunto conserve su nombre (md0) tras reiniciar, guardamos su configuración en mdadm.conf (si no lo hacemos, al arrancar aparecerá como md127):
-
-.. code-block:: bash
-
-  mdadm --detail --scan >> /etc/mdadm/mdadm.conf
-  update-initramfs -u
-
-Para cambiar un disco duro defectuoso, primero lo marcamos como fallido y después lo sacamos del conjunto:
-
-.. code-block:: bash
-
-  sudo mdadm --fail /dev/md0 /dev/sdb
-  sudo mdadm --remove /dev/md0 /dev/sdb
-
-En el caso de que el disco ya no esté conectado, en cat /proc/mdstat se vería como removed.
-
-Para recuperar el RAID:
-
-.. code-block:: bash
-
-  mdadm --stop /dev/mdX #paramos todos los raid
-  mdadm --assemble --scan
-  mdadm --add /dev/mdX /dev/sdY # añadimos el nuevo
-  watch cat /proc/mdstat # podemos ver como se recuperan
-
-En el caso de que no funcione puedes probar a usar antes sfdisk para clonar el esquema de partición ``sfdisk -d /dev/sdc | sfdisk /dev/sda``
-
-Para borrar el RAID
-
-.. code-block:: bash
-
-  # desmontamos el raid
-  umount /dev/mdX
-
-  # detenemos el conjunto
-  mdadm --stop /dev/mdX
-
-  # finalmente borramos la metainformación de cada disco
-  # para que no se vuelva a montar al reiniciar
-  mdadm --zero-superblock /dev/sdY
-
-
-Caso práctico: RAID 1 con disco de reserva (hot spare)
-======================================================
-
-Creamos un espejo con dos discos y un tercero de reserva. Al ser un RAID con redundancia, aquí sí podremos ver una reconstrucción de verdad:
-
-.. code-block:: bash
-
-  mdadm --create /dev/md1 --level=raid1 --raid-devices=2 --spare-devices=1 /dev/sdc /dev/sdd /dev/sde
-  mkfs.ext4 /dev/md1
-  mdadm --detail /dev/md1    # veremos 2 discos active sync y 1 spare
-
-  # simulamos el fallo de un disco
-  mdadm --fail /dev/md1 /dev/sdc
-  watch cat /proc/mdstat     # la reconstrucción sobre el disco de reserva
-                             # empieza automáticamente, sin tocar nada
-
-  # sacamos el disco averiado y añadimos uno nuevo, que queda como reserva
-  mdadm --remove /dev/md1 /dev/sdc
-  mdadm --add /dev/md1 /dev/sdf
+En GNU/Linux el RAID por software se gestiona con ``mdadm``. Se practica en los :doc:`Ejercicios RAID y LVM </so/GNULinux/01_ejercicios_raid_lvm>`.
 
 LVM
 ===
@@ -309,24 +207,7 @@ LVM es una implementación de un administrador de volúmenes lógicos para siste
 
 LVM ofrece ventajas como la capacidad de agregar espacio de disco adicional a un sistema sin necesidad de apagarlo, mover datos en caliente entre discos, y crear instantáneas de volúmenes para respaldos.
 
-Caso práctico: Crear LVM
-========================
-
-.. code-block:: bash
-
- pvcreate /dev/sdb2 # Crear volumen físico
- pvremove /dev/sdc1 # Borrado de volumen físico
- pvdisplay # Mostrar información
- vgcreate DatosLVM /dev/sdb2 /dev/sda1 # Crear grupo de volúmenes
- vgremove DatosLVM # Borrado de grupo de volúmenes
- vgdisplay # Mostrar información
- lvcreate --name ruta --size 500M DatosLVM # Crear volumen lógico
- lvremove /dev/DatosLVM/ruta # Borrado de volumen lógico
- lvdisplay # Mostrar información
- mkfs.ext4 /dev/DatosLVM/ruta # Formatear el volumen lógico
- mount /dev/DatosLVM/ruta /mnt # Montarlo
- lvextend -L +200M /dev/DatosLVM/ruta # Ampliar el volumen lógico
- resize2fs /dev/DatosLVM/ruta # Redimensionar el sistema de archivos al nuevo tamaño
+Se practica en los :doc:`Ejercicios RAID y LVM </so/GNULinux/01_ejercicios_raid_lvm>`.
 
 NAS
 ===

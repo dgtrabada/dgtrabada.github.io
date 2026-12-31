@@ -60,13 +60,15 @@ Cada trabajo impreso deja una línea en ``/var/log/cups/page_log``. Los primeros
   # usuarios y número de trabajos
   awk '{print $2}' /var/log/cups/page_log | sort | uniq -c
 
-Ejercicio 1: Una impresora PDF compartida
-=========================================
+.. raw:: html
 
-No tenemos impresoras de verdad, así que usamos una **impresora virtual** que, en lugar de imprimir, genera un PDF. Usamos las dos máquinas del :ref:`Ejercicio 1: SSH sin contraseña`, que ya están en la red interna y se conocen por su nombre: **compute-0-0** será el servidor de impresión y **compute-0-1** el cliente. Todo se hace como root y **tuapellido** es tu apellido.
+   <details class="ejercicio" id="ejercicio-1-una-impresora-pdf-compartida"><summary>Ejercicio 1: Una impresora PDF compartida</summary>
 
-Configurar el servidor de impresión
------------------------------------
+No tenemos impresoras de verdad, así que usamos una **impresora virtual** que, en lugar de imprimir, genera un PDF. Usamos las dos máquinas del :ref:`Ejercicio 1: SSH sin contraseña <ej_ssh_1>`, que ya están en la red interna y se conocen por su nombre: **compute-0-0** será el servidor de impresión y **compute-0-1** el cliente. Todo se hace como root y **tuapellido** es tu apellido.
+
+.. _configurar-el-servidor-de-impresion:
+
+**Configurar el servidor de impresión**
 
 En compute-0-0, instala CUPS y el backend que genera PDF:
 
@@ -102,8 +104,9 @@ Para que el cliente pueda usarla hay que hacer dos cosas: que el servidor escuch
   # comprobamos que escucha en el 631 de todas las direcciones
   ss -tlnp | grep 631
 
-Configurar el cliente
----------------------
+.. _configurar-el-cliente:
+
+**Configurar el cliente**
 
 En compute-0-1 basta con el cliente de CUPS y decirle cuál es el servidor en ``/etc/cups/client.conf``. Así ``lp`` manda los trabajos directamente a compute-0-0 y usa su impresora predeterminada:
 
@@ -159,8 +162,13 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 2: Gestionar la cola de impresión
-===========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-gestionar-la-cola-de-impresion"><summary>Ejercicio 2: Gestionar la cola de impresión</summary>
 
 Con la impresora del ejercicio 1, vamos a parar la impresora, dejar trabajos esperando en la cola, cancelar uno y reanudarla (consulta :ref:`Los comandos`).
 
@@ -214,8 +222,49 @@ Tiene que verse:
 
 .. raw:: html
 
+   </details>
+
+.. raw:: html
+
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

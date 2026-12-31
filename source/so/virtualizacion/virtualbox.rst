@@ -92,62 +92,114 @@ En modo gráfico (``Ctrl_derecho`` es la **tecla anfitrión** por defecto):
 * ``Ctrl_derecho + f`` : pasar/volver de pantalla completa
 * ``Ctrl_derecho + c`` : pasar/volver de modo escalado
 
-Caso práctico: MV Ubuntu Server 26.04
--------------------------------------
+Iniciar un live CD (drbl-live)
+------------------------------
 
-* Descárgate el sistema operativo Ubuntu Server 26.04 LTS en formato (ISO) de su página oficial
+Un **live CD** es un sistema que arranca desde la ISO sin instalar nada. Usamos **drbl-live** para particionar discos, montar RAID y LVM o clonar.
 
-* Utiliza un disco de 200 GB y 4 GB de RAM
+Sigue los pasos en el siguiente visor (mueve la barra o usa los botones). No guarda nada de su configuración al apagar, así que los pasos del **9 al 13** hay que repetirlos cada vez que se arranca:
 
-* Iniciamos la máquina y procedemos a la instalación, llama a esta máquina virtual **MV Ubuntu Server 26.04**
+.. container:: visor-pasos
 
-* Utiliza la red en modo **NAT** con **IP** 10.0.2.10/24, **Gateway** 10.0.2.2, **subred** 10.0.2.0/24 y **DNS** 8.8.8.8
+   .. container:: paso
 
-* Añade un **reenvío de puertos** (Configuración -> Red -> Avanzadas -> Reenvío de puertos) del puerto 2222 del anfitrión al 22 de la máquina, rellenando la IP del invitado: *TCP, puerto anfitrión 2222, IP invitado 10.0.2.10, puerto invitado 22*. Así podrás entrar desde el anfitrión con ``ssh -p2222 tunombre@127.0.0.1``. Si dejas vacía la IP del invitado, VirtualBox reenvía a la 10.0.2.15 que reparte su DHCP y no llegarías a la máquina.
+      .. image:: imagenes/drbl_p1.png
+         :alt: Paso 1: página de descarga
 
-* Hacemos el siguiente esquema de particiones, para ello selecciona (x) Custom storage layout
+      **Paso 1:** entra en `drbl.org/download <https://drbl.org/download/>`__ y pulsa en la versión **stable**.
 
-  .. image:: ../imagenes/MV_Ubuntu_Server_22.04.jpg
+   .. container:: paso
 
-* Usuario: **tunombre** y utiliza de contraseña: **alumno**
-  Para el nombre del servidor utiliza **compute-0-0**, si no lo has hecho durante la instalación modifica el archivo **/etc/hostname** 
+      .. image:: imagenes/drbl_p2.png
+         :alt: Paso 2: descargar la ISO
 
-* Cuando termine la instalación, deja la configuración de red en ``/etc/netplan/00-installer-config.yaml`` así, sin ``dhcp6`` y sin atar la tarjeta a su **dirección MAC** (``match``, ``macaddress`` y ``set-name``):
+      **Paso 2:** elige **amd64** y cambia el tipo de archivo a **iso**, porque viene puesto *zip*. Pulsa **Download**.
 
-  .. code-block:: yaml
+   .. container:: paso
 
-    network:
-      ethernets:
-        enp0s3:
-          addresses:
-          - 10.0.2.10/24
-          nameservers:
-            addresses:
-            - 8.8.8.8
-          routes:
-          - to: default
-            via: 10.0.2.2
-      version: 2
+      .. image:: imagenes/drbl_p3.png
+         :alt: Paso 3: máquina virtual nueva
 
-  Aplica el cambio y comprueba que sigues teniendo red:
+      **Paso 3:** en VirtualBox, pulsa **Nueva**.
 
-  .. code-block:: bash
+   .. container:: paso
 
-    root@compute-0-0:~# netplan apply
-    root@compute-0-0:~# ip -4 a show enp0s3
-    root@compute-0-0:~# ping -c2 8.8.8.8
+      .. image:: imagenes/drbl_p4.png
+         :alt: Paso 4: nombre e imagen ISO
 
-  .. important::
+      **Paso 4:** escribe el nombre de la máquina. Despliega **ISO Image** y elige **Otro...**
 
-     Hazlo **antes de clonar** la máquina. Los clones enlazados se crean generando **nuevas direcciones MAC**, así que con el ``match`` del instalador la configuración ya no coincide con la tarjeta del clon y este arranca **sin red**. El ``dhcp6`` sobra porque no usamos IPv6.
+   .. container:: paso
 
-Vídeos Ubuntu 26.04:
+      .. image:: imagenes/drbl_p5.png
+         :alt: Paso 5: elegir la ISO
 
-* `Instalar Ubuntu Server 26.04 LTS <https://mediateca.educa.madrid.org/video/juftackhumstdaey>`_
-* `Configuración ssh server Ubuntu Server 26.04 LTS <https://mediateca.educa.madrid.org/video/ba53lb6igw554eq2>`_
-* `Exportar OVA <https://mediateca.educa.madrid.org/video/abo2552y3rtg5vyn>`_
+      **Paso 5:** busca la ISO que has descargado, en **Descargas**, y pulsa **Abrir**.
 
-Vídeos Ubuntu 24.04: `vídeo de instalación <https://mediateca.educa.madrid.org/video/jd2dvobosm9ekzsz>`_ , `vídeo de configuración ssh server + MobaXterm <https://mediateca.educa.madrid.org/video/i2z3z9s487z4jg55>`_, `vídeo ssh-copy.id <https://mediateca.educa.madrid.org/video/d7modxsrdcxzzdnm>`_ ,  `Gestión de usuarios <https://mediateca.educa.madrid.org/video/7koaa9my5wzg1zwq>`_
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p6.png
+         :alt: Paso 6: sistema operativo
+
+      **Paso 6:** VirtualBox no reconoce esta ISO y pone *Other/Unknown*, que es de 32 bits. Cámbialo a **Linux**, **Other Linux** y **Other Linux (64-bit)**, y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p7.png
+         :alt: Paso 7: memoria y disco
+
+      **Paso 7:** pon **2048 MB** de memoria y el tamaño de disco que pida el ejercicio. Pulsa **Siguiente** y después **Terminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p8.png
+         :alt: Paso 8: iniciar la máquina
+
+      **Paso 8:** la máquina ya tiene la ISO en la unidad óptica. Pulsa **Iniciar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p9.png
+         :alt: Paso 9: otros modos de arranque
+
+      **Paso 9:** en el menú de arranque elige **Other modes of DRBL Live**.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p10.png
+         :alt: Paso 10: modo gráfico seguro
+
+      **Paso 10:** elige **Safe graphic settings** (modo gráfico seguro). Con la opción por defecto la pantalla se puede quedar en negro.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p11.png
+         :alt: Paso 11: pregunta del teclado
+
+      **Paso 11:** cuando pregunte por el teclado, escribe ``2`` (*Don't touch keymap*) y pulsa Intro.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p12.png
+         :alt: Paso 12: iniciar el escritorio
+
+      **Paso 12:** pulsa Intro para dejar la opción ``0``, que inicia el escritorio.
+
+   .. container:: paso
+
+      .. image:: imagenes/drbl_p13.png
+         :alt: Paso 13: teclado en español
+
+      **Paso 13:** abre una terminal y pon el teclado en español:
+
+      .. code-block:: bash
+
+         setxkbmap -layout es
+
+**Si la máquina virtual ya está creada**, apágala y mete la ISO en **Configuración / Almacenamiento**: selecciona la unidad óptica del controlador IDE, pulsa en el icono del disco de la derecha y elige **Choose a Disk File...** Para añadir más discos duros, usa el icono del disco con el **+** verde del controlador SATA.
+
+.. image:: imagenes/drbl_iso_configuracion.png
+   :scale: 70%
 
 Caso práctico: clúster Ubuntu Server con NAT y red interna
 ----------------------------------------------------------
@@ -223,143 +275,38 @@ Vídeo: `Clúster Ubuntu Server con NAT y red interna <https://mediateca.educa.m
 
    Tiene que verse que el ``ssh`` **no pide contraseña** y que compute-0-1 **tiene internet** a través de compute-0-0.
 
-Caso práctico: Windows 11
--------------------------
+.. raw:: html
 
-Vídeo: `Instalación de Windows 11 en VirtualBox <https://mediateca.educa.madrid.org/video/6dt2sxke3wyubdno>`__
-
-* Descárgate la ISO de Windows 11 de la página de `Microsoft <https://www.microsoft.com/es-es/software-download/windows11>`_
-
-* Creamos una nueva máquina virtual llamada **Windows11**
-
-* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 4GB de RAM, 4 procesadores, un adaptador en modo puente y una memoria de vídeo de 128MB. Omite la instalación desatendida y habilita EFI, Secure Boot y el TPM
-
-* Para la instalación desconecta el cable de red virtual:
-  
-  Configuración/Red/Adaptador1/Avanzadas/[  ]Cable conectado
-  
-* Selecciona "No tengo clave de producto" y selecciona Windows 11 Education  
-
-* Selecciona la instalación personalizada : instalar solo Windows (avanzado)
-
-* Configuramos Windows con una cuenta local [#f1]_, para ello :
-
-  * Omitimos una segunda distribución de teclado y cuando se quiera conectar a una red seleccionamos "No tengo internet"
-
-  * Seguimos con **Continuar con la configuración limitada**
-  
-  * Configuramos Windows con una cuenta local
- 
-    * usuario : **tunombre**
-    * contraseña : **@lumn0**
-
-  * Preguntas de seguridad para esta cuenta:
-   
-    * ¿Cuál era el nombre de tu primera mascota? **@lumn0**      
-    * ¿Cuál es el nombre de la ciudad en la que naciste? **@lumn0**      
-    * ¿Cuál era tu apodo de infancia? **@lumn0**
-
-* **No** permitimos que Microsoft y las aplicaciones usen tu ubicación, ni permitimos que encuentren nuestro dispositivo, es decir que en las siguientes preguntas, le diremos que "**No**" o "**Solo los obligatorios**": le daremos los mínimos permisos a Microsoft sobre nuestros datos y máquinas.
-
-* De igual manera rechazamos la ayuda del asistente digital y no usamos el reconocimiento de voz en línea
-
-.. admonition:: Importante: mostrar al profesor
-   :class: important
-
-   Cuando termines la instalación, apaga la máquina y expórtala a un archivo **OVA** (Archivo / Exportar servicio virtualizado). Cuando el profesor te la haya corregido, guarda el OVA en un **USB externo** y borra de VirtualBox la máquina virtual (con todos sus archivos) y el OVA del ordenador, para no llenar el disco duro de los ordenadores de clase. Si más adelante necesitas la máquina, la importas desde el USB.
-
-.. rubric:: Notas
-  
-.. [#f1] En el caso de que no aparezca haz la instalación como si fuera a ser parte de un Dominio
-
-Caso práctico: Windows Server 2022
-----------------------------------
-
-Windows Server es la plataforma para crear una infraestructura de aplicaciones conectadas, redes y servicios web. Como administrador de Windows Server, probablemente haya usado muchas de las consolas nativas de Administración de Microsoft (MMC) de Windows Server para mantener la infraestructura segura y disponible.
-
-
-* **Windows Server Standard:** la licencia da derecho a ejecutar como máximo dos máquinas virtuales. Es ideal para un entorno no virtualizado o poco virtualizado.
-
-* **Windows Server Datacenter:** permite ejecutar un número ilimitado de máquinas virtuales. Se recomienda para un entorno altamente virtualizado que requiera características de alta disponibilidad, incluida la agrupación en clústeres.
-
-* Respecto a la interfaz de usuario, durante la instalación se ofrecen dos posibilidades (desde Windows Server 2016 la elección es definitiva: ya no se puede pasar de una a otra después de instalar, como sí permitía Windows Server 2012):
-
-  * **Server Core:** reduce el espacio requerido en el disco, la posible superficie expuesta a ataques y especialmente los requisitos de servicio y reinicio del servidor.
-
-  * **Servidor con experiencia de escritorio (GUI):** ofrece los elementos de la interfaz de usuario y las herramientas de administración gráficas.
-
-Si no dispones de una licencia de Windows Server 2022, puedes obtener, de forma totalmente gratuita, una versión de evaluación plenamente funcional durante un periodo de 180 días en la siguiente dirección https://www.microsoft.com/es-ES/evalcenter/evaluate-windows-server-2022
-
-* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 4GB de RAM, 2CPU, un adaptador en modo puente y una memoria de vídeo de 128MB
-
-* Para la instalación seleccionamos: Windows Server 2022 Standard Evaluation (experiencia de escritorio)
-
-* Contraseña del Administrador: @lumn0
-
-* Utiliza un adaptador puente para la red con **IP** 10.4.X.Y/8 (255.0.0.0), donde X.Y son parte de las ips de vuestros equipos, en el caso de que tengas un portátil utiliza DHCP, **DNS** 8.8.8.8, **Gateway** 10.0.0.2
-
-* Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre
-
-* Comprobar que la zona horaria sea la correcta : Servidor local / Ajustar zona horaria
-
-* Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las **reglas de entrada**, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla **“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”** y, con el botón derecho, la habilitamos
-
-Caso práctico: Windows Server 2025
-----------------------------------
-
-Windows Server es la plataforma para crear una infraestructura de aplicaciones conectadas, redes y servicios web. Como administrador de Windows Server, probablemente haya usado muchas de las consolas nativas de Administración de Microsoft (MMC) de Windows Server para mantener la infraestructura segura y disponible.
-
-
-* **Windows Server Standard:** la licencia da derecho a ejecutar como máximo dos máquinas virtuales. Es ideal para un entorno no virtualizado o poco virtualizado.
-
-* **Windows Server Datacenter:** permite ejecutar un número ilimitado de máquinas virtuales. Se recomienda para un entorno altamente virtualizado que requiera características de alta disponibilidad, incluida la agrupación en clústeres.
-
-* Respecto a la interfaz de usuario, durante la instalación se ofrecen dos posibilidades (desde Windows Server 2016 la elección es definitiva: ya no se puede pasar de una a otra después de instalar, como sí permitía Windows Server 2012):
-
-  * **Server Core:** reduce el espacio requerido en el disco, la posible superficie expuesta a ataques y especialmente los requisitos de servicio y reinicio del servidor.
-
-  * **Servidor con experiencia de escritorio (GUI):** ofrece los elementos de la interfaz de usuario y las herramientas de administración gráficas.
-
-Si no dispones de una licencia de Windows Server 2025, puedes obtener, de forma totalmente gratuita, una versión de evaluación plenamente funcional durante un periodo de 180 días en la siguiente dirección https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025
-
-Las fechas de soporte de esta versión están en su página de ciclo de vida: https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025
-
-* Creamos una máquina virtual con 100GB de disco duro reservado dinámicamente, 8GB de RAM, 4CPU, un adaptador en modo **Red NAT** y una memoria de vídeo de 128MB
-
-* Para la instalación seleccionamos: Windows Server 2025 Standard Evaluation (experiencia de escritorio)
-
-* Contraseña del Administrador: @lumn0
-
-* Conecta el adaptador a la **Red NAT** de VirtualBox (``NatNetwork``, 10.0.2.0/24, en **Herramientas/Red/Redes NAT**) y ponle IP fija: **IP** 10.0.2.10/24 (255.255.255.0), **Gateway** 10.0.2.1 y **DNS** 8.8.8.8. En una Red NAT la puerta de enlace es la 10.0.2.1, no la 10.0.2.2 del modo NAT, y las máquinas conectadas a ella se ven entre sí, así que los clientes del dominio podrán llegar al servidor
-
-* Configurar nombre: Panel / Servidor local : Cambiamos nombre equipo, le llamamos SRV-tunombre
-
-* Comprobar que la zona horaria sea la correcta : Servidor local / Ajustar zona horaria
-
-* Habilitamos ping : Administrador del servidor / Panel / Herramientas, buscamos la opción de Firewall de Windows con seguridad avanzada y nos vamos a las **reglas de entrada**, que es donde el firewall nos está bloqueando el tráfico. Buscamos la regla **“Archivos e impresoras compartidas (petición eco: ICMPv4 de entrada)”** y, con el botón derecho, la habilitamos
-
-Caso práctico: Windows Server 2022 sin GUI
-------------------------------------------
-
-* Creamos una máquina virtual llamada **WS22tunombre**, con 100GB de disco duro reservado dinámicamente, 4GB de RAM, 2CPU, un adaptador en modo puente y una memoria de vídeo de 128MB
-
-* Para la instalación seleccionamos: Windows Server 2022 Standard Evaluation, **sin** "experiencia de escritorio" (la versión Server Core, sin la mayor parte del entorno gráfico)
-
-* Instalación nueva : Personalizada, instalar solo Windows (avanzado) y usamos todo el disco.
-
-* Contraseña del Administrador: @lumn0
-
-* Instala el servidor ssh
-
-* Utiliza un adaptador puente para la red con **IP** 10.4.X.Y/8 (255.0.0.0), donde X.Y son parte de las ips de vuestros equipos, en el caso de que tengas un portátil utiliza DHCP, **DNS** 8.8.8.8, **Gateway** 10.0.0.2
-
-* Cambia el nombre por WS22tunombre 
-
-* Habilita el ping
-
-* Instala el editor vi
-
-
-ayuda: :ref:`Configuración de Windows (PowerShell)`
-
-
+   <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
+   </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
+   </script>

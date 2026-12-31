@@ -403,12 +403,11 @@ usuarios_lista_ldap.sh
         .. literalinclude:: scripts/crear_usuarios_lista_ldap.sh
            :language: shell
 
-Ejercicio: Servicio de directorio LDAP
-""""""""""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-servicio-de-directorio-ldap"><summary>Ejercicio: Servicio de directorio LDAP</summary>
+
+.. _ej_adm_ldap:
 
 Parte de las cuatro máquinas del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con la red ya funcionando, compute-0-0 haciendo de router y root entrando por ssh sin contraseña desde compute-0-0 a los demás nodos (``ssh root@compute-0-2`` tiene que entrar directo, sin preguntas). Cada máquina tendrá este papel:
 
@@ -693,14 +692,13 @@ En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y
 Procesos: control y seguimiento
 ===============================
 
-Ejercicio: Procesos del sistema
-"""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-procesos-del-sistema"><summary>Ejercicio: Procesos del sistema</summary>
 
-Se hace en compute-0-0, con los usuarios del LDAP del :ref:`Ejercicio: Servicio de directorio LDAP`.
+.. _ej_adm_procesos:
+
+Se hace en compute-0-0, con los usuarios del LDAP del :ref:`Ejercicio: Servicio de directorio LDAP <ej_adm_ldap>`.
 
 **(1 punto) Pantallazo**\ :sup:`1`\ **: ciclo de vida**
 
@@ -793,18 +791,17 @@ Control de errores, como mínimo: ejecutarlo sin ser root, sin argumentos, con u
 
    </details>
 
-Ejercicio: LDAP, NFS y Slurm
-""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-ldap-nfs-y-slurm"><summary>Ejercicio: LDAP, NFS y Slurm</summary>
+
+.. _ej_adm_slurm:
 
 Parte de las cuatro máquinas del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna` y móntalas así:
 
 * **compute-0-0**
 
-  * Servidor y cliente LDAP con 30 usuarios aleatorios con formato ``tunombre_X`` en los grupos A, B y C (los de **generar_usuarios.sh** y **usuarios_ldap.sh** del :ref:`Ejercicio: Servicio de directorio LDAP`).
+  * Servidor y cliente LDAP con 30 usuarios aleatorios con formato ``tunombre_X`` en los grupos A, B y C (los de **generar_usuarios.sh** y **usuarios_ldap.sh** del :ref:`Ejercicio: Servicio de directorio LDAP <ej_adm_ldap>`).
   * Exporta por NFS el home de los usuarios.
   * Los usuarios y root pueden entrar por ssh en los nodos sin contraseña.
 
@@ -881,7 +878,7 @@ Tiene que quedar como este:
 
 **(2 puntos) Pantallazo**\ :sup:`3`\ **: carga.sh con Slurm**
 
-Añade a tu **carga.sh** del :ref:`Ejercicio: Procesos del sistema` la opción ``-slurm``, que en lugar de lanzar los procesos en local los encole con ``sbatch`` repartidos entre tus dos colas:
+Añade a tu **carga.sh** del :ref:`Ejercicio: Procesos del sistema <ej_adm_procesos>` la opción ``-slurm``, que en lugar de lanzar los procesos en local los encole con ``sbatch`` repartidos entre tus dos colas:
 
 .. code-block:: text
 
@@ -942,12 +939,11 @@ Ojo con dos cosas al hacer el pantallazo:
 Copias de seguridad, cron y systemd
 ===================================
 
-Ejercicio: Automatización de tareas
-"""""""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-automatizacion-de-tareas"><summary>Ejercicio: Automatización de tareas</summary>
+
+.. _ej_adm_automatizacion:
 
 Se usan las máquinas virtuales de los ejercicios anteriores. No se usan contenedores, porque hace falta systemd para el temporizador. La teoría está en :doc:`06_automatizacion_tareas`.
 
@@ -1207,14 +1203,13 @@ En la salida del ``ldapsearch`` tienen que salir las cuentas que ha bloqueado **
 Administración remota con SSH y rsync
 =====================================
 
-Ejercicio: Administración remota con SSH
-""""""""""""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-administracion-remota-con-ssh"><summary>Ejercicio: Administración remota con SSH</summary>
 
-Se usan las máquinas virtuales de los ejercicios anteriores. La teoría está en :doc:`04_ssh` (sobre todo :ref:`Ejercicio 1: SSH sin contraseña`) y en :ref:`rsync`.
+.. _ej_adm_ssh:
+
+Se usan las máquinas virtuales de los ejercicios anteriores. La teoría está en :doc:`04_ssh` (sobre todo :ref:`Ejercicio 1: SSH sin contraseña <ej_ssh_1>`) y en :ref:`rsync`.
 
 **(1 punto) rsync_backup.sh**
 
@@ -1326,16 +1321,15 @@ Sube el script.
 Servidor de impresión
 =====================
 
-Ejercicio: Servidor de impresión CUPS
-"""""""""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-servidor-de-impresion-cups"><summary>Ejercicio: Servidor de impresión CUPS</summary>
+
+.. _ej_adm_cups:
 
 **compute-0-0** hace de servidor de impresión, y **compute-0-1**, **compute-0-2** y **compute-0-3** de clientes, por la red interna. Todo se hace como root. La teoría está en :doc:`05_cups`.
 
-Hacen falta las claves SSH del :ref:`Ejercicio: LDAP, NFS y Slurm`, para configurar los nodos desde compute-0-0, y los usuarios del directorio del :ref:`Ejercicio: Servicio de directorio LDAP`, que se usan en la demostración. En el enunciado, **tuapellido** es tu apellido y **tunombre** tu nombre.
+Hacen falta las claves SSH del :ref:`Ejercicio: LDAP, NFS y Slurm <ej_adm_slurm>`, para configurar los nodos desde compute-0-0, y los usuarios del directorio del :ref:`Ejercicio: Servicio de directorio LDAP <ej_adm_ldap>`, que se usan en la demostración. En el enunciado, **tuapellido** es tu apellido y **tunombre** tu nombre.
 
 **(1 punto) El servidor de impresión y los clientes**
 
@@ -1446,16 +1440,15 @@ Sube **gestiona_cola.sh** e **informe_impresion.sh**.
 Gestión automatizada con Ansible
 ================================
 
-Ejercicio: Despliegue del clúster con Ansible
-"""""""""""""""""""""""""""""""""""""""""""""
-
 .. raw:: html
 
-   <details class="enunciado"><summary>Ver el enunciado</summary>
+   <details class="ejercicio" id="ejercicio-despliegue-del-cluster-con-ansible"><summary>Ejercicio: Despliegue del clúster con Ansible</summary>
 
-Vamos a desplegar con Ansible todo el clúster del :ref:`Ejercicio: LDAP, NFS y Slurm`, usando un **rol creado por ti** y publicado en tu repositorio de GitHub. La teoría está en :doc:`12_ansible`, sobre todo en :ref:`Creación de un rol` y en el caso práctico del final, que instala un rol desde Ansible Galaxy.
+.. _ej_adm_ansible:
 
-Parte de las cuatro máquinas del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, **sin nada instalado**: sin LDAP, NFS, autofs, Slurm ni Environment Modules. Son las del grupo **maquinas limpias** que clonaste en el :ref:`Ejercicio: Servicio de directorio LDAP`.
+Vamos a desplegar con Ansible todo el clúster del :ref:`Ejercicio: LDAP, NFS y Slurm <ej_adm_slurm>`, usando un **rol creado por ti** y publicado en tu repositorio de GitHub. La teoría está en :doc:`12_ansible`, sobre todo en :ref:`Creación de un rol` y en el caso práctico del final, que instala un rol desde Ansible Galaxy.
+
+Parte de las cuatro máquinas del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, **sin nada instalado**: sin LDAP, NFS, autofs, Slurm ni Environment Modules. Son las del grupo **maquinas limpias** que clonaste en el :ref:`Ejercicio: Servicio de directorio LDAP <ej_adm_ldap>`.
 
 Todo lo que sigue se despliega con Ansible, con compute-0-0 como servidor y compute-0-1, compute-0-2 y compute-0-3 como clientes:
 
@@ -1494,8 +1487,41 @@ Environment Modules instalado en el clúster.
 .. raw:: html
 
    <style>
-   details.enunciado{border:1px solid #ddd;border-radius:6px;margin:0 0 1em;padding:.3em 1em}
-   details.enunciado>summary{cursor:pointer;padding:.2em 0;color:#666}
-   details.enunciado[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    </style>
 
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

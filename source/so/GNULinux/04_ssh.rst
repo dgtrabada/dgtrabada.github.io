@@ -37,15 +37,19 @@ Algunas opciones típicas de ``/etc/ssh/sshd_config`` para asegurar un servidor 
 * ``Port 2222`` cambiar el puerto por defecto no aporta seguridad real, pero reduce el ruido de los escaneos automáticos.
 * ``AllowUsers user1 user2`` lista de usuarios que pueden conectarse.
 
-Ejercicio 1: SSH sin contraseña
-===============================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-ssh-sin-contrasena"><summary>Ejercicio 1: SSH sin contraseña</summary>
+
+.. _ej_ssh_1:
 
 Vídeo de ayuda: `ssh y rsync <https://mediateca.educa.madrid.org/video/6h8aqs9h2qu2bw6d>`__.
 
 Vamos a hacer que el usuario **root** de cada máquina pueda entrar en la otra por ssh sin contraseña, exportando la clave pública.
 
-Preparar las máquinas
----------------------
+.. _preparar-las-maquinas:
+
+**Preparar las máquinas**
 
 Haz dos clones enlazados de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC, y conéctalos entre sí con una **red interna**:
 
@@ -68,8 +72,9 @@ Configura las dos máquinas:
 
   .. image:: imagenes/ssh_ej_hosts.png
 
-Acceso sin contraseña con clave pública
----------------------------------------
+.. _acceso-sin-contrasena-con-clave-publica:
+
+**Acceso sin contraseña con clave pública**
 
 Haz estos pasos **en las dos máquinas**, porque cada una tiene que poder entrar en la otra.
 
@@ -146,8 +151,15 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 2: Sincronizar carpetas con rsync
-===========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-sincronizar-carpetas-con-rsync"><summary>Ejercicio 2: Sincronizar carpetas con rsync</summary>
+
+.. _ej_ssh_2:
 
 Crea la siguiente estructura de carpetas en compute-0-0, cambiando **tunombre** por tu nombre:
 
@@ -189,10 +201,15 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH
-===============================================================
+.. raw:: html
 
-En el ejercicio 2 la copia estaba en la misma máquina: si se rompe el disco de compute-0-0, se pierden ``DOC`` y ``DOC_copy`` a la vez. Ahora vamos a guardar la copia en compute-0-1. ``rsync`` usa SSH para conectarse a la otra máquina y, como en el :ref:`Ejercicio 1: SSH sin contraseña` ya copiamos la clave pública, no pedirá contraseña (así se podría automatizar, por ejemplo con :ref:`Crontab`).
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-copia-de-seguridad-en-otra-maquina-con-rsync-y-ssh"><summary>Ejercicio 3: Copia de seguridad en otra máquina con rsync y SSH</summary>
+
+En el ejercicio 2 la copia estaba en la misma máquina: si se rompe el disco de compute-0-0, se pierden ``DOC`` y ``DOC_copy`` a la vez. Ahora vamos a guardar la copia en compute-0-1. ``rsync`` usa SSH para conectarse a la otra máquina y, como en el :ref:`Ejercicio 1: SSH sin contraseña <ej_ssh_1>` ya copiamos la clave pública, no pedirá contraseña (así se podría automatizar, por ejemplo con :ref:`Crontab`).
 
 Desde compute-0-0, sincroniza ``DOC`` con la carpeta ``DOC_copy`` del home de root en compute-0-1:
 
@@ -238,8 +255,13 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 4: Tuberías a través de SSH
-=====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-tuberias-a-traves-de-ssh"><summary>Ejercicio 4: Tuberías a través de SSH</summary>
 
 Cuando ejecutamos ``ssh máquina comando``, la entrada y la salida estándar del comando remoto quedan conectadas con nuestra terminal. Por eso podemos usar tuberías (``|``) y redirecciones (``>``) entre dos máquinas, igual que entre dos comandos de la misma máquina.
 
@@ -266,7 +288,7 @@ Las tuberías funcionan en los dos sentidos:
 
   ``tar czf - DOC`` comprime ``DOC`` en compute-0-0 y lo envía por la tubería; ``ssh`` lo transmite cifrado y, en compute-0-1, ``tar xzf - -C DOC_tar`` lo lee de su entrada y lo descomprime dentro de ``DOC_tar``.
 
-Haz lo siguiente desde compute-0-0, como root, con la carpeta ``DOC`` del :ref:`Ejercicio 2: Sincronizar carpetas con rsync`:
+Haz lo siguiente desde compute-0-0, como root, con la carpeta ``DOC`` del :ref:`Ejercicio 2: Sincronizar carpetas con rsync <ej_ssh_2>`:
 
 * Busca en ``/etc/passwd`` de compute-0-1 los usuarios que usan ``bash``, filtrando en compute-0-0:
 
@@ -309,8 +331,13 @@ Tiene que verse, ejecutado en compute-0-0:
 
    </details>
 
-Ejercicio 5 (voluntario): Bloquear ataques de fuerza bruta con fail2ban
-=======================================================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-voluntario-bloquear-ataques-de-fuerza-bruta-con-fail2ban"><summary>Ejercicio 5 (voluntario): Bloquear ataques de fuerza bruta con fail2ban</summary>
 
 Cualquier servidor SSH abierto a internet recibe cada día miles de intentos de bots que prueban usuarios y contraseñas (ataques de **fuerza bruta**). **fail2ban** es un servicio que vigila los registros del sistema y, cuando una IP falla demasiadas veces al iniciar sesión, añade una regla al cortafuegos (nftables) que la **bloquea** durante un tiempo. Pasado ese tiempo, la desbloquea sola.
 
@@ -388,13 +415,19 @@ Tiene que verse, en compute-0-0:
 
    </details>
 
-Ejercicio 6: Túneles SSH y sshfs
-================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-6-tuneles-ssh-y-sshfs"><summary>Ejercicio 6: Túneles SSH y sshfs</summary>
 
 Además de comandos y archivos, por una conexión SSH pueden viajar **conexiones de red**: es un **túnel SSH**. También podemos **montar** una carpeta de otra máquina por SSH y trabajar con ella como si fuera local: es **sshfs**.
 
-Túnel local con -L
-------------------
+.. _tunel-local-con-l:
+
+**Túnel local con -L**
 
 Muchos servicios solo escuchan en ``127.0.0.1`` (localhost), por seguridad: un panel de administración, una base de datos… Desde otra máquina no se puede llegar a ellos. Con un túnel SSH sí, porque la conexión entra por el puerto 22, cifrada, y sale **dentro** del servidor:
 
@@ -431,8 +464,9 @@ En **compute-0-1**, intenta ver la web directamente: no se puede. Después abre 
 
    Si al hacer ``ssh compute-0-0`` desde compute-0-1 entras en la propia compute-0-1, revisa ``/etc/hosts``: la línea ``127.0.1.1`` tiene que tener el nombre de **esa** máquina.
 
-Montar una carpeta remota con sshfs
------------------------------------
+.. _montar-una-carpeta-remota-con-sshfs:
+
+**Montar una carpeta remota con sshfs**
 
 En **compute-0-1**, crea una carpeta con un archivo:
 
@@ -485,8 +519,110 @@ Tiene que verse:
 
 .. raw:: html
 
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-7-cortafuegos-con-ufw"><summary>Ejercicio 7: Cortafuegos con ufw</summary>
+
+**ufw** es el cortafuegos sencillo de Ubuntu. Viene instalado, pero **desactivado**: por eso los servicios que montamos funcionan sin abrir ningún puerto. Al activarlo bloquea todo lo que entra, salvo lo que permitamos, y deja salir todo.
+
+.. code-block:: bash
+
+   ufw status                # ver si está activo y sus reglas
+   ufw allow ssh             # permitir SSH
+   ufw enable                # activar
+   ufw allow 80/tcp          # abrir un puerto
+   ufw delete allow 80/tcp   # quitar la regla
+   ufw disable               # desactivar
+
+.. important::
+
+   Permite SSH **antes** de activarlo: si no, no podrás volver a entrar en remoto.
+
+En **compute-0-0**, instala Apache, pon tu nombre en la web y activa el cortafuegos dejando pasar solo SSH:
+
+.. code-block:: bash
+
+   apt install apache2
+   echo "Web de tunombre" > /var/www/html/index.html
+   ufw allow ssh
+   ufw enable
+
+Desde **compute-0-1**, comprueba que la web no responde. Después abre el puerto 80 de compute-0-0 por SSH y vuelve a probar:
+
+.. code-block:: bash
+
+   curl -m 5 http://compute-0-0      # no responde: se rinde a los 5 segundos
+   ssh compute-0-0 ufw allow 80/tcp
+   curl -m 5 http://compute-0-0      # Web de tunombre
+   ssh compute-0-0 ufw status
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-ssh-ufw"><summary>Entrega: Ejercicio SSH 7: Cortafuegos con ufw</summary>
+
+Sube el **pantallazo**\ :sup:`9`, en compute-0-1, como este:
+
+.. image:: imagenes/ssh_ej_ufw.png
+
+Tiene que verse:
+
+* El primer ``curl``, que no responde.
+* La web con *tunombre* después de abrir el puerto.
+* Las reglas de ``ufw status``, con el **22** y el **80** permitidos.
+
+.. raw:: html
+
+   </details>
+
+Al terminar, desactiva el cortafuegos en compute-0-0 con ``ufw disable``, para que no bloquee los servicios de las prácticas siguientes.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

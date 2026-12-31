@@ -4,8 +4,9 @@ Ejercicios PowerShell comandos
 
 Lee la teoría de :doc:`06_powershell` y realiza los siguientes ejercicios.
 
-Ejercicio 1: Listados con comodines
-===================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-listados-con-comodines"><summary>Ejercicio 1: Listados con comodines</summary>
 
 Consulta :ref:`Ficheros y directorios` y :ref:`Caracteres especiales`. Los comodines sirven para elegir varios archivos por su nombre: ``*`` vale por cualquier número de caracteres (también ninguno), ``?`` por un solo carácter y ``[abc]`` por uno de los caracteres de la lista.
 
@@ -49,8 +50,13 @@ Ahora con tu carpeta personal:
 
 Sube un **pantallazo**\ :sup:`2`, donde se vean estos cinco puntos.
 
-Ejercicio 2: Carpetas y árbol de directorios
-============================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-carpetas-y-arbol-de-directorios"><summary>Ejercicio 2: Carpetas y árbol de directorios</summary>
 
 Haz el siguiente esquema de directorios:
 
@@ -88,10 +94,15 @@ Por último, comprime el árbol en un zip y descomprímelo en otra carpeta:
 
 Sube un **pantallazo**\ :sup:`6`, donde se vean el zip con ``ls`` y el árbol de ``copia_arbol``. ¿Aparece dentro el enlace ``atajo_tunombre``? ¿Como enlace o como una carpeta normal?
 
-Ejercicio 3: Servidor SSH
-=========================
+.. raw:: html
 
-Instala el servidor SSH (consulta :ref:`Instalar el servidor ssh`) y conéctate desde tu ordenador a la máquina virtual de Windows. Si la máquina virtual está en NAT, necesitas un reenvío de puertos, como en el ejercicio 3 de :doc:`02b_ejercicios_configuracion`.
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-servidor-ssh"><summary>Ejercicio 3: Servidor SSH</summary>
+
+Instala el servidor SSH (consulta :ref:`Instalar el servidor ssh`) y conéctate desde tu ordenador a la máquina virtual de Windows. Si la máquina virtual está en NAT, necesitas un reenvío de puertos, como en el ejercicio 4 de :doc:`02b_ejercicios_configuracion`.
 
 Al entrar por SSH, el intérprete es el Símbolo del sistema (cmd), no PowerShell. Ejecuta:
 
@@ -105,8 +116,13 @@ Al entrar por SSH, el intérprete es el Símbolo del sistema (cmd), no PowerShel
 
 Haz un **pantallazo**\ :sup:`7`, donde se vean los comandos, el cambio a PowerShell (el prompt pasa a empezar por ``PS``) y la salida de ``ls``.
 
-Ejercicio 4: Información del equipo y red
-=========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-informacion-del-equipo-y-red"><summary>Ejercicio 4: Información del equipo y red</summary>
 
 Consulta :ref:`Información de hardware` y :ref:`Configuración de Windows (PowerShell)` y ejecuta:
 
@@ -143,10 +159,15 @@ Responde:
 #. ¿Cuánta memoria libre tiene tu máquina virtual, en GB?
 #. Detén el servicio con ``Stop-Service sshd`` y vuelve a ejecutar el ``netstat`` y el ``Test-NetConnection``. ¿Sigue apareciendo el puerto 22? ¿Qué vale ahora ``TcpTestSucceeded``? Vuelve a iniciarlo con ``Start-Service sshd``.
 
-Ejercicio 5: Configurar la red desde la línea de comandos
-=========================================================
+.. raw:: html
 
-Es lo mismo que hiciste con ventanas en el ejercicio 3 de :doc:`02b_ejercicios_configuracion`, pero sin ratón. Consulta :ref:`Configuración de Windows (PowerShell)`. Hazlo en la ventana de la máquina virtual y no por SSH: al cambiar la IP se corta la conexión.
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-configurar-la-red-desde-la-linea-de-comandos"><summary>Ejercicio 5: Configurar la red desde la línea de comandos</summary>
+
+Es lo mismo que hiciste con ventanas en el ejercicio 4 de :doc:`02b_ejercicios_configuracion`, pero sin ratón. Consulta :ref:`Configuración de Windows (PowerShell)`. Hazlo en la ventana de la máquina virtual y no por SSH: al cambiar la IP se corta la conexión.
 
 **El adaptador de red de VirtualBox**
 
@@ -206,8 +227,13 @@ Al terminar, deja la red como estaba: vuelve a DHCP y, si usas NAT para el SSH, 
    netsh interface ip set address name="Ethernet" source=dhcp
    netsh interface ip set dns name="Ethernet" source=dhcp
 
-Ejercicio 6: Ayuda de comandos
-==============================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-6-ayuda-de-comandos"><summary>Ejercicio 6: Ayuda de comandos</summary>
 
 **Descubrir comandos**
 
@@ -243,8 +269,13 @@ Guarda en un archivo llamado **ayuda.txt** la ayuda de PowerShell de los comando
 #. Haz que salgan las 3 últimas líneas del archivo ayuda.txt. Sube un **pantallazo**\ :sup:`12` de la salida.
 #. Haz que salga la línea 10 del archivo ayuda.txt; en el caso de que esté vacía saca la 11, o la 12... Sube un **pantallazo**\ :sup:`13` de la salida.
 
-Ejercicio 7: Profile
-====================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-7-profile"><summary>Ejercicio 7: Profile</summary>
 
 Los profiles son un script que se ejecuta cuando se inicia PowerShell. También se puede usar un perfil si quieres personalizar el entorno, cambiar los colores de fondo, etc. PowerShell aplicará estos cambios a cada nueva sesión que inicie.
 
@@ -273,15 +304,25 @@ Abre una nueva sesión y sube un **pantallazo**\ :sup:`14` donde se vea el mensa
 
 Responde a la siguiente pregunta: en el caso de que quisiéramos cambiar el profile de todos los usuarios, ¿cuál sería el archivo que tendríamos que cambiar?
 
-Ejercicio 8: Alias
-==================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-8-alias"><summary>Ejercicio 8: Alias</summary>
 
 Un alias es un nombre alternativo para un cmdlet o para un elemento de comando, como una función, un script, un archivo o un archivo ejecutable. Puedes usar el alias en lugar del nombre del comando en cualquier comando de PowerShell. Para buscar todos los alias de PowerShell disponibles en el entorno, usa el cmdlet ``Get-Alias``.
 
 Crea el alias llamado **mostrar**, que tiene que mostrar todas las líneas del archivo que recibe como argumento. Haz que esté presente cada vez que inicies una sesión de PowerShell y haz un **pantallazo**\ :sup:`15` del comando ``Get-Alias`` donde aparezca el nuevo alias que has creado.
 
-Ejercicio 9: Procesos y servicios
-=================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-9-procesos-y-servicios"><summary>Ejercicio 9: Procesos y servicios</summary>
 
 **Primero, ejecuta y fíjate en lo que sale**
 
@@ -314,8 +355,13 @@ Sin que te demos los comandos, cambiando los de arriba:
 
 Sube un **pantallazo**\ :sup:`16`, donde se vean los comandos que has usado en estos siete puntos y su salida.
 
-Ejercicio 10: Trabajar con objetos
-==================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-10-trabajar-con-objetos"><summary>Ejercicio 10: Trabajar con objetos</summary>
 
 Los comandos de PowerShell devuelven objetos, no texto: se pueden ordenar, contar o exportar por sus propiedades. Consulta :ref:`Trabajando con objetos` y ejecuta:
 
@@ -348,8 +394,13 @@ Sube un **pantallazo**\ :sup:`17`, donde se vean la salida de los dos primeros c
 
 Responde: ¿cómo cambiarías el primer comando para que muestre los 3 procesos que más CPU han usado?
 
-Ejercicio 11: Gestores de paquetes
-==================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-11-gestores-de-paquetes"><summary>Ejercicio 11: Gestores de paquetes</summary>
 
 Consulta :ref:`Gestores de paquetes: winget y Chocolatey`. Vas a instalar vim con winget y nano con Chocolatey, en PowerShell como administrador.
 
@@ -396,3 +447,49 @@ Abre una sesión nueva de PowerShell (así se comprueba que el alias ``vi`` est�
 
    type archivo.dat
    Test-Path -Path archivo.dat
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
+   </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

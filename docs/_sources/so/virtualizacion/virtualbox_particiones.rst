@@ -23,7 +23,7 @@ Vídeo: `Ejercicio 01 Particiones <https://mediateca.educa.madrid.org/video/5gf5
   * Pantalla -> Memoria de vídeo: 128 MB
   * Almacenamiento: dentro del controlador IDE aparecerá un disco (Vacío); carga la ISO de DRBL Live (por ejemplo, ``drbl-live-xfce-2.5.1-16-amd64.iso``)
 
-* Arranca DRBL Live y abre **GParted** (desde el menú Applications o con ``sudo gparted`` en una terminal)
+* Arranca DRBL Live (ver :ref:`Iniciar un live CD (drbl-live)`) y abre **GParted** (desde el menú Applications o con ``sudo gparted`` en una terminal)
 
 * El disco es nuevo y no tiene tabla de particiones: créala en Dispositivo -> Crear tabla de particiones -> **msdos**. Solo con msdos existen las particiones extendidas y lógicas
 

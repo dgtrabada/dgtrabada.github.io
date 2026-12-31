@@ -2,8 +2,9 @@
 Ejercicios comandos básicos
 *****************************
 
-Ejercicio 1: árbol de directorios
-=================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-arbol-de-directorios"><summary>Ejercicio 1: árbol de directorios</summary>
 
 Haz el siguiente esquema de directorios; donde pone **tuNombre** haz que aparezca una carpeta con tu nombre:
 
@@ -15,8 +16,13 @@ Si hacemos ``tree H`` obtenemos:
 
 Cuando termines sube un **pantallazo** del comando ``tree H``.
 
-Ejercicio 2: link simbólico
-===========================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-link-simbolico"><summary>Ejercicio 2: link simbólico</summary>
 
 Crea un link simbólico dentro de **O** hasta la carpeta con **tuNombre**; tiene que aparecer como se ve en la imagen:
 
@@ -24,8 +30,13 @@ Crea un link simbólico dentro de **O** hasta la carpeta con **tuNombre**; tiene
 
 Cuando termines sube un **pantallazo** del comando ``tree H``.
 
-Ejercicio 3: mover carpetas con mv
-==================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-mover-carpetas-con-mv"><summary>Ejercicio 3: mover carpetas con mv</summary>
 
 Utilizando el comando ``mv`` cambia el orden de las carpetas para que aparezca la siguiente estructura cuando ejecutamos el comando ``tree H``:
 
@@ -33,8 +44,13 @@ Utilizando el comando ``mv`` cambia el orden de las carpetas para que aparezca l
 
 Cuando termines sube un **pantallazo** del comando ``tree H``.
 
-Ejercicio 4: caminos a ROMA
-===========================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-caminos-a-roma"><summary>Ejercicio 4: caminos a ROMA</summary>
 
 Utiliza la línea de comandos y ejecuta los siguientes comandos:
 
@@ -56,8 +72,13 @@ Utiliza la línea de comandos y ejecuta los siguientes comandos:
 
 No todos los caminos nos llevan a **ROMA**, ¿cuál o cuáles no nos llevan...?
 
-Ejercicio 5: copiar y comparar carpetas
-=======================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-copiar-y-comparar-carpetas"><summary>Ejercicio 5: copiar y comparar carpetas</summary>
 
 * Crea la carpeta **a1**.
 * Dentro de **a1** tenemos dos carpetas **b** y **c**.
@@ -78,8 +99,13 @@ Ejercicio 5: copiar y comparar carpetas
 
 Escribe un comando que obtenga la diferencia entre estas dos carpetas y sube un **pantallazo** utilizándolo.
 
-Ejercicio 6: comando find
-=========================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-6-comando-find"><summary>Ejercicio 6: comando find</summary>
 
 Comando ``find``. Crea el siguiente árbol de carpetas:
 
@@ -95,8 +121,13 @@ Cuando termines vuelve al principio y busca la carpeta que has creado con tu nom
 
 Sube un **pantallazo** en el que aparezcan el comando ``tree 1`` y el comando que has utilizado para encontrar la carpeta con tu nombre.
 
-Ejercicio 7: comando tar
-========================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-7-comando-tar"><summary>Ejercicio 7: comando tar</summary>
 
 Crea el archivo **1.tar.gz** a partir de la carpeta **1** y lista los archivos utilizando el comando:
 
@@ -106,8 +137,13 @@ Crea el archivo **1.tar.gz** a partir de la carpeta **1** y lista los archivos u
 
 Haz un **pantallazo** de la salida.
 
-Ejercicio 8: copias incrementales con tar
-=========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-8-copias-incrementales-con-tar"><summary>Ejercicio 8: copias incrementales con tar</summary>
 
 Una copia **total** guarda todos los archivos. Una copia **incremental** guarda solo los que han cambiado o son nuevos desde la copia anterior, por eso ocupa menos y tarda menos.
 
@@ -155,8 +191,13 @@ Tiene que verse:
 * La copia incremental solo con ``b.txt`` y ``c.txt``.
 * ``a.txt`` recuperado, con tu nombre.
 
-Ejercicio 9: más opciones de find
-=================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-9-mas-opciones-de-find"><summary>Ejercicio 9: más opciones de find</summary>
 
 Crea esta carpeta con ficheros de prueba (``truncate -s`` crea un fichero del tamaño indicado):
 
@@ -188,3 +229,49 @@ Tiene que verse:
 
 * Tu usuario en el prompt (**tunombre**).
 * Los ocho comandos, cada uno con la misma salida que en la imagen.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
+   </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

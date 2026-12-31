@@ -4,18 +4,314 @@ Casos prácticos : Active Directory
 
 En este caso práctico vamos a montar el dominio **tunombre.local** con un controlador de dominio (**SRV-tunombre**), un cliente Windows 11 y un cliente Ubuntu. Antes de empezar repasa la teoría de :doc:`07_AD_DS`.
 
-Al final de cada apartado tienes desplegada la **entrega** que tienes que subir al curso. Las imágenes de ejemplo de las entregas pueden ser de una versión anterior del caso (Windows Server 2022 y otros nombres de equipo): fíjate en lo que dice el texto de cada entrega.
+El caso está dividido en 8 ejercicios. Pulsa sobre un ejercicio para abrirlo; casi todos terminan con la **entrega** que tienes que subir al curso. Las imágenes de ejemplo de las entregas pueden ser de una versión anterior del caso (Windows Server 2022 y otros nombres de equipo): fíjate en lo que dice el texto de cada entrega.
 
-Crea los siguientes clones enlazados, con el adaptador conectado a la **Red NAT** de VirtualBox (``NatNetwork``, 10.0.2.0/24):
+.. important::
 
-* Clon enlazado 1 de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tunombre** con IP 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8
-* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC1-tunombre** con IP 10.0.2.11/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (el servidor)
-* Clon enlazado 3 de **MV Ubuntu 26.04** llamado **ubuntu01** con IP 10.0.2.20/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (lo usaremos en el último apartado)
+   Todos los ejercicios se hacen sobre las mismas máquinas y unos dependen de otros: cada uno dice al principio cuáles necesitas tener hechos.
+
+Las carpetas compartidas, la instalación de programas por GPO y el resto de la administración del dominio los veremos en el :doc:`08_Caso_practico_AD_rednat`.
+
+.. _clones-enlazados-del-dominio-tunombre-local:
+
+**Las máquinas del caso**
+
+Vamos a trabajar con tres clones enlazados, con el adaptador conectado a la **Red NAT** de VirtualBox (``NatNetwork``, 10.0.2.0/24). No te preocupes si ahora te parecen muchos datos: no hay que hacerlo todo de golpe, las máquinas se van creando y configurando a lo largo de los ejercicios. Esta lista es para que sepas qué vamos a montar y para consultarla cuando te haga falta:
+
+* Clon enlazado 1 de **Windows Server 2025** llamado **SRV-tunombre** con IP 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. La máquina de la que sale la instalas en el ejercicio 1
+* Clon enlazado 2 de :ref:`Windows 11 <instalacion_windows_11>` llamado **WC1-tunombre** con IP 10.0.2.11/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (el servidor)
+* Clon enlazado 3 de **MV Ubuntu 26.04** llamado **ubuntu01** con IP 10.0.2.20/24, puerta de enlace 10.0.2.1 y DNS 10.0.2.10 (lo usaremos en el ejercicio 6)
 
 El servidor debe tener **IP fija**: va a ser el controlador de dominio y el DNS de la red, y los clientes lo tienen que localizar siempre en la misma dirección.
 
-Instalación de Active Directory y creación del dominio
-------------------------------------------------------
+Montar el dominio tunombre.local
+--------------------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="caso-practico-windows-server-2025"><summary>Ejercicio 1: Instalar y configurar Windows Server 2025</summary>
+
+.. _ad_caso_ws2025:
+
+Sigue los pasos en el siguiente visor (mueve la barra o usa los botones): del 1 al 10 se crea la máquina en VirtualBox, del 11 al 23 se instala Windows Server 2025 y del 24 al 33 se configura.
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv01.png
+         :alt: Paso 1: Nueva máquina virtual
+
+      **Paso 1:** Descarga la ISO de Windows Server 2025. Si no tienes licencia, hay una versión de evaluación gratuita, que funciona completa durante 180 días, en https://www.microsoft.com/es-es/evalcenter/download-windows-server-2025 (las fechas de soporte están en su `página de ciclo de vida <https://learn.microsoft.com/es-es/lifecycle/products/windows-server-2025>`__). Después, en VirtualBox, pulsa **Nueva**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv02.png
+         :alt: Paso 2: Nombre e imagen ISO
+
+      **Paso 2:** Escribe el nombre, **Windows Server 2025**. Despliega **ISO Image** y elige **Otro...**
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv03.png
+         :alt: Paso 3: Elegir la ISO
+
+      **Paso 3:** Busca en **Descargas** la ISO que has bajado, selecciónala y pulsa **Abrir**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv04.png
+         :alt: Paso 4: Sin instalación desatendida
+
+      **Paso 4:** Al elegir la ISO, VirtualBox marca solo **Proceed with Unattended Installation**: **desmárcalo**, porque instalaría la edición sin escritorio. Comprueba también **OS Version**: si pone *Windows Server 2022*, cámbialo a **Windows Server 2025 (64-bit)**. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv05.png
+         :alt: Paso 5: Memoria, CPU y disco
+
+      **Paso 5:** Pon **8192 MB** de memoria, **4** CPU y **100 GB** de disco, y pulsa **Siguiente**. El disco se reserva dinámicamente: el archivo empieza ocupando muy poco y crece según se usa.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv06.png
+         :alt: Paso 6: Resumen
+
+      **Paso 6:** Comprueba los datos en el resumen y pulsa **Terminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv07.png
+         :alt: Paso 7: Modo experto
+
+      **Paso 7:** Para ver las redes de VirtualBox hace falta el modo experto. En la pantalla de inicio (el primer icono de la izquierda) pulsa **Preferencias**, elige **Expert** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv08.png
+         :alt: Paso 8: Crear la Red NAT
+
+      **Paso 8:** Abre la herramienta **Red** (el icono recuadrado de la izquierda) y la pestaña **Redes NAT**. Si no hay ninguna, pulsa **Crear**: aparece ``NatNetwork``, con la red 10.0.2.0/24. Si ya la tienes, no crees otra.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv09.png
+         :alt: Paso 9: Conectar el adaptador a la Red NAT
+
+      **Paso 9:** Vuelve a la máquina, pulsa **Configuración** y entra en **Red**. En **Conectar a** elige **Red NAT**, comprueba que el nombre es **NatNetwork** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_mv10.png
+         :alt: Paso 10: Iniciar la máquina
+
+      **Paso 10:** Repasa los datos: 8192 MB, 4 procesadores, 128 MB de memoria de vídeo (es lo que viene puesto), disco de 100 GB, la ISO en la unidad óptica y **Red NAT**. Pulsa **Iniciar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst01.png
+         :alt: Paso 11: Idioma
+
+      **Paso 11:** La máquina arranca desde la ISO y empieza la instalación. Deja **Español (España, internacional)** en el idioma y en el formato de hora y moneda, y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst02.png
+         :alt: Paso 12: Teclado
+
+      **Paso 12:** Comprueba que el teclado es **Español** y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst03.png
+         :alt: Paso 13: Instalar Windows Server
+
+      **Paso 13:** Elige **Instalar Windows Server**, marca **Acepto que se elimine todo** (el disco de la máquina virtual está vacío, así que no se pierde nada) y pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst04.png
+         :alt: Paso 14: Edición con experiencia de escritorio
+
+      **Paso 14:** Elige **Windows Server 2025 Standard Evaluation (experiencia de escritorio)** y pulsa **Siguiente**. Cuidado: la que sale marcada es la primera, **Server Core**, que no tiene entorno gráfico, y después de instalar ya no se puede cambiar.
+
+      * **Server Core** o **experiencia de escritorio:** Server Core ocupa menos disco, se reinicia menos y tiene menos superficie expuesta a ataques; la experiencia de escritorio añade la interfaz gráfica y las herramientas de administración gráficas, que son las que usamos en este caso.
+      * **Standard** o **Datacenter:** la licencia Standard da derecho a ejecutar como máximo dos máquinas virtuales, así que es para entornos poco virtualizados; Datacenter permite un número ilimitado y añade más funciones de alta disponibilidad.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst05.png
+         :alt: Paso 15: Términos de licencia
+
+      **Paso 15:** Lee los términos de licencia y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst06.png
+         :alt: Paso 16: Disco
+
+      **Paso 16:** Selecciona **Disco 0 Espacio sin asignar**, de 100 GB, y pulsa **Siguiente**. No hace falta crear particiones: las crea el instalador.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst07.png
+         :alt: Paso 17: Listo para instalar
+
+      **Paso 17:** Comprueba en el resumen que pone **experiencia de escritorio** y pulsa **Instalar**. Si no lo pone, vuelve con **Atrás** y elige bien la edición.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst08.png
+         :alt: Paso 18: Instalación en marcha
+
+      **Paso 18:** Espera a que termine. La máquina se reinicia sola varias veces: si vuelve a salir el mensaje para arrancar desde el CD o DVD, **no pulses ninguna tecla**, o empezará otra vez la instalación.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst09.png
+         :alt: Paso 19: Contraseña del Administrador
+
+      **Paso 19:** Escribe dos veces la contraseña del **Administrador**, ``@lumn0``, y pulsa **Finalizar**. Con el icono del ojo puedes comprobar que la has escrito bien.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst10.png
+         :alt: Paso 20: Pantalla de bloqueo
+
+      **Paso 20:** Para desbloquear, el servidor pide **Ctrl+Alt+Supr**. En la máquina virtual usa el menú **Entrada/Teclado/Insertar Ctrl-Alt-Supr** de VirtualBox, o **Ctrl derecho+Supr**: si pulsas Ctrl+Alt+Supr, lo recibe también tu equipo.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst11.png
+         :alt: Paso 21: Iniciar sesión
+
+      **Paso 21:** Escribe la contraseña ``@lumn0`` y pulsa Intro.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst12.png
+         :alt: Paso 22: Datos de diagnóstico
+
+      **Paso 22:** En **Enviar datos de diagnóstico a Microsoft**, baja en la lista, elige **Solo obligatorios** y pulsa **Aceptar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_inst13.png
+         :alt: Paso 23: Administrador del servidor
+
+      **Paso 23:** Al iniciar sesión se abre solo el **Administrador del servidor**. En el aviso de Windows Admin Center, marca **No volver a mostrar este mensaje** y ciérralo. Ya tienes Windows Server 2025 instalado.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg01.png
+         :alt: Paso 24: Servidor local
+
+      **Paso 24:** En el **Administrador del servidor**, entra en **Servidor local**. Aquí se ve y se cambia casi todo lo que vamos a configurar. En **Ethernet** pone que la IP la asigna un **DHCP**: pulsa en ese enlace para ponerle una fija.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg02.png
+         :alt: Paso 25: Propiedades de IPv4
+
+      **Paso 25:** Botón derecho del ratón sobre **Ethernet**/**Propiedades**. Selecciona **Protocolo de Internet versión 4 (TCP/IPv4)** y pulsa **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg03.png
+         :alt: Paso 26: IP fija
+
+      **Paso 26:** Marca **Usar la siguiente dirección IP** y escribe la **IP** 10.0.2.10, la **máscara** 255.255.255.0, la **puerta de enlace** 10.0.2.1 y el **DNS** 8.8.8.8. Cuidado con la máscara: Windows la rellena sola con 255.0.0.0 y hay que cambiarla. Pulsa **Aceptar** en las dos ventanas.
+
+      En una Red NAT la puerta de enlace es la 10.0.2.1, no la 10.0.2.2 del modo NAT, y las máquinas conectadas a ella se ven entre sí, así que los clientes del dominio podrán llegar al servidor.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg04.png
+         :alt: Paso 27: Cambiar el nombre
+
+      **Paso 27:** El instalador le ha puesto al servidor un nombre aleatorio (WIN-...). En **Servidor local**, pulsa sobre el **Nombre de equipo** y luego en **Cambiar...**
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg05.png
+         :alt: Paso 28: SRV-tunombre
+
+      **Paso 28:** Escribe **SRV-tunombre** (con tu nombre) y pulsa **Aceptar**. Deja el grupo de trabajo **WORKGROUP**: el dominio todavía no existe. El nombre se pone ahora porque cambiarlo cuando ya es controlador de dominio es más delicado. No puede pasar de 15 caracteres.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg06.png
+         :alt: Paso 29: Reiniciar
+
+      **Paso 29:** Acepta el aviso, pulsa **Cerrar** y después **Reiniciar ahora**. Vuelve a entrar como **Administrador**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg07.png
+         :alt: Paso 30: Zona horaria
+
+      **Paso 30:** En **Servidor local**, mueve la barra de las propiedades a la derecha y comprueba que la **Zona horaria** es la de **Madrid** (UTC+01:00). Si no lo es, pulsa en ella y cámbiala: en un dominio, los equipos con la hora mal no pueden iniciar sesión.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg08.png
+         :alt: Paso 31: Abrir el firewall
+
+      **Paso 31:** El firewall no deja que otros equipos hagan ``ping`` al servidor, y nos hará falta para comprobar la red. Abre **Herramientas/Windows Defender Firewall con seguridad avanzada**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg09.png
+         :alt: Paso 32: Habilitar el ping
+
+      **Paso 32:** En **Reglas de entrada**, busca **Archivos e impresoras compartidos (petición eco: ICMPv4 de entrada)** y, con el botón derecho del ratón, elige **Habilitar regla**. Tiene que quedar con la marca verde.
+
+   .. container:: paso
+
+      .. image:: imagenes/ws2025_cfg10.png
+         :alt: Paso 33: Comprobación
+
+      **Paso 33:** Abre **Herramientas/Windows PowerShell** y comprueba el nombre, la edición, la red, la regla del ping y la salida a internet. Este es el pantallazo¹ de la entrega.
+
+      .. code-block:: powershell
+
+         hostname
+         (Get-CimInstance Win32_OperatingSystem).Caption
+         ipconfig
+         Get-NetFirewallRule -DisplayName "*eco: ICMPv4 de entrada*" | ft DisplayName, Enabled
+         ping -n 2 www.google.com
+
+Apaga la máquina cuando termines: es la plantilla de la que sale el clon **SRV-tunombre**. Haz ahora ese clon enlazado; los de los clientes los crearás en sus ejercicios.
+
+.. raw:: html
+
+   <details class="entrega" id="entrega-windows-server-2025"><summary>Entrega: Ejercicio 1: Windows Server 2025</summary>
+
+Sube el **pantallazo**\ :sup:`1` con los comandos del paso 33 y su salida, como este:
+
+.. image:: imagenes/ws2025_cfg10.png
+   :scale: 50%
+
+Tiene que verse:
+
+* El nombre del servidor, **SRV-tunombre**, y la edición **Windows Server 2025 Standard Evaluation**.
+* La IP **10.0.2.10**, la máscara **255.255.255.0** y la puerta de enlace **10.0.2.1**.
+* La regla **ICMPv4 de entrada** con **Enabled** en **True**.
+* La respuesta del ``ping`` a www.google.com.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="instalacion-de-active-directory-y-creacion-del-dominio"><summary>Ejercicio 2: Instalación de Active Directory y creación del dominio</summary>
+
+**Necesitas tener hecho:** el ejercicio 1, con el clon enlazado **SRV-tunombre** ya creado.
 
 Puedes ver la instalación de Active Directory y la creación del dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/wwsk6ic84fyqa2iz>`__
 
@@ -236,7 +532,7 @@ Cuando se reinicie, comprueba que el servidor es el DNS del dominio. Sigue los p
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio AD: AD y DNS</summary>
+   <details class="entrega" id="entrega-ad-y-dns"><summary>Entrega: Ejercicio 2: AD y DNS</summary>
 
 Sube el **pantallazo**\ :sup:`1` con las propiedades de la zona tunombre.local, como el del paso 9 del visor del DNS.
 
@@ -256,8 +552,18 @@ Tiene que verse el dominio **tunombre.local** y el nombre de equipo **SRV-TUNOMB
 
    </details>
 
-Unidades Organizativas, usuarios y grupos
------------------------------------------
+.. raw:: html
+
+   </details>
+
+Usuarios y equipos de tunombre.local
+------------------------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="unidades-organizativas-usuarios-y-grupos"><summary>Ejercicio 3: Unidades organizativas, usuarios y grupos</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 y 2.
 
 Puedes ver cómo se crean las unidades organizativas, los usuarios y los grupos en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/ouk6j8emy9zoq1x9>`__
 
@@ -402,7 +708,7 @@ Sigue los pasos en el siguiente visor:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio AD: UO, usuarios y grupos</summary>
+   <details class="entrega" id="entrega-uo-usuarios-y-grupos"><summary>Entrega: Ejercicio 3: UO, usuarios y grupos</summary>
 
 Sube el **pantallazo**\ :sup:`1` con los usuarios de la UO Usuarios, como el del paso 14 del visor.
 
@@ -416,12 +722,21 @@ Tiene que verse la UO **Grupos** con los grupos **A** y **B**, y en las propieda
 
    </details>
 
-Unir un equipo al dominio
--------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="unir-un-equipo-al-dominio"><summary>Ejercicio 4: Unir un equipo al dominio</summary>
+
+.. _ad_caso_unir_equipo:
+
+**Necesitas tener hechos:** los ejercicios 1 al 3.
 
 Puedes ver cómo se une un equipo al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4>`__
 
-Vamos a unir **WC1-tunombre** al dominio tunombre.local. Antes, comprueba que el equipo se llama **WC1-tunombre** y que tiene la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y, como servidor DNS, la IP de **SRV-tunombre** (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.
+Vamos a unir **WC1-tunombre** al dominio tunombre.local. Si todavía no lo tienes, crea el clon enlazado de :ref:`Windows 11 <instalacion_windows_11>`, conectado a la **Red NAT**. Antes de unirlo, ponle el nombre **WC1-tunombre** y comprueba que tiene la IP 10.0.2.11, la puerta de enlace 10.0.2.1 y, como servidor DNS, la IP de **SRV-tunombre** (10.0.2.10): es el requisito imprescindible, porque el cliente localiza el controlador de dominio preguntando a ese DNS.
 
 Sigue los pasos en el siguiente visor:
 
@@ -511,7 +826,7 @@ Sigue los pasos en el siguiente visor:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio AD: Unir equipo al Dominio</summary>
+   <details class="entrega" id="entrega-unir-equipo-al-dominio"><summary>Entrega: Ejercicio 4: Unir equipo al dominio</summary>
 
 Sube el **pantallazo**\ :sup:`1` del servidor, como el del paso 11.
 
@@ -524,8 +839,15 @@ Tiene que verse:
 
    </details>
 
-Quitar el equipo del dominio
-----------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="quitar-el-equipo-del-dominio"><summary>Ejercicio 5: Quitar el equipo del dominio</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 4.
 
 Puedes ver cómo se saca un equipo del dominio y se vuelve a meter en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3>`__
 
@@ -617,7 +939,7 @@ Sigue los pasos en el siguiente visor:
       .. image:: imagenes/ad_quitar_vuelve.png
          :alt: Paso 12: El equipo vuelve a aparecer en Computers
 
-      **Paso 12:** Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre, como en :ref:`Unir un equipo al dominio`, con **TUNOMBRE\\Administrador**. En el servidor, en **Computers** (F5 para actualizar), vuelve a aparecer **WC1-TUNOMBRE**, ahora sin la flecha de deshabilitada: es una cuenta nueva.
+      **Paso 12:** Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre, como en :ref:`el ejercicio 4 <ad_caso_unir_equipo>`, con **TUNOMBRE\\Administrador**. En el servidor, en **Computers** (F5 para actualizar), vuelve a aparecer **WC1-TUNOMBRE**, ahora sin la flecha de deshabilitada: es una cuenta nueva.
 
 Vuelve a unir **WC1-tunombre** al dominio con el mismo nombre. Para comprobar que has sacado el equipo y lo has vuelto a meter, Windows apunta cada salida y entrada del dominio, con fecha y hora, en ``C:\Windows\debug\NetSetup.LOG``. En **WC1-tunombre**, con la sesión de **tunombreA1** y PowerShell (no hace falta abrirlo como administrador; si lo abres como administrador con otra cuenta, ``whoami`` ya no mostrará tunombreA1):
 
@@ -636,7 +958,7 @@ Y en **SRV-tunombre** (como la cuenta antigua se borró, ``whenCreated`` es la f
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-quitar-el-equipo-del-dominio"><summary>Entrega: Ejercicio AD: Quitar el equipo del dominio</summary>
+   <details class="entrega" id="entrega-quitar-el-equipo-del-dominio"><summary>Entrega: Ejercicio 5: Quitar el equipo del dominio</summary>
 
 Sube el **pantallazo**\ :sup:`2` en el que se vean las dos máquinas virtuales con la salida de los comandos anteriores, como este:
 
@@ -651,12 +973,19 @@ Tiene que verse:
 
    </details>
 
-Las carpetas compartidas, la instalación de programas por GPO y el resto de la administración del dominio los veremos en el :doc:`08_Caso_practico_AD_rednat`.
+.. raw:: html
 
-Unir un cliente Ubuntu al dominio
----------------------------------
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="unir-un-cliente-ubuntu-al-dominio"><summary>Ejercicio 6: Unir un cliente Ubuntu al dominio</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 3.
 
 Un cliente GNU/Linux también puede formar parte del dominio y validar a sus usuarios contra Active Directory. Para ello utilizaremos **realmd** (une la máquina al dominio), **SSSD** (consulta los usuarios y grupos del dominio) y **Kerberos** (autenticación).
+
+Si todavía no lo tienes, crea el clon enlazado **ubuntu01** de **MV Ubuntu 26.04**, conectado a la **Red NAT**; el nombre y la IP se ponen en los primeros pasos.
 
 Sigue los pasos en el siguiente visor:
 
@@ -863,7 +1192,7 @@ Sigue los pasos en el siguiente visor:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio: Unir un cliente Ubuntu al dominio Windows Server</summary>
+   <details class="entrega" id="entrega-unir-un-cliente-ubuntu-al-dominio"><summary>Entrega: Ejercicio 6: Unir un cliente Ubuntu al dominio</summary>
 
 Sube el **pantallazo**\ :sup:`1` de *Usuarios y equipos de Active Directory*, como el del paso 14 del visor.
 
@@ -877,28 +1206,40 @@ Sube el **pantallazo**\ :sup:`3` de una conexión por ssh con un usuario del dom
 
    </details>
 
-Relación de confianza con otro dominio
---------------------------------------
+.. raw:: html
 
-Hasta ahora solo tenemos un dominio. Vamos a montar un segundo dominio, **tuapellido.local**, en otro servidor y a unir los dos con una **relación de confianza**: así un usuario de tuapellido.local podrá iniciar sesión en **WC1-tunombre**, que es un equipo de tunombre.local. Para este apartado solo necesitas encendidos **SRV-tunombre**, **SRV-tuapellido** y **WC1-tunombre** (ubuntu01 puede estar apagado).
+   </details>
 
-Segundo servidor: tuapellido.local
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Confianza entre dominios
+------------------------
 
-* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**. Antes de arrancarlo, en **Configuración/Red** de VirtualBox desmarca **Cable conectado**: el clon arranca con el mismo nombre y la misma IP que la plantilla y chocaría con SRV-tunombre. También vale, en lugar de desconectar el cable, apagar o poner en pausa SRV-tunombre (en VirtualBox, **Máquina/Pausa**) hasta que el clon tenga su nombre y su IP.
+.. raw:: html
+
+   <details class="ejercicio" id="relacion-de-confianza-con-otro-dominio"><summary>Ejercicio 7: Relación de confianza con otro dominio</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 4.
+
+Hasta ahora solo tenemos un dominio. Vamos a montar un segundo dominio, **tuapellido.local**, en otro servidor y a unir los dos con una **relación de confianza**: así un usuario de tuapellido.local podrá iniciar sesión en **WC1-tunombre**, que es un equipo de tunombre.local. Para este ejercicio solo necesitas encendidos **SRV-tunombre**, **SRV-tuapellido** y **WC1-tunombre** (ubuntu01 puede estar apagado).
+
+.. _segundo-servidor-tuapellido-local:
+
+**Segundo servidor: tuapellido.local**
+
+* Crea un clon enlazado de :ref:`Windows Server 2025 <ad_caso_ws2025>` llamado **SRV-tuapellido**, conectado a la misma **Red NAT**. Antes de arrancarlo, en **Configuración/Red** de VirtualBox desmarca **Cable conectado**: el clon arranca con el mismo nombre y la misma IP que la plantilla y chocaría con SRV-tunombre. También vale, en lugar de desconectar el cable, apagar o poner en pausa SRV-tunombre (en VirtualBox, **Máquina/Pausa**) hasta que el clon tenga su nombre y su IP.
 * **Generaliza** el clon con **Sysprep**. Como SRV-tunombre y SRV-tuapellido salen de la misma plantilla, los dos tienen el mismo SID de equipo, y al promoverlos los dos dominios tendrían el mismo SID de dominio: con SIDs repetidos el asistente de la confianza falla con **Acceso denegado**. Ejecuta ``C:\Windows\System32\Sysprep\sysprep.exe``, elige **Iniciar la Configuración rápida (OOBE) del sistema**, marca **Generalizar** y en **Opciones de apagado** elige **Reiniciar**:
 
   .. image:: imagenes/ad_confianza_sysprep.png
      :scale: 50%
 
   Al arrancar, completa la configuración inicial (región, licencia y contraseña del **Administrador**). Sysprep le pone un nombre aleatorio (WIN-...) y la red por DHCP: cámbiale el nombre a **SRV-tuapellido** y ponle la IP 10.0.2.30/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Después vuelve a marcar **Cable conectado** (o enciende o reanuda SRV-tunombre).
-* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el apartado **Instalación de Active Directory y creación del dominio** de este caso), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**). En **Opciones de DNS** deja también sin marcar **Crear delegación DNS**: igual que tunombre.local, es un bosque nuevo y no hay ninguna zona superior en la que delegar.
+* Instala el rol **Servicios de dominio de Active Directory** y promuévelo a controlador de dominio igual que hiciste con SRV-tunombre (ver el ejercicio 2), pero con **Agregar un nuevo bosque** llamado **tuapellido.local** (nombre NetBIOS **TUAPELLIDO**). En **Opciones de DNS** deja también sin marcar **Crear delegación DNS**: igual que tunombre.local, es un bosque nuevo y no hay ninguna zona superior en la que delegar.
 * Cuando se reinicie, en **Usuarios y equipos de Active Directory** crea en **Users** el usuario **tuapellido1** con contraseña @lumn0T1 (la contraseña nunca expira).
 
 Comprueba en los dos servidores que tienen la misma hora (``Get-Date``): la confianza usa **Kerberos**, que rechaza la autenticación si los relojes difieren más de 5 minutos.
 
-Reenviadores condicionales
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _reenviadores-condicionales:
+
+**Reenviadores condicionales**
 
 Para crear la confianza, cada servidor tiene que encontrar al otro dominio **por su nombre**, y ahora no puede: SRV-tunombre es el DNS de tunombre.local y no sabe nada de tuapellido.local (y al revés). La solución es un **reenviador condicional**: una regla del DNS que dice "las preguntas sobre el dominio X, pásaselas al servidor Y". Sigue los pasos en el siguiente visor:
 
@@ -976,8 +1317,9 @@ También se puede hacer con PowerShell:
   # en SRV-tuapellido
   Add-DnsServerConditionalForwarderZone -Name "tunombre.local" -MasterServers 10.0.2.10
 
-Crear la confianza
-~~~~~~~~~~~~~~~~~~
+.. _crear-la-confianza:
+
+**Crear la confianza**
 
 En **SRV-tunombre** vamos a crear una **confianza de bosque bidireccional**: los usuarios de cada dominio podrán validarse en los equipos del otro. El asistente puede crear a la vez las dos mitades, la de tunombre.local y la de tuapellido.local. Sigue los pasos en el siguiente visor:
 
@@ -1117,8 +1459,9 @@ Compruébalo también con PowerShell en los dos servidores:
 
   Get-ADTrust -Filter * | Format-List Name, Direction, ForestTransitive
 
-Iniciar sesión con un usuario del otro dominio
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _iniciar-sesion-con-un-usuario-del-otro-dominio:
+
+**Iniciar sesión con un usuario del otro dominio**
 
 En **WC1-tunombre** (equipo de tunombre.local), en la pantalla de inicio elige **Otro usuario** y entra como **TUAPELLIDO\\tuapellido1** (o **tuapellido1@tuapellido.local**). Abre una terminal y ejecuta:
 
@@ -1134,8 +1477,9 @@ En **WC1-tunombre** (equipo de tunombre.local), en la pantalla de inicio elige *
 
 Las dos últimas líneas muestran la diferencia entre el usuario y el equipo: ``USERDNSDOMAIN`` es el dominio del **usuario** (**TUAPELLIDO.LOCAL**) y ``Win32_ComputerSystem`` el dominio al que pertenece el **equipo** (**tunombre.local**). El equipo sigue siendo de tunombre.local; la confianza solo permite que un usuario de tuapellido.local inicie sesión en él.
 
-Carpeta compartida para usuarios del otro dominio
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _carpeta-compartida-para-usuarios-del-otro-dominio:
+
+**Carpeta compartida para usuarios del otro dominio**
 
 El uso más habitual de una confianza es dar acceso a recursos a usuarios del otro dominio. Vamos a crear en **SRV-tunombre** una carpeta compartida, **C:\\Proyecto** (lo veremos en el visor, a partir del paso 9), en la que puedan escribir los usuarios de tuapellido.local. Lo haremos como recomienda Microsoft con la estrategia **AGDLP**: las **cuentas** (A) van en un grupo **global** (G) de su dominio; ese grupo global se mete en un grupo de **dominio local** (DL) del dominio que tiene el recurso, y es a este grupo al que se le dan los **permisos** (P). Los grupos de dominio local son los únicos que pueden tener miembros de otros bosques.
 
@@ -1254,7 +1598,7 @@ Primero se crea el grupo global en **SRV-tuapellido** (pasos 1 a 3) y después e
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-relacion-de-confianza"><summary>Entrega: Ejercicio AD: Relación de confianza</summary>
+   <details class="entrega" id="entrega-relacion-de-confianza"><summary>Entrega: Ejercicio 7: Relación de confianza</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **SRV-tunombre**, como este:
 
@@ -1280,8 +1624,15 @@ Sube el **pantallazo**\ :sup:`3` de **WC1-tunombre** con la sesión de **TUAPELL
 
    </details>
 
-Ejercicio voluntario: autenticación selectiva
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-voluntario-autenticacion-selectiva"><summary>Ejercicio 8: Autenticación selectiva</summary>
+
+**Necesitas tener hecho:** el ejercicio 7.
 
 Con **Autenticación en todo el bosque**, cualquier usuario de tuapellido.local puede validarse en cualquier equipo de tunombre.local (otra cosa es que luego tenga permisos). Con **autenticación selectiva** solo puede hacerlo en los equipos que le indiquemos.
 
@@ -1328,6 +1679,10 @@ Con **Autenticación en todo el bosque**, cualquier usuario de tuapellido.local 
 
 Cuando termines, vuelve a poner **Autenticación en todo el bosque** (o, en PowerShell, ``netdom trust tunombre.local /domain:tuapellido.local /SelectiveAuth:No``).
 
+.. raw:: html
+
+   </details>
+
 .. rubric:: Footnotes
 
 .. [#NetBIOS] NetBIOS (Sistema Básico de Entrada/Salida de Red) es un protocolo de red desarrollado originalmente por IBM en los años 80. Es un protocolo de capa de aplicación que permite la comunicación entre dispositivos en una red local (LAN). Aunque es una tecnología más antigua, todavía se encuentra en uso en algunas redes, especialmente en entornos heredados y redes locales más pequeñas. Las características importantes de NetBIOS:
@@ -1352,14 +1707,15 @@ Cuando termines, vuelve a poner **Autenticación en todo el bosque** (o, en Powe
 .. raw:: html
 
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
-   <script>
-   function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
-   window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
-   </script>
 
 .. raw:: html
 
@@ -1393,6 +1749,38 @@ Cuando termines, vuelve a poner **Autenticación en todo el bosque** (o, en Powe
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>

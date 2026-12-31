@@ -4,7 +4,7 @@ Ejercicios gestión de particiones
 
 Vídeo de ayuda: `particiones <https://mediateca.educa.madrid.org/video/3ehvjqglgqchzd3j>`__.
 
-Utilizando una máquina virtual con un live CD (drbl), crea cuatro particiones primarias con formato ext4 que ocupen cada una el 25% del disco duro. Para montar las particiones primero tenemos que crear los puntos de montaje: crearemos cuatro carpetas dentro de ``/media`` llamadas **carpeta1**, **carpeta2**, **carpeta3** y **carpeta4**.
+Utilizando una máquina virtual con un live CD (ver :ref:`Iniciar un live CD (drbl-live)`), crea cuatro particiones primarias con formato ext4 que ocupen cada una el 25% del disco duro. Para montar las particiones primero tenemos que crear los puntos de montaje: crearemos cuatro carpetas dentro de ``/media`` llamadas **carpeta1**, **carpeta2**, **carpeta3** y **carpeta4**.
 
 #. Sube al curso un **pantallazo**\ :sup:`0` de cómo se ven las particiones en gparted.
 

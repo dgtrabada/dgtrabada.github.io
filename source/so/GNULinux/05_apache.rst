@@ -10,13 +10,15 @@ En Debian/Ubuntu el paquete se llama **apache2**, el contenido web por defecto e
 * **sites-enabled/** los sitios activos: son enlaces simbólicos a los anteriores, que se crean y borran con ``a2ensite`` y ``a2dissite``.
 * Los módulos se activan igual con ``a2enmod`` y ``a2dismod``.
 
-Ejercicio 1: Un sitio web con Apache
-====================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-un-sitio-web-con-apache"><summary>Ejercicio 1: Un sitio web con Apache</summary>
 
 Vamos a instalar Apache en un servidor y a publicar el sitio **tunombre.com**, que veremos desde el navegador de tu ordenador.
 
-Preparar el servidor web
-------------------------
+.. _preparar-el-servidor-web:
+
+**Preparar el servidor web**
 
 Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC. Para poder ver la web desde tu ordenador, la máquina tiene que estar en su misma red:
 
@@ -38,8 +40,9 @@ Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas d
     sudo netplan apply
     ip -4 a show enp0s3
 
-Instalar Apache
----------------
+.. _instalar-apache:
+
+**Instalar Apache**
 
 .. code-block:: bash
 
@@ -51,8 +54,9 @@ Abre un navegador en tu ordenador y visita ``http://IP_del_servidor``. Verás la
 
 .. image:: imagenes/apache2_0.png
 
-Crear el sitio tunombre.com
----------------------------
+.. _crear-el-sitio-tunombre-com:
+
+**Crear el sitio tunombre.com**
 
 Crea el archivo de configuración del sitio en ``sites-available/``, ``/etc/apache2/sites-available/tunombre.conf``:
 
@@ -109,8 +113,9 @@ Comprueba que la configuración no tiene errores y recarga Apache:
   sudo apache2ctl configtest
   sudo systemctl reload apache2
 
-Probar el sitio desde tu ordenador
-----------------------------------
+.. _probar-el-sitio-desde-tu-ordenador:
+
+**Probar el sitio desde tu ordenador**
 
 Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añade esta línea al archivo de hosts de **tu ordenador**, la máquina desde la que abres el navegador (``/etc/hosts`` en GNU/Linux; ``C:\Windows\System32\drivers\etc\hosts`` en Windows, editándolo como administrador):
 
@@ -156,12 +161,53 @@ Tiene que verse:
 
    </details>
 
+.. raw:: html
+
+   </details>
+
 Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original **MV Ubuntu Server 26.04**.
 
 .. raw:: html
 
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

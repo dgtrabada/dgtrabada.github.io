@@ -80,7 +80,7 @@ Todos los controladores de un dominio son iguales: en cualquiera se pueden crear
      - Dominio
      - Mantiene al día las referencias a objetos de otros dominios (por ejemplo, un usuario de otro dominio que es miembro de un grupo del nuestro).
 
-Con un solo controlador de dominio, este tiene los cinco roles. Cuando hay varios, los roles se pueden **transferir** de uno a otro (por ejemplo, antes de retirar un servidor) y, si el que los tenía se ha estropeado para siempre, **tomar** a la fuerza (*seize*). Para ver quién tiene cada rol: ``netdom query fsmo``. Lo practicarás en el apartado :ref:`Controlador de dominio adicional y roles FSMO` del caso práctico de red NAT.
+Con un solo controlador de dominio, este tiene los cinco roles. Cuando hay varios, los roles se pueden **transferir** de uno a otro (por ejemplo, antes de retirar un servidor) y, si el que los tenía se ha estropeado para siempre, **tomar** a la fuerza (*seize*). Para ver quién tiene cada rol: ``netdom query fsmo``. Lo practicarás en el apartado :ref:`Controlador de dominio adicional y roles FSMO <ad_controlador_adicional>` del caso práctico de red NAT.
 
 Active Directory depende críticamente del **DNS**: los clientes localizan a su controlador de dominio mediante registros DNS especiales (registros SRV); por eso, al crear un dominio, el propio servidor suele instalarse también como servidor DNS, y los clientes deben usarlo como su DNS (es lo primero que se configura en los casos prácticos). Los equipos del dominio registran su propio nombre en ese DNS (**actualización dinámica**); con la opción por defecto, **Solo con seguridad**, solo pueden hacerlo los miembros del dominio.
 
@@ -184,7 +184,7 @@ Con varios servidores de archivos, cada usuario tiene que saber en qué servidor
 * **Espacios de nombres DFS**: una ruta única, por ejemplo ``\\tunombre.empresa.local\Comun``, que agrupa carpetas compartidas de distintos servidores. El usuario siempre usa la misma ruta aunque las carpetas cambien de servidor. En un espacio de nombres **basado en dominio**, la configuración se guarda en Active Directory y la ruta empieza por el nombre del dominio.
 * **Replicación DFS** (DFSR): mantiene sincronizada una carpeta en varios servidores. Solo envía los cambios y no hay un servidor maestro: un fichero creado en cualquiera de ellos aparece en los demás.
 
-Una carpeta del espacio de nombres puede tener varios **destinos** (la misma carpeta compartida en distintos servidores). El cliente recibe la lista de destinos (*referencias*) y se conecta a uno; si ese servidor deja de responder, pasa a otro. Con la replicación, todos los destinos tienen el mismo contenido. Lo practicarás en el apartado :ref:`Espacio de nombres y replicación DFS` del caso práctico de red NAT.
+Una carpeta del espacio de nombres puede tener varios **destinos** (la misma carpeta compartida en distintos servidores). El cliente recibe la lista de destinos (*referencias*) y se conecta a uno; si ese servidor deja de responder, pasa a otro. Con la replicación, todos los destinos tienen el mismo contenido. Lo practicarás en el apartado :ref:`Espacio de nombres y replicación DFS <ad_dfs>` del caso práctico de red NAT.
 
 Los controladores de dominio ya usan la replicación DFS para la carpeta **SYSVOL**, donde están las GPO y los scripts de inicio de sesión (en la consola aparece como *Domain System Volume*).
 

@@ -2,13 +2,42 @@
 Casos prácticos : Active Directory sin GUI
 ********************************************
 
+Primero instala el servidor y después crea los clones.
+
+Caso práctico: Windows Server 2022 sin GUI
+------------------------------------------
+
+* Creamos una máquina virtual llamada **WS22tunombre**, con 100GB de disco duro reservado dinámicamente, 4GB de RAM, 2CPU, un adaptador en modo puente y una memoria de vídeo de 128MB
+
+* Para la instalación seleccionamos: Windows Server 2022 Standard Evaluation, **sin** "experiencia de escritorio" (la versión Server Core, sin la mayor parte del entorno gráfico)
+
+* Instalación nueva : Personalizada, instalar solo Windows (avanzado) y usamos todo el disco.
+
+* Contraseña del Administrador: @lumn0
+
+* Instala el servidor ssh
+
+* Utiliza un adaptador puente para la red con **IP** 10.4.X.Y/8 (255.0.0.0), donde X.Y son parte de las ips de vuestros equipos, en el caso de que tengas un portátil utiliza DHCP, **DNS** 8.8.8.8, **Gateway** 10.0.0.2
+
+* Cambia el nombre por WS22tunombre 
+
+* Habilita el ping
+
+* Instala el editor vi
+
+
+ayuda: :ref:`Configuración de Windows (PowerShell)`
+
+Clones enlazados del caso sin GUI
+---------------------------------
+
 Crea los siguientes clones enlazados:
 
 * Clon enlazado 1 de ":ref:`Windows Server 2022 sin GUI <Caso práctico: Windows Server 2022 sin GUI>`" llamado **WS22tunombre** con IP 10.4.X.Y/8 o DHCP si es portátil y un nuevo adaptador de red para el servidor, conectado a una red interna con la dirección 172.16.0.10/16
 
-* Clon enlazado 2 de ":ref:`Windows 11 <Caso práctico: Windows 11>`" llamado **WC05tunombre** con un adaptador a la red interna, le asignamos la dirección 172.16.0.15/16 con puerta de enlace 172.16.0.10 y DNS 172.16.0.10
+* Clon enlazado 2 de ":ref:`Windows 11 <instalacion_windows_11>`" llamado **WC05tunombre** con un adaptador a la red interna, le asignamos la dirección 172.16.0.15/16 con puerta de enlace 172.16.0.10 y DNS 172.16.0.10
 
-* Clon enlazado 3 de ":ref:`Windows 11 <Caso práctico: Windows 11>`" llamado **WC06tunombre** con un adaptador a la red interna, le asignamos la dirección 172.16.0.16/16 con puerta de enlace 172.16.0.10 y DNS 172.16.0.10
+* Clon enlazado 3 de ":ref:`Windows 11 <instalacion_windows_11>`" llamado **WC06tunombre** con un adaptador a la red interna, le asignamos la dirección 172.16.0.16/16 con puerta de enlace 172.16.0.10 y DNS 172.16.0.10
 
 Puedes ver la configuración en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/68dserxf2iosogqv>`_
 
@@ -733,10 +762,40 @@ Sube el **pantallazo**\ :sup:`7`, como este:
 
    <style>
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+   details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.entrega>summary>a:hover{text-decoration:underline}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
    <script>
-   function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
-   window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
    </script>

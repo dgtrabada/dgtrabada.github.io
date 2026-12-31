@@ -485,8 +485,9 @@ En los ejercicios 1 a 4 usamos el mismo script, que añade la fecha y la hora a 
 
  # chmod +x /root/encendido.sh
 
-Ejercicio 1: crontab diario
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-crontab-diario"><summary>Ejercicio 1: crontab diario</summary>
 
 Con ``crontab -e`` (como root), haz que ``/root/encendido.sh`` se ejecute todos los días (consulta :ref:`Crontab`).
 
@@ -502,8 +503,13 @@ Sube el **pantallazo**\ :sup:`1` en el que se vea:
 
    </details>
 
-Ejercicio 2: crontab semanal
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-crontab-semanal"><summary>Ejercicio 2: crontab semanal</summary>
 
 Añade otra línea para que ``/root/encendido.sh`` se ejecute también todos los domingos a las 0:00 h.
 
@@ -519,8 +525,13 @@ Sube el **pantallazo**\ :sup:`2` en el que se vea:
 
    </details>
 
-Ejercicio 3: servicio con systemd
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-servicio-con-systemd"><summary>Ejercicio 3: servicio con systemd</summary>
 
 Ahora haremos que el script se ejecute cada vez que arranca el sistema, con un servicio de systemd. Crea el archivo ``/etc/systemd/system/encendido.service``:
 
@@ -574,8 +585,13 @@ Tiene que verse:
 
    </details>
 
-Ejercicio 4: tarea programada una sola vez con at
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-tarea-programada-una-sola-vez-con-at"><summary>Ejercicio 4: tarea programada una sola vez con at</summary>
 
 Con :ref:`Comando at` ejecutaremos el script **una sola vez**, dentro de 2 minutos. Si no está instalado, instálalo con ``apt install at``.
 
@@ -606,8 +622,13 @@ Sube el **pantallazo**\ :sup:`4` en el que se vea:
 
    </details>
 
-Ejercicio 5: servicio que se reinicia solo
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-servicio-que-se-reinicia-solo"><summary>Ejercicio 5: servicio que se reinicia solo</summary>
 
 El servicio del ejercicio 3 se ejecuta y termina en un momento, por eso queda *inactive*. Los servicios como ``ssh`` o ``apache2`` están siempre en marcha (*active (running)*) y, si se caen, systemd los vuelve a arrancar. Vamos a crear uno así.
 
@@ -702,8 +723,49 @@ Cuando termines, para y deshabilita el servicio:
 
 .. raw:: html
 
+   </details>
+
+.. raw:: html
+
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+     });
+   });
+   </script>

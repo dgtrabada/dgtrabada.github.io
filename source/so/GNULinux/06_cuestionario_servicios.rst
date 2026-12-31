@@ -145,6 +145,15 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) Sincroniza las dos carpetas como rsync
       - 29. ¿Cómo se desmonta la carpeta c01 montada con sshfs?
         [umount c01|fusermount -u c01|fusermount3 -u c01]
+      - 30. En Ubuntu, ¿cómo viene el cortafuegos **ufw** recién instalado el sistema?
+        (x) Instalado, pero desactivado
+        ( ) Activado, con todos los puertos cerrados
+        ( ) Activado, con todos los puertos abiertos
+      - 31. Estamos conectados por SSH a un servidor y queremos activar ufw. ¿Qué hay que hacer antes?
+        ( ) Parar el servicio ssh
+        (x) Permitir SSH con ufw allow ssh, para no quedarnos sin acceso
+        ( ) Abrir el puerto 80
+        ( ) Nada, SSH nunca se bloquea
 
    2. rsync:
       - 1. ¿Qué hace la opción --delete de rsync?

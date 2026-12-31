@@ -4,30 +4,232 @@ Ejercicios Ubuntu Server
 
 En estos ejercicios vamos a practicar desde la línea de comandos lo visto en :ref:`Permisos en GNU/Linux` y :ref:`Usuarios y grupos GNU/Linux`, sobre una máquina virtual con Ubuntu Server.
 
-Ejercicio 1: Instalación de Ubuntu Server
-=========================================
+.. raw:: html
 
-* Instala la máquina virtual **MV Ubuntu Server 26.04** siguiendo el :ref:`Caso práctico: MV Ubuntu Server 26.04`.
-* Sube el **pantallazo**\ :sup:`1`, con la salida de:
+   <details class="ejercicio" id="ejercicio-1-instalacion-de-ubuntu-server"><summary>Ejercicio 1: Instalación de Ubuntu Server</summary>
+
+
+.. _instalacion_ubuntu_server:
+
+
+Sigue los pasos en el siguiente visor (mueve la barra o usa los botones). Las capturas son de VirtualBox 7.2 y Ubuntu Server 26.04.1; en otras versiones puede cambiar alguna pantalla:
+
+.. container:: visor-pasos
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_01.png
+         :alt: Paso 1: nombre e imagen ISO
+
+      **Paso 1:** descarga la ISO de **Ubuntu Server 26.04 LTS** de la `página de Ubuntu <https://ubuntu.com/download/server>`__. En VirtualBox, pulsa **Nueva**, llama a la máquina **MV Ubuntu Server 26.04**, elige la ISO en **ISO Image** y **desmarca** *Proceed with Unattended Installation* (instalación desatendida), que se marca sola. Si VirtualBox la detecta como Ubuntu 25.04, no importa. Pulsa **Siguiente**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_02.png
+         :alt: Paso 2: memoria y disco
+
+      **Paso 2:** pon **4096 MB** de memoria, **2** procesadores y **200 GB** de disco. Pulsa **Siguiente** y después **Terminar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_03.png
+         :alt: Paso 3: red NAT
+
+      **Paso 3:** entra en **Configuración / Red** y pulsa **Expert** para ver todas las opciones. Deja la red en **NAT** y pulsa **Reenvío de puertos**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_04.png
+         :alt: Paso 4: reenvío de puertos
+
+      **Paso 4:** añade una regla con el botón **+**: protocolo **TCP**, puerto anfitrión **2222**, IP invitado **10.0.2.10** y puerto invitado **22**. Así podrás entrar desde el anfitrión con ``ssh -p2222 tunombre@127.0.0.1``. No dejes vacía la IP del invitado: VirtualBox reenviaría a la 10.0.2.15, que es la que reparte su DHCP, y no llegarías a la máquina. Pulsa **Aceptar** en las dos ventanas.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_05.png
+         :alt: Paso 5: iniciar la máquina
+
+      **Paso 5:** pulsa **Iniciar**. En el menú de arranque elige **Try or Install Ubuntu Server** (si no tocas nada, arranca solo).
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_06.png
+         :alt: Paso 6: idioma
+
+      **Paso 6:** con las flechas, elige **Español** y pulsa **Intro**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_07.png
+         :alt: Paso 7: teclado
+
+      **Paso 7:** comprueba que la disposición y la variante son **Spanish** y pulsa **Hecho**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_08.png
+         :alt: Paso 8: tipo de instalación
+
+      **Paso 8:** deja marcado **Ubuntu Server** y pulsa **Hecho**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_09.png
+         :alt: Paso 9: editar la IPv4
+
+      **Paso 9:** la máquina ha recibido por DHCP la 10.0.2.15. Para poner una IP fija, entra en **enp0s3** y elige **Edit IPv4**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_10.png
+         :alt: Paso 10: IP fija
+
+      **Paso 10:** cambia el método a **Manual** y escribe la subred **10.0.2.0/24**, la dirección **10.0.2.10**, la puerta de enlace **10.0.2.2** y el servidor de nombres **8.8.8.8**. Pulsa **Guardar**. Aunque hayas elegido el teclado español, el instalador escribe con el **americano**: la ``/`` está en la tecla del guion (``-``).
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_11.png
+         :alt: Paso 11: comprobar la IP
+
+      **Paso 11:** comprueba que ahora pone **static 10.0.2.10/24** y pulsa **Hecho**. Deja vacío el proxy y, cuando termine la prueba de la réplica (*mirror*), pulsa **Hecho** otra vez.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_12.png
+         :alt: Paso 12: Custom storage layout
+
+      **Paso 12:** baja hasta **Custom storage layout**, márcalo con la **barra espaciadora** y pulsa **Hecho**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_13.png
+         :alt: Paso 13: crear una partición
+
+      **Paso 13:** entra en **espacio disponible** y elige **Add GPT Partition**. Lo harás tres veces, una por partición.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_14.png
+         :alt: Paso 14: partición /
+
+      **Paso 14:** la primera, de **80G**, con formato **ext4** y montada en **/**. Pulsa **Crear**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_15.png
+         :alt: Paso 15: swap
+
+      **Paso 15:** la segunda, de **2G** y con formato **swap**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_16.png
+         :alt: Paso 16: partición /home
+
+      **Paso 16:** la tercera, con formato **ext4** y montada en **/home**. Deja vacío el tamaño para usar todo el espacio que queda.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_17.png
+         :alt: Paso 17: resumen de particiones
+
+      **Paso 17:** el resumen tiene que quedar así. Pulsa **Hecho** y, en el aviso de que se borrará el disco, **Continuar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_18.png
+         :alt: Paso 18: usuario y nombre del servidor
+
+      **Paso 18:** escribe **tunombre** como nombre y como usuario, **compute-0-0** como nombre del servidor y **alumno** como contraseña. Con el teclado americano, el guion está en la tecla del apóstrofo (``'``). Pulsa **Hecho** y, en la pantalla de Ubuntu Pro, deja **Skip for now** y pulsa **Continuar**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_19.png
+         :alt: Paso 19: servidor SSH
+
+      **Paso 19:** marca **Instalar servidor OpenSSH** con la **barra espaciadora** y pulsa **Hecho**. En la lista de *snaps* no marques nada y pulsa **Hecho**.
+
+   .. container:: paso
+
+      .. image:: imagenes/us_inst_20.png
+         :alt: Paso 20: reiniciar
+
+      **Paso 20:** la instalación termina con las actualizaciones (*Updating system*), que tardan varios minutos: no apagues la máquina. Cuando el título cambie a **Installation complete!**, pulsa **Reiniciar ahora**. Si aparece *Please remove the installation medium*, pulsa **Intro**. Entra con **tunombre** y **alumno**; aquí el teclado ya es el español.
+
+* Cuando termine la instalación, deja la configuración de red en ``/etc/netplan/00-installer-config.yaml`` así, sin ``dhcp6`` y sin atar la tarjeta a su **dirección MAC** (``match``, ``macaddress`` y ``set-name``):
+
+  .. code-block:: yaml
+
+    network:
+      ethernets:
+        enp0s3:
+          addresses:
+          - 10.0.2.10/24
+          nameservers:
+            addresses:
+            - 8.8.8.8
+          routes:
+          - to: default
+            via: 10.0.2.2
+      version: 2
+
+  Aplica el cambio y comprueba que sigues teniendo red:
+
+  .. code-block:: bash
+
+    root@compute-0-0:~# netplan apply
+    root@compute-0-0:~# ip -4 a show enp0s3
+    root@compute-0-0:~# ping -c2 8.8.8.8
+
+  .. important::
+
+     Hazlo **antes de clonar** la máquina. Los clones enlazados se crean generando **nuevas direcciones MAC**, así que con el ``match`` del instalador la configuración ya no coincide con la tarjeta del clon y este arranca **sin red**. El ``dhcp6`` sobra porque no usamos IPv6.
+
+Vídeos Ubuntu 26.04:
+
+* `Instalar Ubuntu Server 26.04 LTS <https://mediateca.educa.madrid.org/video/juftackhumstdaey>`_
+* `Configuración ssh server Ubuntu Server 26.04 LTS <https://mediateca.educa.madrid.org/video/ba53lb6igw554eq2>`_
+* `Exportar OVA <https://mediateca.educa.madrid.org/video/abo2552y3rtg5vyn>`_
+
+Vídeos Ubuntu 24.04: `vídeo de instalación <https://mediateca.educa.madrid.org/video/jd2dvobosm9ekzsz>`_ , `vídeo de configuración ssh server + MobaXterm <https://mediateca.educa.madrid.org/video/i2z3z9s487z4jg55>`_, `vídeo ssh-copy.id <https://mediateca.educa.madrid.org/video/d7modxsrdcxzzdnm>`_ ,  `Gestión de usuarios <https://mediateca.educa.madrid.org/video/7koaa9my5wzg1zwq>`_
+
+**Comprueba la instalación:**
+
+* Comprueba las particiones:
 
   .. code-block:: bash
 
      sudo fdisk -l
 
-* Si no lo has hecho durante la instalación, instala el servidor SSH, conéctate desde el ordenador anfitrión y sube el **pantallazo**\ :sup:`2`, donde se vea la conexión.
+  Sube el **pantallazo**\ :sup:`1`, como este:
 
-Vídeos de ayuda: `configuración ssh server + MobaXterm <https://mediateca.educa.madrid.org/video/i2z3z9s487z4jg55>`__ y `ssh-copy-id <https://mediateca.educa.madrid.org/video/d7modxsrdcxzzdnm>`__.
+  .. image:: imagenes/us_inst_entrega.png
+     :alt: Salida de sudo fdisk -l con las particiones de 80 GB, 2 GB y 118 GB
+
+  Tiene que verse:
+
+  * el usuario **tunombre** y el servidor **compute-0-0**
+  * las particiones de 80 GB, 2 GB (swap) y 118 GB
+
+* Si no lo has hecho durante la instalación, instala el servidor SSH, conéctate desde el ordenador anfitrión y sube el **pantallazo**\ :sup:`2`, donde se vea la conexión.
 
 .. important::
 
    Cuando termines, apaga la máquina y exporta **MV Ubuntu Server 26.04** a un archivo **OVA** (Archivo / Exportar servicio virtualizado). Guárdalo en un **USB externo**, no en el ordenador de clase, para no llenar su disco duro. Así tendrás la máquina recién instalada por si la necesitas más adelante (`vídeo <https://mediateca.educa.madrid.org/video/abo2552y3rtg5vyn>`__).
 
+.. raw:: html
+
+   </details>
+
 .. tip::
 
-   Haz los siguientes ejercicios en una **clonación enlazada** de **MV Ubuntu Server 26.04**. Si algo sale mal, borras el clon y haces otro, sin tener que volver a instalar.
+   Cuando tengas que hacer los ejercicios del 2 al 11, hazlos en una **clonación enlazada** de **MV Ubuntu Server 26.04**: si algo sale mal, borras el clon y haces otro, sin tener que volver a instalar.
 
-Ejercicio 2: Usuarios, grupos y permisos
-========================================
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-2-usuarios-grupos-y-permisos"><summary>Ejercicio 2: Usuarios, grupos y permisos</summary>
+
+
 
 Vídeo de ayuda: `Gestión de usuarios <https://mediateca.educa.madrid.org/video/7koaa9my5wzg1zwq>`__.
 
@@ -244,8 +446,15 @@ Tiene que verse:
 * ``u3`` creada por tunombre3.
 * El mensaje de bienvenida de tunombre3.
 
-Ejercicio 3: sudo y permisos especiales
-=======================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-3-sudo-y-permisos-especiales"><summary>Ejercicio 3: sudo y permisos especiales</summary>
+
+
 
 Vídeos de ayuda: `bit setuid <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9>`__ y `sticky bit <https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke>`__. Teoría: :ref:`visudo` y :ref:`Permisos especiales (setuid, setgid, sticky bit)`.
 
@@ -447,8 +656,15 @@ Tiene que verse:
 * El ``Operation not permitted`` al intentar borrarlo.
 * La copia de tunombre3 y el archivo de tunombre1, que sigue ahí.
 
-Ejercicio 4: Listas de control de acceso
-========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-4-listas-de-control-de-acceso"><summary>Ejercicio 4: Listas de control de acceso</summary>
+
+
 
 Consulta :ref:`Listas de control de acceso (ACL)`. Usamos los usuarios y grupos del ejercicio 2: después de cambiar a tunombre3 de grupo, en **GA** están tunombre1, tunombre2 y tunombre3, y en **GB** solo tunombre4.
 
@@ -510,8 +726,15 @@ Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda l
   * La línea ``Revisado por tunombre4`` dentro del informe.
   * El ``Permiso denegado`` del último comando, después de quitar la ACL.
 
-Ejercicio 5: Cuotas
-===================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-5-cuotas"><summary>Ejercicio 5: Cuotas</summary>
+
+
 
 Vídeo de ayuda: `cuotas <https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi>`__. Teoría: :ref:`Añadir Quotas a los usuarios`.
 
@@ -689,8 +912,15 @@ Tiene que verse:
 * La carpeta de tunombre1 por debajo de 10 MB y la de tunombre4 con unos 6 MB.
 * En ``repquota``, el grupo GB con ``+-`` y el periodo de gracia.
 
-Ejercicio 6: RAID 5 en la instalación
-=====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-6-raid-5-en-la-instalacion"><summary>Ejercicio 6: RAID 5 en la instalación</summary>
+
+
 
 Vamos a instalar un Ubuntu Server con ``/home`` en un **RAID 5** por software, que crearemos desde el propio instalador. Después quitaremos un disco, comprobaremos que no se pierde nada y repararemos el RAID con ``mdadm``. Consulta la teoría de :ref:`RAID`.
 
@@ -702,10 +932,9 @@ Para este ejercicio **no** uses un clon: crea una máquina virtual nueva llamada
 
 El disco ``RAID_1.vdi`` (puerto SATA 0) será el del sistema y los otros cuatro formarán el RAID 5. VirtualBox arranca desde el disco del **puerto 0**, así que el sistema tiene que ir en ese disco. El instalador no muestra los discos por su nombre en VirtualBox ni en orden, sino como ``VBOX_HARDDISK_VB`` seguido del principio de su **UUID**: mira el UUID de ``RAID_1.vdi`` en **Herramientas / Medios** de VirtualBox para saber cuál es.
 
-Particiones en el instalador
-----------------------------
+**Particiones en el instalador**
 
-Instala Ubuntu Server como en el :ref:`Caso práctico: MV Ubuntu Server 26.04`, con el usuario **tunombre**, la contraseña **alumno** y el nombre de servidor **raid5**, pero con estas particiones:
+Instala Ubuntu Server como en el :ref:`Ejercicio 1 <instalacion_ubuntu_server>`, con el usuario **tunombre**, la contraseña **alumno** y el nombre de servidor **raid5**, pero con estas particiones:
 
 .. container:: visor-pasos
 
@@ -788,8 +1017,7 @@ Tiene que verse:
 * ``[UUUU]`` en ``/proc/mdstat``: los cuatro discos del RAID funcionan.
 * El archivo **prueba.txt** dentro de las carpetas que has creado.
 
-Fallo de un disco y reparación
-------------------------------
+**Fallo de un disco y reparación**
 
 * Apaga la máquina y, en **Configuración / Almacenamiento**, quita un disco del RAID, por ejemplo ``RAID_3.vdi``.
 * Arranca la máquina. **El sistema arranca**: el RAID 5 sigue funcionando con un disco menos, en modo **degradado**, y los datos de ``/home`` siguen ahí. Compruébalo con ``cat /proc/mdstat``: aparece ``[4/3] [U_UU]``.
@@ -832,8 +1060,15 @@ Tiene que verse:
 
 Cuando termines y lo haya corregido el profesor, borra la máquina **Ubuntu Server RAID**.
 
-Ejercicio 7: Recuperar la contraseña del administrador
-======================================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-7-recuperar-la-contrasena-del-administrador"><summary>Ejercicio 7: Recuperar la contraseña del administrador</summary>
+
+
 
 Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
 
@@ -870,15 +1105,21 @@ Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario admi
 
    Guarda los cambios, ejecuta ``sudo update-grub`` en la terminal y reinicia con ``init 6``.
 
-Ejercicio 8: Instalación desatendida
-====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-8-instalacion-desatendida"><summary>Ejercicio 8: Instalación desatendida</summary>
+
+
 
 Cuando hay que instalar muchos servidores iguales, no se contestan a mano las preguntas del instalador: se escriben las respuestas en un archivo y el instalador lo hace todo solo. Es una **instalación desatendida**.
 
 El instalador de Ubuntu Server lee las respuestas de un archivo YAML llamado ``user-data``: idioma, teclado, usuario, discos, paquetes, órdenes que ejecutar al final… El archivo va dentro de un **CD de datos** (una ISO pequeña con la etiqueta ``CIDATA``) que se pone en una segunda unidad óptica. Al arrancar, el instalador encuentra el archivo, pide una sola confirmación y hace el resto.
 
-Preparar el archivo ``user-data``
----------------------------------
+**Preparar el archivo user-data**
 
 Hazlo en tu **MV Ubuntu Server 26.04** (o en un clon). Al instalarla, el instalador guardó tus respuestas en formato autoinstall. Míralo para ver de dónde sale el formato:
 
@@ -948,10 +1189,9 @@ Tiene que verse:
 * El ``late-commands`` que escribe el ``/etc/motd`` con *tunombre*.
 * El archivo ``seed.iso``.
 
-Instalar la máquina nueva
--------------------------
+**Instalar la máquina nueva**
 
-* Copia ``seed.iso`` al ordenador anfitrión: con MobaXterm, desde el panel de archivos de la izquierda, o con ``scp`` desde el anfitrión, como hiciste en el :ref:`Ejercicio 1: Instalación de Ubuntu Server`:
+* Copia ``seed.iso`` al ordenador anfitrión: con MobaXterm, desde el panel de archivos de la izquierda, o con ``scp`` desde el anfitrión, como hiciste en el :ref:`Ejercicio 1 <instalacion_ubuntu_server>`:
 
   .. code-block:: bash
 
@@ -989,15 +1229,21 @@ Tiene que verse:
 
 Cuando lo haya corregido el profesor, borra la máquina **Ubuntu Server Auto**.
 
-Ejercicio 9: Mover /home a otro disco y swap en un archivo
-==========================================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-9-mover-home-a-otro-disco-y-swap-en-un-archivo"><summary>Ejercicio 9: Mover /home a otro disco y swap en un archivo</summary>
+
+
 
 Cuando ``/home`` se llena, una solución es pasarlo a un disco nuevo y más grande. Y si falta memoria de intercambio (swap), no hace falta reparticionar: se puede usar un **archivo** como swap. En los dos casos el cambio se hace permanente en ``/etc/fstab``.
 
 Haz este ejercicio en un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**. Antes de empezar, haz una **instantánea** del clon en VirtualBox: si te equivocas en ``/etc/fstab``, el sistema puede no arrancar y así vuelves atrás en un momento.
 
-Mover /home a un disco nuevo
-----------------------------
+**Mover /home a un disco nuevo**
 
 Con la máquina apagada, añade en **Configuración / Almacenamiento** un disco nuevo de **10 GB** llamado **home_tunombre.vdi**. Arranca, entra como **tunombre** y hazte root. El disco nuevo es el que no tiene particiones (en nuestro caso ``/dev/sdb``):
 
@@ -1065,8 +1311,7 @@ Tiene que verse:
 * En ``/etc/fstab``, la línea antigua comentada y la nueva con el UUID.
 * ``df -h /home`` con ``/dev/sdb1``.
 
-Swap en un archivo
-------------------
+**Swap en un archivo**
 
 Crea un archivo de 1 GB, protégelo para que solo lo lea root (tiene trozos de la memoria de los procesos), dale formato de swap y actívalo:
 
@@ -1107,15 +1352,21 @@ Tiene que verse:
 
 Cuando lo haya corregido el profesor, borra el clon.
 
-Ejercicio 10: Mantenimiento del servidor
-========================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-10-mantenimiento-del-servidor"><summary>Ejercicio 10: Mantenimiento del servidor</summary>
+
+
 
 Te dejan a cargo de un servidor que ya funciona y tienes que mantenerlo: que se actualice solo y que no se rompa nada. La teoría está en :ref:`Mantenimiento del servidor`.
 
 Haz este ejercicio en un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, con conexión a Internet.
 
-Actualizaciones
----------------
+**Actualizaciones**
 
 Primero pon el servidor al día. La primera vez puede tardar varios minutos. Si dice que no puede bloquear ``/var/lib/dpkg/lock-frontend``, es que se está actualizando solo: espera un poco y repite.
 
@@ -1180,8 +1431,7 @@ Tiene que verse:
 
 No borres el clon: lo seguirás usando en este ejercicio.
 
-Analizar los logs
------------------
+**Analizar los logs**
 
 El servidor lo apunta todo en ``/var/log``. Vamos a usar tuberías para sacar de ahí lo que nos interesa (:ref:`Analizar un log con tuberías`).
 
@@ -1241,8 +1491,15 @@ Tiene que verse:
 * Los cinco comandos más repetidos con ``sudo``.
 * Los intentos de ``intruso1_tunombre`` (6) y de ``intruso2_tunombre`` (3).
 
-Ejercicio 11: El informe del servidor
-=====================================
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-11-el-informe-del-servidor"><summary>Ejercicio 11: El informe del servidor</summary>
+
+
 
 Tu jefe quiere un resumen del servidor en un archivo de texto. Lo vas a hacer con lo que has visto en :doc:`07_comandos_avanzados`: cada apartado saca un dato con una tubería y lo añade a ``informe_tunombre.txt``.
 
@@ -1252,8 +1509,7 @@ Puedes usar el mismo clon del ejercicio 10. Hazlo todo como **tunombre**, en tu 
 
    ``>`` crea el archivo de nuevo y borra lo que tenía; ``>>`` añade al final. Solo el primer comando lleva ``>``. Si te equivocas, empieza el informe otra vez.
 
-Crear el informe
-----------------
+**Crear el informe**
 
 **La cabecera**, con tu nombre, la fecha y el nombre del servidor. Lo que va dentro de ``$( )`` se ejecuta y se cambia por su resultado:
 
@@ -1323,8 +1579,7 @@ Tiene que verse:
 * Las particiones, de más llena a menos.
 * Las cinco carpetas de ``/var``, de mayor a menor.
 
-Proponer un cambio con sed y diff
----------------------------------
+**Proponer un cambio con sed y diff**
 
 Quieres proponer que SSH escuche en el puerto 2222. En vez de tocar la configuración del servidor, haces una **copia cambiada** y enseñas la diferencia.
 
@@ -1346,6 +1601,10 @@ Tiene que verse:
 * En el ``diff``, una sola línea distinta: ``#Port 22`` en el original y ``Port 2222`` en tu copia.
 * ``Port 2222`` en la configuración sin comentarios.
 
+.. raw:: html
+
+   </details>
+
 Cuando termines los ejercicios y los haya corregido el profesor, borra las máquinas enlazadas, pero deja la original **MV Ubuntu Server 26.04**.
 
 .. raw:: html
@@ -1357,6 +1616,11 @@ Cuando termines los ejercicios y los haya corregido el profesor, borra las máqu
                            background: transparent; color: inherit; cursor: pointer; }
    .pasos-control button:hover { background: rgba(128,128,128,.15); }
    .pasos-control span { font-weight: bold; min-width: 7em; }
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.4em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    </style>
    <script>
    // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
@@ -1380,6 +1644,38 @@ Cuando termines los ejercicios y los haya corregido el profesor, borra las máqu
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>
