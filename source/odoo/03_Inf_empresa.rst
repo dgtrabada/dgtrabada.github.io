@@ -20,6 +20,7 @@ La división de una empresa se puede hacer a diferentes niveles. Una posible cla
 * **Marketing y Operaciones**: engloba la gestión de compra-venta de productos y su promoción. Necesitaremos conocer el segmento del público al que va dirigido nuestro producto y hacer algo que nos diferencie del resto de competidores para conseguir la atención del comprador.
 * **Innovación**: es el área más importante en cuanto a la supervivencia futura. Sin innovación, nuestros productos serán desbancados por otros más nuevos de la competencia y la empresa irá a la bancarrota.
 * Las fases que se siguen para innovar en una empresa son:
+
   * Definición de objetivos -> Nuevas ideas -> Clasificación -> Selección de ideas -> Anteproyecto -> Selección de innovación  -> Ejecución del proyecto -> Explotación del resultado
 
 Gestión del personal
@@ -36,6 +37,7 @@ Recoge todas las tareas relacionadas con los empleados de una empresa. Se puede 
   * Ejemplo de empresa que utiliza gestión por competencias: un equipo de fútbol busca perfiles como portero, delantero goleador, defensa central,...
   
 * **Gestión por objetivos**
+
   * La gestión por objetivos se basa en el producto.
   * Define un conjunto de objetivos a conseguir por el trabajador al finalizar un periodo de tiempo (día, semana, mes, trimestre, etc.) consiguiendo una parte de los objetivos de la empresa al conseguir los suyos propios.
   * Se basa en conectar las metas y los objetivos de la empresa uno a continuación de otro, asignando objetivos individuales a cada miembro, con unos plazos concretos de aplicación evaluando si se han alcanzado o no.

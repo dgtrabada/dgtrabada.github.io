@@ -52,7 +52,7 @@ GNU/Linux
   * :doc:`05_dhcp_dns`
   * :doc:`05_cups`
   * :doc:`06_automatizacion_tareas`
-    * :doc:`06_cuestionario_servicios`
+  * :doc:`06_cuestionario_servicios`
 
 * :doc:`07_comandos_avanzados`
 
