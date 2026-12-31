@@ -4,50 +4,86 @@ Caso práctico: Active Directory con red NAT y red interna
 
 En este caso práctico vamos a montar el dominio **tunombre.empresa.local** con un controlador de dominio (**SRV-tunombre**) y tres clientes Windows 11. Antes de empezar repasa la teoría de :doc:`07_AD_DS` y haz el :doc:`08_Caso_practico_AD`. Puedes apoyarte en los vídeos [#v1]_.
 
-Al final de cada apartado tienes desplegada la **entrega** que tienes que subir al curso.
+El caso está dividido en 28 ejercicios. Pulsa sobre un ejercicio para abrirlo; casi todos terminan con la **entrega** que tienes que subir al curso.
 
-Máquinas virtuales
-------------------
+**Las máquinas del caso**
 
-Crea los siguientes clones enlazados:
+Vamos a trabajar con cuatro clones enlazados, el servidor y tres clientes. No te preocupes si ahora te parecen muchos datos: se van configurando a lo largo de los ejercicios. Esta lista es para que sepas qué vamos a montar y para consultarla cuando te haga falta:
 
-* Clon enlazado 1 de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV-tunombre** (controlador de dominio) con dos tarjetas de red:
+* Clon enlazado 1 de :ref:`Windows Server 2025 <ad_caso_ws2025>` llamado **SRV-tunombre** (controlador de dominio) con dos tarjetas de red:
 
-  * Tarjeta de red en modo "Red NAT" [#redNat]_: 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Es la que da salida a internet. Para el Escritorio remoto reenvía el puerto **33389** del anfitrión (127.0.0.1:33389) al puerto **3389** del servidor (10.0.2.10:3389).
+  * Tarjeta de red en modo "Red NAT": 10.0.2.10/24, puerta de enlace 10.0.2.1 y DNS 8.8.8.8. Es la que da salida a internet.
   * Tarjeta de red en modo "Red interna": 172.16.0.10/16, sin puerta de enlace.
 
-* Clon enlazado 2 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC1-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.11/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 3 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC2-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.12/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
-* Clon enlazado 4 de :ref:`Windows 11 <Caso práctico: Windows 11>` llamado **WC3-tunombre** con una tarjeta de red en modo "Red interna" y **configuración automática (DHCP)**: recibirá la 172.16.0.100 del servidor cuando configuremos el DHCP.
+* Clon enlazado 2 de :ref:`Windows 11 <instalacion_windows_11>` llamado **WC1-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.11/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 3 de :ref:`Windows 11 <instalacion_windows_11>` llamado **WC2-tunombre** con una tarjeta de red en modo "Red interna": 172.16.0.12/16, puerta de enlace 172.16.0.10 y DNS 172.16.0.10.
+* Clon enlazado 4 de :ref:`Windows 11 <instalacion_windows_11>` llamado **WC3-tunombre** con una tarjeta de red en modo "Red interna" y **configuración automática (DHCP)**: recibirá la 172.16.0.100 del servidor cuando configuremos el DHCP.
 
 Fíjate en que la puerta de enlace y el DNS de los clientes son el propio servidor: los clientes están en una red interna sin salida directa, y será el servidor quien les dé acceso al exterior haciendo de router (NAT), además de ser su controlador de dominio, su DNS y su servidor DHCP.
 
 El servidor debe tener **IP fija** en las dos tarjetas: va a ser el controlador de dominio, el DNS y la puerta de enlace de la red interna, y los clientes lo tienen que localizar siempre en la misma dirección.
 
-Configura las dos tarjetas del servidor siguiendo los pasos en el siguiente visor:
+.. admonition:: Consejo
+   :class: tip
+
+   Todos los ejercicios se hacen sobre las mismas máquinas (**no** se hace un clon por ejercicio) y los ejercicios **1 al 7** son la base de los demás, así que cuando termines el 7 apaga todas las máquinas y haz una **instantánea** de cada una: si algo sale mal más adelante, restaura las de **todas** a la vez, para que el servidor y los clientes sigan de acuerdo.
+
+Montar el dominio
+-----------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="maquinas-virtuales"><summary>Ejercicio 1: Máquinas virtuales, escritorio remoto y enrutamiento</summary>
+
+**Máquinas virtuales y red**
+
+Crea los cuatro clones enlazados de **Las máquinas del caso**, al principio de la página, cada uno con sus tarjetas de red.
+
+Prepara la Red NAT en VirtualBox (pasos 1 y 2) y configura las dos tarjetas del servidor (pasos 3 a 5) siguiendo los pasos en el siguiente visor:
 
 .. container:: visor-pasos
 
    .. container:: paso
 
-      .. image:: imagenes/ad_rednat_red1.png
-         :alt: Paso 1: tarjetas RedNAT y RedInterna
+      .. image:: imagenes/ad_rednat_nat1.png
+         :alt: Paso 1: Red NAT en VirtualBox
 
-      **Paso 1:** En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``ncpa.cpl``), cambia el nombre de las dos tarjetas a **RedNAT** y **RedInterna** (selecciona la tarjeta y pulsa **F2**, o botón derecho del ratón/**Cambiar nombre**): así sabrás en todo momento cuál es cada una cuando el asistente de enrutamiento te pida elegir.
+      **Paso 1:** En VirtualBox abre la herramienta **Red** (el icono recuadrado de la izquierda; solo sale en modo **Expert**, que se elige en **Preferencias**) y la pestaña **Redes NAT**. Comprueba que tienes ``NatNetwork`` con la red **10.0.2.0/24**; si no hay ninguna, pulsa **Crear**. Si no ves la parte de abajo, selecciona la red y pulsa **Propiedades**.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_nat2.png
+         :alt: Paso 2: Reenvío de puertos para el Escritorio remoto
+
+      **Paso 2:** Desde el anfitrión no se puede llegar directamente a una máquina que está en la Red NAT, así que reenviamos un puerto del anfitrión al **Escritorio remoto** del servidor. En la pestaña **Reenvío de puertos**, pulsa **+**, haz doble clic en cada casilla para rellenar la regla y pulsa **Aplicar**:
+
+      * **Nombre:** RDP
+      * **Protocolo:** TCP
+      * **IP anfitrión:** 127.0.0.1 y **puerto anfitrión:** 33389
+      * **IP invitado:** 10.0.2.10 (el servidor) y **puerto invitado:** 3389, el del Escritorio remoto
+
+      Si ya tenías otras reglas, de otros casos prácticos, déjalas como están.
+
+   .. container:: paso
+
+      .. image:: imagenes/ad_rednat_red1.png
+         :alt: Paso 3: tarjetas RedNAT y RedInterna
+
+      **Paso 3:** En el servidor, en **Panel de control/Redes e Internet/Conexiones de red** (``ncpa.cpl``), cambia el nombre de las dos tarjetas a **RedNAT** y **RedInterna** (selecciona la tarjeta y pulsa **F2**, o botón derecho del ratón/**Cambiar nombre**): así sabrás en todo momento cuál es cada una cuando el asistente de enrutamiento te pida elegir.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_red2.png
-         :alt: Paso 2: IP de la tarjeta RedInterna
+         :alt: Paso 4: IP de la tarjeta RedInterna
 
-      **Paso 2:** En **RedInterna/Propiedades/Protocolo de Internet versión 4** pon la **172.16.0.10** con máscara **255.255.0.0**, sin puerta de enlace.
+      **Paso 4:** En **RedInterna/Propiedades/Protocolo de Internet versión 4** pon la **172.16.0.10** con máscara **255.255.0.0**, sin puerta de enlace.
 
    .. container:: paso
 
       .. image:: imagenes/ad_rednat_red3.png
-         :alt: Paso 3: ipconfig del servidor
+         :alt: Paso 5: ipconfig del servidor
 
-      **Paso 3:** Comprueba con ``ipconfig`` las dos IP y que la puerta de enlace de **RedNAT** es la **10.0.2.1**. Con ``ping 8.8.8.8`` comprueba que el servidor sale a internet.
+      **Paso 5:** Comprueba con ``ipconfig`` las dos IP y que la puerta de enlace de **RedNAT** es la **10.0.2.1**. Con ``ping 8.8.8.8`` comprueba que el servidor sale a internet.
 
       .. code-block:: powershell
 
@@ -59,26 +95,12 @@ En los clientes con IP fija, en **Ethernet/Propiedades/Protocolo de Internet ver
 .. image:: imagenes/ad_rednat_red4.png
    :scale: 50%
 
-Escritorio remoto
------------------
+.. _escritorio-remoto:
 
-Con la red NAT no podemos llegar desde el anfitrión al servidor directamente, así que reenviamos un puerto del anfitrión al **Escritorio remoto** (RDP, puerto 3389/TCP) del servidor. En **Herramientas/Red/Redes NAT/Reenvío de puertos** de VirtualBox añade la regla:
+**Escritorio remoto**
 
-.. list-table::
-   :header-rows: 1
 
-   * - Nombre
-     - Protocolo
-     - IP anfitrión
-     - Puerto anfitrión
-     - IP invitado
-     - Puerto invitado
-   * - RDP
-     - TCP
-     - 127.0.0.1
-     - 33389
-     - 10.0.2.10
-     - 3389
+El puerto **33389** del anfitrión ya está reenviado al **3389** del servidor (paso 2 del visor anterior). Falta activar el Escritorio remoto y conectarse.
 
 En el servidor activa el Escritorio remoto en **Configuración/Sistema/Escritorio remoto** o con ``sconfig`` (opción 7, **h** para habilitar y **1** para exigir la autenticación a nivel de red). Al activarlo se abre también la regla del firewall.
 
@@ -97,8 +119,10 @@ Para conectarte desde el anfitrión:
 * Desde Windows: ``mstsc`` (Conexión a Escritorio remoto), conectando a ``127.0.0.1:33389``.
 * Desde GNU/Linux: Remmina o ``xfreerdp /v:127.0.0.1:33389 /u:Administrador``.
 
-Configurar servicio de enrutamiento
------------------------------------
+.. _configurar-servicio-de-enrutamiento:
+
+**Configurar servicio de enrutamiento**
+
 
 Para que los clientes de la red interna tengan internet, el servidor tiene que hacer de router.
 
@@ -168,7 +192,7 @@ Para configurar el **enrutamiento** con NAT sigue los pasos en el siguiente viso
       .. image:: imagenes/ad_rednat_rr5.png
          :alt: Paso 5: configurar más adelante DNS y DHCP
 
-      **Paso 5:** Elige **Configurar más adelante los servicios de nombres y direcciones**: el DNS lo instalará Active Directory y el DHCP lo configuraremos en su propio apartado.
+      **Paso 5:** Elige **Configurar más adelante los servicios de nombres y direcciones**: el DNS lo instalará Active Directory y el DHCP lo configuraremos en el ejercicio 3.
 
    .. container:: paso
 
@@ -203,8 +227,18 @@ En **WC1-tunombre** comprueba que ya sale a internet con ``ping 8.8.8.8``. En ca
 .. image:: imagenes/ad_rednat_rr10.png
    :scale: 50%
 
-Instalación de Active Directory y del dominio tunombre.empresa.local
---------------------------------------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="instalacion-de-active-directory-y-del-dominio-tunombre-empresa-local"><summary>Ejercicio 2: Instalación de Active Directory y del dominio tunombre.empresa.local</summary>
+
+.. _ad_instalar:
+
+**Necesitas tener hecho:** el ejercicio 1.
+
 
 Igual que en el caso anterior, en **SRV-tunombre** instala el rol **Servicios de dominio de Active Directory** y promueve el servidor a controlador de dominio de un bosque nuevo, esta vez con el dominio **tunombre.empresa.local**. Sigue los pasos en el siguiente visor:
 
@@ -279,10 +313,18 @@ Vuelve a **WC1-tunombre**: ahora ``ping www.google.com`` sí tiene que funcionar
 .. image:: imagenes/ad_rednat_ad10.png
    :scale: 50%
 
-La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el apartado :ref:`Sacar un equipo del dominio`), así que no hace falta cambiarlo.
+La zona **tunombre.empresa.local** se crea con las actualizaciones dinámicas en **Solo con seguridad**: los equipos del dominio registrarán su nombre en el DNS ellos mismos (lo comprobarás en el ejercicio 7, en :ref:`Sacar un equipo del dominio <sacar-un-equipo-del-dominio>`), así que no hace falta cambiarlo.
 
-DHCP en la red interna
-----------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="dhcp-en-la-red-interna"><summary>Ejercicio 3: DHCP en la red interna</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 y 2.
+
 
 Hasta ahora hemos dado las IP a mano. Vamos a hacer que el servidor reparta la configuración de red en la red interna, como hace el router de casa:
 
@@ -452,7 +494,7 @@ Instala el rol **Servidor DHCP** y crea un ámbito para la red interna. Sigue lo
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-dhcp"><summary>Entrega: Ejercicio AD: DHCP en la red interna</summary>
+   <details class="entrega" id="entrega-dhcp"><summary>Entrega: Ejercicio 3: DHCP en la red interna</summary>
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -468,8 +510,19 @@ Tiene que verse:
 
    </details>
 
-Unidades organizativas
-----------------------
+.. raw:: html
+
+   </details>
+
+Usuarios y equipos
+------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="unidades-organizativas"><summary>Ejercicio 4: Unidades organizativas</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 y 2.
+
 
 La estructura lógica de Windows Server se basa en la utilización de dominios y unidades organizativas. En un dominio se puede crear una jerarquía de unidades organizativas, las cuales pueden contener usuarios, grupos, equipos, impresoras y carpetas compartidas, además de otras unidades organizativas.
 
@@ -547,8 +600,10 @@ Para crear las unidades organizativas, en **Administrador del servidor/Herramien
 
 La notación ``OU=…`` es la de LDAP (ver :ref:`Nombres LDAP de los objetos`). Por ejemplo, la UO Administración de Barcelona es ``OU=Administración,OU=Barcelona,OU=Oficinas,DC=tunombre,DC=empresa,DC=local``.
 
-Borrar una UO protegida
-~~~~~~~~~~~~~~~~~~~~~~~
+.. _borrar-una-uo-protegida:
+
+**Borrar una UO protegida**
+
 
 Al crear las UO dejamos marcado **Proteger contenedor contra eliminación accidental**, así que no se pueden borrar sin más. Para verlo, crea una UO llamada **Prueba** y bórrala siguiendo el visor:
 
@@ -610,9 +665,16 @@ Al crear las UO dejamos marcado **Proteger contenedor contra eliminación accide
 
       **Paso 8:** Ahora sí se elimina: **Prueba** ya no aparece. Si quieres, desactiva otra vez **Ver/Características avanzadas**.
 
+.. raw:: html
 
-Usuarios y grupos
------------------
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="usuarios-y-grupos"><summary>Ejercicio 5: Usuarios y grupos</summary>
+
+**Necesitas tener hechos:** los ejercicios 1, 2 y 4.
+
 
 Crea el grupo de seguridad de ámbito global (ver :ref:`Grupos del dominio`) **Empleados** dentro de la UO Empleados y el grupo **Contratistas** dentro de la UO Contratistas.
 
@@ -697,9 +759,9 @@ Los usuarios son:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-ad-y-dns-con-red-interna"><summary>Entrega: Ejercicio AD: AD y DNS con red interna</summary>
+   <details class="entrega" id="entrega-ad-y-dns-con-red-interna"><summary>Entrega: Ejercicio 5: AD y DNS con red interna</summary>
 
-Haz los apartados de enrutamiento, creación del dominio, unidades organizativas y usuarios y grupos.
+Haz los ejercicios 1, 2, 4 y 5.
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -715,8 +777,16 @@ Tiene que verse:
 
    </details>
 
-Plantilla de usuario
-~~~~~~~~~~~~~~~~~~~~
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="plantilla-de-usuario"><summary>Ejercicio 6: Plantilla de usuario</summary>
+
+**Necesitas tener hechos:** los ejercicios 1, 2, 4 y 5.
+
 
 Cuando hay que crear muchos usuarios parecidos, se crea un **usuario modelo** (plantilla) con lo que tienen en común y los demás se crean con **Copiar…**. La copia se crea en la misma UO y hereda, entre otros, los **grupos** (pestaña *Miembro de*), el **departamento** y la **organización**, las opciones de la cuenta y la ruta del perfil. **No** se copian el nombre, la contraseña, la descripción ni el **puesto**. La plantilla se deja **deshabilitada** para que nadie pueda iniciar sesión con ella; para que se vea la primera en la lista, su nombre empieza por guion bajo.
 
@@ -789,7 +859,7 @@ Vamos a crear la plantilla **_Modelo_Contratista** y, a partir de ella, el usuar
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-plantilla-de-usuario"><summary>Entrega: Ejercicio AD: Plantilla de usuario</summary>
+   <details class="entrega" id="entrega-plantilla-de-usuario"><summary>Entrega: Ejercicio 6: Plantilla de usuario</summary>
 
 Sube el **pantallazo**\ :sup:`1` de las propiedades de **C03_tunombre**, como este:
 
@@ -814,8 +884,18 @@ Tiene que verse:
 
    </details>
 
-Unir los equipos al dominio
----------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="unir-los-equipos-al-dominio"><summary>Ejercicio 7: Unir, sacar y mover equipos</summary>
+
+.. _ad_unir_equipos:
+
+**Necesitas tener hechos:** los ejercicios 1 al 5.
+
 
 Puedes ver cómo se unen los equipos al dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/trzsz9sxr4xexhh4>`__
 
@@ -914,8 +994,10 @@ Vamos a unir **WC1-tunombre**, **WC2-tunombre** y **WC3-tunombre** al dominio tu
 
       **Paso 13:** En una terminal, ``whoami`` muestra el usuario del dominio (**tunombre\\e01_tunombre**) y ``hostname`` el nuevo nombre del equipo.
 
-Sacar un equipo del dominio
----------------------------
+.. _sacar-un-equipo-del-dominio:
+
+**Sacar un equipo del dominio**
+
 
 Puedes ver cómo se saca un equipo del dominio en el siguiente `vídeo <https://mediateca.educa.madrid.org/video/k1eqdns24fe4d8s3>`__
 
@@ -984,7 +1066,7 @@ Vamos a ver qué ocurre en el dominio cuando sacamos un equipo, le cambiamos el 
       .. image:: imagenes/ad_rednat_sa9.png
          :alt: Paso 9: WC4 y dominio
 
-      **Paso 9:** Entra con la cuenta local y, en el mismo paso, cambia el nombre a **WC4-tunombre** y vuelve a unirlo al dominio **tunombre.empresa.local** (como en el apartado anterior). Reinicia.
+      **Paso 9:** Entra con la cuenta local y, en el mismo paso, cambia el nombre a **WC4-tunombre** y vuelve a unirlo al dominio **tunombre.empresa.local** (como has hecho al principio del ejercicio). Reinicia.
 
    .. container:: paso
 
@@ -1032,8 +1114,10 @@ Responde a las siguientes preguntas:
 
    Si devuelve ``True``, cierra la sesión y entra con la cuenta del dominio. Si no, saca el equipo del dominio y vuelve a unirlo.
 
-Mover los equipos a su UO
-~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _mover-los-equipos-a-su-uo:
+
+**Mover los equipos a su UO**
+
 
 Al unirse al dominio, los equipos quedan en el contenedor **Computers**. Vamos a mover **WC1-tunombre** y **WC3-tunombre** a la UO **Oficinas/Barcelona/Administración**; **WC4-tunombre** se queda en **Computers**.
 
@@ -1068,7 +1152,7 @@ Con PowerShell puedes ver en qué UO está cada equipo:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-unir-equipos-al-ad"><summary>Entrega: Ejercicio AD: Unir equipos al AD</summary>
+   <details class="entrega" id="entrega-unir-equipos-al-ad"><summary>Entrega: Ejercicio 7: Unir equipos al AD</summary>
 
 Haz que **WC1-tunombre** y **WC3-tunombre** aparezcan en **Oficinas/Barcelona/Administración** y deja **WC4-tunombre** en **Computers**. Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -1084,8 +1168,21 @@ Tiene que verse:
 
    </details>
 
-Controlar el inicio de sesión
------------------------------
+.. raw:: html
+
+   </details>
+
+Seguridad de las cuentas
+------------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="controlar-el-inicio-de-sesion"><summary>Ejercicio 8: Controlar el inicio de sesión</summary>
+
+.. _ad_controlar_inicio:
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 En la pestaña **Cuenta** de las propiedades de un usuario podemos limitar **cuándo** puede iniciar sesión (**Horas de inicio de sesión**) y **desde qué equipos** (**Iniciar sesión en**). Lo comprueba el controlador de dominio cada vez que el usuario intenta entrar, así que no hace falta reiniciar los clientes. Las horas se comparan con el **reloj del controlador de dominio**: si el servidor no está en hora, el resultado no es el esperado.
 
@@ -1137,7 +1234,7 @@ Vamos a hacer que **E02_tunombre** solo pueda entrar de lunes a viernes de 8:00 
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-controlar-el-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Controlar el inicio de sesión</summary>
+   <details class="entrega" id="entrega-controlar-el-inicio-de-sesion"><summary>Entrega: Ejercicio 8: Controlar el inicio de sesión</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con el error de horario, como este:
 
@@ -1161,8 +1258,16 @@ Tiene que verse:
 
    </details>
 
-Directivas de contraseñas
--------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="directivas-de-contrasenas"><summary>Ejercicio 9: Directivas de contraseñas</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 La directiva de contraseñas de todo el dominio está en la GPO **Default Domain Policy** (ver :ref:`Directivas de contraseñas del dominio`). Vamos a crear una directiva de contraseña específica (PSO, *Password Settings Object*) sobre los grupos Empleados y Contratistas; este tipo de directivas tiene prioridad sobre la directiva de contraseñas general del dominio. Para ello abre el **Centro de administración de Active Directory** (``dsac.exe``) y selecciona **tunombre (local)/System/Password Settings Container**.
 
@@ -1239,7 +1344,7 @@ Los campos que nos pide la configuración de contraseña son:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-directivas-de-contrasenas"><summary>Entrega: Ejercicio AD: Directivas de passwords</summary>
+   <details class="entrega" id="entrega-directivas-de-contrasenas"><summary>Entrega: Ejercicio 9: Directivas de passwords</summary>
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -1255,10 +1360,18 @@ Tiene que verse:
 
    </details>
 
-Bloqueo y desbloqueo de cuentas
--------------------------------
+.. raw:: html
 
-La PSO que acabamos de crear bloquea la cuenta durante 30 minutos tras **5** intentos fallidos. Mientras está bloqueada, el usuario no puede entrar **ni siquiera con la contraseña correcta**. Así se frenan los ataques de fuerza bruta, que prueban contraseñas una detrás de otra. Si un usuario se queda bloqueado, no hace falta esperar: un administrador puede desbloquear la cuenta.
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="bloqueo-y-desbloqueo-de-cuentas"><summary>Ejercicio 10: Bloqueo y desbloqueo de cuentas</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 9.
+
+
+La PSO que creamos en el ejercicio 9 bloquea la cuenta durante 30 minutos tras **5** intentos fallidos. Mientras está bloqueada, el usuario no puede entrar **ni siquiera con la contraseña correcta**. Así se frenan los ataques de fuerza bruta, que prueban contraseñas una detrás de otra. Si un usuario se queda bloqueado, no hace falta esperar: un administrador puede desbloquear la cuenta.
 
 .. container:: visor-pasos
 
@@ -1292,7 +1405,7 @@ La PSO que acabamos de crear bloquea la cuenta durante 30 minutos tras **5** int
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-bloqueo-de-cuentas"><summary>Entrega: Ejercicio AD: Bloqueo y desbloqueo de cuentas</summary>
+   <details class="entrega" id="entrega-bloqueo-de-cuentas"><summary>Entrega: Ejercicio 10: Bloqueo y desbloqueo de cuentas</summary>
 
 Sube el **pantallazo**\ :sup:`1` del servidor, como este:
 
@@ -1308,8 +1421,16 @@ Tiene que verse:
 
    </details>
 
-Delegación de control
----------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="delegacion-de-control"><summary>Ejercicio 11: Delegación de control</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Delegar el control es dar a un usuario normal permiso para hacer **una tarea concreta** de administración **solo sobre una UO**, sin hacerlo administrador del dominio. Por ejemplo, que el responsable de los contratistas pueda restablecer sus contraseñas, pero no las de los empleados. El asistente **Delegar control** no crea nada nuevo: añade permisos en la pestaña **Seguridad** de la UO.
 
@@ -1388,7 +1509,7 @@ Si no lo encuentras, comprueba que tienes Internet. También puedes instalarlo c
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-delegacion-de-control"><summary>Entrega: Ejercicio AD: Delegación de control</summary>
+   <details class="entrega" id="entrega-delegacion-de-control"><summary>Entrega: Ejercicio 11: Delegación de control</summary>
 
 Sube el **pantallazo**\ :sup:`1` de WC1-tunombre, como este:
 
@@ -1406,10 +1527,21 @@ Si no has podido instalar RSAT en WC1, sube en su lugar el pantallazo del **Paso
 
    </details>
 
-Instalar programas y cambiar el fondo de escritorio por GPO
------------------------------------------------------------
+.. raw:: html
 
-Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**, donde ya están **WC1-tunombre** y **WC3-tunombre** (ver :ref:`Mover los equipos a su UO`). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
+   </details>
+
+Directivas de grupo (GPO)
+-------------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="instalar-programas-y-cambiar-el-fondo-de-escritorio-por-gpo"><summary>Ejercicio 12: Instalar programas y cambiar el fondo de escritorio por GPO</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
+
+Vamos a establecer un fondo de pantalla a través de una GPO y a instalar VideoLAN en los ordenadores que se encuentran en la UO **Oficinas/Barcelona/Administración**, donde ya están **WC1-tunombre** y **WC3-tunombre** (ver :ref:`Mover los equipos a su UO <mover-los-equipos-a-su-uo>`). Esta directiva no se aplicará sobre WC4-tunombre (el antiguo WC2-tunombre), ya que se queda en el contenedor "Computers": las GPO se vinculan a sitios, dominios y UO, pero no a contenedores como Computers (ver :ref:`Directiva de Grupo GPO`).
 
 Crearemos dos GPO, **FondoPantalla** e **Instalar VLC**, y las vincularemos a esa UO.
 
@@ -1592,7 +1724,7 @@ Si el reloj del cliente está muy desfasado respecto al del servidor (por ejempl
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-gpo"><summary>Entrega: Ejercicio AD: GPO</summary>
+   <details class="entrega" id="entrega-gpo"><summary>Entrega: Ejercicio 12: GPO</summary>
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -1610,8 +1742,16 @@ Tiene que verse:
 
    </details>
 
-Restringir programas por GPO
-----------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="restringir-programas-por-gpo"><summary>Ejercicio 13: Restringir programas por GPO</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Con las **Directivas de restricción de software** (SRP, *Software Restriction Policies*) podemos impedir que unos usuarios ejecuten ciertos programas. Se pueden crear reglas por **ruta de acceso**, por **hash** del ejecutable, por **certificado** o por **zona de red**. Una regla de ruta con solo el nombre del ejecutable (``notepad.exe``) vale para ese fichero esté en la carpeta que esté. Las SRP son antiguas pero siguen funcionando; la alternativa moderna es **AppLocker** (Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas de control de aplicaciones), que solo se aplica en ediciones Enterprise y Education.
 
@@ -1677,7 +1817,7 @@ Vamos a impedir que los **contratistas** usen el **Bloc de notas**:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-restringir-programas"><summary>Entrega: Ejercicio AD: Restringir programas por GPO</summary>
+   <details class="entrega" id="entrega-restringir-programas"><summary>Entrega: Ejercicio 13: Restringir programas por GPO</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con **C01_tunombre**, como este:
 
@@ -1692,12 +1832,20 @@ Tiene que verse:
 
    </details>
 
-Derechos de usuario por GPO
----------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="derechos-de-usuario-por-gpo"><summary>Ejercicio 14: Derechos de usuario por GPO</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Los **derechos de usuario** dicen qué puede hacer cada usuario o grupo **en un equipo**: iniciar sesión en él (localmente o por escritorio remoto), apagarlo, cambiar la hora, hacer copias de seguridad, etc. Están en **Configuración del equipo/Directivas/Configuración de Windows/Configuración de seguridad/Directivas locales/Asignación de derechos de usuario**, así que la GPO se vincula a la UO donde están los **equipos**, no los usuarios. Los derechos de tipo **Denegar…** tienen prioridad sobre los que permiten.
 
-A diferencia de **Iniciar sesión en…** (ver :ref:`Controlar el inicio de sesión`), que se pone usuario a usuario, con una GPO podemos quitar un derecho a todo un grupo en todos los equipos de una UO. Vamos a impedir que los **contratistas** inicien sesión en los equipos de **Administración** (WC1 y WC3):
+A diferencia de **Iniciar sesión en…** (ver :ref:`Ejercicio 8 <ad_controlar_inicio>`), que se pone usuario a usuario, con una GPO podemos quitar un derecho a todo un grupo en todos los equipos de una UO. Vamos a impedir que los **contratistas** inicien sesión en los equipos de **Administración** (WC1 y WC3):
 
 .. container:: visor-pasos
 
@@ -1766,7 +1914,7 @@ A diferencia de **Iniciar sesión en…** (ver :ref:`Controlar el inicio de sesi
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-derechos-de-usuario"><summary>Entrega: Ejercicio AD: Derechos de usuario por GPO</summary>
+   <details class="entrega" id="entrega-derechos-de-usuario"><summary>Entrega: Ejercicio 14: Derechos de usuario por GPO</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre**, como este:
 
@@ -1782,8 +1930,16 @@ Tiene que verse:
 
    </details>
 
-Bloquear almacenamiento extraíble por GPO
------------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="bloquear-almacenamiento-extraible-por-gpo"><summary>Ejercicio 15: Bloquear almacenamiento extraíble por GPO</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Para que nadie se lleve datos de la empresa en un pendrive (ni meta virus desde él), se puede bloquear el **almacenamiento extraíble**: memorias USB, discos externos, CD y DVD, disquetes, móviles conectados como dispositivo multimedia (WPD), etc. Las directivas están en **Plantillas administrativas/Sistema/Acceso de almacenamiento extraíble**, tanto en **Configuración del equipo** (se aplican a todos los que usen el equipo) como en **Configuración de usuario** (se aplican a esos usuarios en cualquier equipo). Hay una directiva para denegar la lectura y otra para denegar la escritura de cada clase de dispositivo, por ejemplo *Discos extraíbles: denegar acceso de escritura* deja leer los pendrives pero no copiar nada en ellos, y **Todas las clases de almacenamiento extraíble: denegar acceso a todo** las bloquea todas a la vez.
 
@@ -1851,7 +2007,7 @@ Si tienes un pendrive, puedes comprobar que también queda bloqueado: conéctalo
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-bloquear-almacenamiento-extraible"><summary>Entrega: Ejercicio AD: Bloquear almacenamiento extraíble por GPO</summary>
+   <details class="entrega" id="entrega-bloquear-almacenamiento-extraible"><summary>Entrega: Ejercicio 15: Bloquear almacenamiento extraíble por GPO</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **WC1-tunombre** con **C01_tunombre**, como este:
 
@@ -1867,8 +2023,19 @@ Tiene que verse:
 
    </details>
 
-Configuración de carpetas compartidas
--------------------------------------
+.. raw:: html
+
+   </details>
+
+Carpetas y perfiles
+-------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="configuracion-de-carpetas-compartidas"><summary>Ejercicio 16: Carpetas compartidas y unidades de red</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Al compartir una carpeta intervienen dos juegos de permisos (ver :ref:`Permisos NTFS y carpetas compartidas`): los **permisos del recurso compartido**, que solo son tres (**Control total**, **Cambiar** y **Leer**) y solo se aplican al acceder por red, y los **permisos NTFS** de la carpeta. Cuando un usuario accede por red se aplica el más restrictivo de los dos.
 
@@ -1983,8 +2150,10 @@ Cada carpeta queda compartida en **\\\\SRV-tunombre\\nombre_del_recurso**, por e
 
       **Paso 13:** En las carpetas de grupo (**empleados_compartida** y **contratista_compartida**) agrega el grupo (**Empleados** o **Contratistas**) con **Lectura y ejecución** en lugar de Modificar: sus miembros pueden leer pero no escribir.
 
-Mapear unidades de red a las carpetas compartidas
--------------------------------------------------
+.. _mapear-unidades-de-red-a-las-carpetas-compartidas:
+
+**Mapear unidades de red a las carpetas compartidas**
+
 
 Queremos que se monte de forma automática la carpeta contratista_compartida en la unidad G: con la etiqueta contratos a los usuarios que están dentro de la OU Contratistas, y la carpeta empleados_compartida en F: con la etiqueta comunicados a los usuarios que están dentro de la OU Empleados.
 
@@ -2059,7 +2228,7 @@ En el caso de que tengamos problemas, ``gpupdate /force`` fuerza una actualizaci
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-carpetas-compartidas"><summary>Entrega: Ejercicio AD: Carpetas compartidas</summary>
+   <details class="entrega" id="entrega-carpetas-compartidas"><summary>Entrega: Ejercicio 16: Carpetas compartidas</summary>
 
 Inicia sesión en **WC1-tunombre** como **E01_tunombre** e intenta entrar en las carpetas compartidas del servidor.
 
@@ -2100,8 +2269,16 @@ Tiene que verse la unidad **F:** conectada a ``\\SRV-tunombre\empleados_comparti
 
    </details>
 
-Redirección de carpetas
------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="redireccion-de-carpetas"><summary>Ejercicio 17: Redirección de carpetas</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 16.
+
 
 La **redirección de carpetas** guarda carpetas del perfil del usuario (Documentos, Escritorio, Imágenes…) en una carpeta compartida del servidor en lugar de en el equipo. Así los documentos están en el servidor, se incluyen en sus copias de seguridad y el usuario los encuentra en cualquier equipo del dominio. A diferencia del perfil móvil, no se copian al iniciar y cerrar la sesión: se trabaja directamente sobre el servidor (Windows guarda además una copia sin conexión).
 
@@ -2181,7 +2358,7 @@ Vamos a redirigir **Documentos** de los empleados a su carpeta personal comparti
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-redireccion-de-carpetas"><summary>Entrega: Ejercicio AD: Redirección de carpetas</summary>
+   <details class="entrega" id="entrega-redireccion-de-carpetas"><summary>Entrega: Ejercicio 17: Redirección de carpetas</summary>
 
 Sube el **pantallazo**\ :sup:`1` de WC1-tunombre, como este:
 
@@ -2197,8 +2374,16 @@ Tiene que verse:
 
    </details>
 
-Auditoría de acceso a archivos
-------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="auditoria-de-acceso-a-archivos"><summary>Ejercicio 18: Auditoría de acceso a archivos</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7, el 16 y el 17.
+
 
 La **auditoría** registra en el Visor de eventos quién ha hecho qué con un archivo o carpeta: abrirlo, modificarlo, borrarlo… Hacen falta dos cosas: activar la auditoría del sistema de archivos con una GPO y decir en la carpeta (pestaña **Seguridad / Opciones avanzadas / Auditoría**) qué usuarios y qué accesos se auditan. Solo se debe auditar lo necesario, porque cada acceso auditado añade eventos al registro de seguridad.
 
@@ -2292,7 +2477,7 @@ Vamos a auditar quién borra archivos en la carpeta personal de **E01_tunombre**
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-auditoria"><summary>Entrega: Ejercicio AD: Auditoría de acceso a archivos</summary>
+   <details class="entrega" id="entrega-auditoria"><summary>Entrega: Ejercicio 18: Auditoría de acceso a archivos</summary>
 
 Sube el **pantallazo**\ :sup:`1` del Visor de eventos, como este:
 
@@ -2309,8 +2494,16 @@ Tiene que verse:
 
    </details>
 
-Sesiones y archivos abiertos
-----------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="sesiones-y-archivos-abiertos"><summary>Ejercicio 19: Sesiones y archivos abiertos</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7, el 16 y el 17.
+
 
 Desde el servidor podemos ver quién está usando las carpetas compartidas. Es útil, por ejemplo, antes de apagar el servidor o cuando un archivo está bloqueado porque otro usuario lo tiene abierto. Con el botón derecho se puede cerrar una sesión o un archivo abierto (el usuario puede perder lo que no haya guardado).
 
@@ -2332,7 +2525,7 @@ Desde el servidor podemos ver quién está usando las carpetas compartidas. Es �
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-sesiones"><summary>Entrega: Ejercicio AD: Sesiones y archivos abiertos</summary>
+   <details class="entrega" id="entrega-sesiones"><summary>Entrega: Ejercicio 19: Sesiones y archivos abiertos</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **Administración de equipos**, como este:
 
@@ -2348,8 +2541,16 @@ Tiene que verse:
 
    </details>
 
-Script al inicio de la sesión
------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="script-al-inicio-de-la-sesion"><summary>Ejercicio 20: Script al inicio de la sesión</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 16.
+
 
 Vamos a hacer el mapeo de unidades en red con el siguiente script llamado **montar.bat** guardado en C:\\Windows\\SYSVOL\\sysvol\\tunombre.empresa.local\\scripts (es la carpeta que el servidor comparte como **NETLOGON**):
 
@@ -2380,7 +2581,7 @@ Vamos a los usuarios en los que queremos que se monten las unidades, **Usuarios 
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-script-inicio-de-sesion"><summary>Entrega: Ejercicio AD: Script inicio de sesión</summary>
+   <details class="entrega" id="entrega-script-inicio-de-sesion"><summary>Entrega: Ejercicio 20: Script inicio de sesión</summary>
 
 Inicia sesión en un cliente con **E02_tunombre** y sube el **pantallazo**\ :sup:`1` en el que se vea, en **Este equipo**, la unidad **H:** que ha creado el script, además de la F: de la GPO, como este:
 
@@ -2396,8 +2597,16 @@ Tiene que verse:
 
    </details>
 
-Perfil móvil
-------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="perfil-movil"><summary>Ejercicio 21: Perfil móvil</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Un perfil móvil se guarda en una carpeta compartida del servidor, de modo que el usuario tiene el mismo escritorio, documentos y configuración inicie sesión desde el equipo que inicie (ver :ref:`Tipos de perfiles de usuario`).
 
@@ -2467,7 +2676,7 @@ Si en el servidor intentas abrir **C:\\Perfiles\\C01_tunombre.V6**, sale *Acceso
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-perfil-movil"><summary>Entrega: Ejercicio AD: Perfil móvil</summary>
+   <details class="entrega" id="entrega-perfil-movil"><summary>Entrega: Ejercicio 21: Perfil móvil</summary>
 
 Hazlo con los usuarios **C01_tunombre** y **C02_tunombre**. Inicia sesión en **WC1-tunombre** con C01_tunombre, crea la carpeta **creado_en_WC1** en el escritorio, cierra la sesión, inicia sesión con el mismo usuario en **WC3-tunombre** y comprueba que ves la carpeta.
 
@@ -2485,8 +2694,16 @@ Tiene que verse:
 
    </details>
 
-Aplicar cuota
--------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="aplicar-cuota"><summary>Ejercicio 22: Aplicar cuota</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 21.
+
 
 Vamos a limitar a **10 MB** el espacio que puede ocupar cada perfil móvil en el servidor con el **Administrador de recursos del servidor de archivos** (FSRM): instalamos el rol, creamos una plantilla de cuota y la aplicamos a ``C:\Perfiles``.
 
@@ -2552,7 +2769,7 @@ Para crear el fichero grande sin buscar uno, en PowerShell: ``[IO.File]::WriteAl
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-aplicar-cuota"><summary>Entrega: Ejercicio AD: Aplicar cuota</summary>
+   <details class="entrega" id="entrega-aplicar-cuota"><summary>Entrega: Ejercicio 22: Aplicar cuota</summary>
 
 Sube el **pantallazo**\ :sup:`1` del **Administrador de recursos del servidor de archivos** en el que se vea la cuota de la carpeta de perfiles con la plantilla **Límite 10MB tunombre** y su **% de uso**, como este:
 
@@ -2568,8 +2785,16 @@ Sube el **pantallazo**\ :sup:`2` del **Visor de eventos** en el que se vea el er
 
    </details>
 
-Perfil obligatorio
-------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="perfil-obligatorio"><summary>Ejercicio 23: Perfil obligatorio</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 21.
+
 
 Un perfil obligatorio es un perfil móvil de solo lectura: se carga desde el servidor, pero los cambios realizados por el usuario durante la sesión no se guardan entre sesiones.
 
@@ -2691,7 +2916,7 @@ Vamos a convertir el perfil móvil de **C01_tunombre** (que ya tiene el escritor
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-perfil-obligatorio"><summary>Entrega: Ejercicio AD: Perfil obligatorio</summary>
+   <details class="entrega" id="entrega-perfil-obligatorio"><summary>Entrega: Ejercicio 23: Perfil obligatorio</summary>
 
 Sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -2704,8 +2929,19 @@ Tiene que verse la carpeta **C:\\Perfiles** con las carpetas de perfil y, en las
 
    </details>
 
-Impresora en red
-----------------
+.. raw:: html
+
+   </details>
+
+Servicios y mantenimiento
+-------------------------
+
+.. raw:: html
+
+   <details class="ejercicio" id="impresora-en-red"><summary>Ejercicio 24: Impresora en red</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Vamos a compartir una impresora en el servidor para que la usen los clientes del dominio. Como no tenemos una impresora real, crearemos una impresora que, en vez de imprimir en papel, guarda lo impreso en un fichero del servidor.
 
@@ -2801,7 +3037,7 @@ Si el cliente no la encuentra, agrégala a mano en **Configuración/Bluetooth y 
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-impresora-en-red"><summary>Entrega: Ejercicio AD: Impresora en red</summary>
+   <details class="entrega" id="entrega-impresora-en-red"><summary>Entrega: Ejercicio 24: Impresora en red</summary>
 
 Manda a imprimir una página de prueba desde el cliente y sube el **pantallazo**\ :sup:`1`, como este:
 
@@ -2817,10 +3053,17 @@ Tiene que verse:
 
    </details>
 
-Si quieres unir también un cliente Ubuntu a este dominio, sigue los pasos del apartado :ref:`Unir un cliente Ubuntu al dominio` del caso básico, con una tarjeta en la red interna (por ejemplo 172.16.0.20/16, o por DHCP) y cambiando tunombre.local por tunombre.empresa.local.
 
-Copias de seguridad de Windows Server
--------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="copias-de-seguridad-de-windows-server"><summary>Ejercicio 25: Copias de seguridad de Windows Server</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 16.
+
 
 **Copias de seguridad de Windows Server** (``wbadmin.msc``) es una característica que no viene instalada. Permite copiar:
 
@@ -2961,7 +3204,7 @@ Vamos a copiar el disco C: del servidor en un disco nuevo, borrar un fichero de 
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-copias-de-seguridad"><summary>Entrega: Ejercicio AD: Copias de seguridad de Windows Server</summary>
+   <details class="entrega" id="entrega-copias-de-seguridad"><summary>Entrega: Ejercicio 25: Copias de seguridad de Windows Server</summary>
 
 Sube el **pantallazo**\ :sup:`1` de ``wbadmin.msc``, como este:
 
@@ -2986,8 +3229,16 @@ Tiene que verse:
 
    </details>
 
-Papelera de reciclaje de Active Directory
------------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="papelera-de-reciclaje-de-active-directory"><summary>Ejercicio 26: Papelera de reciclaje de Active Directory</summary>
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Cuando se borra un objeto de Active Directory (un usuario, un grupo, una UO…) no desaparece en ese momento: pasa al contenedor oculto **Deleted Objects** y se elimina del todo cuando pasa su tiempo de vida (180 días por defecto). Si la **Papelera de reciclaje de Active Directory** está deshabilitada, que es lo que viene por defecto, el objeto borrado pierde casi todos sus atributos (grupos, departamento, descripción…) y recuperarlo es complicado. Con la papelera habilitada, el objeto conserva todos sus atributos y se restaura con dos clics, sin parar el servidor ni usar una copia de seguridad.
 
@@ -3069,7 +3320,7 @@ Vamos a habilitarla, borrar el usuario **C03_tunombre** y restaurarlo:
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-papelera-de-reciclaje-de-ad"><summary>Entrega: Ejercicio AD: Papelera de reciclaje de Active Directory</summary>
+   <details class="entrega" id="entrega-papelera-de-reciclaje-de-ad"><summary>Entrega: Ejercicio 26: Papelera de reciclaje de Active Directory</summary>
 
 Sube el **pantallazo**\ :sup:`1` de las propiedades de **C03_tunombre** restaurado, como este:
 
@@ -3085,19 +3336,29 @@ Tiene que verse:
 
    </details>
 
-Controlador de dominio adicional y roles FSMO
----------------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="controlador-de-dominio-adicional-y-roles-fsmo"><summary>Ejercicio 27: Controlador de dominio adicional y roles FSMO</summary>
+
+.. _ad_controlador_adicional:
+
+**Necesitas tener hechos:** los ejercicios 1 al 7.
+
 
 Hasta ahora el dominio tiene un solo controlador, SRV-tunombre: si se estropea, nadie puede iniciar sesión. Vamos a añadir un segundo controlador, **SRV2-tunombre**, comprobar que los dos se **replican** el directorio y pasarle algunos **roles FSMO** (ver :ref:`Maestros de operaciones (FSMO)`).
 
 Prepara el servidor:
 
-* Crea un clon enlazado de :ref:`Windows Server 2025 <Caso práctico: Windows Server 2025>` llamado **SRV2-tunombre** con una tarjeta de red en modo **Red interna**. Antes de arrancarlo, desmarca **Cable conectado** en **Configuración/Red** de VirtualBox: el clon arranca con el nombre y la IP de la plantilla.
+* Crea un clon enlazado de :ref:`Windows Server 2025 <ad_caso_ws2025>` llamado **SRV2-tunombre** con una tarjeta de red en modo **Red interna**. Antes de arrancarlo, desmarca **Cable conectado** en **Configuración/Red** de VirtualBox: el clon arranca con el nombre y la IP de la plantilla.
 * **Generalízalo con Sysprep** (paso 1 del visor). SRV-tunombre y SRV2-tunombre salen de la misma plantilla y tendrían el mismo SID de equipo. Al terminar, Sysprep reinicia y pide la configuración inicial (región, licencia y contraseña del **Administrador**).
 * Ponle la IP **172.16.0.20/16**, puerta de enlace **172.16.0.10** y DNS **172.16.0.10**, y vuelve a marcar **Cable conectado**. Con ``ping 8.8.8.8`` comprueba que sale a internet a través de SRV-tunombre.
 * Sysprep reinicia el periodo de evaluación de Windows Server y deja la licencia **sin activar** (10 días de gracia). Actívala, ya con internet, desde una consola de administrador: ``slmgr /ato``. Así vuelve a tener 180 días.
-* Cámbiale el nombre a **SRV2-tunombre** y únelo al dominio **tunombre.empresa.local**, igual que hiciste con los clientes (ver :ref:`Unir los equipos al dominio`). Reinicia e inicia sesión como **TUNOMBRE\\Administrador**.
-* Instala el rol **Servicios de dominio de Active Directory**, como en :ref:`Instalación de Active Directory y del dominio tunombre.empresa.local`, pero sin crear el dominio: lo promovemos en el visor.
+* Cámbiale el nombre a **SRV2-tunombre** y únelo al dominio **tunombre.empresa.local**, igual que hiciste con los clientes (ver :ref:`Ejercicio 7 <ad_unir_equipos>`). Reinicia e inicia sesión como **TUNOMBRE\\Administrador**.
+* Instala el rol **Servicios de dominio de Active Directory**, como en el :ref:`Ejercicio 2 <ad_instalar>`, pero sin crear el dominio: lo promovemos en el visor.
 
 .. container:: visor-pasos
 
@@ -3225,7 +3486,7 @@ El emulador de PDC es la hora de referencia del dominio. Al pasárselo a SRV2, c
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-controlador-adicional-fsmo"><summary>Entrega: Ejercicio AD: Controlador de dominio adicional y roles FSMO</summary>
+   <details class="entrega" id="entrega-controlador-adicional-fsmo"><summary>Entrega: Ejercicio 27: Controlador de dominio adicional y roles FSMO</summary>
 
 Sube el **pantallazo**\ :sup:`1` de **SRV-tunombre** con el usuario creado en SRV2, como este:
 
@@ -3252,8 +3513,18 @@ Tiene que verse:
 
    </details>
 
-Espacio de nombres y replicación DFS
-------------------------------------
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="espacio-de-nombres-y-replicacion-dfs"><summary>Ejercicio 28: Espacio de nombres y replicación DFS</summary>
+
+.. _ad_dfs:
+
+**Necesitas tener hechos:** los ejercicios 1 al 7 y el 27.
+
 
 Con dos servidores podemos ofrecer una carpeta que no dependa de uno solo (ver :ref:`Sistema de archivos distribuido (DFS)`). Crearemos el espacio de nombres ``\\tunombre.empresa.local\Comun`` con una carpeta **Proyectos** que estará en SRV-tunombre y en SRV2-tunombre, y la replicación DFS mantendrá iguales las dos copias.
 
@@ -3382,7 +3653,7 @@ En **SRV2-tunombre** instala también los roles **Espacios de nombres DFS** y **
 
 .. raw:: html
 
-   <details class="entrega" id="entrega-dfs"><summary>Entrega: Ejercicio AD: Espacio de nombres y replicación DFS</summary>
+   <details class="entrega" id="entrega-dfs"><summary>Entrega: Ejercicio 28: Espacio de nombres y replicación DFS</summary>
 
 Sube el **pantallazo**\ :sup:`1` de la pestaña **DFS** en WC1, como este:
 
@@ -3408,11 +3679,11 @@ Tiene que verse:
 
    </details>
 
+.. raw:: html
+
+   </details>
+
 .. rubric:: Notas
-
-.. [#redNat] Configuración de la red NAT en VirtualBox (**Herramientas/Red/Redes NAT**). La imagen es la del :ref:`Caso práctico: clúster Ubuntu Server con NAT y red interna`, con la regla del SSH; aquí añadimos la del Escritorio remoto.
-
- .. image:: ../GNULinux/imagenes/redNAT.png
 
 .. [#DSRM] La contraseña de **DSRM** (*Directory Services Restore Mode*, modo de restauración de servicios de directorio) es la del administrador local que se utiliza para arrancar el controlador de dominio en modo de recuperación cuando Active Directory no está disponible. No es la contraseña del administrador del dominio.
 
@@ -3454,14 +3725,15 @@ Tiene que verse:
 .. raw:: html
 
    <style>
+   details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+   details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+   details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+   details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+   details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
-   <script>
-   function abrirEntrega(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
-   window.addEventListener('hashchange',abrirEntrega);document.addEventListener('DOMContentLoaded',abrirEntrega);
-   </script>
 
 .. raw:: html
 
@@ -3495,6 +3767,38 @@ Tiene que verse:
        botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
        botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
        muestra(1);
+     });
+   });
+   </script>
+
+.. raw:: html
+
+   <script>
+   // al llegar por un enlace a un ejercicio, abre su desplegable
+   (function () {
+     function abrir() {
+       var id = decodeURIComponent(location.hash.slice(1));
+       var destino = id && document.getElementById(id);
+       var d = destino && destino.closest('details');
+       if (!d) { return; }
+       while (d) { d.open = true; d = d.parentElement.closest('details'); }
+       destino.scrollIntoView();
+     }
+     window.addEventListener('load', abrir);
+     window.addEventListener('hashchange', abrir);
+   })();
+   // el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+   document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+     var d = s.parentElement, a = document.createElement('a');
+     a.href = '#' + d.id;
+     while (s.firstChild) { a.appendChild(s.firstChild); }
+     s.appendChild(a);
+     s.addEventListener('click', function (e) {
+       if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+       e.preventDefault();
+       d.open = !d.open;
+       if (d.open) { history.replaceState(null, '', '#' + d.id); }
+       else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
      });
    });
    </script>
