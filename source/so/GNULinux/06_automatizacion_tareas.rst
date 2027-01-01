@@ -110,347 +110,378 @@ Ejemplo de la utilización de rsync para hacer copias de seguridad
 Systemd
 =======
 
-Antiguamente se utilizaba el proceso init,  este es el proceso “padre”, es el primer proceso que se ejecuta al iniciar el sistema(es lanzado directamente por el kernel), y se encarga de lanzar todos los demás procesos.
+**systemd** es el primer proceso que arranca el kernel, por eso tiene el **PID 1**, y se encarga de poner en marcha todos los demás. También los vigila mientras el equipo está encendido y los para al apagar.
 
-El demonio init tradicional es estrictamente síncrono: bloquea las tareas siguientes hasta que la actual se haya completado, y sus tareas deben definirse por adelantado y solo se ejecutan cuando init cambia de estado (cuando la máquina se arranca o se apaga). Para superar estas limitaciones Ubuntu lo sustituyó primero por Upstart y, desde Ubuntu 15.04, por Systemd, que es lo que usan hoy prácticamente todas las distribuciones.
+.. image:: imagenes/systemd_arranque.png
+   :alt: El kernel arranca systemd, systemd sigue un target y el target arranca los servicios
 
-Systemd está hecho para proveer un mejor framework para expresar las dependencias del servicio, permite hacer más trabajo paralelamente al inicio del sistema y reducir la sobrecarga del shell. El nombre viene del sufijo system daemon (procesos en segundo plano) con la letra “d”.
-Lo podemos comprobar:
+Cada cosa que maneja systemd es una **unidad** y se define en un archivo de texto. La extensión dice de qué tipo es:
+
+* **.service**: un servicio, un programa que trabaja en segundo plano, como ``ssh`` o ``cron``.
+* **.target**: un grupo de unidades que se arrancan juntas.
+* **.timer**, **.mount**, **.socket**...: tareas programadas, puntos de montaje, conexiones...
+
+.. raw:: html
+
+   <details class="mas" id="systemd-antes"><summary>Qué había antes de systemd</summary>
+
+Antes se usaba **init**, que arrancaba los servicios de uno en uno, con los scripts de ``/etc/init.d``. systemd arranca a la vez todo lo que puede y sabe qué servicio depende de otro. Ubuntu lo usa desde la versión 15.04 y hoy lo usan casi todas las distribuciones. Por eso ``/sbin/init`` es ahora un enlace a systemd:
 
 .. code-block:: bash
- 
- $ ls /sbin/init -l
- lrwxrwxrwx 1 root root 20 sep 17 10:35 /sbin/init -> /lib/systemd/systemd
 
-Systemd reemplaza a la secuencia de arranque de Linux y los niveles de ejecución controlados por el demonio de inicio tradicional , junto con la ejecución de los scripts bajo su control.
+   ls -l /sbin/init
 
-En systemd el primer demonio de ejecución se llama precisamente systemd y es el que tiene PID 1.
+.. raw:: html
 
-En systemd los servicios se denominan units. Cada unit se define en un archivo donde se especifica un proceso para arrancar por systemd. Evidentemente el arranque de un unit puede estar supeditado a determinadas circunstancias como la dependencia de otros units.
-
-Existen varios tipos de **units**, no sólo servicios, cuyos archivos se nombran con la extensión correspondiente:
-
-* servicios (.service)
-* puntos de montaje (.mount)
-* dispositivos (.device)
-* sockets (.socket)
-
-Los archivos que definen los units (y los targets) se pueden encontrar básicamente en tres ubicaciones distintas:
-
-* **/usr/lib/systemd/system/**: unidades distribuidas con los paquetes instalados (en Debian/Ubuntu, /lib/systemd/system/).
-* **/run/systemd/system/**: unidades creadas en tiempo de ejecución. Tiene precedencia sobre el directorio anterior.
-* **/etc/systemd/system/**: unidades creadas y administradas por el administrador del sistema. Este directorio tiene precedencia sobre el directorio anterior.
-
-El formato de un archivo unit sigue unas reglas y nomenclatura específicas. Básicamente se divide en varias secciones se las cuales las principales son:
-
-* **[Unit]**
-* **[Service]**
-* **[Install]**
-
-A continuación se indican esquemáticamente las opciones más importantes dentro de cada sección.
-
-[Unit]
-^^^^^^
-
-**Description=<descripción del unit>**
-
-Una descripción del servicio que se muestra al consultar el status del servicio.
-
-**After=<units>**
-
-Define el orden en el cual los units se inician. El unit se inicia sólo después de que los units especificados en esta línea estén activos. La diferencia con Require es que After no activa explícitamente los units indicados aquí. La opción Before tiene la funcionalidad opuesta a After.
-
-**Requires=<units>**
-
-Configuras las dependencias sobre otras units. Los units listados aquí serán activados junto con este unit. Si alguno de los units requeridos falla en el arranque, este unit tampoco se activa.
-
-**Wants=<units>**
-
-Activa los units indicados aquí. Wants configura dependencias de manera más débil que Require. Si alguno de los units indicados por Wants no se inician correctamente no tienen ningún efecto en el estado de este unit. Wants es la manera recomendada para establecer dependencias personalizadas.
-
-**Conflicts=<units>**
-
-Configura dependencias negativas, es decir, es un opuesto a Requires. El servicio no se inicia si el servicio indicado en esta línea está activo.
-
-[Service]
-^^^^^^^^^
-
-**TimeoutStartSec=<n>**
-
-Tiempo tras el cuál, si el servicio no ha arrancado, se considera fallo y se detiene.
-
-**ExecStart=<ejecutable>**
-
-comando a ejecutar.
-
-**Type=<opción>**
-
-Configura el tipo de arranque del procesos de la unidad la cual afecta a la funcionalidad ExecStart. Las opciones son:
-
-* **simple** – Es el valor por defecto. El proceso arrancado con ExecStart es el proceso principal del servicio. Este proceso se arranca inmediatamente. El proceso no debe desencadenar otros procesos que requieran ejecución en el algún orden. No utilizar este tipo si otros servicios necesitan ejecutarse en orden con él.
-* **forking** – El proceso iniciado con ExecStart genera un proceso hijo que se convierte en el proceso principal del servicio. Se sale del proceso padre cuando el arranque se completa. El uso de esta opción es importante cuando ejecutamos un script que a su vez ejecuta otros procesos. Sin la opción forking estos subprocesos podrían salir inesperadamente al concluir el proceso principal.
-* **oneshot** – Similar a simple, pero se sale del proceso antes de que se arranquen los subsiguientes units. Es útil para la ejecución de scripts que hacen un trabajo sencillo y luego salen. Con la opción RemainAfterExit=yes systemd considerará su proceso como activo después de que el proceso haya salido.
-* **dbus** – Similar a simple, pero los subsiguientes units sólo son arrancados después de que el proceso principal adquiera un nombre D-Bus.
-* **notify** – Similar a simple, pero los subsiguientes units sólo son arrancados después de que un mensaje de notificación se haya enviado mediante una función sd_notify().
-* **idle** – Similar a simple, la ejecución actual del binario del servicio se retrasa hasta que todos los trabajos se terminan, lo que evita la mezcla de la salida de estados con las salidas de los servicios por la Shell.
-
-[Install]
-^^^^^^^^^^
-
-**WantedBy=multi-user.target**
-
-Indica el target al que pertenece este unit. Esto provoca que el comando systemctl enable <servicio>.service cree los enlaces simbólicos necesarios dentro del target multi-user.target.wants sin necesidad de hacerlo manualmente.
-
-Lo que se consigue con esto es que el servicio se ejecute automáticamente al arrancar ese target.
+   </details>
 
 Los Targets
 ===========
 
-Un conjunto de units definen un target. El target es el equivalente al concepto de runlevel, es decir, un conjunto de servicios que se ejecutan en determinadas circunstancias. Los runlevels clásicos de System V y su target equivalente son:
+Un **target** es un grupo de servicios: dice todo lo que tiene que estar en marcha. Los dos que más se usan son:
 
-* **0** Apagado del sistema → poweroff.target
-* **1** Monousuario (mantenimiento) → rescue.target
-* **2, 4** Modo definido por el usuario/sistema, por defecto idéntico al 3
-* **3** Multiusuario, sin entorno gráfico → multi-user.target
-* **5** Multiusuario con entorno gráfico (todos los servicios del nivel 3 más el gráfico) → graphical.target
-* **6** Reinicio → reboot.target
-
-A diferencia de los runlevels, los targets se pueden ejecutar a la vez. Comandos útiles:
+* **multi-user.target**: el sistema completo sin entorno gráfico, lo normal en un servidor.
+* **graphical.target**: lo mismo, más el entorno gráfico.
 
 .. code-block:: bash
 
- systemctl get-default            # target con el que arranca el sistema
- sudo systemctl set-default multi-user.target
- sudo systemctl isolate graphical.target   # cambiar de target en caliente
+   systemctl get-default                          # con qué target arranca el equipo
+   sudo systemctl set-default multi-user.target   # desde el próximo arranque, sin gráfico
+   sudo systemctl isolate multi-user.target       # cambia ahora mismo, sin reiniciar
+
+.. raw:: html
+
+   <details class="mas" id="systemd-runlevels"><summary>Los otros targets y los runlevels antiguos</summary>
+
+Con init, los targets eran números, los *runlevels*. Todavía se usan en órdenes como ``init 6``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 35 45
+
+   * - Runlevel
+     - Target
+     - Qué es
+   * - **0**
+     - ``poweroff.target``
+     - apagar
+   * - **1**
+     - ``rescue.target``
+     - un solo usuario, para reparar el sistema
+   * - **3** (y 2, 4)
+     - ``multi-user.target``
+     - multiusuario sin entorno gráfico
+   * - **5**
+     - ``graphical.target``
+     - multiusuario con entorno gráfico
+   * - **6**
+     - ``reboot.target``
+     - reiniciar
+
+.. raw:: html
+
+   </details>
 
 Systemctl
 =========
 
-En Systemd la forma de controlar los servicios del sistema cambia. Los servicios ya no se controlan a través de /etc/init.d y tampoco se utiliza el comando “service”. Aquí se utiliza el gestor de servicios llamado **systemctl**.
+Los servicios se manejan con ``systemctl``, una orden y el nombre del servicio. Lo importante es distinguir lo que pasa **ahora** de lo que pasará **en cada arranque**:
 
-La principal orden para controlar systemd es systemctl. systemctl sustituye a chkconfig de System V.
+.. image:: imagenes/systemd_systemctl.png
+   :alt: start, stop, restart y reload actúan ahora; enable, disable, mask y unmask actúan en cada arranque
 
-systemctl es una herramienta potente con muchas opciones. A continuación se listan los más importantes atendiendo su funcionalidad.
-
-.. code-block:: bash
-
- systemctl                              #Lista servicios y unidades disponibles en el sistema.
- systemctl list-unit-files              #Lista ficheros de unidades
- systemctl list-units                   #Lista las unidades cargadas
- systemctl list-dependencies <servicio> #Lista las dependencias de un servicio
- systemctl show <service>               # Visualizar las propiedades del unit.
- systemctl start <servicio>             # Arrancar servicios.
- systemctl stop <servicio>              # Parar servicios.
- systemctl status <service>             # Visualiza el estado e información de un servicio.
- systemctl is-active <service>          # Muestra simplemente si el servicio está activo
- systemctl enable <servicio>            # Habilita un servicio en el arranque.
- systemctl disable <servicio>           # Deshabilita un servicio en el arranque.
- systemctl restart <servicio>           # Reinicia un servicio.
- systemctl reload <servicio>            # Recarga la configuración de un servicio sin reiniciarlo
- systemctl mask <servicio>              # Marca un servicio como completamente inarrancable
- 
-Ejemplo :
+Son cosas independientes: un servicio puede estar en marcha y no arrancar solo mañana, o al revés. Para hacer las dos a la vez se añade ``--now``. Por ejemplo, con ``cron``:
 
 .. code-block:: bash
 
- $ service --status-all | grep ssh
-  [ + ]  ssh
-  
- $ systemctl stop ssh
- 
- $ service --status-all | grep ssh
- [ - ]  ssh
- 
- $ systemctl start ssh
- $ service --status-all | grep ssh
- [ + ]  ssh
+   systemctl status cron                 # cómo está
+   sudo systemctl stop cron              # lo para ahora; al reiniciar, vuelve
+   sudo systemctl start cron             # lo arranca ahora
+   sudo systemctl disable --now cron     # lo para ahora y ya no arrancará solo
+   sudo systemctl enable --now cron      # lo arranca ahora y en cada arranque
 
+En la salida de ``systemctl status`` hay que mirar dos líneas:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - Línea
+     - Qué pone
+     - Qué significa
+   * - **Loaded**
+     - ``enabled`` / ``disabled``
+     - si arrancará solo con el equipo
+   * - **Active**
+     - ``active (running)``
+     - está en marcha
+   * -
+     - ``inactive (dead)``
+     - está parado, o ya ha terminado su trabajo
+   * -
+     - ``failed``
+     - ha fallado: el motivo se busca con ``journalctl``
+
+.. raw:: html
+
+   <details class="mas" id="systemctl-mas"><summary>Más opciones de systemctl</summary>
+
+.. code-block:: bash
+
+   systemctl list-units --type=service      # los servicios cargados
+   systemctl list-unit-files                # todas las unidades y si están habilitadas
+   systemctl --failed                       # las que han fallado
+   systemctl is-active cron                 # solo dice si está en marcha
+   systemctl is-enabled cron                # solo dice si arranca solo
+   systemctl list-dependencies cron         # de qué depende
+   systemctl show cron                      # todas sus propiedades
+   systemctl cat cron                       # el contenido de su archivo
+
+.. raw:: html
+
+   </details>
+
+El archivo de un servicio
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Para crear un servicio propio se escribe un archivo ``.service`` en ``/etc/systemd/system/``. Tiene tres partes, y cada una contesta a una pregunta:
+
+.. image:: imagenes/systemd_unidad.png
+   :alt: Las tres partes de un archivo .service: Unit dice qué es, Service qué hace e Install cuándo arranca solo
+
+Después de crear o cambiar el archivo hay que decirle a systemd que lo vuelva a leer:
+
+.. code-block:: bash
+
+   sudo systemctl daemon-reload
+
+Las opciones que más se usan son:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 30 52
+
+   * - Parte
+     - Opción
+     - Para qué sirve
+   * - **[Unit]**
+     - ``Description=``
+     - el texto que sale en ``systemctl status``
+   * -
+     - ``After=``
+     - arranca **después** de esa unidad; solo es el orden, no la arranca
+   * -
+     - ``Wants=``
+     - arranca también esa unidad; si falla, este servicio sigue adelante
+   * -
+     - ``Requires=``
+     - arranca también esa unidad y la necesita; se pone junto con ``After=``, y así, si falla, este servicio no arranca
+   * - **[Service]**
+     - ``ExecStart=``
+     - el programa que se ejecuta, con la ruta completa
+   * -
+     - ``Type=``
+     - ``simple`` (si no se pone nada): un programa que se queda en marcha. ``oneshot``: un script que hace su trabajo y termina
+   * -
+     - ``Restart=always``
+     - si el programa termina, lo vuelve a arrancar
+   * -
+     - ``User=``
+     - el usuario que lo ejecuta; si no se pone, root
+   * - **[Install]**
+     - ``WantedBy=``
+     - el target que lo arranca cuando está habilitado, casi siempre ``multi-user.target``
+
+.. raw:: html
+
+   <details class="mas" id="systemd-unidad-mas"><summary>Más opciones y dónde están los archivos</summary>
+
+* ``Before=``: lo contrario de ``After=``, arranca antes que esa unidad.
+* ``Conflicts=``: no pueden estar en marcha las dos a la vez; al arrancar una, se para la otra.
+* ``TimeoutStartSec=``: los segundos que espera a que arranque antes de darlo por fallado.
+* ``RemainAfterExit=yes``: con ``oneshot``, el servicio sigue saliendo como activo aunque el script haya terminado.
+* ``Type=forking``: para programas antiguos que se pasan ellos solos a segundo plano.
+* ``Type=notify``: el programa avisa a systemd cuando está listo.
+
+Los archivos pueden estar en tres sitios. Si el mismo archivo está en varios, gana el primero de esta lista:
+
+#. **/etc/systemd/system/**: los que crea el administrador.
+#. **/run/systemd/system/**: temporales, desaparecen al apagar.
+#. **/usr/lib/systemd/system/**: los que traen los paquetes. No se tocan, porque al actualizar se pierden los cambios.
+
+.. raw:: html
+
+   </details>
 
 Ejemplo de encadenamiento de servicios
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Servicio A personalizado se ejecuta automáticamente en el arranque con el target multi-user.target:
+Queremos que el servicio **B** se ejecute cuando **A** haya terminado. El servicio A es un script que hace su trabajo y acaba, por eso es ``oneshot``:
 
-.. code-block:: bash
+.. code-block:: ini
 
- [Unit]
- Description=Servicio A
- Requires=multi-user.target
- [Service]
- Type=simple
- ExecStart=/bin/servicioA.sh
- [Install]
- WantedBy=multi-user.target
+   # /etc/systemd/system/servicioA.service
+   [Unit]
+   Description=Servicio A
 
-Servicio A se ejecuta automáticamente con el arranque en el target multi-user.target. El servicio A una vez iniciado, lanza al servicio B:
+   [Service]
+   Type=oneshot
+   ExecStart=/root/servicioA.sh
 
-.. code-block:: bash
+B dice que necesita a A y que va detrás:
 
- [Unit]
- Description=Servicio A
- Requires=multi-user.target
- Wants=ServicioB.service
- [Service]
- Type=simple
- ExecStart=/bin/servicioA.sh
- [Install]
- WantedBy=multi-user.target
+.. code-block:: ini
 
-servicio B
+   # /etc/systemd/system/servicioB.service
+   [Unit]
+   Description=Servicio B
+   Requires=servicioA.service
+   After=servicioA.service
 
-.. code-block:: bash
+   [Service]
+   Type=oneshot
+   ExecStart=/root/servicioB.sh
 
- [Unit]
- Description=Servicio B
- [Service]
- Type=simple
- ExecStart=/bin/servicioB.sh
- [Install]
+   [Install]
+   WantedBy=multi-user.target
 
-Servicio A se ejecuta automáticamente con el arranque en el target multi-user.target. Una vez iniciado el servicio A, éste lanza al servicio B cuando el servicio A concluye:
-
-.. code-block:: bash
-
- [Unit]
- Description=Servicio A
- Requires=multi-user.target
- [Service]
- Type=simple
- ExecStart=/bin/servicioA.sh
- ExecStop=/usr/bin/systemctl start ServicioB.service
- [Install]
- WantedBy=multi-user.target
-
-servicio B
-
-.. code-block:: bash
-
- [Unit]
- Description=Servicio B
- [Service]
- Type=simple
- ExecStart=/bin/servicioB.sh
- [Install]
-
+Solo hay que habilitar B con ``systemctl enable servicioB``: al arrancar, systemd ve que necesita a A, lo ejecuta primero, espera a que termine y después ejecuta B. Si A falla, B no se ejecuta.
 
 Acceder a los registros del sistema
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-La forma básica de acceder a los registros del sistema es:
+systemd guarda en el **journal** todo lo que escriben los servicios, y se lee con ``journalctl``. Si un servicio no arranca, el motivo está ahí:
 
 .. code-block:: bash
 
- journalctl                             # cat /var/log/messages
- journalctl -f                          # tail -f /var/log/messages
- journalctl --list-boots                # Filtrar la salida de logs por boots
- journalctl -b                          # Logs del boot actual
- journalctl -b -1                       # Anteriores
- journalctl -k                          # Ver los mensajes del kernel
- journalctl -n                          # Filtrar por número de entradas
- journalctl _COMM=NetworkManager        # Filtras por ejecutables o programas
- journalctl /usr/sbin/NetworkManager    # Filtrar por especificando la ruta
- journalctl _PID=2527                   # Mostrar la salida por PID
- journalctl _UID=1001                   # id de los usuarios
- journalctl --since '30 min ago'        # Última media hora:
- journalctl /dev/sda                    # Funcionamiento en nuestras unidades de discos duros
- journalctl --disk-usage                # Ver el espacio que están ocupando 
- systemctl list-units -t service --all  # Filtrar la salida por servicios de systemd
- journalctl -u dbus.service             # Si nos interesa uno en particular
- 
- #Filtrar por intervalos de tiempo
- journalctl --since 'yesterday' --until '02:00'
- journalctl --since='2015-02-29 00:01' --until='2015-03-29 00:01' 
- #Filtrar por programas e intervalos
- journalctl _COMM=firefox --since='2015-02-29 00:01' --until='2015-03-29 00:01'
- journalctl -u sshd.service --since='2015-02-29 00:01' --until='2015-03-29 00:01'
+   journalctl -u ssh                   # solo los mensajes de ese servicio
+   journalctl -u ssh -n 20             # los 20 últimos
+   journalctl -f                       # en directo, según van llegando (Ctrl + c para salir)
+   journalctl -b                       # desde el último arranque
+   journalctl -p err                   # solo los errores
+   journalctl --since '30 min ago'     # la última media hora
+
+Se pueden juntar: ``journalctl -u ssh -b -p err`` muestra los errores de ssh desde el último arranque.
+
+.. raw:: html
+
+   <details class="mas" id="journalctl-mas"><summary>Más opciones de journalctl</summary>
+
+.. code-block:: bash
+
+   journalctl --list-boots                                # los arranques que hay guardados
+   journalctl -b -1                                       # el arranque anterior
+   journalctl -k                                          # los mensajes del kernel
+   journalctl _UID=1001                                   # los de un usuario
+   journalctl _PID=2527                                   # los de un proceso
+   journalctl /usr/sbin/NetworkManager                    # los de un programa
+   journalctl --since yesterday --until '02:00'           # entre dos momentos
+   journalctl --since '2026-12-01 08:00' --until '2026-12-01 14:30'
+   journalctl --disk-usage                                # lo que ocupan en el disco
+
+.. raw:: html
+
+   </details>
 
 Mantenimiento del servidor
 ==========================
 
-Un servidor instalado no se puede dejar solo: hay que ponerle los parches de seguridad y vigilar que las actualizaciones no rompan lo que ya funciona. En Ubuntu casi todo esto se puede automatizar.
+Un servidor no se puede dejar solo: hay que ponerle los parches de seguridad, quitar lo que sobra y mirar los logs. Casi todo se puede automatizar.
 
 Actualizaciones automáticas
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Con ``apt update`` y ``apt upgrade`` actualizamos **a mano**. El paquete ``unattended-upgrades`` lo hace **solo**, todos los días, y sin tocar nada más que los parches de seguridad. En Ubuntu Server ya viene instalado y activado:
+A mano se actualiza con ``apt update`` y ``apt upgrade``. El paquete ``unattended-upgrades`` instala **solo**, cada día, los parches de seguridad. En Ubuntu Server ya viene activado, y lo ponen en marcha dos **temporizadores** de systemd:
+
+.. image:: imagenes/actualizaciones_auto.png
+   :alt: apt-daily.timer descarga la lista, apt-daily-upgrade.timer instala los parches y, si hace falta, se reinicia a las 04:00
 
 .. code-block:: bash
 
- $ cat /etc/apt/apt.conf.d/20auto-upgrades
- APT::Periodic::Update-Package-Lists "1";     # apt update cada día
- APT::Periodic::Unattended-Upgrade "1";       # instala los parches cada día (0 = nunca)
+   cat /etc/apt/apt.conf.d/20auto-upgrades     # los dos valores a "1": activado
+   systemctl list-timers 'apt-daily*'          # cuándo toca y cuándo fue la última vez
 
-Quien lo pone en marcha no es cron, sino dos **temporizadores** de systemd, unidades ``.timer`` que arrancan un servicio a una hora:
+Para cambiar algo se crea un archivo propio en ``/etc/apt/apt.conf.d/``, por ejemplo ``52tunombre``:
 
-.. code-block:: bash
+.. code-block:: text
 
- systemctl list-timers 'apt-daily*'     # cuándo toca la próxima vez y cuándo fue la última
+   Unattended-Upgrade::Automatic-Reboot "true";              // reinicia si algún parche lo necesita
+   Unattended-Upgrade::Automatic-Reboot-Time "04:00";        // a esa hora
+   Unattended-Upgrade::Remove-Unused-Dependencies "true";    // quita lo que ya no hace falta
 
-* **apt-daily.timer**: descarga la lista de paquetes (como ``apt update``).
-* **apt-daily-upgrade.timer**: instala los parches de seguridad.
-
-La configuración está en ``/etc/apt/apt.conf.d/``. Los archivos se leen por orden alfabético y, si una opción se repite, vale la última. Por eso no se modifica ``50unattended-upgrades``, que es el del paquete: se crea uno propio con un número mayor, por ejemplo ``52tunombre``. Las opciones más útiles son:
+Y se comprueba con una simulación, que dice lo que haría sin hacerlo:
 
 .. code-block:: bash
 
- Unattended-Upgrade::Automatic-Reboot "true";              # reinicia si algún parche lo necesita (el kernel, por ejemplo)
- Unattended-Upgrade::Automatic-Reboot-Time "04:00";        # a esa hora, no en mitad de la mañana
- Unattended-Upgrade::Remove-Unused-Dependencies "true";    # quita lo que ya no hace falta
+   sudo unattended-upgrade --dry-run -v
 
-Si no dejamos que reinicie solo, el sistema avisa de que hay un reinicio pendiente creando el archivo ``/var/run/reboot-required``.
+.. raw:: html
 
-Para comprobarlo:
+   <details class="mas" id="actualizaciones-mas"><summary>Más sobre las actualizaciones automáticas</summary>
 
-.. code-block:: bash
+* **Por qué el 52:** los archivos se leen en orden y, si una opción se repite, vale la última. Así el tuyo manda sobre ``50unattended-upgrades``, que es el del paquete y no se toca.
+* **Ver la configuración que vale**, juntando todos los archivos: ``apt-config dump | grep Unattended-Upgrade``
+* **Ver lo que ha hecho cada día:** ``/var/log/unattended-upgrades/unattended-upgrades.log``
+* **Saber si falta reiniciar:** si existe el archivo ``/var/run/reboot-required``, hay un reinicio pendiente.
+* **Si apt dice que no puede bloquear** ``/var/lib/dpkg/lock-frontend``, es que se está actualizando solo en ese momento. Espera a que termine; no borres ese archivo.
 
- apt-config dump | grep Unattended-Upgrade           # la configuración que vale, juntando todos los archivos
- sudo unattended-upgrade --dry-run -v                # simula: dice qué actualizaría, pero no lo instala
- cat /var/log/unattended-upgrades/unattended-upgrades.log   # lo que ha hecho cada día
+.. raw:: html
 
-.. note::
-
-   Si al usar ``apt`` sale que no se pudo bloquear ``/var/lib/dpkg/lock-frontend``, es que las actualizaciones automáticas están trabajando en ese momento. Espera a que terminen; no borres el archivo de bloqueo.
+   </details>
 
 Congelar un paquete
 ^^^^^^^^^^^^^^^^^^^
 
-A veces **no** queremos que un programa se actualice: por ejemplo, una aplicación que solo funciona con una versión concreta de la base de datos. ``apt-mark hold`` lo congela, y ni ``apt upgrade`` ni las actualizaciones automáticas lo tocan:
+Si una aplicación solo funciona con una versión concreta de un programa, ese programa se **congela**: no lo actualiza ni ``apt upgrade`` ni el sistema solo. Por ejemplo, con ``wget``:
 
 .. code-block:: bash
 
- apt policy wget                     # versión instalada, la candidata y todas las disponibles
- sudo apt install wget=VERSION       # instala una versión concreta de las que salen en apt policy
- sudo apt-mark hold wget             # congela el paquete
- apt-mark showhold                   # lista los paquetes congelados
- sudo apt-mark unhold wget           # lo descongela
+   apt policy wget                  # la versión instalada y las que hay disponibles
+   sudo apt install wget=VERSION    # instala una de esas versiones
+   sudo apt-mark hold wget          # lo congela
+   apt-mark showhold                # los que están congelados
+   sudo apt-mark unhold wget        # lo descongela
 
 .. warning::
 
-   Un paquete congelado tampoco recibe los **parches de seguridad**. Congela solo lo imprescindible y descongélalo en cuanto puedas.
+   Un paquete congelado tampoco recibe los **parches de seguridad**. Descongélalo en cuanto puedas.
 
 Quitar lo que sobra
 ^^^^^^^^^^^^^^^^^^^
 
-Al actualizar o desinstalar programas quedan dependencias que ya nadie usa, y los paquetes descargados se guardan en ``/var/cache/apt/archives``:
-
 .. code-block:: bash
 
- sudo apt autoremove            # quita las dependencias que ya no necesita ningún programa y los kernels viejos
- sudo apt clean                 # borra los paquetes .deb descargados
- sudo du -sh /var/cache/apt/archives   # lo que ocupan
+   sudo apt autoremove    # dependencias que ya no usa nadie y kernels viejos
+   sudo apt clean         # los .deb descargados, que están en /var/cache/apt/archives
 
 Los archivos de /var/log
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Todo lo que pasa en un servidor queda apuntado en los **logs**. Además del journal, que se lee con ``journalctl`` (:ref:`Acceder a los registros del sistema`), en ``/var/log`` hay archivos de texto, que se leen con ``less``, ``tail`` o ``grep``:
+Además del journal (:ref:`Acceder a los registros del sistema`), en ``/var/log`` hay logs en archivos de texto, que se leen con ``less``, ``tail`` o ``grep``:
 
-* **/var/log/syslog**: casi todo lo que pasa en el sistema.
-* **/var/log/auth.log**: inicios de sesión, ``sudo`` y SSH.
-* **/var/log/kern.log**: mensajes del kernel.
-* **/var/log/dpkg.log**: cada paquete que se instala, se actualiza o se quita.
-* **/var/log/apt/history.log**: las órdenes de ``apt`` que se han dado y cuándo.
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
 
-Para que no llenen el disco, el programa **logrotate** los **rota**: cada cierto tiempo guarda el archivo con otro nombre, lo comprime, empieza uno nuevo y borra los más viejos. Por eso encontrarás archivos como ``auth.log.1`` (el anterior) o ``auth.log.2.gz`` (más antiguo y comprimido, que se lee con ``zcat`` o ``zgrep``).
+   * - Qué quieres saber
+     - Archivo
+   * - Quién ha entrado, por SSH o con ``sudo``
+     - ``auth.log``
+   * - Qué paquetes se han instalado o actualizado
+     - ``dpkg.log``
+   * - Qué órdenes de ``apt`` se han dado
+     - ``apt/history.log``
+   * - Qué dice el kernel (discos, red, USB...)
+     - ``kern.log``
+   * - Casi todo lo que pasa en el sistema, junto
+     - ``syslog``
+
+Para que no llenen el disco, **logrotate** los va **rotando**: cada cierto tiempo cambia el nombre al archivo y empieza uno nuevo:
+
+.. image:: imagenes/logrotate.png
+   :alt: auth.log pasa a auth.log.1, después a auth.log.2.gz y al final se borra
+
+Los ``.gz`` están comprimidos y se leen con ``zcat`` o ``zgrep``.
 
 Analizar un log con tuberías
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -734,6 +765,8 @@ Cuando termines, para y deshabilita el servicio:
    details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+   details.mas{margin:0 0 1em}
+   details.mas>summary{cursor:pointer;font-weight:bold;padding:.2em 0}
    </style>
 
 .. raw:: html

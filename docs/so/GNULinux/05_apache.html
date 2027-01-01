@@ -244,12 +244,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
 <li class="toctree-l4 current active"><a class="current reference internal" href="#">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -560,37 +560,87 @@
 <li><p><strong>sites-enabled/</strong> los sitios activos: son enlaces simbólicos a los anteriores, que se crean y borran con <code class="docutils literal notranslate"><span class="pre">a2ensite</span></code> y <code class="docutils literal notranslate"><span class="pre">a2dissite</span></code>.</p></li>
 <li><p>Los módulos se activan igual con <code class="docutils literal notranslate"><span class="pre">a2enmod</span></code> y <code class="docutils literal notranslate"><span class="pre">a2dismod</span></code>.</p></li>
 </ul>
-<details class="ejercicio" id="ejercicio-1-un-sitio-web-con-apache"><summary>Ejercicio 1: Un sitio web con Apache</summary><p>Vamos a instalar Apache en un servidor y a publicar el sitio <strong>tunombre.com</strong>, que veremos desde el navegador de tu ordenador.</p>
-<p id="preparar-el-servidor-web"><strong>Preparar el servidor web</strong></p>
-<p>Haz un <strong>nuevo clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong>, generando nuevas direcciones MAC. Para poder ver la web desde tu ordenador, la máquina tiene que estar en su misma red:</p>
-<ul>
-<li><p>En VirtualBox, en <strong>Configuración/Red</strong>, cambia el <strong>Adaptador 1</strong> a <strong>Adaptador puente</strong>.</p></li>
-<li><p>La MV viene con la IP fija 10.0.2.10, que es de la red NAT. En <code class="docutils literal notranslate"><span class="pre">/etc/netplan/00-installer-config.yaml</span></code> cámbiala para que tome la IP por DHCP de la red del aula:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">network</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">ethernets</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">enp0s3</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">dhcp4</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-</pre></div>
+<details class="ejercicio" id="ejercicio-1-un-sitio-web-con-apache"><summary>Ejercicio 1: Un sitio web con Apache</summary><p>Vamos a instalar Apache en un clon de <strong>MV Ubuntu Server 26.04</strong> y a publicar el sitio <strong>tunombre.com</strong>, que verás desde el navegador de tu ordenador. La máquina se queda en <strong>NAT</strong> y entraremos en ella con el <strong>reenvío de puertos</strong>, así que funciona igual en el aula, en un portátil y en casa.</p>
+<p>Sigue los pasos en el visor (mueve la barra o usa los botones):</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: clonar la máquina" src="../../_images/apache_v01.png" />
+<p><strong>Paso 1:</strong> apaga <strong>MV Ubuntu Server 26.04</strong>, pulsa sobre ella con el botón derecho y elige <strong>Clonar</strong>. Trabajaremos en el clon y la original se queda como está.</p>
 </div>
-</li>
-<li><p>Aplica los cambios y apunta la IP que le ha dado el DHCP (la usarás en lugar de <code class="docutils literal notranslate"><span class="pre">IP_del_servidor</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>netplan<span class="w"> </span>apply
-ip<span class="w"> </span>-4<span class="w"> </span>a<span class="w"> </span>show<span class="w"> </span>enp0s3
-</pre></div>
+<div class="paso docutils container">
+<img alt="Paso 2: clon enlazado" src="../../_images/apache_v02.png" />
+<p><strong>Paso 2:</strong> llama al clon <strong>Apache-tunombre</strong>, marca <strong>Clonación enlazada</strong> (ocupa muy poco, porque usa el disco de la original) y, en <strong>Política de dirección MAC</strong>, elige <strong>Generar nuevas direcciones MAC para todos los adaptadores de red</strong>. Pulsa <strong>Terminar</strong>.</p>
 </div>
-</li>
+<div class="paso docutils container">
+<img alt="Paso 3: red NAT" src="../../_images/apache_v03.png" />
+<p><strong>Paso 3:</strong> con <strong>Apache-tunombre</strong> seleccionada, entra en <strong>Configuración / Red</strong>. Deja el <strong>Adaptador 1</strong> en <strong>NAT</strong> y pulsa <strong>Reenvío de puertos</strong>. Si no ves ese botón, pulsa antes <strong>Expert</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: regla de reenvío" src="../../_images/apache_v04.png" />
+<p><strong>Paso 4:</strong> ya está la regla del puerto 2222, que es la de SSH: no la toques. Añade otra con el botón <strong>+</strong> y rellénala así, haciendo doble clic en cada casilla:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nombre</p></th>
+<th class="head"><p>Protocolo</p></th>
+<th class="head"><p>IP anfitrión</p></th>
+<th class="head"><p>Puerto anfitrión</p></th>
+<th class="head"><p>IP invitado</p></th>
+<th class="head"><p>Puerto invitado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>web</p></td>
+<td><p>TCP</p></td>
+<td><p><em>(vacía)</em></p></td>
+<td><p><strong>8080</strong></p></td>
+<td><p>10.0.2.10</p></td>
+<td><p><strong>80</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Pulsa <strong>Aceptar</strong> en las dos ventanas.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: qué hace el reenvío" src="../../_images/apache_v05.png" />
+<p><strong>Paso 5:</strong> con <strong>NAT</strong>, la máquina virtual sale a internet, pero desde fuera no se puede entrar en ella: la 10.0.2.10 solo existe dentro de VirtualBox. El <strong>reenvío de puertos</strong> abre una puerta: lo que llega al puerto <strong>8080</strong> de tu ordenador, VirtualBox se lo pasa al puerto <strong>80</strong> de la máquina, donde escucha Apache.</p>
+<ul class="simple">
+<li><p><strong>Anfitrión</strong> es tu ordenador; <strong>invitado</strong>, la máquina virtual.</p></li>
+<li><p>Por eso en el navegador escribirás <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8080</span></code> y no la IP de la máquina.</p></li>
+<li><p>Usamos el 8080 porque el 80 de tu ordenador puede estar ocupado y, en GNU/Linux, los puertos por debajo del 1024 son solo para root.</p></li>
+<li><p>No enciendas a la vez la máquina original y el clon: las dos usan el puerto 2222 de tu ordenador.</p></li>
 </ul>
-<p id="instalar-apache"><strong>Instalar Apache</strong></p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: comprobar la IP" src="../../_images/apache_v06.png" />
+<p><strong>Paso 6:</strong> inicia <strong>Apache-tunombre</strong>, entra con tu usuario y comprueba que la IP es la <strong>10.0.2.10</strong>, la misma que has puesto en la regla:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ip<span class="w"> </span>-4<span class="w"> </span>-br<span class="w"> </span>a
+</pre></div>
+</div>
+<p>Si sale la <strong>10.0.2.15</strong>, la configuración de red está atada a la MAC de la máquina original y el reenvío no llegará. Edita <code class="docutils literal notranslate"><span class="pre">/etc/netplan/00-installer-config.yaml</span></code> con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span></code>, borra las líneas <code class="docutils literal notranslate"><span class="pre">match:</span></code>, <code class="docutils literal notranslate"><span class="pre">macaddress:</span></code> y <code class="docutils literal notranslate"><span class="pre">set-name:</span></code> para que quede como en la imagen y aplica los cambios:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>netplan<span class="w"> </span>apply
+ip<span class="w"> </span>-4<span class="w"> </span>-br<span class="w"> </span>a
+</pre></div>
+</div>
+<p>Desde aquí puedes trabajar en la ventana de la máquina o entrar por SSH desde una terminal de tu ordenador, donde es más fácil copiar y pegar: <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">-p2222</span> <span class="pre">tunombre&#64;127.0.0.1</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: instalar Apache" src="../../_images/apache_v07.png" />
+<p><strong>Paso 7:</strong> instala Apache y comprueba que está <strong>active (running)</strong>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
 sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>apache2
-systemctl<span class="w"> </span>status<span class="w"> </span>apache2<span class="w">      </span><span class="c1"># comprobamos que está activo</span>
+systemctl<span class="w"> </span>status<span class="w"> </span>apache2
 </pre></div>
 </div>
-<p>Abre un navegador en tu ordenador y visita <code class="docutils literal notranslate"><span class="pre">http://IP_del_servidor</span></code>. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):</p>
-<img alt="../../_images/apache2_0.png" src="../../_images/apache2_0.png" />
-<p id="crear-el-sitio-tunombre-com"><strong>Crear el sitio tunombre.com</strong></p>
-<p>Crea el archivo de configuración del sitio en <code class="docutils literal notranslate"><span class="pre">sites-available/</span></code>, <code class="docutils literal notranslate"><span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>:</p>
+<p>El aviso <code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">reliably</span> <span class="pre">determine</span> <span class="pre">the</span> <span class="pre">server's</span> <span class="pre">fully</span> <span class="pre">qualified</span> <span class="pre">domain</span> <span class="pre">name</span></code> no es un error. Para salir de <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span></code>, pulsa <strong>q</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: la página por defecto" src="../../_images/apache_v08.png" />
+<p><strong>Paso 8:</strong> abre un navegador en <strong>tu ordenador</strong> y visita <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8080</span></code>. Verás la página por defecto de Apache: es el sitio <strong>000-default</strong>, que sirve <code class="docutils literal notranslate"><span class="pre">/var/www/html</span></code>. Si no aparece, revisa la regla del paso 4 y la IP del paso 6.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: el archivo del sitio" src="../../_images/apache_v09.png" />
+<p><strong>Paso 9:</strong> crea el archivo de configuración de tu sitio con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span> <span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>:</p>
 <div class="highlight-apache notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;VirtualHost</span><span class="w"> </span><span class="s">*:80</span><span class="nt">&gt;</span>
 <span class="w">    </span><span class="nb">ServerAdmin</span><span class="w"> </span>webmaster@tunombre.com
 <span class="w">    </span><span class="nb">ServerName</span><span class="w"> </span>tunombre.com
@@ -608,9 +658,13 @@ systemctl<span class="w"> </span>status<span class="w"> </span>apache2<span clas
 <span class="nt">&lt;/VirtualHost&gt;</span>
 </pre></div>
 </div>
-<p>Un <strong>VirtualHost</strong> permite servir varios sitios web desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (<strong>ServerName</strong> o cualquiera de sus <strong>ServerAlias</strong>). <strong>DocumentRoot</strong> es la carpeta donde está el contenido del sitio, y los <strong>logs</strong> de accesos y errores quedan en <code class="docutils literal notranslate"><span class="pre">/var/log/apache2/</span></code>.</p>
-<p>Crea la carpeta del sitio y, dentro, la página <code class="docutils literal notranslate"><span class="pre">/var/www/tunombre/index.html</span></code>:</p>
+<p>Un <strong>VirtualHost</strong> permite servir varios sitios desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (<strong>ServerName</strong> o alguno de sus <strong>ServerAlias</strong>). Los registros quedan en <code class="docutils literal notranslate"><span class="pre">/var/log/apache2/</span></code>. Aquí el puerto es el <strong>80</strong>, el de la máquina virtual: Apache no sabe nada del 8080.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: la página web" src="../../_images/apache_v10.png" />
+<p><strong>Paso 10:</strong> crea la carpeta del sitio y, dentro, la página, con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span> <span class="pre">/var/www/tunombre/index.html</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/var/www/tunombre
+sudo<span class="w"> </span>vi<span class="w"> </span>/var/www/tunombre/index.html
 </pre></div>
 </div>
 <div class="highlight-html notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;!DOCTYPE html&gt;</span>
@@ -625,24 +679,41 @@ systemctl<span class="w"> </span>status<span class="w"> </span>apache2<span clas
 <span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
 </pre></div>
 </div>
-<p>Habilita el sitio (crea el enlace simbólico en sites-enabled/) y deshabilita el sitio por defecto:</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: activar el sitio" src="../../_images/apache_v11.png" />
+<p><strong>Paso 11:</strong> activa tu sitio y desactiva el sitio por defecto. <code class="docutils literal notranslate"><span class="pre">a2ensite</span></code> solo crea un <strong>enlace simbólico</strong> en <code class="docutils literal notranslate"><span class="pre">sites-enabled/</span></code> que apunta a tu archivo, y <code class="docutils literal notranslate"><span class="pre">a2dissite</span></code> lo borra:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>a2ensite<span class="w"> </span>tunombre.conf
 sudo<span class="w"> </span>a2dissite<span class="w"> </span><span class="m">000</span>-default.conf
+ls<span class="w"> </span>-l<span class="w"> </span>/etc/apache2/sites-enabled
 </pre></div>
 </div>
-<p>Comprueba que la configuración no tiene errores y recarga Apache:</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 12: comprobar y recargar" src="../../_images/apache_v12.png" />
+<p><strong>Paso 12:</strong> comprueba que la configuración no tiene errores (tiene que salir <strong>Syntax OK</strong>) y recarga Apache para que la lea:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apache2ctl<span class="w"> </span>configtest
 sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>apache2
 </pre></div>
 </div>
-<p id="probar-el-sitio-desde-tu-ordenador"><strong>Probar el sitio desde tu ordenador</strong></p>
-<p>Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añade esta línea al archivo de hosts de <strong>tu ordenador</strong>, la máquina desde la que abres el navegador (<code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> en GNU/Linux; <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\drivers\etc\hosts</span></code> en Windows, editándolo como administrador):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>IP_del_servidor<span class="w">   </span>tunombre.com<span class="w"> </span>www.tunombre.com
+</div>
+<div class="paso docutils container">
+<img alt="Paso 13: el archivo hosts" src="../../_images/apache_v13.png" />
+<p><strong>Paso 13:</strong> el nombre <strong>tunombre.com</strong> no está en ningún DNS, así que se lo decimos a <strong>tu ordenador</strong>, no a la máquina virtual. Añade esta línea al final de su archivo <code class="docutils literal notranslate"><span class="pre">hosts</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>127.0.0.1   tunombre.com www.tunombre.com
 </pre></div>
 </div>
-<p>Visitando <code class="docutils literal notranslate"><span class="pre">http://tunombre.com</span></code> obtendremos:</p>
-<img alt="../../_images/apache2_1.png" src="../../_images/apache2_1.png" />
-<p>Como hemos deshabilitado el sitio por defecto, <code class="docutils literal notranslate"><span class="pre">http://IP_del_servidor</span></code> también muestra ahora el sitio tunombre.</p>
+<ul class="simple">
+<li><p><strong>Windows</strong>: abre el <strong>Bloc de notas</strong> como administrador y, desde él, el archivo <code class="docutils literal notranslate"><span class="pre">C:\Windows\System32\drivers\etc\hosts</span></code> (elige <em>Todos los archivos</em> para verlo).</p></li>
+<li><p><strong>GNU/Linux</strong>: <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span> <span class="pre">/etc/hosts</span></code>.</p></li>
+</ul>
+<p>Ponemos <strong>127.0.0.1</strong> porque la puerta de entrada es tu propio ordenador. En <code class="docutils literal notranslate"><span class="pre">hosts</span></code> no se ponen puertos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 14: ver el sitio" src="../../_images/apache_v14.png" />
+<p><strong>Paso 14:</strong> visita <code class="docutils literal notranslate"><span class="pre">http://tunombre.com:8080</span></code>. El puerto hay que escribirlo siempre, porque sin él el navegador iría al 80 de tu ordenador. Como has desactivado el sitio por defecto, <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8080</span></code> también muestra ahora tu sitio.</p>
+</div>
+</div>
 <details class="entrega" id="entrega-apache"><summary>Entrega: Ejercicio Apache 1: Un sitio web con Apache</summary><p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
 <img alt="../../_images/apache_ej_status.png" src="../../_images/apache_ej_status.png" />
 <p>Tiene que verse:</p>
@@ -656,13 +727,19 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="
 <li><p>La salida de <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/etc/apache2/sites-available/tunombre.conf</span></code>, con <strong>ServerName tunombre.com</strong> y <strong>DocumentRoot /var/www/tunombre</strong>.</p></li>
 </ul>
 <p>Sube el <strong>pantallazo</strong><sup>3</sup>, como este:</p>
-<img alt="../../_images/apache_ej_web.png" src="../../_images/apache_ej_web.png" />
+<img alt="../../_images/apache_ej_web_8080.png" src="../../_images/apache_ej_web_8080.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
-<li><p>El navegador de tu ordenador mostrando <strong>Sitio Web tunombre</strong>, con <code class="docutils literal notranslate"><span class="pre">http://tunombre.com</span></code> o con la IP del servidor.</p></li>
+<li><p>El navegador de tu ordenador mostrando <strong>Sitio Web tunombre</strong>, con <code class="docutils literal notranslate"><span class="pre">http://tunombre.com:8080</span></code> en la barra de direcciones.</p></li>
 </ul>
-</details></details><p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>.</p>
+</details></details><p>Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original <strong>MV Ubuntu Server 26.04</strong>, y quita la línea de <strong>tunombre.com</strong> del archivo <code class="docutils literal notranslate"><span class="pre">hosts</span></code> de tu ordenador.</p>
 <style>
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
 details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
 details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
 details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
@@ -671,7 +748,32 @@ details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
 details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
-</style><script>
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script><script>
 // al llegar por un enlace a un ejercicio, abre su desplegable
 (function () {
   function abrir() {

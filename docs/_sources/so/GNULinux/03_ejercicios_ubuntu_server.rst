@@ -473,7 +473,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us3_1.png
          :alt: Paso 1: añadir tunombre1 a sudoers con visudo
 
-      **Paso 1:** el archivo ``/etc/sudoers`` dice quién puede usar ``sudo``. No se edita directamente, sino con ``visudo``, que comprueba que no hay errores antes de guardar: un error en este archivo puede dejar a todos sin ``sudo``. ``EDITOR=vi`` hace que lo abra con ``vi``.
+      **Paso 1:** el archivo ``/etc/sudoers`` dice quién puede usar ``sudo``. No se edita directamente, sino con ``visudo``, que comprueba que no hay errores antes de guardar: un error en este archivo puede dejar a todos sin ``sudo``. ``EDITOR=vi`` hace que lo abra con ``vi``; en Ubuntu, si no, lo abre con nano. Para que sea siempre ``vi``: ``update-alternatives --config editor``.
 
       Busca la línea de ``root`` en **User privilege specification**, pon el cursor en ella y pulsa ``o`` para escribir en una línea nueva debajo. Añade la de tunombre1, pulsa ``Esc`` y guarda con ``:wq``. La línea quiere decir: tunombre1, en cualquier máquina, puede ejecutar como cualquier usuario y grupo cualquier comando.
 
@@ -552,7 +552,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us3_6.png
          :alt: Paso 6: quitar el bit setuid
 
-      **Paso 6:** dejar ``fdisk`` con setuid es peligroso: cualquier usuario podría ver y modificar las particiones. Por eso los programas con setuid son pocos y están muy vigilados (por ejemplo ``passwd``, que tiene que escribir en ``/etc/shadow``). Se lo quitamos y comprobamos que tunombre4 vuelve a no poder.
+      **Paso 6:** dejar ``fdisk`` con setuid es peligroso: cualquier usuario podría ver y modificar las particiones. Por eso los programas con setuid son pocos y están muy vigilados (por ejemplo ``passwd``, que tiene que escribir en ``/etc/shadow``: míralo con ``ls -l /usr/bin/passwd``). Se lo quitamos y comprobamos que tunombre4 vuelve a no poder.
 
       .. code-block:: bash
 
@@ -617,7 +617,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us3_10.png
          :alt: Paso 10: sin sticky bit sí se puede borrar
 
-      **Paso 10:** para ver la diferencia, quitamos el sticky bit (``chmod -t``) y repetimos: ahora tunombre3 **sí** borra el archivo de tunombre1. Borrar un archivo no depende de los permisos del archivo, sino de poder escribir en la **carpeta**, y el grupo GA tiene ``w`` en ella. Al final se lo volvemos a poner con ``chmod +t``. Es lo que tiene ``/tmp``: todos pueden escribir, pero nadie borra lo de los demás (``ls -ld /tmp``).
+      **Paso 10:** para ver la diferencia, quitamos el sticky bit (``chmod -t``) y repetimos: ahora tunombre3 **sí** borra el archivo de tunombre1. Borrar un archivo no depende de los permisos del archivo, sino de poder escribir en la **carpeta**, y el grupo GA tiene ``w`` en ella. Al final se lo volvemos a poner con ``chmod +t``. Es lo que tiene ``/tmp``: todos pueden escribir, pero nadie borra lo de los demás. Con ``ls -ld /tmp`` se ve ``drwxrwxrwt``, que en número es **1777**; aquí la ``t`` sale en minúscula porque los demás sí tienen ``x``.
 
       .. code-block:: bash
 
@@ -670,7 +670,7 @@ Consulta :ref:`Listas de control de acceso (ACL)`. Usamos los usuarios y grupos 
 
 Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda leer pero no escribir, algo que no se puede hacer solo con ``chmod``.
 
-* Crea la carpeta ``/home/informes``, de root y del grupo GA, con todos los permisos para el grupo, ninguno para los demás y el bit setgid, y comprueba que tunombre4 no puede entrar:
+* Crea la carpeta ``/home/informes``, de root y del grupo GA, con todos los permisos para el grupo, ninguno para los demás y el bit **setgid** (el 2 delante de ``770``), y comprueba que tunombre4 no puede entrar. Con el setgid, todo lo que se cree dentro será del grupo **GA**, el de la carpeta, y no del grupo principal de quien lo crea. En ``ls -ld`` se ve una ``s`` en la parte del grupo: ``drwxrws---``:
 
   .. code-block:: bash
 
@@ -701,6 +701,12 @@ Vamos a crear una carpeta de informes del grupo GA en la que el grupo GB pueda l
      ls -ld /home/informes
      getfacl /home/informes
      getfacl /home/informes/informe1.txt
+
+  En la salida de ``getfacl``:
+
+  * ``user::``, ``group::`` y ``other::`` son los permisos normales, los de ``chmod``.
+  * ``group:GB:r-x`` es la ACL que hemos añadido, y las líneas ``default:`` son las que heredará lo que se cree dentro.
+  * ``mask::`` es el **máximo** que pueden tener el grupo y las ACL; se calcula sola. Si una entrada tiene más permisos que la máscara, a su lado sale ``#effective:`` con los que de verdad se aplican. Pasa en ``informe1.txt``: GB hereda ``r-x``, pero se queda en ``r--``.
 
   Tiene que verse:
 
@@ -822,7 +828,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us5_6.png
          :alt: Paso 6: cuota dura de 10 MB para tunombre1
 
-      **Paso 6:** ``setquota`` recibe cuatro límites y el punto de montaje: espacio blando, espacio duro, ficheros blando y ficheros duro. Un ``0`` es «sin límite». A tunombre1 le ponemos solo una cuota **dura** de 10 MB, que no podrá superar nunca.
+      **Paso 6:** ``setquota`` recibe cuatro límites y el punto de montaje: espacio blando, espacio duro, ficheros blando y ficheros duro. Un ``0`` es «sin límite». A tunombre1 le ponemos solo una cuota **dura** de 10 MB, que no podrá superar nunca. Si no se pone la ``M``, los números son KB: ``10M`` es lo mismo que ``10240``. También se puede hacer a mano, con ``edquota tunombre1``.
 
       ``quota -s`` muestra su uso en unidades legibles: ``space`` es lo que ocupa ahora, ``quota`` el límite blando y ``limit`` el duro (10240K = 10 MB).
 
@@ -836,7 +842,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us5_7.png
          :alt: Paso 7: cuota blanda y dura para el grupo GB
 
-      **Paso 7:** al grupo GB le ponemos una cuota **blanda** de 5 MB y una **dura** de 10 MB. Cuenta todo lo que ocupan, juntos, los archivos del grupo GB. La blanda se puede pasar durante un **periodo de gracia** (7 días); la dura, nunca.
+      **Paso 7:** al grupo GB le ponemos una cuota **blanda** de 5 MB y una **dura** de 10 MB. Cuenta todo lo que ocupan, juntos, los archivos del grupo GB. La blanda se puede pasar durante un **periodo de gracia** (7 días, se cambia con ``edquota -t``); la dura, nunca. Poner la blanda a la mitad de la dura es lo razonable: el usuario recibe el aviso antes de quedarse sin espacio de golpe.
 
       .. code-block:: bash
 
@@ -878,7 +884,7 @@ Sigue los pasos del visor. Debajo de cada captura tienes la explicación y los c
       .. image:: imagenes/us5_10.png
          :alt: Paso 10: du y repquota
 
-      **Paso 10:** como root, vemos lo que ocupa cada carpeta de ``/home`` y el informe de cuotas de los grupos. En ``repquota`` los bloques son de 1 KB. En la fila de GB, el ``+-`` indica que ha pasado el límite de espacio (``+``) pero no el de ficheros (``-``), y ``7days`` el periodo de gracia. Para ver el informe de los usuarios: ``repquota -vu /home``.
+      **Paso 10:** como root, vemos lo que ocupa cada carpeta de ``/home`` y el informe de cuotas de los grupos. En ``repquota`` los bloques son de 1 KB. En la fila de GB, el ``+-`` indica que ha pasado el límite de espacio (``+``) pero no el de ficheros (``-``), y ``7days`` el periodo de gracia. Para ver el informe de los usuarios: ``repquota -vu /home``. Para verlo en MB: ``repquota -g --human-readable=m,k /home``, con las dos letras (espacio y ficheros); ojo, que redondea hacia arriba.
 
       .. code-block:: bash
 

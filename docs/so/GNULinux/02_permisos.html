@@ -244,12 +244,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -599,7 +599,39 @@
 <span class="m">10</span><span class="w"> </span>:<span class="w"> </span><span class="nv">Nombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>el<span class="w"> </span>archivo<span class="w"> </span>se<span class="w"> </span>llama<span class="w"> </span>fecha.sh
 </pre></div>
 </div>
+<p>Los permisos no significan lo mismo en un archivo que en una carpeta:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 14.0%" />
+<col style="width: 32.0%" />
+<col style="width: 54.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Permiso</p></th>
+<th class="head"><p>En un archivo</p></th>
+<th class="head"><p>En una carpeta</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>r</strong></p></td>
+<td><p>ver su contenido</p></td>
+<td><p>listar lo que hay dentro (<code class="docutils literal notranslate"><span class="pre">ls</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>w</strong></p></td>
+<td><p>modificarlo</p></td>
+<td><p>crear, borrar y renombrar lo que hay dentro; necesita también la <strong>x</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>x</strong></p></td>
+<td><p>ejecutarlo</p></td>
+<td><p>entrar en ella (<code class="docutils literal notranslate"><span class="pre">cd</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Por eso, para <strong>borrar un archivo</strong> no cuentan los permisos del archivo, sino los de la carpeta en la que está.</p>
 <ul>
+<li><p><strong>Solo se aplica un grupo de permisos</strong>, no se suman. Linux mira primero si eres el dueño; si no, si estás en el grupo; y si no, eres «otros». Con <code class="docutils literal notranslate"><span class="pre">---rwxrwx</span></code> el dueño no puede leer el archivo aunque esté en el grupo, pero sí cambiarle los permisos con <code class="docutils literal notranslate"><span class="pre">chmod</span></code>.</p></li>
+<li><p><strong>Para ver los permisos de una carpeta</strong> vale <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-la</span> <span class="pre">carpeta</span></code>: son los de la línea del punto (<code class="docutils literal notranslate"><span class="pre">.</span></code>), que es la propia carpeta; <code class="docutils literal notranslate"><span class="pre">..</span></code> es la que la contiene. Con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-ld</span> <span class="pre">carpeta</span></code> sale solo esa línea, sin lo que hay dentro.</p></li>
 <li><p><strong>chmod</strong> cambia los permisos de lectura, escritura y ejecución del archivo o directorio</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>a+x<span class="w"> </span>fecha.dat<span class="w">    </span><span class="c1"># damos permisos de ejecución a todos</span>
 chmod<span class="w"> </span>u+rw<span class="w"> </span>fecha.dat<span class="w">   </span><span class="c1"># damos permisos de lectura y escritura al usuario propietario</span>
@@ -666,9 +698,6 @@ $<span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span>/u
 </pre></div>
 </div>
 </li>
-</ul>
-<p>Puedes ver el <a class="reference external" href="https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9">vídeo</a></p>
-<ul>
 <li><p><strong>setgid</strong> permite que un fichero ejecutable se ejecute con los permisos del grupo al que pertenece el fichero. Aplicado a un directorio, hace que todo lo que se cree dentro <strong>herede el grupo del directorio</strong> en vez del grupo principal de quien lo crea; por eso se usa en carpetas compartidas. En el ejemplo, la carpeta carpetaGA tiene permisos 770 y le añadimos el bit setgid (2770); al crear root un archivo dentro, el archivo pertenece al grupo GA:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>ls<span class="w"> </span>-la
 drwxrwx---<span class="w">  </span><span class="m">6</span><span class="w"> </span>usuario1<span class="w"> </span>GA<span class="w">      </span><span class="m">4096</span><span class="w"> </span>sep<span class="w"> </span><span class="m">18</span><span class="w"> </span><span class="m">09</span>:37<span class="w"> </span>carpetaGA
@@ -701,7 +730,6 @@ drwxrwxrwt<span class="w">  </span><span class="m">13</span><span class="w"> </s
 </div>
 </li>
 </ul>
-<p>Puedes ver el <a class="reference external" href="https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke">vídeo</a></p>
 </section>
 <section id="listas-de-control-de-acceso-acl">
 <h2>Listas de control de acceso (ACL)<a class="headerlink" href="#listas-de-control-de-acceso-acl" title="Link to this heading">#</a></h2>

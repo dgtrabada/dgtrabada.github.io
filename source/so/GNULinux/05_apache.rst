@@ -14,120 +14,211 @@ En Debian/Ubuntu el paquete se llama **apache2**, el contenido web por defecto e
 
    <details class="ejercicio" id="ejercicio-1-un-sitio-web-con-apache"><summary>Ejercicio 1: Un sitio web con Apache</summary>
 
-Vamos a instalar Apache en un servidor y a publicar el sitio **tunombre.com**, que veremos desde el navegador de tu ordenador.
+Vamos a instalar Apache en un clon de **MV Ubuntu Server 26.04** y a publicar el sitio **tunombre.com**, que verás desde el navegador de tu ordenador. La máquina se queda en **NAT** y entraremos en ella con el **reenvío de puertos**, así que funciona igual en el aula, en un portátil y en casa.
 
-.. _preparar-el-servidor-web:
+Sigue los pasos en el visor (mueve la barra o usa los botones):
 
-**Preparar el servidor web**
+.. container:: visor-pasos
 
-Haz un **nuevo clon enlazado** de **MV Ubuntu Server 26.04**, generando nuevas direcciones MAC. Para poder ver la web desde tu ordenador, la máquina tiene que estar en su misma red:
+   .. container:: paso
 
-* En VirtualBox, en **Configuración/Red**, cambia el **Adaptador 1** a **Adaptador puente**.
-* La MV viene con la IP fija 10.0.2.10, que es de la red NAT. En ``/etc/netplan/00-installer-config.yaml`` cámbiala para que tome la IP por DHCP de la red del aula:
+      .. image:: imagenes/apache_v01.png
+         :alt: Paso 1: clonar la máquina
 
-  .. code-block:: yaml
+      **Paso 1:** apaga **MV Ubuntu Server 26.04**, pulsa sobre ella con el botón derecho y elige **Clonar**. Trabajaremos en el clon y la original se queda como está.
 
-    network:
-      ethernets:
-        enp0s3:
-          dhcp4: true
-      version: 2
+   .. container:: paso
 
-* Aplica los cambios y apunta la IP que le ha dado el DHCP (la usarás en lugar de ``IP_del_servidor``):
+      .. image:: imagenes/apache_v02.png
+         :alt: Paso 2: clon enlazado
 
-  .. code-block:: bash
+      **Paso 2:** llama al clon **Apache-tunombre**, marca **Clonación enlazada** (ocupa muy poco, porque usa el disco de la original) y, en **Política de dirección MAC**, elige **Generar nuevas direcciones MAC para todos los adaptadores de red**. Pulsa **Terminar**.
 
-    sudo netplan apply
-    ip -4 a show enp0s3
+   .. container:: paso
 
-.. _instalar-apache:
+      .. image:: imagenes/apache_v03.png
+         :alt: Paso 3: red NAT
 
-**Instalar Apache**
+      **Paso 3:** con **Apache-tunombre** seleccionada, entra en **Configuración / Red**. Deja el **Adaptador 1** en **NAT** y pulsa **Reenvío de puertos**. Si no ves ese botón, pulsa antes **Expert**.
 
-.. code-block:: bash
+   .. container:: paso
 
- sudo apt update
- sudo apt install apache2
- systemctl status apache2      # comprobamos que está activo
+      .. image:: imagenes/apache_v04.png
+         :alt: Paso 4: regla de reenvío
 
-Abre un navegador en tu ordenador y visita ``http://IP_del_servidor``. Verás la página por defecto (el sitio 000-default, que sirve /var/www/html):
+      **Paso 4:** ya está la regla del puerto 2222, que es la de SSH: no la toques. Añade otra con el botón **+** y rellénala así, haciendo doble clic en cada casilla:
 
-.. image:: imagenes/apache2_0.png
+      .. list-table::
+         :header-rows: 1
 
-.. _crear-el-sitio-tunombre-com:
+         * - Nombre
+           - Protocolo
+           - IP anfitrión
+           - Puerto anfitrión
+           - IP invitado
+           - Puerto invitado
+         * - web
+           - TCP
+           - *(vacía)*
+           - **8080**
+           - 10.0.2.10
+           - **80**
 
-**Crear el sitio tunombre.com**
+      Pulsa **Aceptar** en las dos ventanas.
 
-Crea el archivo de configuración del sitio en ``sites-available/``, ``/etc/apache2/sites-available/tunombre.conf``:
+   .. container:: paso
 
-.. code-block:: apache
+      .. image:: imagenes/apache_v05.png
+         :alt: Paso 5: qué hace el reenvío
 
-  <VirtualHost *:80>
-      ServerAdmin webmaster@tunombre.com
-      ServerName tunombre.com
-      ServerAlias www.tunombre.com
-      DocumentRoot /var/www/tunombre
+      **Paso 5:** con **NAT**, la máquina virtual sale a internet, pero desde fuera no se puede entrar en ella: la 10.0.2.10 solo existe dentro de VirtualBox. El **reenvío de puertos** abre una puerta: lo que llega al puerto **8080** de tu ordenador, VirtualBox se lo pasa al puerto **80** de la máquina, donde escucha Apache.
 
-      <Directory /var/www/tunombre>
-          Options Indexes FollowSymLinks
-          AllowOverride All
-          Require all granted
-      </Directory>
+      * **Anfitrión** es tu ordenador; **invitado**, la máquina virtual.
+      * Por eso en el navegador escribirás ``http://127.0.0.1:8080`` y no la IP de la máquina.
+      * Usamos el 8080 porque el 80 de tu ordenador puede estar ocupado y, en GNU/Linux, los puertos por debajo del 1024 son solo para root.
+      * No enciendas a la vez la máquina original y el clon: las dos usan el puerto 2222 de tu ordenador.
 
-      ErrorLog ${APACHE_LOG_DIR}/error.log
-      CustomLog ${APACHE_LOG_DIR}/access.log combined
-  </VirtualHost>
+   .. container:: paso
 
-Un **VirtualHost** permite servir varios sitios web desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (**ServerName** o cualquiera de sus **ServerAlias**). **DocumentRoot** es la carpeta donde está el contenido del sitio, y los **logs** de accesos y errores quedan en ``/var/log/apache2/``.
+      .. image:: imagenes/apache_v06.png
+         :alt: Paso 6: comprobar la IP
 
-Crea la carpeta del sitio y, dentro, la página ``/var/www/tunombre/index.html``:
+      **Paso 6:** inicia **Apache-tunombre**, entra con tu usuario y comprueba que la IP es la **10.0.2.10**, la misma que has puesto en la regla:
 
-.. code-block:: bash
+      .. code-block:: bash
 
-  sudo mkdir -p /var/www/tunombre
+         ip -4 -br a
 
-.. code-block:: html
+      Si sale la **10.0.2.15**, la configuración de red está atada a la MAC de la máquina original y el reenvío no llegará. Edita ``/etc/netplan/00-installer-config.yaml`` con ``sudo vi``, borra las líneas ``match:``, ``macaddress:`` y ``set-name:`` para que quede como en la imagen y aplica los cambios:
 
-  <!DOCTYPE html>
-  <html>
-  <head>
-      <title>Sitio Web tunombre</title>
-  </head>
-  <body>
-      <h1>Sitio Web tunombre</h1>
-      <p>Este es un sitio web de prueba.</p>
-  </body>
-  </html>
+      .. code-block:: bash
 
-Habilita el sitio (crea el enlace simbólico en sites-enabled/) y deshabilita el sitio por defecto:
+         sudo netplan apply
+         ip -4 -br a
 
-.. code-block:: bash
+      Desde aquí puedes trabajar en la ventana de la máquina o entrar por SSH desde una terminal de tu ordenador, donde es más fácil copiar y pegar: ``ssh -p2222 tunombre@127.0.0.1``.
 
-  sudo a2ensite tunombre.conf
-  sudo a2dissite 000-default.conf
+   .. container:: paso
 
-Comprueba que la configuración no tiene errores y recarga Apache:
+      .. image:: imagenes/apache_v07.png
+         :alt: Paso 7: instalar Apache
 
-.. code-block:: bash
+      **Paso 7:** instala Apache y comprueba que está **active (running)**:
 
-  sudo apache2ctl configtest
-  sudo systemctl reload apache2
+      .. code-block:: bash
 
-.. _probar-el-sitio-desde-tu-ordenador:
+         sudo apt update
+         sudo apt install apache2
+         systemctl status apache2
 
-**Probar el sitio desde tu ordenador**
+      El aviso ``Could not reliably determine the server's fully qualified domain name`` no es un error. Para salir de ``systemctl status``, pulsa **q**.
 
-Como el nombre tunombre.com no existe en ningún DNS, para probar el sitio por su nombre añade esta línea al archivo de hosts de **tu ordenador**, la máquina desde la que abres el navegador (``/etc/hosts`` en GNU/Linux; ``C:\Windows\System32\drivers\etc\hosts`` en Windows, editándolo como administrador):
+   .. container:: paso
 
-.. code-block:: bash
+      .. image:: imagenes/apache_v08.png
+         :alt: Paso 8: la página por defecto
 
-  IP_del_servidor   tunombre.com www.tunombre.com
+      **Paso 8:** abre un navegador en **tu ordenador** y visita ``http://127.0.0.1:8080``. Verás la página por defecto de Apache: es el sitio **000-default**, que sirve ``/var/www/html``. Si no aparece, revisa la regla del paso 4 y la IP del paso 6.
 
-Visitando ``http://tunombre.com`` obtendremos:
+   .. container:: paso
 
-.. image:: imagenes/apache2_1.png
+      .. image:: imagenes/apache_v09.png
+         :alt: Paso 9: el archivo del sitio
 
-Como hemos deshabilitado el sitio por defecto, ``http://IP_del_servidor`` también muestra ahora el sitio tunombre.
+      **Paso 9:** crea el archivo de configuración de tu sitio con ``sudo vi /etc/apache2/sites-available/tunombre.conf``:
+
+      .. code-block:: apache
+
+         <VirtualHost *:80>
+             ServerAdmin webmaster@tunombre.com
+             ServerName tunombre.com
+             ServerAlias www.tunombre.com
+             DocumentRoot /var/www/tunombre
+
+             <Directory /var/www/tunombre>
+                 Options Indexes FollowSymLinks
+                 AllowOverride All
+                 Require all granted
+             </Directory>
+
+             ErrorLog ${APACHE_LOG_DIR}/error.log
+             CustomLog ${APACHE_LOG_DIR}/access.log combined
+         </VirtualHost>
+
+      Un **VirtualHost** permite servir varios sitios desde el mismo servidor: Apache elige uno u otro según el nombre con el que se le pide la página (**ServerName** o alguno de sus **ServerAlias**). Los registros quedan en ``/var/log/apache2/``. Aquí el puerto es el **80**, el de la máquina virtual: Apache no sabe nada del 8080.
+
+   .. container:: paso
+
+      .. image:: imagenes/apache_v10.png
+         :alt: Paso 10: la página web
+
+      **Paso 10:** crea la carpeta del sitio y, dentro, la página, con ``sudo vi /var/www/tunombre/index.html``:
+
+      .. code-block:: bash
+
+         sudo mkdir -p /var/www/tunombre
+         sudo vi /var/www/tunombre/index.html
+
+      .. code-block:: html
+
+         <!DOCTYPE html>
+         <html>
+         <head>
+             <title>Sitio Web tunombre</title>
+         </head>
+         <body>
+             <h1>Sitio Web tunombre</h1>
+             <p>Este es un sitio web de prueba.</p>
+         </body>
+         </html>
+
+   .. container:: paso
+
+      .. image:: imagenes/apache_v11.png
+         :alt: Paso 11: activar el sitio
+
+      **Paso 11:** activa tu sitio y desactiva el sitio por defecto. ``a2ensite`` solo crea un **enlace simbólico** en ``sites-enabled/`` que apunta a tu archivo, y ``a2dissite`` lo borra:
+
+      .. code-block:: bash
+
+         sudo a2ensite tunombre.conf
+         sudo a2dissite 000-default.conf
+         ls -l /etc/apache2/sites-enabled
+
+   .. container:: paso
+
+      .. image:: imagenes/apache_v12.png
+         :alt: Paso 12: comprobar y recargar
+
+      **Paso 12:** comprueba que la configuración no tiene errores (tiene que salir **Syntax OK**) y recarga Apache para que la lea:
+
+      .. code-block:: bash
+
+         sudo apache2ctl configtest
+         sudo systemctl reload apache2
+
+   .. container:: paso
+
+      .. image:: imagenes/apache_v13.png
+         :alt: Paso 13: el archivo hosts
+
+      **Paso 13:** el nombre **tunombre.com** no está en ningún DNS, así que se lo decimos a **tu ordenador**, no a la máquina virtual. Añade esta línea al final de su archivo ``hosts``:
+
+      .. code-block:: text
+
+         127.0.0.1   tunombre.com www.tunombre.com
+
+      * **Windows**: abre el **Bloc de notas** como administrador y, desde él, el archivo ``C:\Windows\System32\drivers\etc\hosts`` (elige *Todos los archivos* para verlo).
+      * **GNU/Linux**: ``sudo vi /etc/hosts``.
+
+      Ponemos **127.0.0.1** porque la puerta de entrada es tu propio ordenador. En ``hosts`` no se ponen puertos.
+
+   .. container:: paso
+
+      .. image:: imagenes/apache_v14.png
+         :alt: Paso 14: ver el sitio
+
+      **Paso 14:** visita ``http://tunombre.com:8080``. El puerto hay que escribirlo siempre, porque sin él el navegador iría al 80 de tu ordenador. Como has desactivado el sitio por defecto, ``http://127.0.0.1:8080`` también muestra ahora tu sitio.
 
 .. raw:: html
 
@@ -151,11 +242,11 @@ Tiene que verse:
 
 Sube el **pantallazo**\ :sup:`3`, como este:
 
-.. image:: imagenes/apache_ej_web.png
+.. image:: imagenes/apache_ej_web_8080.png
 
 Tiene que verse:
 
-* El navegador de tu ordenador mostrando **Sitio Web tunombre**, con ``http://tunombre.com`` o con la IP del servidor.
+* El navegador de tu ordenador mostrando **Sitio Web tunombre**, con ``http://tunombre.com:8080`` en la barra de direcciones.
 
 .. raw:: html
 
@@ -165,11 +256,17 @@ Tiene que verse:
 
    </details>
 
-Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original **MV Ubuntu Server 26.04**.
+Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero deja la original **MV Ubuntu Server 26.04**, y quita la línea de **tunombre.com** del archivo ``hosts`` de tu ordenador.
 
 .. raw:: html
 
    <style>
+   .pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+   .pasos-control input[type=range] { flex: 1; min-width: 12em; }
+   .pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                           background: transparent; color: inherit; cursor: pointer; }
+   .pasos-control button:hover { background: rgba(128,128,128,.15); }
+   .pasos-control span { font-weight: bold; min-width: 7em; }
    details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
    details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
    details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
@@ -179,6 +276,31 @@ Cuando termines y lo haya corregido el profesor, borra el clon enlazado, pero de
    details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
    details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
    </style>
+   <script>
+   // convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+   document.addEventListener('DOMContentLoaded', function () {
+     document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+       var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+       var ctrl = document.createElement('div');
+       ctrl.className = 'pasos-control';
+       ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+         '<input type="range" min="1" max="' + n + '" value="1">' +
+         '<button type="button">Siguiente &#9654;</button><span></span>';
+       cont.insertBefore(ctrl, cont.firstChild);
+       var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+       function muestra(i) {
+         i = Math.max(1, Math.min(n, i));
+         barra.value = i;
+         pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+         etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+       }
+       barra.addEventListener('input', function () { muestra(+barra.value); });
+       botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+       botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+       muestra(1);
+     });
+   });
+   </script>
 
 .. raw:: html
 

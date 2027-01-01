@@ -589,6 +589,13 @@ Habilita las cuotas de disco en el sistema y crea un script en bash llamado **ad
 
 Además, a cada usuario le pondrá una cuota blanda igual a la mitad de la dura, y mostrará por pantalla las cuotas asignadas a cada usuario.
 
+.. note::
+
+   Dos cosas que hay que saber al usar las cuotas en un script:
+
+   * ``quotaon -p`` contesta **con lo que escribe**, no con su código de salida: aunque estén activas (``is on``), ``$?`` vale 1. Para saber si lo están: ``quotaon -pu /home | grep -qi 'is on'``. Si el script usa ``set -o pipefail``, esa tubería también falla: guarda antes la salida en una variable y busca en ella.
+   * ``quotacheck`` **no funciona si las cuotas ya están activas**. Solo hace falta la primera vez, así que el script tiene que comprobarlo antes y saltárselo.
+
 **test_quota.sh**
 
 Crea un segundo script en bash llamado **test_quota.sh** que compruebe el funcionamiento de las cuotas. Se ejecuta así, donde N es el número de usuarios que participan en la prueba:
@@ -683,7 +690,7 @@ Ejecuta ``./test_quota.sh -test 20`` hasta que algún usuario llegue a 9 MB de o
 
    **Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.**
 
-En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador ``+-`` de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB; para ver el dato exacto en KB usa ``repquota -s /home``. El informe con el formato de más arriba es el que tiene que generar tu **test_quota.sh**.
+En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador ``+-`` de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB hacia arriba: 9232 KB salen como 10 MB y parece que el usuario está lleno. Para ver el dato exacto en KB usa ``repquota -s /home``. El informe con el formato de más arriba es el que tiene que generar tu **test_quota.sh**.
 
 .. raw:: html
 

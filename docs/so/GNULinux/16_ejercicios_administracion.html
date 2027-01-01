@@ -246,12 +246,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -1767,6 +1767,14 @@ cat<span class="w"> </span>usuarios.dat<span class="w"> </span><span class="p">|
 </pre></div>
 </div>
 <p>Además, a cada usuario le pondrá una cuota blanda igual a la mitad de la dura, y mostrará por pantalla las cuotas asignadas a cada usuario.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Dos cosas que hay que saber al usar las cuotas en un script:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">quotaon</span> <span class="pre">-p</span></code> contesta <strong>con lo que escribe</strong>, no con su código de salida: aunque estén activas (<code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">on</span></code>), <code class="docutils literal notranslate"><span class="pre">$?</span></code> vale 1. Para saber si lo están: <code class="docutils literal notranslate"><span class="pre">quotaon</span> <span class="pre">-pu</span> <span class="pre">/home</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">-qi</span> <span class="pre">'is</span> <span class="pre">on'</span></code>. Si el script usa <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">-o</span> <span class="pre">pipefail</span></code>, esa tubería también falla: guarda antes la salida en una variable y busca en ella.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quotacheck</span></code> <strong>no funciona si las cuotas ya están activas</strong>. Solo hace falta la primera vez, así que el script tiene que comprobarlo antes y saltárselo.</p></li>
+</ul>
+</div>
 <p><strong>test_quota.sh</strong></p>
 <p>Crea un segundo script en bash llamado <strong>test_quota.sh</strong> que compruebe el funcionamiento de las cuotas. Se ejecuta así, donde N es el número de usuarios que participan en la prueba:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./test_quota.sh<span class="w"> </span>-test<span class="w"> </span>&lt;N&gt;
@@ -1851,7 +1859,7 @@ repquota<span class="w"> </span>--human-readable<span class="o">=</span>m,k<span
 </div>
 <p><strong>Sube primero los pantallazos y después enséñaselo al profesor. Aunque hayas subido los pantallazos, si no se lo enseñas al profesor, todo el ejercicio vale 0.</strong></p>
 </div>
-<p>En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador <code class="docutils literal notranslate"><span class="pre">+-</span></code> de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB; para ver el dato exacto en KB usa <code class="docutils literal notranslate"><span class="pre">repquota</span> <span class="pre">-s</span> <span class="pre">/home</span></code>. El informe con el formato de más arriba es el que tiene que generar tu <strong>test_quota.sh</strong>.</p>
+<p>En esa salida aparecen, para cada usuario, el espacio ocupado, la cuota blanda y la dura en MB, el indicador <code class="docutils literal notranslate"><span class="pre">+-</span></code> de qué límite ha rebasado y el plazo de gracia que le queda. Los valores se redondean al MB hacia arriba: 9232 KB salen como 10 MB y parece que el usuario está lleno. Para ver el dato exacto en KB usa <code class="docutils literal notranslate"><span class="pre">repquota</span> <span class="pre">-s</span> <span class="pre">/home</span></code>. El informe con el formato de más arriba es el que tiene que generar tu <strong>test_quota.sh</strong>.</p>
 </details></section>
 </section>
 <section id="procesos-control-y-seguimiento">

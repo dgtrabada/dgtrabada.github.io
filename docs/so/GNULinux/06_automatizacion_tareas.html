@@ -551,14 +551,10 @@
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comando-at">Comando at</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crontab">Crontab</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemd">Systemd</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unit">[Unit]</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#service">[Service]</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install">[Install]</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemd">Systemd</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#los-targets">Los Targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemctl">Systemctl</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-archivo-de-un-servicio">El archivo de un servicio</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-encadenamiento-de-servicios">Ejemplo de encadenamiento de servicios</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
 </ul>
@@ -674,285 +670,340 @@ rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w">
 </section>
 <section id="systemd">
 <h2>Systemd<a class="headerlink" href="#systemd" title="Link to this heading">#</a></h2>
-<p>Antiguamente se utilizaba el proceso init,  este es el proceso “padre”, es el primer proceso que se ejecuta al iniciar el sistema(es lanzado directamente por el kernel), y se encarga de lanzar todos los demás procesos.</p>
-<p>El demonio init tradicional es estrictamente síncrono: bloquea las tareas siguientes hasta que la actual se haya completado, y sus tareas deben definirse por adelantado y solo se ejecutan cuando init cambia de estado (cuando la máquina se arranca o se apaga). Para superar estas limitaciones Ubuntu lo sustituyó primero por Upstart y, desde Ubuntu 15.04, por Systemd, que es lo que usan hoy prácticamente todas las distribuciones.</p>
-<p>Systemd está hecho para proveer un mejor framework para expresar las dependencias del servicio, permite hacer más trabajo paralelamente al inicio del sistema y reducir la sobrecarga del shell. El nombre viene del sufijo system daemon (procesos en segundo plano) con la letra “d”.
-Lo podemos comprobar:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>ls<span class="w"> </span>/sbin/init<span class="w"> </span>-l
-lrwxrwxrwx<span class="w"> </span><span class="m">1</span><span class="w"> </span>root<span class="w"> </span>root<span class="w"> </span><span class="m">20</span><span class="w"> </span>sep<span class="w"> </span><span class="m">17</span><span class="w"> </span><span class="m">10</span>:35<span class="w"> </span>/sbin/init<span class="w"> </span>-&gt;<span class="w"> </span>/lib/systemd/systemd
+<p><strong>systemd</strong> es el primer proceso que arranca el kernel, por eso tiene el <strong>PID 1</strong>, y se encarga de poner en marcha todos los demás. También los vigila mientras el equipo está encendido y los para al apagar.</p>
+<img alt="El kernel arranca systemd, systemd sigue un target y el target arranca los servicios" src="../../_images/systemd_arranque.png" />
+<p>Cada cosa que maneja systemd es una <strong>unidad</strong> y se define en un archivo de texto. La extensión dice de qué tipo es:</p>
+<ul class="simple">
+<li><p><strong>.service</strong>: un servicio, un programa que trabaja en segundo plano, como <code class="docutils literal notranslate"><span class="pre">ssh</span></code> o <code class="docutils literal notranslate"><span class="pre">cron</span></code>.</p></li>
+<li><p><strong>.target</strong>: un grupo de unidades que se arrancan juntas.</p></li>
+<li><p><strong>.timer</strong>, <strong>.mount</strong>, <strong>.socket</strong>...: tareas programadas, puntos de montaje, conexiones...</p></li>
+</ul>
+<details class="mas" id="systemd-antes"><summary>Qué había antes de systemd</summary><p>Antes se usaba <strong>init</strong>, que arrancaba los servicios de uno en uno, con los scripts de <code class="docutils literal notranslate"><span class="pre">/etc/init.d</span></code>. systemd arranca a la vez todo lo que puede y sabe qué servicio depende de otro. Ubuntu lo usa desde la versión 15.04 y hoy lo usan casi todas las distribuciones. Por eso <code class="docutils literal notranslate"><span class="pre">/sbin/init</span></code> es ahora un enlace a systemd:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ls<span class="w"> </span>-l<span class="w"> </span>/sbin/init
 </pre></div>
 </div>
-<p>Systemd reemplaza a la secuencia de arranque de Linux y los niveles de ejecución controlados por el demonio de inicio tradicional , junto con la ejecución de los scripts bajo su control.</p>
-<p>En systemd el primer demonio de ejecución se llama precisamente systemd y es el que tiene PID 1.</p>
-<p>En systemd los servicios se denominan units. Cada unit se define en un archivo donde se especifica un proceso para arrancar por systemd. Evidentemente el arranque de un unit puede estar supeditado a determinadas circunstancias como la dependencia de otros units.</p>
-<p>Existen varios tipos de <strong>units</strong>, no sólo servicios, cuyos archivos se nombran con la extensión correspondiente:</p>
-<ul class="simple">
-<li><p>servicios (.service)</p></li>
-<li><p>puntos de montaje (.mount)</p></li>
-<li><p>dispositivos (.device)</p></li>
-<li><p>sockets (.socket)</p></li>
-</ul>
-<p>Los archivos que definen los units (y los targets) se pueden encontrar básicamente en tres ubicaciones distintas:</p>
-<ul class="simple">
-<li><p><strong>/usr/lib/systemd/system/</strong>: unidades distribuidas con los paquetes instalados (en Debian/Ubuntu, /lib/systemd/system/).</p></li>
-<li><p><strong>/run/systemd/system/</strong>: unidades creadas en tiempo de ejecución. Tiene precedencia sobre el directorio anterior.</p></li>
-<li><p><strong>/etc/systemd/system/</strong>: unidades creadas y administradas por el administrador del sistema. Este directorio tiene precedencia sobre el directorio anterior.</p></li>
-</ul>
-<p>El formato de un archivo unit sigue unas reglas y nomenclatura específicas. Básicamente se divide en varias secciones se las cuales las principales son:</p>
-<ul class="simple">
-<li><p><strong>[Unit]</strong></p></li>
-<li><p><strong>[Service]</strong></p></li>
-<li><p><strong>[Install]</strong></p></li>
-</ul>
-<p>A continuación se indican esquemáticamente las opciones más importantes dentro de cada sección.</p>
-<section id="unit">
-<h3>[Unit]<a class="headerlink" href="#unit" title="Link to this heading">#</a></h3>
-<p><strong>Description=&lt;descripción del unit&gt;</strong></p>
-<p>Una descripción del servicio que se muestra al consultar el status del servicio.</p>
-<p><strong>After=&lt;units&gt;</strong></p>
-<p>Define el orden en el cual los units se inician. El unit se inicia sólo después de que los units especificados en esta línea estén activos. La diferencia con Require es que After no activa explícitamente los units indicados aquí. La opción Before tiene la funcionalidad opuesta a After.</p>
-<p><strong>Requires=&lt;units&gt;</strong></p>
-<p>Configuras las dependencias sobre otras units. Los units listados aquí serán activados junto con este unit. Si alguno de los units requeridos falla en el arranque, este unit tampoco se activa.</p>
-<p><strong>Wants=&lt;units&gt;</strong></p>
-<p>Activa los units indicados aquí. Wants configura dependencias de manera más débil que Require. Si alguno de los units indicados por Wants no se inician correctamente no tienen ningún efecto en el estado de este unit. Wants es la manera recomendada para establecer dependencias personalizadas.</p>
-<p><strong>Conflicts=&lt;units&gt;</strong></p>
-<p>Configura dependencias negativas, es decir, es un opuesto a Requires. El servicio no se inicia si el servicio indicado en esta línea está activo.</p>
-</section>
-<section id="service">
-<h3>[Service]<a class="headerlink" href="#service" title="Link to this heading">#</a></h3>
-<p><strong>TimeoutStartSec=&lt;n&gt;</strong></p>
-<p>Tiempo tras el cuál, si el servicio no ha arrancado, se considera fallo y se detiene.</p>
-<p><strong>ExecStart=&lt;ejecutable&gt;</strong></p>
-<p>comando a ejecutar.</p>
-<p><strong>Type=&lt;opción&gt;</strong></p>
-<p>Configura el tipo de arranque del procesos de la unidad la cual afecta a la funcionalidad ExecStart. Las opciones son:</p>
-<ul class="simple">
-<li><p><strong>simple</strong> – Es el valor por defecto. El proceso arrancado con ExecStart es el proceso principal del servicio. Este proceso se arranca inmediatamente. El proceso no debe desencadenar otros procesos que requieran ejecución en el algún orden. No utilizar este tipo si otros servicios necesitan ejecutarse en orden con él.</p></li>
-<li><p><strong>forking</strong> – El proceso iniciado con ExecStart genera un proceso hijo que se convierte en el proceso principal del servicio. Se sale del proceso padre cuando el arranque se completa. El uso de esta opción es importante cuando ejecutamos un script que a su vez ejecuta otros procesos. Sin la opción forking estos subprocesos podrían salir inesperadamente al concluir el proceso principal.</p></li>
-<li><p><strong>oneshot</strong> – Similar a simple, pero se sale del proceso antes de que se arranquen los subsiguientes units. Es útil para la ejecución de scripts que hacen un trabajo sencillo y luego salen. Con la opción RemainAfterExit=yes systemd considerará su proceso como activo después de que el proceso haya salido.</p></li>
-<li><p><strong>dbus</strong> – Similar a simple, pero los subsiguientes units sólo son arrancados después de que el proceso principal adquiera un nombre D-Bus.</p></li>
-<li><p><strong>notify</strong> – Similar a simple, pero los subsiguientes units sólo son arrancados después de que un mensaje de notificación se haya enviado mediante una función sd_notify().</p></li>
-<li><p><strong>idle</strong> – Similar a simple, la ejecución actual del binario del servicio se retrasa hasta que todos los trabajos se terminan, lo que evita la mezcla de la salida de estados con las salidas de los servicios por la Shell.</p></li>
-</ul>
-</section>
-<section id="install">
-<h3>[Install]<a class="headerlink" href="#install" title="Link to this heading">#</a></h3>
-<p><strong>WantedBy=multi-user.target</strong></p>
-<p>Indica el target al que pertenece este unit. Esto provoca que el comando systemctl enable &lt;servicio&gt;.service cree los enlaces simbólicos necesarios dentro del target multi-user.target.wants sin necesidad de hacerlo manualmente.</p>
-<p>Lo que se consigue con esto es que el servicio se ejecute automáticamente al arrancar ese target.</p>
-</section>
-</section>
+</details></section>
 <section id="los-targets">
 <h2>Los Targets<a class="headerlink" href="#los-targets" title="Link to this heading">#</a></h2>
-<p>Un conjunto de units definen un target. El target es el equivalente al concepto de runlevel, es decir, un conjunto de servicios que se ejecutan en determinadas circunstancias. Los runlevels clásicos de System V y su target equivalente son:</p>
+<p>Un <strong>target</strong> es un grupo de servicios: dice todo lo que tiene que estar en marcha. Los dos que más se usan son:</p>
 <ul class="simple">
-<li><p><strong>0</strong> Apagado del sistema → poweroff.target</p></li>
-<li><p><strong>1</strong> Monousuario (mantenimiento) → rescue.target</p></li>
-<li><p><strong>2, 4</strong> Modo definido por el usuario/sistema, por defecto idéntico al 3</p></li>
-<li><p><strong>3</strong> Multiusuario, sin entorno gráfico → multi-user.target</p></li>
-<li><p><strong>5</strong> Multiusuario con entorno gráfico (todos los servicios del nivel 3 más el gráfico) → graphical.target</p></li>
-<li><p><strong>6</strong> Reinicio → reboot.target</p></li>
+<li><p><strong>multi-user.target</strong>: el sistema completo sin entorno gráfico, lo normal en un servidor.</p></li>
+<li><p><strong>graphical.target</strong>: lo mismo, más el entorno gráfico.</p></li>
 </ul>
-<p>A diferencia de los runlevels, los targets se pueden ejecutar a la vez. Comandos útiles:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>get-default<span class="w">            </span><span class="c1"># target con el que arranca el sistema</span>
-sudo<span class="w"> </span>systemctl<span class="w"> </span>set-default<span class="w"> </span>multi-user.target
-sudo<span class="w"> </span>systemctl<span class="w"> </span>isolate<span class="w"> </span>graphical.target<span class="w">   </span><span class="c1"># cambiar de target en caliente</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>get-default<span class="w">                          </span><span class="c1"># con qué target arranca el equipo</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>set-default<span class="w"> </span>multi-user.target<span class="w">   </span><span class="c1"># desde el próximo arranque, sin gráfico</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>isolate<span class="w"> </span>multi-user.target<span class="w">       </span><span class="c1"># cambia ahora mismo, sin reiniciar</span>
 </pre></div>
 </div>
-</section>
+<details class="mas" id="systemd-runlevels"><summary>Los otros targets y los runlevels antiguos</summary><p>Con init, los targets eran números, los <em>runlevels</em>. Todavía se usan en órdenes como <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">6</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 35.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Runlevel</p></th>
+<th class="head"><p>Target</p></th>
+<th class="head"><p>Qué es</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>0</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">poweroff.target</span></code></p></td>
+<td><p>apagar</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>1</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rescue.target</span></code></p></td>
+<td><p>un solo usuario, para reparar el sistema</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>3</strong> (y 2, 4)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">multi-user.target</span></code></p></td>
+<td><p>multiusuario sin entorno gráfico</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>5</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">graphical.target</span></code></p></td>
+<td><p>multiusuario con entorno gráfico</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>6</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reboot.target</span></code></p></td>
+<td><p>reiniciar</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details></section>
 <section id="systemctl">
 <h2>Systemctl<a class="headerlink" href="#systemctl" title="Link to this heading">#</a></h2>
-<p>En Systemd la forma de controlar los servicios del sistema cambia. Los servicios ya no se controlan a través de /etc/init.d y tampoco se utiliza el comando “service”. Aquí se utiliza el gestor de servicios llamado <strong>systemctl</strong>.</p>
-<p>La principal orden para controlar systemd es systemctl. systemctl sustituye a chkconfig de System V.</p>
-<p>systemctl es una herramienta potente con muchas opciones. A continuación se listan los más importantes atendiendo su funcionalidad.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w">                              </span><span class="c1">#Lista servicios y unidades disponibles en el sistema.</span>
-systemctl<span class="w"> </span>list-unit-files<span class="w">              </span><span class="c1">#Lista ficheros de unidades</span>
-systemctl<span class="w"> </span>list-units<span class="w">                   </span><span class="c1">#Lista las unidades cargadas</span>
-systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>&lt;servicio&gt;<span class="w"> </span><span class="c1">#Lista las dependencias de un servicio</span>
-systemctl<span class="w"> </span>show<span class="w"> </span>&lt;service&gt;<span class="w">               </span><span class="c1"># Visualizar las propiedades del unit.</span>
-systemctl<span class="w"> </span>start<span class="w"> </span>&lt;servicio&gt;<span class="w">             </span><span class="c1"># Arrancar servicios.</span>
-systemctl<span class="w"> </span>stop<span class="w"> </span>&lt;servicio&gt;<span class="w">              </span><span class="c1"># Parar servicios.</span>
-systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;<span class="w">             </span><span class="c1"># Visualiza el estado e información de un servicio.</span>
-systemctl<span class="w"> </span>is-active<span class="w"> </span>&lt;service&gt;<span class="w">          </span><span class="c1"># Muestra simplemente si el servicio está activo</span>
-systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;servicio&gt;<span class="w">            </span><span class="c1"># Habilita un servicio en el arranque.</span>
-systemctl<span class="w"> </span>disable<span class="w"> </span>&lt;servicio&gt;<span class="w">           </span><span class="c1"># Deshabilita un servicio en el arranque.</span>
-systemctl<span class="w"> </span>restart<span class="w"> </span>&lt;servicio&gt;<span class="w">           </span><span class="c1"># Reinicia un servicio.</span>
-systemctl<span class="w"> </span>reload<span class="w"> </span>&lt;servicio&gt;<span class="w">            </span><span class="c1"># Recarga la configuración de un servicio sin reiniciarlo</span>
-systemctl<span class="w"> </span>mask<span class="w"> </span>&lt;servicio&gt;<span class="w">              </span><span class="c1"># Marca un servicio como completamente inarrancable</span>
+<p>Los servicios se manejan con <code class="docutils literal notranslate"><span class="pre">systemctl</span></code>, una orden y el nombre del servicio. Lo importante es distinguir lo que pasa <strong>ahora</strong> de lo que pasará <strong>en cada arranque</strong>:</p>
+<img alt="start, stop, restart y reload actúan ahora; enable, disable, mask y unmask actúan en cada arranque" src="../../_images/systemd_systemctl.png" />
+<p>Son cosas independientes: un servicio puede estar en marcha y no arrancar solo mañana, o al revés. Para hacer las dos a la vez se añade <code class="docutils literal notranslate"><span class="pre">--now</span></code>. Por ejemplo, con <code class="docutils literal notranslate"><span class="pre">cron</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>status<span class="w"> </span>cron<span class="w">                 </span><span class="c1"># cómo está</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>cron<span class="w">              </span><span class="c1"># lo para ahora; al reiniciar, vuelve</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>cron<span class="w">             </span><span class="c1"># lo arranca ahora</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>cron<span class="w">     </span><span class="c1"># lo para ahora y ya no arrancará solo</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>cron<span class="w">      </span><span class="c1"># lo arranca ahora y en cada arranque</span>
 </pre></div>
 </div>
-<p>Ejemplo :</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>service<span class="w"> </span>--status-all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ssh
-<span class="w"> </span><span class="o">[</span><span class="w"> </span>+<span class="w"> </span><span class="o">]</span><span class="w">  </span>ssh
-
-$<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>ssh
-
-$<span class="w"> </span>service<span class="w"> </span>--status-all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ssh
-<span class="o">[</span><span class="w"> </span>-<span class="w"> </span><span class="o">]</span><span class="w">  </span>ssh
-
-$<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>ssh
-$<span class="w"> </span>service<span class="w"> </span>--status-all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ssh
-<span class="o">[</span><span class="w"> </span>+<span class="w"> </span><span class="o">]</span><span class="w">  </span>ssh
+<p>En la salida de <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span></code> hay que mirar dos líneas:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 30.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Línea</p></th>
+<th class="head"><p>Qué pone</p></th>
+<th class="head"><p>Qué significa</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Loaded</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">disabled</span></code></p></td>
+<td><p>si arrancará solo con el equipo</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Active</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">active</span> <span class="pre">(running)</span></code></p></td>
+<td><p>está en marcha</p></td>
+</tr>
+<tr class="row-even"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inactive</span> <span class="pre">(dead)</span></code></p></td>
+<td><p>está parado, o ya ha terminado su trabajo</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">failed</span></code></p></td>
+<td><p>ha fallado: el motivo se busca con <code class="docutils literal notranslate"><span class="pre">journalctl</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="mas" id="systemctl-mas"><summary>Más opciones de systemctl</summary><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w">      </span><span class="c1"># los servicios cargados</span>
+systemctl<span class="w"> </span>list-unit-files<span class="w">                </span><span class="c1"># todas las unidades y si están habilitadas</span>
+systemctl<span class="w"> </span>--failed<span class="w">                       </span><span class="c1"># las que han fallado</span>
+systemctl<span class="w"> </span>is-active<span class="w"> </span>cron<span class="w">                 </span><span class="c1"># solo dice si está en marcha</span>
+systemctl<span class="w"> </span>is-enabled<span class="w"> </span>cron<span class="w">                </span><span class="c1"># solo dice si arranca solo</span>
+systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>cron<span class="w">         </span><span class="c1"># de qué depende</span>
+systemctl<span class="w"> </span>show<span class="w"> </span>cron<span class="w">                      </span><span class="c1"># todas sus propiedades</span>
+systemctl<span class="w"> </span>cat<span class="w"> </span>cron<span class="w">                       </span><span class="c1"># el contenido de su archivo</span>
 </pre></div>
 </div>
+</details><section id="el-archivo-de-un-servicio">
+<h3>El archivo de un servicio<a class="headerlink" href="#el-archivo-de-un-servicio" title="Link to this heading">#</a></h3>
+<p>Para crear un servicio propio se escribe un archivo <code class="docutils literal notranslate"><span class="pre">.service</span></code> en <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/</span></code>. Tiene tres partes, y cada una contesta a una pregunta:</p>
+<img alt="Las tres partes de un archivo .service: Unit dice qué es, Service qué hace e Install cuándo arranca solo" src="../../_images/systemd_unidad.png" />
+<p>Después de crear o cambiar el archivo hay que decirle a systemd que lo vuelva a leer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload
+</pre></div>
+</div>
+<p>Las opciones que más se usan son:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parte</p></th>
+<th class="head"><p>Opción</p></th>
+<th class="head"><p>Para qué sirve</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>[Unit]</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Description=</span></code></p></td>
+<td><p>el texto que sale en <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span></code></p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">After=</span></code></p></td>
+<td><p>arranca <strong>después</strong> de esa unidad; solo es el orden, no la arranca</p></td>
+</tr>
+<tr class="row-even"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Wants=</span></code></p></td>
+<td><p>arranca también esa unidad; si falla, este servicio sigue adelante</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Requires=</span></code></p></td>
+<td><p>arranca también esa unidad y la necesita; se pone junto con <code class="docutils literal notranslate"><span class="pre">After=</span></code>, y así, si falla, este servicio no arranca</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>[Service]</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ExecStart=</span></code></p></td>
+<td><p>el programa que se ejecuta, con la ruta completa</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Type=</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simple</span></code> (si no se pone nada): un programa que se queda en marcha. <code class="docutils literal notranslate"><span class="pre">oneshot</span></code>: un script que hace su trabajo y termina</p></td>
+</tr>
+<tr class="row-even"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Restart=always</span></code></p></td>
+<td><p>si el programa termina, lo vuelve a arrancar</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">User=</span></code></p></td>
+<td><p>el usuario que lo ejecuta; si no se pone, root</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>[Install]</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">WantedBy=</span></code></p></td>
+<td><p>el target que lo arranca cuando está habilitado, casi siempre <code class="docutils literal notranslate"><span class="pre">multi-user.target</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="mas" id="systemd-unidad-mas"><summary>Más opciones y dónde están los archivos</summary><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Before=</span></code>: lo contrario de <code class="docutils literal notranslate"><span class="pre">After=</span></code>, arranca antes que esa unidad.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Conflicts=</span></code>: no pueden estar en marcha las dos a la vez; al arrancar una, se para la otra.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TimeoutStartSec=</span></code>: los segundos que espera a que arranque antes de darlo por fallado.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RemainAfterExit=yes</span></code>: con <code class="docutils literal notranslate"><span class="pre">oneshot</span></code>, el servicio sigue saliendo como activo aunque el script haya terminado.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Type=forking</span></code>: para programas antiguos que se pasan ellos solos a segundo plano.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Type=notify</span></code>: el programa avisa a systemd cuando está listo.</p></li>
+</ul>
+<p>Los archivos pueden estar en tres sitios. Si el mismo archivo está en varios, gana el primero de esta lista:</p>
+<ol class="arabic simple">
+<li><p><strong>/etc/systemd/system/</strong>: los que crea el administrador.</p></li>
+<li><p><strong>/run/systemd/system/</strong>: temporales, desaparecen al apagar.</p></li>
+<li><p><strong>/usr/lib/systemd/system/</strong>: los que traen los paquetes. No se tocan, porque al actualizar se pierden los cambios.</p></li>
+</ol>
+</details></section>
 <section id="ejemplo-de-encadenamiento-de-servicios">
 <h3>Ejemplo de encadenamiento de servicios<a class="headerlink" href="#ejemplo-de-encadenamiento-de-servicios" title="Link to this heading">#</a></h3>
-<p>Servicio A personalizado se ejecuta automáticamente en el arranque con el target multi-user.target:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
-<span class="nv">Description</span><span class="o">=</span>Servicio<span class="w"> </span>A
-<span class="nv">Requires</span><span class="o">=</span>multi-user.target
-<span class="o">[</span>Service<span class="o">]</span>
-<span class="nv">Type</span><span class="o">=</span>simple
-<span class="nv">ExecStart</span><span class="o">=</span>/bin/servicioA.sh
-<span class="o">[</span>Install<span class="o">]</span>
-<span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
+<p>Queremos que el servicio <strong>B</strong> se ejecute cuando <strong>A</strong> haya terminado. El servicio A es un script que hace su trabajo y acaba, por eso es <code class="docutils literal notranslate"><span class="pre">oneshot</span></code>:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="c1"># /etc/systemd/system/servicioA.service</span>
+<span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Servicio A</span>
+
+<span class="k">[Service]</span>
+<span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/root/servicioA.sh</span>
 </pre></div>
 </div>
-<p>Servicio A se ejecuta automáticamente con el arranque en el target multi-user.target. El servicio A una vez iniciado, lanza al servicio B:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
-<span class="nv">Description</span><span class="o">=</span>Servicio<span class="w"> </span>A
-<span class="nv">Requires</span><span class="o">=</span>multi-user.target
-<span class="nv">Wants</span><span class="o">=</span>ServicioB.service
-<span class="o">[</span>Service<span class="o">]</span>
-<span class="nv">Type</span><span class="o">=</span>simple
-<span class="nv">ExecStart</span><span class="o">=</span>/bin/servicioA.sh
-<span class="o">[</span>Install<span class="o">]</span>
-<span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
+<p>B dice que necesita a A y que va detrás:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="c1"># /etc/systemd/system/servicioB.service</span>
+<span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Servicio B</span>
+<span class="na">Requires</span><span class="o">=</span><span class="s">servicioA.service</span>
+<span class="na">After</span><span class="o">=</span><span class="s">servicioA.service</span>
+
+<span class="k">[Service]</span>
+<span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/root/servicioB.sh</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
 </pre></div>
 </div>
-<p>servicio B</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
-<span class="nv">Description</span><span class="o">=</span>Servicio<span class="w"> </span>B
-<span class="o">[</span>Service<span class="o">]</span>
-<span class="nv">Type</span><span class="o">=</span>simple
-<span class="nv">ExecStart</span><span class="o">=</span>/bin/servicioB.sh
-<span class="o">[</span>Install<span class="o">]</span>
-</pre></div>
-</div>
-<p>Servicio A se ejecuta automáticamente con el arranque en el target multi-user.target. Una vez iniciado el servicio A, éste lanza al servicio B cuando el servicio A concluye:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
-<span class="nv">Description</span><span class="o">=</span>Servicio<span class="w"> </span>A
-<span class="nv">Requires</span><span class="o">=</span>multi-user.target
-<span class="o">[</span>Service<span class="o">]</span>
-<span class="nv">Type</span><span class="o">=</span>simple
-<span class="nv">ExecStart</span><span class="o">=</span>/bin/servicioA.sh
-<span class="nv">ExecStop</span><span class="o">=</span>/usr/bin/systemctl<span class="w"> </span>start<span class="w"> </span>ServicioB.service
-<span class="o">[</span>Install<span class="o">]</span>
-<span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
-</pre></div>
-</div>
-<p>servicio B</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
-<span class="nv">Description</span><span class="o">=</span>Servicio<span class="w"> </span>B
-<span class="o">[</span>Service<span class="o">]</span>
-<span class="nv">Type</span><span class="o">=</span>simple
-<span class="nv">ExecStart</span><span class="o">=</span>/bin/servicioB.sh
-<span class="o">[</span>Install<span class="o">]</span>
-</pre></div>
-</div>
+<p>Solo hay que habilitar B con <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">enable</span> <span class="pre">servicioB</span></code>: al arrancar, systemd ve que necesita a A, lo ejecuta primero, espera a que termine y después ejecuta B. Si A falla, B no se ejecuta.</p>
 </section>
 <section id="acceder-a-los-registros-del-sistema">
 <h3>Acceder a los registros del sistema<a class="headerlink" href="#acceder-a-los-registros-del-sistema" title="Link to this heading">#</a></h3>
-<p>La forma básica de acceder a los registros del sistema es:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>journalctl<span class="w">                             </span><span class="c1"># cat /var/log/messages</span>
-journalctl<span class="w"> </span>-f<span class="w">                          </span><span class="c1"># tail -f /var/log/messages</span>
-journalctl<span class="w"> </span>--list-boots<span class="w">                </span><span class="c1"># Filtrar la salida de logs por boots</span>
-journalctl<span class="w"> </span>-b<span class="w">                          </span><span class="c1"># Logs del boot actual</span>
-journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w">                       </span><span class="c1"># Anteriores</span>
-journalctl<span class="w"> </span>-k<span class="w">                          </span><span class="c1"># Ver los mensajes del kernel</span>
-journalctl<span class="w"> </span>-n<span class="w">                          </span><span class="c1"># Filtrar por número de entradas</span>
-journalctl<span class="w"> </span><span class="nv">_COMM</span><span class="o">=</span>NetworkManager<span class="w">        </span><span class="c1"># Filtras por ejecutables o programas</span>
-journalctl<span class="w"> </span>/usr/sbin/NetworkManager<span class="w">    </span><span class="c1"># Filtrar por especificando la ruta</span>
-journalctl<span class="w"> </span><span class="nv">_PID</span><span class="o">=</span><span class="m">2527</span><span class="w">                   </span><span class="c1"># Mostrar la salida por PID</span>
-journalctl<span class="w"> </span><span class="nv">_UID</span><span class="o">=</span><span class="m">1001</span><span class="w">                   </span><span class="c1"># id de los usuarios</span>
-journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s1">&#39;30 min ago&#39;</span><span class="w">        </span><span class="c1"># Última media hora:</span>
-journalctl<span class="w"> </span>/dev/sda<span class="w">                    </span><span class="c1"># Funcionamiento en nuestras unidades de discos duros</span>
-journalctl<span class="w"> </span>--disk-usage<span class="w">                </span><span class="c1"># Ver el espacio que están ocupando</span>
-systemctl<span class="w"> </span>list-units<span class="w"> </span>-t<span class="w"> </span>service<span class="w"> </span>--all<span class="w">  </span><span class="c1"># Filtrar la salida por servicios de systemd</span>
-journalctl<span class="w"> </span>-u<span class="w"> </span>dbus.service<span class="w">             </span><span class="c1"># Si nos interesa uno en particular</span>
-
-<span class="c1">#Filtrar por intervalos de tiempo</span>
-journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s1">&#39;yesterday&#39;</span><span class="w"> </span>--until<span class="w"> </span><span class="s1">&#39;02:00&#39;</span>
-journalctl<span class="w"> </span>--since<span class="o">=</span><span class="s1">&#39;2015-02-29 00:01&#39;</span><span class="w"> </span>--until<span class="o">=</span><span class="s1">&#39;2015-03-29 00:01&#39;</span>
-<span class="c1">#Filtrar por programas e intervalos</span>
-journalctl<span class="w"> </span><span class="nv">_COMM</span><span class="o">=</span>firefox<span class="w"> </span>--since<span class="o">=</span><span class="s1">&#39;2015-02-29 00:01&#39;</span><span class="w"> </span>--until<span class="o">=</span><span class="s1">&#39;2015-03-29 00:01&#39;</span>
-journalctl<span class="w"> </span>-u<span class="w"> </span>sshd.service<span class="w"> </span>--since<span class="o">=</span><span class="s1">&#39;2015-02-29 00:01&#39;</span><span class="w"> </span>--until<span class="o">=</span><span class="s1">&#39;2015-03-29 00:01&#39;</span>
+<p>systemd guarda en el <strong>journal</strong> todo lo que escriben los servicios, y se lee con <code class="docutils literal notranslate"><span class="pre">journalctl</span></code>. Si un servicio no arranca, el motivo está ahí:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>journalctl<span class="w"> </span>-u<span class="w"> </span>ssh<span class="w">                   </span><span class="c1"># solo los mensajes de ese servicio</span>
+journalctl<span class="w"> </span>-u<span class="w"> </span>ssh<span class="w"> </span>-n<span class="w"> </span><span class="m">20</span><span class="w">             </span><span class="c1"># los 20 últimos</span>
+journalctl<span class="w"> </span>-f<span class="w">                       </span><span class="c1"># en directo, según van llegando (Ctrl + c para salir)</span>
+journalctl<span class="w"> </span>-b<span class="w">                       </span><span class="c1"># desde el último arranque</span>
+journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w">                   </span><span class="c1"># solo los errores</span>
+journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s1">&#39;30 min ago&#39;</span><span class="w">     </span><span class="c1"># la última media hora</span>
 </pre></div>
 </div>
-</section>
+<p>Se pueden juntar: <code class="docutils literal notranslate"><span class="pre">journalctl</span> <span class="pre">-u</span> <span class="pre">ssh</span> <span class="pre">-b</span> <span class="pre">-p</span> <span class="pre">err</span></code> muestra los errores de ssh desde el último arranque.</p>
+<details class="mas" id="journalctl-mas"><summary>Más opciones de journalctl</summary><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>journalctl<span class="w"> </span>--list-boots<span class="w">                                </span><span class="c1"># los arranques que hay guardados</span>
+journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w">                                       </span><span class="c1"># el arranque anterior</span>
+journalctl<span class="w"> </span>-k<span class="w">                                          </span><span class="c1"># los mensajes del kernel</span>
+journalctl<span class="w"> </span><span class="nv">_UID</span><span class="o">=</span><span class="m">1001</span><span class="w">                                   </span><span class="c1"># los de un usuario</span>
+journalctl<span class="w"> </span><span class="nv">_PID</span><span class="o">=</span><span class="m">2527</span><span class="w">                                   </span><span class="c1"># los de un proceso</span>
+journalctl<span class="w"> </span>/usr/sbin/NetworkManager<span class="w">                    </span><span class="c1"># los de un programa</span>
+journalctl<span class="w"> </span>--since<span class="w"> </span>yesterday<span class="w"> </span>--until<span class="w"> </span><span class="s1">&#39;02:00&#39;</span><span class="w">           </span><span class="c1"># entre dos momentos</span>
+journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s1">&#39;2026-12-01 08:00&#39;</span><span class="w"> </span>--until<span class="w"> </span><span class="s1">&#39;2026-12-01 14:30&#39;</span>
+journalctl<span class="w"> </span>--disk-usage<span class="w">                                </span><span class="c1"># lo que ocupan en el disco</span>
+</pre></div>
+</div>
+</details></section>
 </section>
 <section id="mantenimiento-del-servidor">
 <h2>Mantenimiento del servidor<a class="headerlink" href="#mantenimiento-del-servidor" title="Link to this heading">#</a></h2>
-<p>Un servidor instalado no se puede dejar solo: hay que ponerle los parches de seguridad y vigilar que las actualizaciones no rompan lo que ya funciona. En Ubuntu casi todo esto se puede automatizar.</p>
+<p>Un servidor no se puede dejar solo: hay que ponerle los parches de seguridad, quitar lo que sobra y mirar los logs. Casi todo se puede automatizar.</p>
 <section id="actualizaciones-automaticas">
 <h3>Actualizaciones automáticas<a class="headerlink" href="#actualizaciones-automaticas" title="Link to this heading">#</a></h3>
-<p>Con <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code> y <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code> actualizamos <strong>a mano</strong>. El paquete <code class="docutils literal notranslate"><span class="pre">unattended-upgrades</span></code> lo hace <strong>solo</strong>, todos los días, y sin tocar nada más que los parches de seguridad. En Ubuntu Server ya viene instalado y activado:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>/etc/apt/apt.conf.d/20auto-upgrades
-APT::Periodic::Update-Package-Lists<span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">;</span><span class="w">     </span><span class="c1"># apt update cada día</span>
-APT::Periodic::Unattended-Upgrade<span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">;</span><span class="w">       </span><span class="c1"># instala los parches cada día (0 = nunca)</span>
+<p>A mano se actualiza con <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code> y <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code>. El paquete <code class="docutils literal notranslate"><span class="pre">unattended-upgrades</span></code> instala <strong>solo</strong>, cada día, los parches de seguridad. En Ubuntu Server ya viene activado, y lo ponen en marcha dos <strong>temporizadores</strong> de systemd:</p>
+<img alt="apt-daily.timer descarga la lista, apt-daily-upgrade.timer instala los parches y, si hace falta, se reinicia a las 04:00" src="../../_images/actualizaciones_auto.png" />
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/etc/apt/apt.conf.d/20auto-upgrades<span class="w">     </span><span class="c1"># los dos valores a &quot;1&quot;: activado</span>
+systemctl<span class="w"> </span>list-timers<span class="w"> </span><span class="s1">&#39;apt-daily*&#39;</span><span class="w">          </span><span class="c1"># cuándo toca y cuándo fue la última vez</span>
 </pre></div>
 </div>
-<p>Quien lo pone en marcha no es cron, sino dos <strong>temporizadores</strong> de systemd, unidades <code class="docutils literal notranslate"><span class="pre">.timer</span></code> que arrancan un servicio a una hora:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>systemctl<span class="w"> </span>list-timers<span class="w"> </span><span class="s1">&#39;apt-daily*&#39;</span><span class="w">     </span><span class="c1"># cuándo toca la próxima vez y cuándo fue la última</span>
+<p>Para cambiar algo se crea un archivo propio en <code class="docutils literal notranslate"><span class="pre">/etc/apt/apt.conf.d/</span></code>, por ejemplo <code class="docutils literal notranslate"><span class="pre">52tunombre</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Unattended-Upgrade::Automatic-Reboot &quot;true&quot;;              // reinicia si algún parche lo necesita
+Unattended-Upgrade::Automatic-Reboot-Time &quot;04:00&quot;;        // a esa hora
+Unattended-Upgrade::Remove-Unused-Dependencies &quot;true&quot;;    // quita lo que ya no hace falta
 </pre></div>
 </div>
-<ul class="simple">
-<li><p><strong>apt-daily.timer</strong>: descarga la lista de paquetes (como <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code>).</p></li>
-<li><p><strong>apt-daily-upgrade.timer</strong>: instala los parches de seguridad.</p></li>
+<p>Y se comprueba con una simulación, que dice lo que haría sin hacerlo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-v
+</pre></div>
+</div>
+<details class="mas" id="actualizaciones-mas"><summary>Más sobre las actualizaciones automáticas</summary><ul class="simple">
+<li><p><strong>Por qué el 52:</strong> los archivos se leen en orden y, si una opción se repite, vale la última. Así el tuyo manda sobre <code class="docutils literal notranslate"><span class="pre">50unattended-upgrades</span></code>, que es el del paquete y no se toca.</p></li>
+<li><p><strong>Ver la configuración que vale</strong>, juntando todos los archivos: <code class="docutils literal notranslate"><span class="pre">apt-config</span> <span class="pre">dump</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">Unattended-Upgrade</span></code></p></li>
+<li><p><strong>Ver lo que ha hecho cada día:</strong> <code class="docutils literal notranslate"><span class="pre">/var/log/unattended-upgrades/unattended-upgrades.log</span></code></p></li>
+<li><p><strong>Saber si falta reiniciar:</strong> si existe el archivo <code class="docutils literal notranslate"><span class="pre">/var/run/reboot-required</span></code>, hay un reinicio pendiente.</p></li>
+<li><p><strong>Si apt dice que no puede bloquear</strong> <code class="docutils literal notranslate"><span class="pre">/var/lib/dpkg/lock-frontend</span></code>, es que se está actualizando solo en ese momento. Espera a que termine; no borres ese archivo.</p></li>
 </ul>
-<p>La configuración está en <code class="docutils literal notranslate"><span class="pre">/etc/apt/apt.conf.d/</span></code>. Los archivos se leen por orden alfabético y, si una opción se repite, vale la última. Por eso no se modifica <code class="docutils literal notranslate"><span class="pre">50unattended-upgrades</span></code>, que es el del paquete: se crea uno propio con un número mayor, por ejemplo <code class="docutils literal notranslate"><span class="pre">52tunombre</span></code>. Las opciones más útiles son:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>Unattended-Upgrade::Automatic-Reboot<span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="p">;</span><span class="w">              </span><span class="c1"># reinicia si algún parche lo necesita (el kernel, por ejemplo)</span>
-Unattended-Upgrade::Automatic-Reboot-Time<span class="w"> </span><span class="s2">&quot;04:00&quot;</span><span class="p">;</span><span class="w">        </span><span class="c1"># a esa hora, no en mitad de la mañana</span>
-Unattended-Upgrade::Remove-Unused-Dependencies<span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="p">;</span><span class="w">    </span><span class="c1"># quita lo que ya no hace falta</span>
-</pre></div>
-</div>
-<p>Si no dejamos que reinicie solo, el sistema avisa de que hay un reinicio pendiente creando el archivo <code class="docutils literal notranslate"><span class="pre">/var/run/reboot-required</span></code>.</p>
-<p>Para comprobarlo:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt-config<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Unattended-Upgrade<span class="w">           </span><span class="c1"># la configuración que vale, juntando todos los archivos</span>
-sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-v<span class="w">                </span><span class="c1"># simula: dice qué actualizaría, pero no lo instala</span>
-cat<span class="w"> </span>/var/log/unattended-upgrades/unattended-upgrades.log<span class="w">   </span><span class="c1"># lo que ha hecho cada día</span>
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Nota</p>
-<p>Si al usar <code class="docutils literal notranslate"><span class="pre">apt</span></code> sale que no se pudo bloquear <code class="docutils literal notranslate"><span class="pre">/var/lib/dpkg/lock-frontend</span></code>, es que las actualizaciones automáticas están trabajando en ese momento. Espera a que terminen; no borres el archivo de bloqueo.</p>
-</div>
-</section>
+</details></section>
 <section id="congelar-un-paquete">
 <h3>Congelar un paquete<a class="headerlink" href="#congelar-un-paquete" title="Link to this heading">#</a></h3>
-<p>A veces <strong>no</strong> queremos que un programa se actualice: por ejemplo, una aplicación que solo funciona con una versión concreta de la base de datos. <code class="docutils literal notranslate"><span class="pre">apt-mark</span> <span class="pre">hold</span></code> lo congela, y ni <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code> ni las actualizaciones automáticas lo tocan:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>policy<span class="w"> </span>wget<span class="w">                     </span><span class="c1"># versión instalada, la candidata y todas las disponibles</span>
-sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="nv">wget</span><span class="o">=</span>VERSION<span class="w">       </span><span class="c1"># instala una versión concreta de las que salen en apt policy</span>
-sudo<span class="w"> </span>apt-mark<span class="w"> </span>hold<span class="w"> </span>wget<span class="w">             </span><span class="c1"># congela el paquete</span>
-apt-mark<span class="w"> </span>showhold<span class="w">                   </span><span class="c1"># lista los paquetes congelados</span>
-sudo<span class="w"> </span>apt-mark<span class="w"> </span>unhold<span class="w"> </span>wget<span class="w">           </span><span class="c1"># lo descongela</span>
+<p>Si una aplicación solo funciona con una versión concreta de un programa, ese programa se <strong>congela</strong>: no lo actualiza ni <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code> ni el sistema solo. Por ejemplo, con <code class="docutils literal notranslate"><span class="pre">wget</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>policy<span class="w"> </span>wget<span class="w">                  </span><span class="c1"># la versión instalada y las que hay disponibles</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="nv">wget</span><span class="o">=</span>VERSION<span class="w">    </span><span class="c1"># instala una de esas versiones</span>
+sudo<span class="w"> </span>apt-mark<span class="w"> </span>hold<span class="w"> </span>wget<span class="w">          </span><span class="c1"># lo congela</span>
+apt-mark<span class="w"> </span>showhold<span class="w">                </span><span class="c1"># los que están congelados</span>
+sudo<span class="w"> </span>apt-mark<span class="w"> </span>unhold<span class="w"> </span>wget<span class="w">        </span><span class="c1"># lo descongela</span>
 </pre></div>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Advertencia</p>
-<p>Un paquete congelado tampoco recibe los <strong>parches de seguridad</strong>. Congela solo lo imprescindible y descongélalo en cuanto puedas.</p>
+<p>Un paquete congelado tampoco recibe los <strong>parches de seguridad</strong>. Descongélalo en cuanto puedas.</p>
 </div>
 </section>
 <section id="quitar-lo-que-sobra">
 <h3>Quitar lo que sobra<a class="headerlink" href="#quitar-lo-que-sobra" title="Link to this heading">#</a></h3>
-<p>Al actualizar o desinstalar programas quedan dependencias que ya nadie usa, y los paquetes descargados se guardan en <code class="docutils literal notranslate"><span class="pre">/var/cache/apt/archives</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>autoremove<span class="w">            </span><span class="c1"># quita las dependencias que ya no necesita ningún programa y los kernels viejos</span>
-sudo<span class="w"> </span>apt<span class="w"> </span>clean<span class="w">                 </span><span class="c1"># borra los paquetes .deb descargados</span>
-sudo<span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span>/var/cache/apt/archives<span class="w">   </span><span class="c1"># lo que ocupan</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>autoremove<span class="w">    </span><span class="c1"># dependencias que ya no usa nadie y kernels viejos</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>clean<span class="w">         </span><span class="c1"># los .deb descargados, que están en /var/cache/apt/archives</span>
 </pre></div>
 </div>
 </section>
 <section id="los-archivos-de-var-log">
 <h3>Los archivos de /var/log<a class="headerlink" href="#los-archivos-de-var-log" title="Link to this heading">#</a></h3>
-<p>Todo lo que pasa en un servidor queda apuntado en los <strong>logs</strong>. Además del journal, que se lee con <code class="docutils literal notranslate"><span class="pre">journalctl</span></code> (<a class="reference internal" href="#acceder-a-los-registros-del-sistema"><span class="std std-ref">Acceder a los registros del sistema</span></a>), en <code class="docutils literal notranslate"><span class="pre">/var/log</span></code> hay archivos de texto, que se leen con <code class="docutils literal notranslate"><span class="pre">less</span></code>, <code class="docutils literal notranslate"><span class="pre">tail</span></code> o <code class="docutils literal notranslate"><span class="pre">grep</span></code>:</p>
-<ul class="simple">
-<li><p><strong>/var/log/syslog</strong>: casi todo lo que pasa en el sistema.</p></li>
-<li><p><strong>/var/log/auth.log</strong>: inicios de sesión, <code class="docutils literal notranslate"><span class="pre">sudo</span></code> y SSH.</p></li>
-<li><p><strong>/var/log/kern.log</strong>: mensajes del kernel.</p></li>
-<li><p><strong>/var/log/dpkg.log</strong>: cada paquete que se instala, se actualiza o se quita.</p></li>
-<li><p><strong>/var/log/apt/history.log</strong>: las órdenes de <code class="docutils literal notranslate"><span class="pre">apt</span></code> que se han dado y cuándo.</p></li>
-</ul>
-<p>Para que no llenen el disco, el programa <strong>logrotate</strong> los <strong>rota</strong>: cada cierto tiempo guarda el archivo con otro nombre, lo comprime, empieza uno nuevo y borra los más viejos. Por eso encontrarás archivos como <code class="docutils literal notranslate"><span class="pre">auth.log.1</span></code> (el anterior) o <code class="docutils literal notranslate"><span class="pre">auth.log.2.gz</span></code> (más antiguo y comprimido, que se lee con <code class="docutils literal notranslate"><span class="pre">zcat</span></code> o <code class="docutils literal notranslate"><span class="pre">zgrep</span></code>).</p>
+<p>Además del journal (<a class="reference internal" href="#acceder-a-los-registros-del-sistema"><span class="std std-ref">Acceder a los registros del sistema</span></a>), en <code class="docutils literal notranslate"><span class="pre">/var/log</span></code> hay logs en archivos de texto, que se leen con <code class="docutils literal notranslate"><span class="pre">less</span></code>, <code class="docutils literal notranslate"><span class="pre">tail</span></code> o <code class="docutils literal notranslate"><span class="pre">grep</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Qué quieres saber</p></th>
+<th class="head"><p>Archivo</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Quién ha entrado, por SSH o con <code class="docutils literal notranslate"><span class="pre">sudo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auth.log</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qué paquetes se han instalado o actualizado</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dpkg.log</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Qué órdenes de <code class="docutils literal notranslate"><span class="pre">apt</span></code> se han dado</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">apt/history.log</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Qué dice el kernel (discos, red, USB...)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kern.log</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Casi todo lo que pasa en el sistema, junto</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">syslog</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Para que no llenen el disco, <strong>logrotate</strong> los va <strong>rotando</strong>: cada cierto tiempo cambia el nombre al archivo y empieza uno nuevo:</p>
+<img alt="auth.log pasa a auth.log.1, después a auth.log.2.gz y al final se borra" src="../../_images/logrotate.png" />
+<p>Los <code class="docutils literal notranslate"><span class="pre">.gz</span></code> están comprimidos y se leen con <code class="docutils literal notranslate"><span class="pre">zcat</span></code> o <code class="docutils literal notranslate"><span class="pre">zgrep</span></code>.</p>
 </section>
 <section id="analizar-un-log-con-tuberias">
 <h3>Analizar un log con tuberías<a class="headerlink" href="#analizar-un-log-con-tuberias" title="Link to this heading">#</a></h3>
@@ -1122,6 +1173,8 @@ details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
 details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
 details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
 details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+details.mas{margin:0 0 1em}
+details.mas>summary{cursor:pointer;font-weight:bold;padding:.2em 0}
 </style><script>
 // al llegar por un enlace a un ejercicio, abre su desplegable
 (function () {
@@ -1202,14 +1255,10 @@ document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] 
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comando-at">Comando at</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crontab">Crontab</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemd">Systemd</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unit">[Unit]</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#service">[Service]</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install">[Install]</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemd">Systemd</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#los-targets">Los Targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#systemctl">Systemctl</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#el-archivo-de-un-servicio">El archivo de un servicio</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ejemplo-de-encadenamiento-de-servicios">Ejemplo de encadenamiento de servicios</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#acceder-a-los-registros-del-sistema">Acceder a los registros del sistema</a></li>
 </ul>

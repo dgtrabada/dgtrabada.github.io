@@ -10,11 +10,80 @@ Usuarios y grupos GNU/Linux
 
 Los usuarios están definidos en los siguientes archivos:
 
-* **/etc/passwd** - Información básica de usuarios (ID, shell, directorio personal)
-* **/etc/shadow** - Contraseñas encriptadas (acceso restringido)
-* **/etc/group**  - Miembros de grupos secundarios, el grupo principal en /etc/passwd.
+* .. raw:: html
+
+     <details class="mas linea" id="ejemplo-passwd"><summary><strong>/etc/passwd</strong> - Información básica de usuarios (ID, shell, directorio personal)</summary>
+
+  Cada línea es un usuario, con siete datos separados por ``:``
+
+  .. image:: imagenes/passwd_linea.png
+     :alt: Los siete datos de una línea de /etc/passwd: usuario, contraseña, UID, GID, comentario, carpeta personal y shell
+
+  .. code-block:: text
+
+     root:x:0:0:root:/root:/bin/bash
+     www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+     alumno:x:1000:1000:alumno:/home/alumno:/bin/bash
+     tunombre1:x:1001:1001::/home/tunombre1:/bin/bash
+
+  * **root** tiene siempre el UID 0.
+  * **www-data** es un usuario de sistema, el de Apache: con ``nologin`` nadie puede iniciar sesión con él.
+  * Los usuarios normales empiezan en el UID 1000.
+
+  .. raw:: html
+
+     </details>
+
+* .. raw:: html
+
+     <details class="mas linea" id="ejemplo-shadow"><summary><strong>/etc/shadow</strong> - Contraseñas encriptadas (acceso restringido)</summary>
+
+  Tiene una línea por usuario, con la contraseña cifrada y su caducidad. Solo la puede leer root: ``sudo cat /etc/shadow``
+
+  .. image:: imagenes/shadow_linea.png
+     :alt: Los datos de una línea de /etc/shadow: usuario, contraseña cifrada, último cambio, mínimo, máximo, aviso y caducidad
+
+  .. code-block:: text
+
+     root:*:20819:0:99999:7:::
+     www-data:*:20819:0:99999:7:::
+     tunombre1:$y$j9T$Kx7bQ2mVn4...:20819:0:99999:7:::
+     tunombre2:!$y$j9T$Rt5cW8pLs1...:20819:0:99999:7:::
+
+  * ``$y$`` dice cómo está cifrada: yescrypt, el que usa Ubuntu. ``$6$`` es SHA-512.
+  * ``*`` o ``!`` en lugar de la contraseña: no se puede entrar con contraseña. Así está root en Ubuntu, por eso se usa ``sudo``.
+  * ``!`` delante de la contraseña: la cuenta está bloqueada con ``passwd -l``.
+  * ``99999`` días es como decir que no caduca nunca. Se cambia con ``chage``.
+
+  .. raw:: html
+
+     </details>
+
+* .. raw:: html
+
+     <details class="mas linea" id="ejemplo-group"><summary><strong>/etc/group</strong> - Miembros de grupos secundarios, el grupo principal en /etc/passwd.</summary>
+
+  Cada línea es un grupo, con cuatro datos:
+
+  .. image:: imagenes/group_linea.png
+     :alt: Los cuatro datos de una línea de /etc/group: grupo, contraseña, GID y miembros
+
+  .. code-block:: text
+
+     sudo:x:27:alumno
+     alumno:x:1000:
+     GA:x:1001:tunombre3,tunombre4
+
+  En **Miembros** solo salen los que tienen el grupo como **secundario**. Por eso tunombre1 no aparece en GA, aunque es su grupo principal: eso está en ``/etc/passwd``, en el GID **1001**.
+
+  .. raw:: html
+
+     </details>
+
 * **/etc/skel/**  - Plantilla para archivos iniciales del directorio personal ($HOME)
 * **/etc/adduser.conf** - Configuración del comando ``adduser``
+* **/etc/login.defs** - Valores por defecto de ``useradd``: primer UID (1000), días que dura la contraseña (99999)...
+* **/etc/sudoers** - Quién puede usar ``sudo``; se edita con ``visudo`` (ver :ref:`visudo`)
 * **/etc/pam.d/** - Módulos de autenticación (PAM) (LDAP, Kerberos, biométrica)
 * **~/.bashrc**   - Configuración personal de Bash por usuario (``/etc/bash.bashrc`` Configuración Bash global)
 
@@ -101,7 +170,9 @@ Gestión de usuarios
    usermod -G cdrom,audio usuario    # establece los grupos secundarios (sustituye la lista actual)
    usermod -e 2010-1-1 usuario       # expira la cuenta en esa fecha
    usermod -g grupo usuario          # cambia el grupo principal
-   usermod -aG admin usuario         # añade (-a) el usuario a un grupo secundario sin quitar los demás
+   usermod -aG sudo usuario          # añade (-a) el usuario a un grupo secundario sin quitar los demás
+
+  Si el usuario tiene la sesión abierta, el cambio de grupos no se nota hasta que **sale y vuelve a entrar**.
 
 * **chfn** cambia la información de contacto de un usuario.
 
@@ -117,6 +188,25 @@ Gestión de usuarios
    chage -M 7 usuario         # la contraseña dura 7 días como máximo,
                               # después deberá cambiarla de forma obligatoria
 
+
+Cambiar de usuario
+==================
+
+Hay dos formas de trabajar como otro usuario, y cada una pide una contraseña distinta:
+
+* **su** pide la contraseña **del otro usuario**. A root no se la pide.
+* **sudo** pide **la tuya**, y solo te deja si tienes permiso (ver :ref:`visudo`).
+
+.. code-block:: bash
+
+   su - tunombre1               # entra como tunombre1, en su carpeta y con su configuración
+   su tunombre1                 # cambia de usuario, pero sigue en la misma carpeta
+   su - tunombre1 -c 'orden'    # ejecuta una sola orden como tunombre1
+   sudo orden                   # ejecuta una sola orden como root
+   sudo -i                      # entra como root
+   exit                         # vuelve al usuario anterior
+
+En Ubuntu root no tiene contraseña, por eso ``su -`` a secas, que es entrar como root, no funciona y se usa ``sudo -i``.
 
 Comandos adicionales
 ====================
@@ -139,20 +229,23 @@ En una regla de sudoers encontramos los siguientes campos:
 * **(ALL:ALL)** Esta parte de la regla especifica el usuario y el grupo al que se puede cambiar mediante sudo. En este caso, "ALL" significa que el usuario puede cambiar a cualquier usuario y grupo. Podrías restringirlo a un usuario y grupo específico si lo deseas.
 
 * El último **ALL** indica los comandos específicos que un usuario puede ejecutar con privilegios de administrador. Por ejemplo ``usuario ALL=(ALL:ALL) /bin/ls, /usr/bin/apt-get``
-  
+
+Más comandos
+^^^^^^^^^^^^
+
 .. code-block:: bash
 
- $ whoami
+ $ whoami                   # con qué usuario estoy
  alumno
 
- $ groups
- alumno adm dialout cdrom plugdev lpadmin admin sambashare
+ $ groups                   # a qué grupos pertenezco
+ alumno adm dialout cdrom sudo plugdev lpadmin sambashare
 
- $id
+ $ id                       # mi UID y mis grupos, con sus números
  uid=1000(alumno) gid=1000(alumno) grupos=4(adm),20(dialout),24(cdrom),
- 46(plugdev),105(lpadmin),119(admin),122(sambashare),1000(alumno)
+ 27(sudo),46(plugdev),105(lpadmin),122(sambashare),1000(alumno)
 
- $ who
+ $ who                      # quién está conectado, desde cuándo y desde dónde
  alumno tty7 2011-02-09 09:52 (:0)
  alumno pts/0 2011-02-09 10:05 (:0.0)
  alumno pts/1 2011-02-09 10:10 (:0.0)
@@ -161,7 +254,7 @@ En una regla de sudoers encontramos los siguientes campos:
  profesor pts/5 2011-02-09 11:12
  profesor pts/6 2011-02-09 11:19 (192.168.248.1)
  
- $ w
+ $ w                        # quién está conectado y qué está haciendo
  11:19:52 up 1:29, 7 users, load average: 1.47, 1.03, 0.97
  USER TTY FROM LOGIN@ IDLE JCPU PCPU WHAT
  alumno tty7 :0 09:52 1:28m 6:56 1.42s gnome-session
@@ -172,131 +265,65 @@ En una regla de sudoers encontramos los siguientes campos:
  profesor pts/5 - 11:12 1:18 1.36s 0.56s -bash
  profesor pts/6 192.168.248.1 11:19 19.00s 0.34s 0.34s -bash
 
- $ last
+ $ last                     # los últimos accesos al sistema
  profesor pts/6 192.168.248.1 Wed Feb 9 11:19 still logged in
  profesor pts/5 Wed Feb 9 11:12 still logged in
  profesor pts/5 Wed Feb 9 11:12 - 11:12 (00:00)
  alumno pts/5 :0.0 Wed Feb 9 11:10 - 11:12 (00:01)
  alumno pts/4 :0.0 Wed Feb 9 11:10 still logged in
 
- $ finger dani
+ $ finger dani              # información de un usuario (hay que instalarlo: apt install finger)
  Login: dani                             Name: (null)
  Directory: /home/dani                   Shell: /bin/bash
  On since Sun Feb 27 19:12 (CET) on pts/18 from 74.125.230.178
  No mail.
  No Plan.
 
- # getent en Linux sirve para consultar bases de datos del sistema usando la configuración de NSS (Name Service Switch).
- getent passwd #todos los usuarios
- getent passwd usuario_concreto
- getent group #ver los grupos
- getent hosts google.com # consulta IP
- getent services ssh # consulta un servicio
- # Otros
- write, wall, mesg, newgrp, ...
- 
+ # getent pregunta al sistema, venga el dato de los archivos de /etc o de la red (LDAP, NIS...)
+ $ getent passwd            # todos los usuarios
+ $ getent passwd usuario    # un usuario concreto
+ $ getent group             # todos los grupos
+ $ getent hosts google.com  # la IP de un equipo
+ $ getent services ssh      # el puerto de un servicio
+
+ # mensajes entre usuarios conectados
+ $ write usuario            # escribe a un usuario
+ $ wall "mensaje"           # escribe a todos
+ $ mesg n                   # no recibir mensajes (mesg y: recibirlos)
+
+ $ newgrp GA                # abre una shell con GA como grupo principal
 
 Añadir Quotas a los usuarios
 ============================
 
-Las cuotas (quotas) permiten limitar el espacio en disco que un usuario o grupo puede utilizar en un sistema de archivos específico. (`vídeo <https://mediateca.educa.madrid.org/video/145lrmv6eqsma3pi>`_)
+Las cuotas limitan lo que puede ocupar un usuario o un grupo en un sistema de archivos, por ejemplo en ``/home``. Hay dos límites:
+
+* **Cuota blanda**: es un aviso. Se puede pasar, pero solo durante un **periodo de gracia**, 7 días si no se cambia. Si en ese tiempo no se baja, empieza a funcionar como la dura.
+* **Cuota dura**: es el tope. No se puede pasar nunca: la escritura se corta con ``Disk quota exceeded``.
+
+Se activan en la línea de ``/home`` del ``/etc/fstab``, con las opciones ``usrquota,grpquota``, y se manejan con estos comandos:
 
 .. code-block:: bash
 
- #tenemos que añadir usrquota,grpquota en el fstab
- 
- vi /etc/fstab
- UUID=XXXX /home      ext4    defaults,usrquota,grpquota        0       2
- 
- #para activarlo
- mount -a 
- 
- #si no funciona podemos remontar
- mount -o remount,usrquota,grpquota /home 
- 
- #escaneo de las quotas asignadas a grupos y usuarios
- #en caso de que sea la primera vez, crea los ficheros de quota para usuarios y grupos
- quotacheck -cgumv /home 
- 
- #activar las quotas
- quotaon -ugv /home 
- 
- #setquota -u usuario 10M 10M 0 0 /home
- edquota usuario
- 
- #setquota -g grupo 10M 10M 0 0 /home
- edquota -g grupo
- 
- #crear un informe del uso del disco para el grupo y por usuarios
- repquota -vg /home
- repquota -vu -a
+   quotacheck -cugm /home                        # la primera vez: calcula lo que ocupa cada uno
+   quotaon -ugv /home                            # las activa
+   setquota -u usuario 5M 10M 0 0 /home          # blanda de 5 MB y dura de 10 MB
+   setquota -g grupo 5M 10M 0 0 /home            # lo mismo para un grupo
+   edquota usuario                               # lo mismo, editándolo con vi
+   quota -s -u usuario                           # cómo va un usuario
+   repquota -vu /home                            # informe de todos los usuarios; con -vg, de los grupos
 
-**Cuota blanda, cuota dura y periodo de gracia**
+Los dos ceros de ``setquota`` son los límites de **número de archivos**: ``0`` es sin límite. Está paso a paso en el ejercicio 5 de :doc:`03_ejercicios_ubuntu_server`.
 
-``setquota`` no recibe un límite, sino cuatro, y después el punto de montaje:
+.. raw:: html
 
-.. code-block:: bash
-
- setquota -u usuario <bloques_blanda> <bloques_dura> <inodos_blanda> <inodos_dura> /home
-
- #5 MB de aviso y 10 MB de tope, sin limitar el numero de ficheros
- setquota -u tunombre1 5120 10240 0 0 /home
-
-Los bloques son de 1 KiB, un ``0`` significa «sin límite» y las versiones actuales de ``quota-tools`` admiten sufijos, con lo que la orden anterior también se puede escribir ``setquota -u tunombre1 5M 10M 0 0 /home``. Los dos últimos valores limitan el número de ficheros (inodos) en lugar del espacio.
-
-La diferencia entre los dos límites de espacio es lo que hace útil el sistema:
-
-* La **cuota dura** no se puede rebasar nunca. La escritura falla en el momento con ``Disk quota exceeded``, y ese mensaje es la forma que tiene un script de enterarse de que el usuario ha llegado al tope.
-* La **cuota blanda** sí se puede rebasar, pero al hacerlo arranca un **periodo de gracia**, siete días por omisión, que se cambia con ``edquota -t``. Mientras dura, el usuario sigue trabajando; si el plazo se agota sin que baje del límite, la blanda empieza a comportarse como si fuera dura.
-
-Poner el mismo valor en los dos límites, que es lo más fácil, deja al usuario sin espacio de golpe y sin aviso previo. Es más razonable dejarle margen, por ejemplo la mitad: blanda ``5120`` y dura ``10240``.
-
-Para ver el estado tenemos dos comandos, y los dos marcan los límites rebasados:
-
-.. code-block:: bash
-
- #desde la sesion del propio usuario, en unidades legibles
- quota -s -u tunombre1
-
-      Filesystem   space   quota   limit   grace   files   quota   limit   grace
-       /dev/sda3   9232K*  5120K  10240K   6days      13       0       0
-
- #informe de todo el volumen
- repquota -u /home
-
- User            used    soft    hard  grace    used  soft  hard  grace
- ----------------------------------------------------------------------
- tunombre1 +-    9232    5120   10240  6days      13     0     0
-
-Si preferimos leer los valores en megabytes, ``-s`` admite que le digamos las unidades, con un carácter para el espacio y otro para los inodos:
-
-.. code-block:: bash
-
- repquota --human-readable=m,k /home
-
- User            used    soft    hard  grace    used  soft  hard  grace
- ----------------------------------------------------------------------
- tunombre1 +-     10M      5M     10M  6days      1k    0k    0k
-
-Hay que darle los dos caracteres: con ``--human-readable=m`` a secas responde ``Bad output format units for human readable output: m``. Y conviene saber que **redondea hacia arriba**, así que los 9232K del ejemplo anterior salen aquí como ``10M`` y un usuario que ocupa 9 MB de 10 parece estar lleno. Con cuotas de pocos megabytes es más fiable la salida en KB; con cuotas de cientos de megabytes, la de megabytes se lee mucho mejor.
-
-El ``*`` de ``quota`` y el ``+`` de la columna de indicadores de ``repquota`` (el primero es el de bloques y el segundo el de inodos) significan lo mismo: ese límite blando está rebasado y hay un plazo en marcha, el que aparece en la columna ``grace``. De estas columnas sale cualquier informe de ocupación que queramos construir después con AWK.
-
-**Dos rarezas cuando esto se automatiza**
-
-La primera: ``quotaon -p`` informa **por su salida y no por su código de retorno**. Con las cuotas activas escribe ``is on`` y, aun así, devuelve un código distinto de cero.
-
-.. code-block:: bash
-
- quotaon -pu /home
- user quota on /home (/dev/sda3) is on
-
- echo $?
- 1
-
-Hay que mirar por tanto lo que escribe (``quotaon -pu /home | grep -qi 'is on'``) y no fiarse del ``$?``. En un script con ``set -o pipefail`` el despiste se paga doble, porque el código del primer comando contamina el de toda la tubería y el script concluye que las cuotas están apagadas cuando están funcionando.
-
-La segunda: ``quotacheck`` **se niega a trabajar si las cuotas ya están activas**, y avisa con ``Quota for users is enabled on mountpoint /home so quotacheck might damage the file``. Es razonable que lo haga, porque el escaneo solo hace falta la primera vez, para crear ``aquota.user`` y ``aquota.group``. Un script que se ejecute más de una vez tiene que comprobar antes si están activas y saltárselo si lo están.
+   <style>
+   details.mas{margin:0 0 1em}
+   details.mas>summary{cursor:pointer;font-weight:bold;padding:.2em 0}
+   details.linea{margin:0}
+   details.linea>summary{font-weight:normal;padding:0}
+   details.linea[open]{margin-bottom:1em}
+   </style>
 
 .. toctree::
    :hidden:

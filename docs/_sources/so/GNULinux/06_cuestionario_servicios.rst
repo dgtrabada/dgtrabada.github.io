@@ -2,11 +2,274 @@
 Cuestionario de servicios
 **************************
 
-Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05_dhcp_dns`, :doc:`05_cups` y :doc:`06_automatizacion_tareas`.
+Repaso de :doc:`06_automatizacion_tareas`, :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05_dhcp_dns` y :doc:`05_cups`.
 
 .. cuestionario::
 
-   1. SSH:
+   1. El comando at:
+      - 1. ¿Qué comando utilizamos para programar un trabajo que se ejecute una sola vez a una hora concreta?
+        (x) at
+        ( ) cron
+        ( ) sleep
+        ( ) systemctl
+      - 2. ¿Cómo vemos la lista de trabajos pendientes?
+        (x) at -l
+        ( ) at -d
+        ( ) crontab -l
+        ( ) at -r
+      - 3. ¿Cómo borramos el trabajo número 16?
+        ( ) at -l 16
+        (x) at -d 16
+        ( ) kill 16
+        ( ) crontab -r 16
+      - 4. Una vez escritos los comandos en el prompt de at, ¿cómo guardamos el trabajo y salimos?
+        (x) Ctrl+D
+        ( ) Ctrl+C
+        ( ) Escribiendo exit
+        ( ) Ctrl+Z
+      - 5. ¿Se cancela el trabajo si cerramos la sesión antes de la hora programada?
+        ( ) Sí
+        (x) No
+      - 6. ¿Qué otro comando muestra, igual que at -l, los trabajos pendientes de at?
+        (x) atq
+        ( ) atrm
+        ( ) at -q
+        ( ) crontab -l
+      - 7. ¿Cómo programamos un trabajo para que se ejecute dentro de 2 minutos?
+        ( ) at +2
+        (x) at now + 2 minutes
+        ( ) at 2 minutes
+        ( ) crontab now + 2
+      - 8. ¿En qué ficheros se controla qué usuarios pueden usar at?
+        (x) /etc/at.allow y /etc/at.deny
+        ( ) /etc/at.conf
+        ( ) /etc/security/at.conf
+        ( ) /etc/sudoers
+
+   2. El comando crontab:
+      - 1. ¿Cómo editamos nuestro fichero crontab?
+        (x) crontab -e
+        ( ) crontab -l
+        ( ) crontab -r
+        ( ) vi /etc/cron
+      - 2. ¿Cómo mostramos nuestro fichero crontab?
+        ( ) crontab -e
+        (x) crontab -l
+        ( ) crontab -s
+        ( ) at -l
+      - 3. ¿Cómo borramos nuestro fichero crontab?
+        ( ) crontab -d
+        ( ) crontab -e
+        (x) crontab -r
+        ( ) rm crontab
+      - 4. ¿Cuál es el orden correcto de los campos de una línea del crontab?
+        (x) minuto hora díaDelMes mes díaDeLaSemana comando
+        ( ) hora minuto díaDelMes mes díaDeLaSemana comando
+        ( ) comando minuto hora díaDelMes mes díaDeLaSemana
+        ( ) díaDeLaSemana mes díaDelMes hora minuto comando
+      - 5. ¿Cada cuánto tiempo revisa cron si tiene tareas que ejecutar?
+        (x) Cada minuto
+        ( ) Cada segundo
+        ( ) Cada hora
+        ( ) Cada día
+
+   3. Interpreta las siguientes líneas del crontab:
+      - 1. ¿Cuándo se ejecuta **00 5 * * 0 comando**?
+        (x) A las 5:00 todos los domingos
+        ( ) A las 5:00 todos los días
+        ( ) Cada minuto de 5:00 a 5:59 los domingos
+      - 2. ¿Cuándo se ejecuta *** 5 * * Sun comando**?
+        ( ) A las 5:00 todos los domingos
+        (x) Cada minuto de 5:00 a 5:59 todos los domingos
+        ( ) Cada 5 minutos los domingos
+      - 3. ¿Cuándo se ejecuta **45 19 1 * * comando**?
+        (x) A las 19:45 del día 1 de cada mes
+        ( ) A las 19:45 todos los días de enero
+        ( ) El 19 de cada mes a la 1:45
+      - 4. ¿Cuándo se ejecuta **00 12 16 * Wed comando**?
+        ( ) Al mediodía de los días 16 solo si caen en miércoles
+        (x) Al mediodía de los días 16 y además todos los miércoles
+        ( ) Solo al mediodía de los miércoles
+      - 5. ¿Cuándo se ejecuta *** * * * * comando**?
+        (x) Cada minuto
+        ( ) Cada hora
+        ( ) Nunca
+      - 6. ¿Qué línea del crontab ejecuta /root/b.sh todos los días a las 8:15?
+        ( ) 8 15 * * * /root/b.sh
+        (x) 15 8 * * * /root/b.sh
+        ( ) * * 15 8 * /root/b.sh
+        ( ) 15 8 * * 1 /root/b.sh
+
+   4. Systemd y las unidades:
+      - 1. ¿Qué proceso tiene el PID 1 en un sistema con systemd?
+        (x) systemd
+        ( ) init.d
+        ( ) bash
+        ( ) cron
+      - 2. ¿Qué extensión tienen los archivos de unidad de los servicios?
+        ( ) .unit
+        (x) .service
+        ( ) .conf
+        ( ) .target
+      - 3. ¿En qué directorio crea el administrador sus propias unidades?
+        (x) /etc/systemd/system/
+        ( ) /usr/lib/systemd/system/
+        ( ) /run/systemd/system/
+      - 4. ¿En qué sección del archivo de unidad se pone ExecStart?
+        ( ) [Unit]
+        (x) [Service]
+        ( ) [Install]
+      - 5. ¿En qué sección se pone WantedBy=multi-user.target?
+        ( ) [Unit]
+        ( ) [Service]
+        (x) [Install]
+      - 6. ¿Qué opción de [Unit] define solo el orden de arranque, sin activar la otra unidad?
+        (x) After
+        ( ) Requires
+        ( ) Wants
+      - 7. ¿Qué Type usamos para un script que hace un trabajo sencillo y termina?
+        ( ) simple
+        ( ) forking
+        (x) oneshot
+      - 8. ¿Qué comando hay que ejecutar después de crear un archivo de unidad nuevo para que systemd lo lea?
+        ( ) systemctl restart systemd
+        (x) systemctl daemon-reload
+        ( ) systemctl reload
+        ( ) reboot
+      - 9. El servicio encendido.service ejecuta un script que añade una línea a un fichero y termina. ¿Cómo aparece en systemctl status después de arrancarlo?
+        ( ) active (running)
+        (x) inactive (dead), porque el proceso ya ha terminado
+        ( ) failed
+        ( ) masked
+      - 10. ¿Qué hace Restart=always en la sección [Service]?
+        ( ) Reinicia el equipo si el servicio falla
+        (x) Vuelve a arrancar el servicio siempre que su proceso termine
+        ( ) Arranca el servicio en cada arranque del sistema
+        ( ) Reinicia el servicio cada minuto
+      - 11. ¿Para qué sirve RestartSec=5?
+        ( ) Reinicia el servicio cada 5 segundos
+        (x) Espera 5 segundos antes de volver a arrancar el servicio
+        ( ) Permite como máximo 5 reinicios
+        ( ) Para el servicio a los 5 segundos
+      - 12. Un servicio tiene Restart=always y matamos su proceso con kill. ¿Qué vemos al rato en systemctl status?
+        ( ) inactive (dead)
+        ( ) failed
+        (x) active (running) con otro Main PID
+        ( ) active (running) con el mismo Main PID
+      - 13. ¿Cómo paramos un servicio con Restart=always sin que systemd lo vuelva a arrancar?
+        ( ) Con kill -9
+        (x) Con systemctl stop
+        ( ) No se puede parar
+        ( ) Borrando el script
+      - 14. ¿Dónde queda lo que un servicio escribe por la salida estándar (por ejemplo, con echo)?
+        ( ) En /var/log/servicio.log
+        (x) En el journal, y se ve con journalctl -u servicio
+        ( ) En ningún sitio
+        ( ) En /root/nohup.out
+      - 15. El servicio B tiene que ejecutarse cuando A haya terminado, y no ejecutarse si A falla. ¿Qué ponemos en la sección [Unit] de B?
+        ( ) Solo After=A.service
+        ( ) WantedBy=A.service
+        (x) Requires=A.service y After=A.service
+        ( ) Conflicts=A.service
+
+   5. Targets:
+      - 1. ¿A qué target corresponde el runlevel 3 (multiusuario sin gráfico)?
+        (x) multi-user.target
+        ( ) graphical.target
+        ( ) rescue.target
+        ( ) default.target
+      - 2. ¿A qué target corresponde el runlevel 5 (multiusuario con entorno gráfico)?
+        ( ) multi-user.target
+        (x) graphical.target
+        ( ) desktop.target
+        ( ) rescue.target
+      - 3. ¿Cómo vemos el target con el que arranca el sistema?
+        ( ) systemctl isolate
+        (x) systemctl get-default
+        ( ) systemctl set-default
+        ( ) runlevel --show
+      - 4. ¿Qué comando cambia de target en caliente, sin reiniciar?
+        (x) systemctl isolate
+        ( ) systemctl set-default
+        ( ) systemctl switch
+
+   6. Systemctl y journalctl:
+      - 1. ¿Cómo habilitamos el servicio ssh para que arranque automáticamente con el sistema?
+        ( ) systemctl start ssh
+        (x) systemctl enable ssh
+        ( ) systemctl unmask ssh
+        ( ) systemctl restart ssh
+      - 2. ¿Qué orden recarga la configuración de un servicio sin reiniciarlo?
+        ( ) restart
+        (x) reload
+        ( ) refresh
+      - 3. ¿Qué opción marca un servicio como completamente inarrancable?
+        ( ) disable
+        (x) mask
+        ( ) stop
+      - 4. ¿Cómo vemos los registros del sistema en tiempo real (como tail -f)?
+        (x) journalctl -f
+        ( ) journalctl -b
+        ( ) journalctl -u
+        ( ) systemctl status
+      - 5. ¿Cómo vemos solo los registros del servicio ssh?
+        ( ) journalctl ssh
+        (x) journalctl -u ssh
+        ( ) journalctl -f ssh
+        ( ) systemctl log ssh
+      - 6. ¿Cómo vemos los registros del arranque actual?
+        ( ) journalctl -f
+        ( ) journalctl -u boot
+        (x) journalctl -b
+        ( ) dmesg -u
+      - 7. ¿Qué hace systemctl enable --now reloj.service?
+        ( ) Lo arranca ahora, pero no en los siguientes arranques
+        (x) Lo habilita para los siguientes arranques y además lo arranca ya
+        ( ) Lo habilita, pero no lo arranca hasta reiniciar
+        ( ) Lo reinicia ahora
+      - 8. Un servicio está disabled y lo arrancamos con systemctl start. ¿Qué pasa al reiniciar el equipo?
+        ( ) Arranca solo, porque estaba en marcha
+        (x) No arranca: start solo lo pone en marcha ahora
+        ( ) Da un error, porque disabled no deja arrancarlo
+      - 9. En systemctl status un servicio sale como failed. ¿Cómo buscamos el motivo?
+        (x) Con journalctl -u y el nombre del servicio
+        ( ) Con systemctl enable y el nombre del servicio
+        ( ) Con crontab -l
+        ( ) Con systemctl mask y el nombre del servicio
+
+   7. Mantenimiento del servidor:
+      - 1. ¿Qué hace el paquete unattended-upgrades?
+        (x) Instala solo, cada día, los parches de seguridad
+        ( ) Avisa por correo de que hay actualizaciones
+        ( ) Pasa a la siguiente versión de Ubuntu cuando sale
+        ( ) Quita los programas que no se usan
+      - 2. ¿Para qué sirve sudo unattended-upgrade --dry-run -v?
+        ( ) Para actualizar sin reiniciar
+        ( ) Para borrar los paquetes descargados
+        (x) Para ver lo que actualizaría, sin instalar nada
+        ( ) Para desactivar las actualizaciones automáticas
+      - 3. Una aplicación solo funciona con una versión concreta de un programa. ¿Cómo evitamos que se actualice?
+        ( ) apt autoremove programa
+        (x) apt-mark hold programa
+        ( ) systemctl mask programa
+        ( ) apt clean programa
+      - 4. ¿Qué riesgo tiene dejar congelado un paquete?
+        (x) Que tampoco recibe los parches de seguridad
+        ( ) Que deja de funcionar a los 7 días
+        ( ) Que se desinstala con apt autoremove
+        ( ) Ninguno
+      - 5. ¿En qué archivo miramos quién ha entrado por SSH o ha usado sudo?
+        ( ) /var/log/dpkg.log
+        ( ) /var/log/kern.log
+        (x) /var/log/auth.log
+        ( ) /var/log/apt/history.log
+      - 6. En /var/log hay un archivo auth.log.2.gz. ¿Qué es?
+        ( ) Una copia de seguridad de las contraseñas
+        (x) Un auth.log antiguo que logrotate ha comprimido
+        ( ) El auth.log que se está usando ahora
+        ( ) Un paquete descargado por apt
+
+   8. SSH:
       - 1. ¿En qué puerto escucha por defecto el servidor SSH?
         ( ) 21
         (x) 22
@@ -144,7 +407,10 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) Monta la carpeta de compute-0-1 en c01: lo que se escribe en c01 queda en compute-0-1
         ( ) Sincroniza las dos carpetas como rsync
       - 29. ¿Cómo se desmonta la carpeta c01 montada con sshfs?
-        [umount c01|fusermount -u c01|fusermount3 -u c01]
+        ( ) rm -r c01
+        ( ) sshfs -u c01
+        (x) umount c01
+        ( ) exit
       - 30. En Ubuntu, ¿cómo viene el cortafuegos **ufw** recién instalado el sistema?
         (x) Instalado, pero desactivado
         ( ) Activado, con todos los puertos cerrados
@@ -155,7 +421,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) Abrir el puerto 80
         ( ) Nada, SSH nunca se bloquea
 
-   2. rsync:
+   9. rsync:
       - 1. ¿Qué hace la opción --delete de rsync?
         ( ) Borra el origen después de copiarlo
         (x) Borra en el destino los archivos que ya no están en el origen
@@ -192,7 +458,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) Que no hace falta la opción -a
         ( ) Ninguna
 
-   3. Samba:
+   10. Samba:
       - 1. ¿Qué protocolo implementa Samba?
         ( ) NFS
         (x) SMB, el de las carpetas compartidas de Windows
@@ -254,7 +520,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         (x) valid users = usuario
         ( ) read only = usuario
 
-   4. Apache:
+   11. Apache:
       - 1. ¿En qué puertos escucha Apache por defecto?
         ( ) 22 y 443
         (x) 80 para HTTP y 443 para HTTPS
@@ -316,7 +582,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) reload solo funciona después de reiniciar el equipo
         ( ) restart no lee la configuración nueva
 
-   5. DHCP y DNS:
+   12. DHCP y DNS:
       - 1. ¿En qué orden se intercambian los mensajes cuando un cliente pide una IP por DHCP?
         (x) Discover, Offer, Request, Ack
         ( ) Request, Offer, Discover, Ack
@@ -383,7 +649,7 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) nslookup -r 172.16.0.11
         ( ) named-checkzone 172.16.0.11
 
-   6. CUPS:
+   13. CUPS:
       - 1. ¿Qué es CUPS?
         ( ) Un servidor de archivos
         (x) El sistema de impresión de GNU/Linux y macOS
@@ -444,220 +710,3 @@ Repaso de :doc:`04_ssh` (con rsync), :doc:`05_samba`, :doc:`05_apache`, :doc:`05
         ( ) /var/log/cups/error_log
         (x) /var/log/cups/page_log
         ( ) /etc/cups/printers.conf
-
-   7. El comando at:
-      - 1. ¿Qué comando utilizamos para programar un trabajo que se ejecute una sola vez a una hora concreta?
-        (x) at
-        ( ) cron
-        ( ) sleep
-        ( ) systemctl
-      - 2. ¿Cómo vemos la lista de trabajos pendientes?
-        (x) at -l
-        ( ) at -d
-        ( ) crontab -l
-        ( ) at -r
-      - 3. ¿Cómo borramos el trabajo número 16?
-        ( ) at -l 16
-        (x) at -d 16
-        ( ) kill 16
-        ( ) crontab -r 16
-      - 4. Una vez escritos los comandos en el prompt de at, ¿cómo guardamos el trabajo y salimos?
-        (x) Ctrl+D
-        ( ) Ctrl+C
-        ( ) Escribiendo exit
-        ( ) Ctrl+Z
-      - 5. ¿Se cancela el trabajo si cerramos la sesión antes de la hora programada?
-        ( ) Sí
-        (x) No
-      - 6. ¿Qué otro comando muestra, igual que at -l, los trabajos pendientes de at?
-        (x) atq
-        ( ) atrm
-        ( ) at -q
-        ( ) crontab -l
-      - 7. ¿Cómo programamos un trabajo para que se ejecute dentro de 2 minutos?
-        ( ) at +2
-        (x) at now + 2 minutes
-        ( ) at 2 minutes
-        ( ) crontab now + 2
-      - 8. ¿En qué ficheros se controla qué usuarios pueden usar at?
-        (x) /etc/at.allow y /etc/at.deny
-        ( ) /etc/at.conf
-        ( ) /etc/security/at.conf
-        ( ) /etc/sudoers
-
-   8. El comando crontab:
-      - 1. ¿Cómo editamos nuestro fichero crontab?
-        (x) crontab -e
-        ( ) crontab -l
-        ( ) crontab -r
-        ( ) vi /etc/cron
-      - 2. ¿Cómo mostramos nuestro fichero crontab?
-        ( ) crontab -e
-        (x) crontab -l
-        ( ) crontab -s
-        ( ) at -l
-      - 3. ¿Cómo borramos nuestro fichero crontab?
-        ( ) crontab -d
-        ( ) crontab -e
-        (x) crontab -r
-        ( ) rm crontab
-      - 4. ¿Cuál es el orden correcto de los campos de una línea del crontab?
-        (x) minuto hora díaDelMes mes díaDeLaSemana comando
-        ( ) hora minuto díaDelMes mes díaDeLaSemana comando
-        ( ) comando minuto hora díaDelMes mes díaDeLaSemana
-        ( ) díaDeLaSemana mes díaDelMes hora minuto comando
-      - 5. ¿Cada cuánto tiempo revisa cron si tiene tareas que ejecutar?
-        (x) Cada minuto
-        ( ) Cada segundo
-        ( ) Cada hora
-        ( ) Cada día
-
-   9. Interpreta las siguientes líneas del crontab:
-      - 1. ¿Cuándo se ejecuta **00 5 * * 0 comando**?
-        (x) A las 5:00 todos los domingos
-        ( ) A las 5:00 todos los días
-        ( ) Cada minuto de 5:00 a 5:59 los domingos
-      - 2. ¿Cuándo se ejecuta *** 5 * * Sun comando**?
-        ( ) A las 5:00 todos los domingos
-        (x) Cada minuto de 5:00 a 5:59 todos los domingos
-        ( ) Cada 5 minutos los domingos
-      - 3. ¿Cuándo se ejecuta **45 19 1 * * comando**?
-        (x) A las 19:45 del día 1 de cada mes
-        ( ) A las 19:45 todos los días de enero
-        ( ) El 19 de cada mes a la 1:45
-      - 4. ¿Cuándo se ejecuta **00 12 16 * Wed comando**?
-        ( ) Al mediodía de los días 16 solo si caen en miércoles
-        (x) Al mediodía de los días 16 y además todos los miércoles
-        ( ) Solo al mediodía de los miércoles
-      - 5. ¿Cuándo se ejecuta *** * * * * comando**?
-        (x) Cada minuto
-        ( ) Cada hora
-        ( ) Nunca
-      - 6. ¿Qué línea del crontab ejecuta /root/b.sh todos los días a las 8:15?
-        ( ) 8 15 * * * /root/b.sh
-        (x) 15 8 * * * /root/b.sh
-        ( ) * * 15 8 * /root/b.sh
-        ( ) 15 8 * * 1 /root/b.sh
-
-   10. Systemd y las unidades:
-      - 1. ¿Qué proceso tiene el PID 1 en un sistema con systemd?
-        (x) systemd
-        ( ) init.d
-        ( ) bash
-        ( ) cron
-      - 2. ¿Qué extensión tienen los archivos de unidad de los servicios?
-        ( ) .unit
-        (x) .service
-        ( ) .conf
-        ( ) .target
-      - 3. ¿En qué directorio crea el administrador sus propias unidades?
-        (x) /etc/systemd/system/
-        ( ) /usr/lib/systemd/system/
-        ( ) /run/systemd/system/
-      - 4. ¿En qué sección del archivo de unidad se pone ExecStart?
-        ( ) [Unit]
-        (x) [Service]
-        ( ) [Install]
-      - 5. ¿En qué sección se pone WantedBy=multi-user.target?
-        ( ) [Unit]
-        ( ) [Service]
-        (x) [Install]
-      - 6. ¿Qué opción de [Unit] define solo el orden de arranque, sin activar la otra unidad?
-        (x) After
-        ( ) Requires
-        ( ) Wants
-      - 7. ¿Qué Type usamos para un script que hace un trabajo sencillo y termina?
-        ( ) simple
-        ( ) forking
-        (x) oneshot
-      - 8. ¿Qué comando hay que ejecutar después de crear un archivo de unidad nuevo para que systemd lo lea?
-        ( ) systemctl restart systemd
-        (x) systemctl daemon-reload
-        ( ) systemctl reload
-        ( ) reboot
-      - 9. El servicio encendido.service ejecuta un script que añade una línea a un fichero y termina. ¿Cómo aparece en systemctl status después de arrancarlo?
-        ( ) active (running)
-        (x) inactive (dead), porque el proceso ya ha terminado
-        ( ) failed
-        ( ) masked
-      - 10. ¿Qué hace Restart=always en la sección [Service]?
-        ( ) Reinicia el equipo si el servicio falla
-        (x) Vuelve a arrancar el servicio siempre que su proceso termine
-        ( ) Arranca el servicio en cada arranque del sistema
-        ( ) Reinicia el servicio cada minuto
-      - 11. ¿Para qué sirve RestartSec=5?
-        ( ) Reinicia el servicio cada 5 segundos
-        (x) Espera 5 segundos antes de volver a arrancar el servicio
-        ( ) Permite como máximo 5 reinicios
-        ( ) Para el servicio a los 5 segundos
-      - 12. Un servicio tiene Restart=always y matamos su proceso con kill. ¿Qué vemos al rato en systemctl status?
-        ( ) inactive (dead)
-        ( ) failed
-        (x) active (running) con otro Main PID
-        ( ) active (running) con el mismo Main PID
-      - 13. ¿Cómo paramos un servicio con Restart=always sin que systemd lo vuelva a arrancar?
-        ( ) Con kill -9
-        (x) Con systemctl stop
-        ( ) No se puede parar
-        ( ) Borrando el script
-      - 14. ¿Dónde queda lo que un servicio escribe por la salida estándar (por ejemplo, con echo)?
-        ( ) En /var/log/servicio.log
-        (x) En el journal, y se ve con journalctl -u servicio
-        ( ) En ningún sitio
-        ( ) En /root/nohup.out
-
-   11. Targets:
-      - 1. ¿A qué target corresponde el runlevel 3 (multiusuario sin gráfico)?
-        (x) multi-user.target
-        ( ) graphical.target
-        ( ) rescue.target
-        ( ) default.target
-      - 2. ¿A qué target corresponde el runlevel 5 (multiusuario con entorno gráfico)?
-        ( ) multi-user.target
-        (x) graphical.target
-        ( ) desktop.target
-        ( ) rescue.target
-      - 3. ¿Cómo vemos el target con el que arranca el sistema?
-        ( ) systemctl isolate
-        (x) systemctl get-default
-        ( ) systemctl set-default
-        ( ) runlevel --show
-      - 4. ¿Qué comando cambia de target en caliente, sin reiniciar?
-        (x) systemctl isolate
-        ( ) systemctl set-default
-        ( ) systemctl switch
-
-   12. Systemctl y journalctl:
-      - 1. ¿Cómo habilitamos el servicio ssh para que arranque automáticamente con el sistema?
-        ( ) systemctl start ssh
-        (x) systemctl enable ssh
-        ( ) systemctl unmask ssh
-        ( ) systemctl restart ssh
-      - 2. ¿Qué orden recarga la configuración de un servicio sin reiniciarlo?
-        ( ) restart
-        (x) reload
-        ( ) refresh
-      - 3. ¿Qué opción marca un servicio como completamente inarrancable?
-        ( ) disable
-        (x) mask
-        ( ) stop
-      - 4. ¿Cómo vemos los registros del sistema en tiempo real (como tail -f)?
-        (x) journalctl -f
-        ( ) journalctl -b
-        ( ) journalctl -u
-        ( ) systemctl status
-      - 5. ¿Cómo vemos solo los registros del servicio ssh?
-        ( ) journalctl ssh
-        (x) journalctl -u ssh
-        ( ) journalctl -f ssh
-        ( ) systemctl log ssh
-      - 6. ¿Cómo vemos los registros del arranque actual?
-        ( ) journalctl -f
-        ( ) journalctl -u boot
-        (x) journalctl -b
-        ( ) dmesg -u
-      - 7. ¿Qué hace systemctl enable --now reloj.service?
-        ( ) Lo arranca ahora, pero no en los siguientes arranques
-        (x) Lo habilita para los siguientes arranques y además lo arranca ya
-        ( ) Lo habilita, pero no lo arranca hasta reiniciar
-        ( ) Lo reinicia ahora

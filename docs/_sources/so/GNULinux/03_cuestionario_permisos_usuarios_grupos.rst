@@ -206,6 +206,15 @@ Cuestionario permisos, usuarios y grupos
         ( ) Verlo
         ( ) Modificarlo
         ( ) Copiarlo
+      - 7. Un archivo tiene los permisos ---rwxrwx. Somos su dueño y además estamos en su grupo. ¿Podemos leerlo?
+        ( ) Sí, porque estamos en el grupo
+        (x) No: al dueño solo se le aplican los permisos del dueño
+        ( ) Sí, porque lo puede leer cualquiera
+      - 8. ¿De qué depende que podamos borrar un archivo que no es nuestro?
+        ( ) De los permisos del archivo
+        ( ) De que el archivo esté vacío
+        (x) De los permisos de la carpeta en la que está
+        ( ) De que tengamos permiso de ejecución sobre el archivo
 
    6. Notación octal y umask:
       - 1. chmod a+rwx equivale a chmod...
@@ -295,11 +304,11 @@ Cuestionario permisos, usuarios y grupos
         ( ) chmod -acl alumno2 fichero
 
    9. Más gestión de usuarios y grupos:
-      - 1. ¿Cómo añadimos el usuario al grupo admin sin sacarlo de sus otros grupos?
-        ( ) usermod -G admin usuario
-        (x) usermod -aG admin usuario
-        ( ) useradd -G admin usuario
-        ( ) groupadd admin usuario
+      - 1. ¿Cómo añadimos el usuario al grupo sudo sin sacarlo de sus otros grupos?
+        ( ) usermod -G sudo usuario
+        (x) usermod -aG sudo usuario
+        ( ) useradd -G sudo usuario
+        ( ) groupadd sudo usuario
       - 2. ¿Cómo eliminamos un usuario borrando también su home?
         (x) userdel -r usuario
         ( ) userdel usuario
@@ -332,6 +341,19 @@ Cuestionario permisos, usuarios y grupos
         (x) Que la regla se aplica a todos los hosts
         ( ) Que puede ejecutar todos los comandos
         ( ) Que se aplica a todos los usuarios
+      - 9. Somos alumno, que puede usar sudo, y ejecutamos sudo -i. ¿Qué contraseña nos pide?
+        (x) La de alumno
+        ( ) La de root
+        ( ) Ninguna, sudo nunca pide contraseña
+      - 10. ¿Qué diferencia hay entre su tunombre1 y su - tunombre1?
+        (x) Con el guion entramos en su carpeta personal y con su configuración
+        ( ) Con el guion no pide la contraseña
+        ( ) Con el guion entramos como root
+        ( ) Ninguna, son iguales
+      - 11. Añadimos un usuario a un grupo con usermod -aG, pero en su terminal abierta todavía no tiene los permisos del grupo. ¿Qué tiene que hacer?
+        (x) Salir y volver a entrar
+        ( ) Cambiar su contraseña
+        ( ) Ejecutar chmod 777 en su carpeta
 
    10. Sesiones y quotas:
       - 1. ¿Qué comando muestra quién está conectado y qué está ejecutando cada uno?
@@ -361,3 +383,13 @@ Cuestionario permisos, usuarios y grupos
         ( ) edquota
         (x) repquota
         ( ) du -sh
+      - 7. ¿Qué diferencia hay entre la cuota blanda y la cuota dura?
+        ( ) La blanda es para usuarios y la dura para grupos
+        (x) La blanda se puede pasar durante un periodo de gracia; la dura, nunca
+        ( ) La blanda limita el número de archivos y la dura el espacio
+        ( ) Ninguna
+      - 8. ¿Qué hace setquota -u tunombre1 5M 10M 0 0 /home?
+        (x) Pone a tunombre1 una cuota blanda de 5 MB y una dura de 10 MB
+        ( ) Pone a tunombre1 una cuota blanda de 10 MB y una dura de 5 MB
+        ( ) Da a tunombre1 entre 5 y 10 archivos como máximo
+        ( ) Pone la cuota a todos los usuarios de /home menos a tunombre1

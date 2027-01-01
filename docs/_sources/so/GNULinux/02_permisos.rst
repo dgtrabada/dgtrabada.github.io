@@ -35,6 +35,30 @@ El sistema de permisos en Linux se basa en un esquema de usuarios/grupos. A esto
  9 : Fecha = fecha de la última modificación
  10 : Nombre = el archivo se llama fecha.sh
 
+Los permisos no significan lo mismo en un archivo que en una carpeta:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 32 54
+
+   * - Permiso
+     - En un archivo
+     - En una carpeta
+   * - **r**
+     - ver su contenido
+     - listar lo que hay dentro (``ls``)
+   * - **w**
+     - modificarlo
+     - crear, borrar y renombrar lo que hay dentro; necesita también la **x**
+   * - **x**
+     - ejecutarlo
+     - entrar en ella (``cd``)
+
+Por eso, para **borrar un archivo** no cuentan los permisos del archivo, sino los de la carpeta en la que está.
+
+* **Solo se aplica un grupo de permisos**, no se suman. Linux mira primero si eres el dueño; si no, si estás en el grupo; y si no, eres «otros». Con ``---rwxrwx`` el dueño no puede leer el archivo aunque esté en el grupo, pero sí cambiarle los permisos con ``chmod``.
+* **Para ver los permisos de una carpeta** vale ``ls -la carpeta``: son los de la línea del punto (``.``), que es la propia carpeta; ``..`` es la que la contiene. Con ``ls -ld carpeta`` sale solo esa línea, sin lo que hay dentro.
+
 * **chmod** cambia los permisos de lectura, escritura y ejecución del archivo o directorio
 
   .. code-block:: bash
@@ -109,8 +133,6 @@ Permisos especiales (setuid, setgid, sticky bit)
    $ ls -la /usr/bin/passwd
     -rwsr-xr-x 1 root root 54256 mar 29 11:25 /usr/bin/passwd
 
-Puedes ver el `vídeo <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9>`_
-
 * **setgid** permite que un fichero ejecutable se ejecute con los permisos del grupo al que pertenece el fichero. Aplicado a un directorio, hace que todo lo que se cree dentro **herede el grupo del directorio** en vez del grupo principal de quien lo crea; por eso se usa en carpetas compartidas. En el ejemplo, la carpeta carpetaGA tiene permisos 770 y le añadimos el bit setgid (2770); al crear root un archivo dentro, el archivo pertenece al grupo GA:
 
   .. code-block:: bash
@@ -144,8 +166,6 @@ Puedes ver el `vídeo <https://mediateca.educa.madrid.org/video/blyluzp5zn31pil9
     #Si hacemos un ls veremos la “t” asignada:
     $ls -la / | grep tmp
     drwxrwxrwt  13 root root  4096 2011-04-24 20:55 tmp
-
-Puedes ver el `vídeo <https://mediateca.educa.madrid.org/video/ng5qlooz4vo5vbke>`_
 
 Listas de control de acceso (ACL)
 =================================

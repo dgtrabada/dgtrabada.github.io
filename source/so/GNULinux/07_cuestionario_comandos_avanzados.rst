@@ -22,9 +22,15 @@ Cuestionario comandos avanzados
         (x) &>
         ( ) >>
       - 5. ¿A dónde redirigimos la salida de un comando cuando queremos descartarla?
-        [/dev/null]
+        (x) /dev/null
+        ( ) /dev/zero
+        ( ) /tmp
+        ( ) /dev/sda
       - 6. ¿Qué muestra echo $? si el comando que acabamos de ejecutar no ha dado problemas?
-        [0|cero]
+        ( ) 1
+        ( ) ok
+        (x) 0
+        ( ) Nada
       - 7. En orden1 && orden2, ¿cuándo se ejecuta la orden2?
         (x) Solo si la orden1 termina bien (estado de salida 0)
         ( ) Solo si la orden1 falla
@@ -34,7 +40,10 @@ Cuestionario comandos avanzados
         (x) Solo si la orden1 falla
         ( ) Siempre, una detrás de otra
       - 9. ¿Qué comando envía la salida a la vez a un fichero y a la pantalla?
-        [tee]
+        (x) tee
+        ( ) cat
+        ( ) echo
+        ( ) paste
 
    2. Tenemos el archivo cal.dat:
       fichero: cal.dat
@@ -160,7 +169,10 @@ Cuestionario comandos avanzados
         ( ) 5
         ( ) error
       - 2. ¿Y con echo $a?
-        [5]
+        ( ) a
+        ( ) $a
+        (x) 5
+        ( ) Nada
       - 3. Ejecutamos a=5 y echo "a = $a" (comillas dobles), ¿qué se muestra?
         (x) a = 5
         ( ) a = $a
@@ -168,13 +180,25 @@ Cuestionario comandos avanzados
         ( ) a = 5
         (x) a = $a
       - 5. Con a=www.fsf.org, ¿qué muestra echo ${a::3}?
-        [www]
+        ( ) org
+        ( ) www.
+        (x) www
+        ( ) .fsf.org
       - 6. ¿Y echo ${a:1:3}?
-        [ww.]
+        (x) ww.
+        ( ) www
+        ( ) w.f
+        ( ) ww
       - 7. ¿Y echo ${a:3}?
-        [.fsf.org]
+        ( ) www
+        ( ) fsf.org
+        (x) .fsf.org
+        ( ) w.fsf.org
       - 8. ¿Y echo ${#a}?
-        [11|once]
+        (x) 11
+        ( ) 3
+        ( ) 9
+        ( ) 10
 
    8. Operaciones aritméticas:
       - 1. Ejecutamos a=3+4 y echo $a, ¿qué se muestra?
@@ -182,11 +206,20 @@ Cuestionario comandos avanzados
         ( ) 7
         ( ) error
       - 2. ¿Y con echo $((a))?
-        [7|siete]
+        (x) 7
+        ( ) 3+4
+        ( ) a
+        ( ) 34
       - 3. Con a=10 y b=4, ¿qué muestra echo $((a/b))? (recuerda que solo opera con enteros)
-        [2|dos]
+        ( ) 2.5
+        ( ) 3
+        (x) 2
+        ( ) 10/4
       - 4. ¿Y echo $((a%b)) (módulo o resto)?
-        [2|dos]
+        (x) 2
+        ( ) 2.5
+        ( ) 0
+        ( ) 4
       - 5. x=$((RANDOM % 10 + 1)) genera números...
         (x) del 1 al 10
         ( ) del 0 al 10
@@ -208,9 +241,15 @@ Cuestionario comandos avanzados
          empleado   : nombre4
          empleado   : nombre5
       - 1. ¿Qué muestra grep -c empleado login.dat?
-        [2|dos]
+        ( ) 1
+        ( ) 5
+        (x) 2
+        ( ) 3
       - 2. ¿Qué opción de grep selecciona las líneas que NO coinciden?
-        [-v|v]
+        (x) -v
+        ( ) -n
+        ( ) -i
+        ( ) -c
       - 3. ¿Cómo verías las líneas que contienen empleado o admin?
         (x) egrep 'empleado|admin' login.dat
         ( ) grep empleado -o admin login.dat
@@ -247,9 +286,15 @@ Cuestionario comandos avanzados
         ( ) Porque 20 es mayor que 3
         ( ) Es un error de sort
       - 2. ¿Qué opción de sort ordena numéricamente?
-        [-n|n]
+        ( ) -r
+        (x) -n
+        ( ) -k
+        ( ) -u
       - 3. ¿Y numéricamente en orden inverso?
-        [-rn|-nr|rn|nr]
+        ( ) -r
+        ( ) -n
+        ( ) -u
+        (x) -rn
       - 4. ¿Qué hace la opción -i de sed (sed -i 's/admin/ADMIN/g' login.dat)?
         (x) Edita el archivo original en su lugar
         ( ) Ignora mayúsculas y minúsculas
@@ -259,13 +304,25 @@ Cuestionario comandos avanzados
         ( ) Elimina la primera línea
         ( ) Elimina los espacios de cada línea
       - 6. ¿Qué muestra echo "Hola" | sed 's/./_/g'?
-        = ____
+        ( ) _ola
+        (x) ____
+        ( ) Hola
+        ( ) Hol_
       - 7. ¿Qué comando une línea a línea el contenido de dos archivos, en columnas?
-        [paste]
+        ( ) join
+        ( ) cat
+        ( ) cut
+        (x) paste
       - 8. ¿Qué comando combina las líneas de dos archivos que comparten el primer campo?
-        [join]
+        ( ) paste
+        (x) join
+        ( ) diff
+        ( ) sort
       - 9. ¿Qué comando muestra las diferencias entre dos archivos?
-        [diff]
+        ( ) join
+        ( ) paste
+        ( ) uniq
+        (x) diff
 
    11. Un poco de todo:
       - 1. Ejecutamos los siguientes comandos, ¿qué contendrá new_file.dat?
@@ -295,7 +352,10 @@ Cuestionario comandos avanzados
         ( ) Muestra solo el número de coincidencias
         ( ) Muestra las líneas que no coinciden
       - 6. ¿Qué opción de egrep no discrimina entre mayúsculas y minúsculas?
-        [-i|i]
+        ( ) -v
+        (x) -i
+        ( ) -c
+        ( ) -n
       - 7. En un archivo con campos separados por dos puntos (campo1:campo2), ¿cómo sacarías el segundo campo?
         (x) cut -d ':' -f2 archivo
         ( ) cut -d2 -f ':' archivo
@@ -338,9 +398,15 @@ Cuestionario comandos avanzados
         ( ) find . -type f -wc
         ( ) wc -l find . -type f
       - 2. ¿Qué muestra find . -name "*.mp4" | wc -l?
-        = 2
+        (x) 2
+        ( ) 1
+        ( ) 3
+        ( ) 8
       - 3. ¿Y find . -type f | grep documentos | wc -l?
-        = 3
+        ( ) 1
+        ( ) 2
+        (x) 3
+        ( ) 8
       - 4. ¿Cuál es la primera línea de find . -type f | sort?
         (x) ./documentos/apuntes.txt
         ( ) ./fotos/orla.jpg
@@ -362,16 +428,25 @@ Cuestionario comandos avanzados
         ( ) sort -k2 alumnos.dat
         ( ) sort -d: -f2 alumnos.dat
       - 2. ¿Qué nombre aparece en la primera línea de sort -t: -k2 alumnos.dat?
-        = marta
+        (x) marta
+        ( ) ana
+        ( ) eva
+        ( ) juan
       - 3. ¿Cómo lo ordenamos por edad, de mayor a menor?
         (x) sort -t: -k4 -rn alumnos.dat
         ( ) sort -rn alumnos.dat
         ( ) sort -t: -f4 -rn alumnos.dat
       - 4. ¿Qué nombre aparece en la primera línea de sort -t: -k4 -rn alumnos.dat?
-        = juan
+        ( ) ana
+        ( ) marta
+        (x) juan
+        ( ) luis
       - 5. ¿Cómo mostramos los alumnos de 23 años ordenados por nombre?
         (x) grep ":23$" alumnos.dat | sort -t: -k3
         ( ) sort -t: -k3 ":23$" alumnos.dat
         ( ) grep ":23$" | sort -t: -k3 alumnos.dat
       - 6. ¿Cuántas líneas muestra cut -d: -f4 alumnos.dat | sort -n | uniq?
-        = 3
+        (x) 3
+        ( ) 5
+        ( ) 2
+        ( ) 4

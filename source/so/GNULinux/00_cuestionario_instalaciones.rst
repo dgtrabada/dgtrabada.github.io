@@ -26,7 +26,10 @@ Cuestionario instalaciones
         (x) Fedora y openSUSE
         ( ) Todas
       - 5. ¿Qué gestor de paquetes usa openSUSE desde la línea de comandos?
-        = zypper
+        (x) zypper
+        ( ) apt
+        ( ) dnf
+        ( ) pacman
       - 6. ¿Qué es el sistema de inicio (init)?
         (x) El primer programa que arranca el núcleo y que pone en marcha los demás servicios
         ( ) El gestor de arranque, como GRUB
@@ -72,7 +75,10 @@ Cuestionario instalaciones
         ( ) Cambiar la red a NAT
         ( ) Borrar el disco duro virtual
       - 4. ¿Cómo se llama el nuevo instalador de openSUSE Leap 16, que funciona como una página web?
-        = Agama
+        ( ) Calamares
+        ( ) Anaconda
+        (x) Agama
+        ( ) Ubiquity
       - 5. ¿Qué es el modo Inmutable de openSUSE Leap 16?
         (x) Un sistema de solo lectura que se actualiza entero de una vez
         ( ) Una versión sin entorno gráfico
@@ -96,7 +102,10 @@ Cuestionario instalaciones
         ( ) No ocupa espacio en el disco
         ( ) Solo lo puede usar el administrador
       - 4. ¿Qué comando muestra qué swap está usando el sistema y de qué tipo es?
-        = swapon --show
+        ( ) mkswap
+        ( ) df -h
+        (x) swapon --show
+        ( ) mount
       - 5. Al instalar MX Linux hicimos una partición swap. ¿Por qué no marcamos el archivo de intercambio ni zram?
         (x) Porque ya teníamos una partición swap
         ( ) Porque MX no permite usarlos
@@ -115,14 +124,20 @@ Cuestionario instalaciones
         ( ) Cambia los repositorios del sistema
         ( ) Instala un programa nuevo
       - 3. ¿Qué comando muestra los paquetes que se pueden actualizar en Ubuntu?
-        = apt list --upgradable
+        ( ) apt search
+        (x) apt list --upgradable
+        ( ) apt autoremove
+        ( ) apt list --installed
       - 4. Un usuario estándar (sin permisos de administrador) intenta instalar un programa con sudo. ¿Qué pasa?
         ( ) Se instala igual que con un administrador
         ( ) Se instala solo para ese usuario
         (x) El sistema le dice que no está en el archivo sudoers y no se instala
         ( ) Se le pide la contraseña del administrador y se instala
       - 5. ¿Qué comando muestra los grupos a los que pertenece el usuario?
-        = groups
+        (x) groups
+        ( ) whoami
+        ( ) who
+        ( ) passwd
 
    6. Máquinas virtuales y DistroWatch:
       - 1. ¿Qué es un archivo OVA?
