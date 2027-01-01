@@ -576,10 +576,10 @@
 <h1>Comandos básicos GNU/Linux<a class="headerlink" href="#comandos-basicos-gnu-linux" title="Link to this heading">#</a></h1>
 <section id="control-de-procesos">
 <h2>Control de procesos<a class="headerlink" href="#control-de-procesos" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>ps</strong> ver procesos ps -ef</p></li>
-<li><p><strong>top, htop</strong> monitorización de procesos</p>
 <ul>
+<li><p><strong>ps</strong> ver procesos: <code class="docutils literal notranslate"><span class="pre">ps</span> <span class="pre">-ef</span></code> o <code class="docutils literal notranslate"><span class="pre">ps</span> <span class="pre">aux</span></code> (este muestra también el estado y el uso de CPU y memoria)</p></li>
+<li><p><strong>top, htop</strong> monitorización de procesos</p>
+<ul class="simple">
 <li><p><strong>PID</strong> Número único que identifica cada proceso en el sistema</p></li>
 <li><p><strong>USUARIO</strong> Nombre del usuario que es dueño del proceso</p></li>
 <li><p><strong>PR</strong> Prioridad del proceso en el sistema operativo</p></li>
@@ -598,71 +598,120 @@
 <li><p><strong>T</strong> Detenido/pausado</p></li>
 </ul>
 </li>
-<li><p><strong>Atajos de teclado</strong></p>
-<ul>
-<li><p>[Espacio] Realiza un refresco de la pantalla</p></li>
-<li><p>[h] Muestra la pantalla de ayuda</p></li>
-<li><p>[k] Mata un proceso, pedirá la ID del proceso y la señal que hay que enviarle.</p></li>
-<li><p>[n] Cambia el número de procesos que se muestran en pantalla.</p></li>
-<li><p>[u] Ordena por usuario.</p></li>
-<li><p>[M] Ordena por uso de memoria.</p></li>
-<li><p>[P] Ordena por uso del CPU.</p></li>
 </ul>
-</li>
-</ul>
+<p>Con estas teclas se maneja:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: top recién abierto" src="../../_images/top_paso1.png" />
+<p><strong>Paso 1:</strong> al ejecutar <code class="docutils literal notranslate"><span class="pre">top</span></code> se ven los procesos y se actualizan solos cada 3 segundos. Arriba está el resumen: el tiempo encendido y la carga, el número de tareas, el uso de la CPU, la memoria y el intercambio (swap). Con <strong>espacio</strong> se refresca al momento, con <strong>h</strong> se abre la ayuda y con <strong>q</strong> se sale.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: las columnas" src="../../_images/top_paso2.png" />
+<p><strong>Paso 2:</strong> cada fila es un proceso y cada columna, uno de los datos de la lista de arriba (PID, USUARIO, PR, NI...). El primero es <code class="docutils literal notranslate"><span class="pre">yes</span></code>, un programa que hemos dejado en segundo plano para gastar CPU.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: P, ordenar por CPU" src="../../_images/top_paso3.png" />
+<p><strong>Paso 3:</strong> pulsa <strong>P</strong> (mayúscula) para ordenar por uso de la CPU: los que más gastan, arriba. Es el orden con el que se abre <code class="docutils literal notranslate"><span class="pre">top</span></code>. El estado <strong>I</strong> que tienen algunos procesos del kernel quiere decir que están inactivos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: M, ordenar por memoria" src="../../_images/top_paso4.png" />
+<p><strong>Paso 4:</strong> pulsa <strong>M</strong> (mayúscula) para ordenar por uso de la memoria. Ahora <code class="docutils literal notranslate"><span class="pre">yes</span></code> ya no sale el primero: gasta mucha CPU, pero casi nada de memoria.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: u, elegir un usuario" src="../../_images/top_paso5.png" />
+<p><strong>Paso 5:</strong> pulsa <strong>u</strong>, escribe el nombre del usuario (aquí <strong>tunombre</strong>) y pulsa Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: solo los procesos de tunombre" src="../../_images/top_paso6.png" />
+<p><strong>Paso 6:</strong> ya solo se ven los procesos de <strong>tunombre</strong>. Para volver a verlos todos, pulsa <strong>u</strong> e Intro sin escribir nada.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: n, número de procesos" src="../../_images/top_paso7.png" />
+<p><strong>Paso 7:</strong> pulsa <strong>n</strong>, escribe <strong>5</strong> y pulsa Intro para ver solo 5 procesos. Con <strong>0</strong> vuelven a salir todos.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: k, matar un proceso" src="../../_images/top_paso8.png" />
+<p><strong>Paso 8:</strong> pulsa <strong>k</strong>, escribe el PID del proceso (si pulsas Intro sin escribir nada, es el primero de la lista, aquí <code class="docutils literal notranslate"><span class="pre">yes</span></code>) y después la señal: Intro para la <strong>15</strong>, que le pide que termine, o <strong>9</strong> para matarlo a la fuerza.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: el proceso ya no está" src="../../_images/top_paso9.png" />
+<p><strong>Paso 9:</strong> <code class="docutils literal notranslate"><span class="pre">yes</span></code> ha desaparecido de la lista. Solo puedes matar tus procesos; para los de otros usuarios hay que abrirlo con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">top</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: htop" src="../../_images/top_paso10.png" />
+<p><strong>Paso 10:</strong> <code class="docutils literal notranslate"><span class="pre">htop</span></code> hace lo mismo en color, con una barra para cada CPU y para la memoria. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">htop</span></code>. Te mueves con las flechas y abajo están las teclas: <strong>F4</strong> filtrar, <strong>F6</strong> elegir el orden, <strong>F9</strong> matar el proceso seleccionado y <strong>F10</strong> salir.</p>
+</div>
+</div>
 </li>
 <li><p><strong>nice</strong> ejecuta un comando con una prioridad determinada; <strong>renice</strong> modifica la prioridad de un proceso en ejecución</p></li>
-<li><p><strong>kill</strong> mata procesos</p></li>
+<li><p><strong>kill</strong> mata procesos</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">kill</span> <span class="pre">PID</span></code> le pide al proceso que termine</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kill</span> <span class="pre">-9</span> <span class="pre">PID</span></code> lo mata a la fuerza, cuando no hace caso al anterior</p></li>
+</ul>
+</li>
+<li><p><strong>xkill</strong> cierra a la fuerza un programa gráfico haciendo clic en su ventana</p></li>
 <li><p><strong>pstree</strong> muestra en vista de árbol (de forma jerárquica) una lista de los procesos en ejecución.</p></li>
 <li><p><strong>nohup</strong> permite mantener la ejecución de un comando pese a salir de la terminal</p></li>
-<li><p><strong>jobs, fg, bg, Ctrl+C, Ctrl+Z</strong></p></li>
+<li><p><strong>jobs, fg, bg, Ctrl+C, Ctrl+Z</strong> manejan los trabajos de la terminal:</p></li>
 </ul>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span><span class="w">    </span><span class="c1">#mandamos al segundo plano añadiendo &amp; al final</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span><span class="w"> </span><span class="m">7768</span>
-$<span class="w"> </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">2</span><span class="o">]</span><span class="w"> </span><span class="m">7770</span>
-$<span class="w"> </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span><span class="w"> </span><span class="m">7771</span>
-$<span class="w"> </span><span class="nb">jobs</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span><span class="w">   </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">2</span><span class="o">]</span>-<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span>+<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-$<span class="w"> </span><span class="nb">fg</span><span class="w"> </span>%1<span class="w">         </span><span class="c1">#lo traemos al primer plano, bloquea la terminal</span>
-sleep<span class="w"> </span>10m<span class="w">       </span><span class="c1">#para desbloquear terminal y no matar el proceso Ctrl+Z</span>
-^Z
-<span class="o">[</span><span class="m">1</span><span class="o">]</span>+<span class="w">  </span>Detenido<span class="w">                </span>sleep<span class="w"> </span>10m
-$<span class="w"> </span><span class="nb">jobs</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span>+<span class="w">  </span>Detenido<span class="w">                </span>sleep<span class="w"> </span>10m
-<span class="o">[</span><span class="m">2</span><span class="o">]</span><span class="w">   </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span>-<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-$<span class="w"> </span><span class="nb">bg</span><span class="w"> </span>%1<span class="w">         </span><span class="c1">#lo volvemos a mandar al segundo plano</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span>+<span class="w"> </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-$<span class="w"> </span><span class="nb">jobs</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span><span class="w">   </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">2</span><span class="o">]</span>-<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span>+<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-$<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>%1<span class="w">      </span><span class="c1">#matamos el proceso 1</span>
-$<span class="w"> </span><span class="nb">jobs</span>
-<span class="o">[</span><span class="m">1</span><span class="o">]</span><span class="w">   </span>Terminado<span class="w">               </span>sleep<span class="w"> </span>10m
-<span class="o">[</span><span class="m">2</span><span class="o">]</span>-<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span>+<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-$<span class="w"> </span><span class="nb">fg</span><span class="w"> </span>%2<span class="w">        </span><span class="c1">#traemos el proceso 2 al primer plano</span>
-sleep<span class="w"> </span>10m<span class="w">      </span><span class="c1">#para matar el proceso Ctrl+C</span>
-^C
-$<span class="w"> </span><span class="nb">jobs</span>
-<span class="o">[</span><span class="m">3</span><span class="o">]</span>+<span class="w">  </span>Ejecutando<span class="w">              </span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span>
-
-
-sleep<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="p">&amp;</span><span class="w"> </span><span class="c1"># Ponemos tarea en segundo plano añadiendo &amp; al final del comando.</span>
-<span class="nb">fg</span><span class="w"> </span>%1<span class="w">      </span><span class="c1"># Ponerlo en primer plano</span>
-<span class="nb">bg</span><span class="w"> </span>%1
-Ctrl+Z<span class="w">     </span><span class="c1"># para detener una tarea en primer plano</span>
-Ctrl+C<span class="w">     </span><span class="c1"># para cancelar una tarea en primer plano</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sleep<span class="w"> </span>10m<span class="w"> </span><span class="p">&amp;</span><span class="w">  </span><span class="c1"># lo ponemos en segundo plano añadiendo &amp; al final del comando</span>
+<span class="nb">jobs</span><span class="w">         </span><span class="c1"># lista los trabajos con su número</span>
+<span class="nb">fg</span><span class="w"> </span>%1<span class="w">        </span><span class="c1"># trae el trabajo 1 al primer plano</span>
+Ctrl+Z<span class="w">       </span><span class="c1"># detiene (pausa) el que está en primer plano</span>
+<span class="nb">bg</span><span class="w"> </span>%1<span class="w">        </span><span class="c1"># lo continúa en segundo plano</span>
+Ctrl+C<span class="w">       </span><span class="c1"># cancela el que está en primer plano</span>
+<span class="nb">kill</span><span class="w"> </span>%1<span class="w">      </span><span class="c1"># mata el trabajo 1</span>
 </pre></div>
 </div>
-<p><strong>/etc/security/limits.conf</strong> es utilizado en sistemas Unix y Linux para configurar límites de recursos y privilegios para usuarios y grupos. Este archivo permite establecer restricciones específicas sobre cómo los usuarios pueden utilizar los recursos del sistema, como la cantidad de memoria, la cantidad de procesos, el número de archivos abiertos, entre otros. También se utiliza para establecer prioridades y políticas de programación para procesos específicos.
-Los límites definidos en &quot;/etc/security/limits.conf&quot; son aplicados por el sistema de gestión de límites de recursos (RLIMIT) del kernel. Esto permite evitar el uso excesivo de recursos por parte de usuarios o grupos, lo que podría llevar a una degradación del rendimiento del sistema o incluso a problemas de seguridad.</p>
-<p><strong>/proc/self</strong> es un atajo que permite a un proceso acceder a información sobre sí mismo a través del sistema de archivos virtual /proc, que proporciona una ventana al kernel para monitorear y gestionar procesos y recursos del sistema.</p>
+<p>Por ejemplo, con tres trabajos a la vez:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: tres trabajos en segundo plano" src="../../_images/jobs_paso1.png" />
+<p><strong>Paso 1:</strong> ejecuta tres veces <code class="docutils literal notranslate"><span class="pre">sleep</span> <span class="pre">10m</span> <span class="pre">&amp;</span></code>. El <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> del final los manda al segundo plano, y la terminal queda libre. Entre corchetes sale el número del trabajo y al lado su PID.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: jobs" src="../../_images/jobs_paso2.png" />
+<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">jobs</span></code> lista los trabajos: los tres se están ejecutando. El <strong>+</strong> marca el trabajo actual, el que usan <code class="docutils literal notranslate"><span class="pre">fg</span></code> y <code class="docutils literal notranslate"><span class="pre">bg</span></code> si no pones número.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: fg %1" src="../../_images/jobs_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">fg</span> <span class="pre">%1</span></code> trae el trabajo 1 al primer plano. La terminal queda bloqueada hasta que termine.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Ctrl+Z" src="../../_images/jobs_paso4.png" />
+<p><strong>Paso 4:</strong> <strong>Ctrl+Z</strong> lo detiene sin matarlo, y recuperas la terminal.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: el trabajo 1 está detenido" src="../../_images/jobs_paso5.png" />
+<p><strong>Paso 5:</strong> con <code class="docutils literal notranslate"><span class="pre">jobs</span></code> se ve que el 1 está detenido y los otros dos siguen.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: bg %1" src="../../_images/jobs_paso6.png" />
+<p><strong>Paso 6:</strong> <code class="docutils literal notranslate"><span class="pre">bg</span> <span class="pre">%1</span></code> lo continúa en segundo plano: vuelven a ejecutarse los tres (hemos limpiado la pantalla con <code class="docutils literal notranslate"><span class="pre">clear</span></code>).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: kill %1" src="../../_images/jobs_paso7.png" />
+<p><strong>Paso 7:</strong> <code class="docutils literal notranslate"><span class="pre">kill</span> <span class="pre">%1</span></code> mata el trabajo 1. Quedan el 2 y el 3.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: Ctrl+C" src="../../_images/jobs_paso8.png" />
+<p><strong>Paso 8:</strong> <code class="docutils literal notranslate"><span class="pre">fg</span> <span class="pre">%2</span></code> trae el trabajo 2 al primer plano y <strong>Ctrl+C</strong> lo cancela. Solo queda el 3.</p>
+</div>
+</div>
+<p><strong>/etc/security/limits.conf</strong> limita lo que puede gastar cada usuario o grupo (procesos, archivos abiertos, memoria...), para que uno solo no bloquee el equipo. Cada línea lleva el usuario o <code class="docutils literal notranslate"><span class="pre">&#64;grupo</span></code>, el tipo, el recurso y el valor:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>alumno<span class="w">       </span>soft<span class="w">   </span>nproc<span class="w">    </span><span class="m">100</span><span class="w">    </span><span class="c1"># límite normal: el usuario puede subirlo hasta el hard</span>
+alumno<span class="w">       </span>hard<span class="w">   </span>nproc<span class="w">    </span><span class="m">200</span><span class="w">    </span><span class="c1"># máximo que no puede pasar</span>
+@profesores<span class="w">  </span>hard<span class="w">   </span>nofile<span class="w">   </span><span class="m">4096</span><span class="w">   </span><span class="c1"># archivos abiertos, para un grupo</span>
+</pre></div>
+</div>
+<p>Se aplica al volver a iniciar sesión. Con <code class="docutils literal notranslate"><span class="pre">ulimit</span> <span class="pre">-u</span></code> ves tu límite de procesos y con <code class="docutils literal notranslate"><span class="pre">ulimit</span> <span class="pre">-n</span></code> el de archivos abiertos.</p>
+<p><strong>/proc</strong> es una carpeta virtual donde el kernel muestra la información de los procesos: cada uno tiene la suya, con su PID. <strong>/proc/self</strong> es un enlace a la del proceso que la consulta.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/proc/1/status<span class="w">      </span><span class="c1"># nombre, estado, memoria... del proceso 1</span>
+cat<span class="w"> </span>/proc/self/status<span class="w">   </span><span class="c1"># los del propio cat</span>
+</pre></div>
+</div>
+<p>Para repasar los procesos, haz el <a class="reference internal" href="01_cuestionario_procesos.html"><span class="doc">Cuestionario gestión de procesos</span></a>.</p>
 </section>
 <section id="ficheros-y-directorios">
 <h2>Ficheros y directorios<a class="headerlink" href="#ficheros-y-directorios" title="Link to this heading">#</a></h2>
@@ -677,8 +726,34 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 </pre></div>
 </div>
 </li>
-<li><p><strong>ln -s</strong> crea enlaces simbólicos; sin la opción -s, ln crea enlaces duros (solo sobre archivos, comparten el mismo inodo)</p>
-<img alt="../../_images/ln_s.png" src="../../_images/ln_s.png" />
+<li><p><strong>ln -s</strong> crea enlaces simbólicos; sin la opción <code class="docutils literal notranslate"><span class="pre">-s</span></code>, <strong>ln</strong> crea enlaces duros:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: un archivo y su inodo" src="../../_images/enlaces_paso1.png" />
+<p><strong>Paso 1:</strong> creamos <code class="docutils literal notranslate"><span class="pre">a.dat</span></code> y lo listamos con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-li</span></code>. El primer número es su <strong>inodo</strong>, que identifica al archivo en el disco. El <strong>1</strong> que hay después de los permisos es el número de nombres (enlaces duros) que tiene.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: enlace duro" src="../../_images/enlaces_paso2.png" />
+<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">a.dat</span> <span class="pre">linkH.dat</span></code> crea un <strong>enlace duro</strong>: otro nombre para el mismo archivo. Los dos tienen <strong>el mismo inodo</strong> y el número de enlaces pasa de 1 a <strong>2</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: enlace simbólico o blando" src="../../_images/enlaces_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">-s</span> <span class="pre">a.dat</span> <span class="pre">linkS.dat</span></code> crea un <strong>enlace simbólico</strong> (o blando): una especie de acceso directo que guarda la ruta del original. Tiene <strong>su propio inodo</strong>, sus permisos empiezan por <strong>l</strong> y se ve adónde apunta con <code class="docutils literal notranslate"><span class="pre">-&gt;</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: se escribe en uno y cambia en todos" src="../../_images/enlaces_paso4.png" />
+<p><strong>Paso 4:</strong> añadimos una línea a <code class="docutils literal notranslate"><span class="pre">linkH.dat</span></code> y aparece en los tres, porque todos llevan al mismo contenido.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: borramos el original" src="../../_images/enlaces_paso5.png" />
+<p><strong>Paso 5:</strong> al borrar <code class="docutils literal notranslate"><span class="pre">a.dat</span></code>, el enlace duro <strong>conserva el contenido</strong>: el archivo solo desaparece cuando se borra su último nombre. El simbólico queda <strong>roto</strong> (en rojo), porque apunta a algo que ya no existe: <em>No such file or directory</em>, no existe el archivo o el directorio.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: enlaces a carpetas" src="../../_images/enlaces_paso6.png" />
+<p><strong>Paso 6:</strong> a una carpeta se le puede hacer un enlace simbólico, pero no uno duro: <em>hard link not allowed for directory</em>, no se permiten enlaces duros a directorios.</p>
+</div>
+</div>
+<p>Lo normal es usar <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">-s</span></code>, que vale para carpetas y entre discos o particiones distintas; el enlace duro, no.</p>
 </li>
 <li><p><strong>stat</strong> muestra información del inodo</p></li>
 <li><p><strong>cp -r</strong> copiar</p></li>
@@ -686,6 +761,7 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 <li><p><strong>rm -fr</strong> borrar</p></li>
 <li><p><strong>touch</strong> crea un archivo vacío o actualiza su fecha de modificación</p></li>
 <li><p><strong>mkdir</strong> crear directorio</p></li>
+<li><p><strong>tree</strong> muestra las carpetas y los archivos en forma de árbol: <code class="docutils literal notranslate"><span class="pre">tree</span> <span class="pre">H</span></code>. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">tree</span></code></p></li>
 <li><p><strong>cd</strong> cambiar directorio</p>
 <ul class="simple">
 <li><p>Entrar en A : <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">A</span></code></p></li>
@@ -694,8 +770,16 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 <li><p>Volver al directorio anterior : <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">-</span></code></p></li>
 </ul>
 </li>
+<li><p><strong>date</strong> muestra la fecha y la hora</p></li>
+<li><p><strong>cal</strong> muestra el calendario del mes; <code class="docutils literal notranslate"><span class="pre">cal</span> <span class="pre">2027</span></code> muestra el año entero. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">ncal</span></code></p></li>
 <li><p><strong>whereis</strong> localiza los archivos binarios (ejecutables), páginas de manual (man) y archivos fuente de un comando o programa</p></li>
-<li><p><strong>pwd</strong> muestra tu ubicación como <strong>ruta absoluta</strong> (ej: /home/usuario/docs), que empieza desde / y es fija. Las <strong>rutas relativas</strong> (ej: docs) dependen del directorio actual: si pwd dice /home/usuario/docs, entonces es la ruta relativa docs y /home/usuario/docs la ruta absoluta</p></li>
+<li><p><strong>pwd</strong> muestra la carpeta en la que estás</p></li>
+<li><p><strong>Rutas</strong>: si estás en <code class="docutils literal notranslate"><span class="pre">/home/tunombre</span></code> y quieres entrar en <code class="docutils literal notranslate"><span class="pre">docs</span></code>:</p>
+<ul class="simple">
+<li><p>con la <strong>ruta absoluta</strong>, que empieza por <code class="docutils literal notranslate"><span class="pre">/</span></code> y vale desde cualquier sitio: <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">/home/tunombre/docs</span></code></p></li>
+<li><p>con la <strong>ruta relativa</strong>, que depende de la carpeta en la que estás: <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">docs</span></code></p></li>
+</ul>
+</li>
 <li><p><strong>locate</strong> es muy rápido porque busca en una base de datos preconstruida</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>locate<span class="w"> </span>sshd_config
 locate<span class="w"> </span><span class="s2">&quot;*.ssh&quot;</span>
@@ -706,18 +790,18 @@ sudo<span class="w"> </span>updatedb<span class="w">                   </span><s
 </div>
 </li>
 <li><p><strong>find</strong> busca en tiempo real recorriendo el sistema de archivos</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>find<span class="w"> </span>/etc<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w">     </span><span class="c1"># Busca en el directorio /etc (y todos sus subdirectorios) un archivo llamado exactamente &quot;sshd_config&quot;</span>
-find<span class="w"> </span>/etc<span class="w"> </span>-iname<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w">    </span><span class="c1"># ignorando mayúsculas/minúsculas</span>
-find<span class="w"> </span>/etc<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w"> </span>-ls<span class="w"> </span><span class="c1"># muestra permisos, dueño, tamaño, etc.</span>
-find<span class="w"> </span>.<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*dat&quot;</span><span class="w">                </span><span class="c1"># las comillas evitan que el shell expanda el *</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>find<span class="w"> </span>/etc<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w">                            </span><span class="c1"># Busca en el directorio /etc (y todos sus subdirectorios) un archivo llamado exactamente &quot;sshd_config&quot;</span>
+find<span class="w"> </span>/etc<span class="w"> </span>-iname<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w">                           </span><span class="c1"># ignorando mayúsculas/minúsculas</span>
+find<span class="w"> </span>/etc<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;sshd_config&quot;</span><span class="w"> </span>-ls<span class="w">                        </span><span class="c1"># muestra permisos, dueño, tamaño, etc.</span>
+find<span class="w"> </span>.<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*dat&quot;</span><span class="w">                                      </span><span class="c1"># las comillas evitan que el shell expanda el *</span>
 find<span class="w"> </span>.<span class="w"> </span>-not<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*dat&quot;</span>
-find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-size<span class="w"> </span>+20M<span class="w">         </span><span class="c1"># para buscar por tamaño</span>
-find<span class="w"> </span>/home<span class="w"> </span>-size<span class="w"> </span>1M<span class="w">               </span><span class="c1"># exactamente de 1MB. +1M busca los mayores y con -1M los menores de 1MB</span>
-find<span class="w"> </span>.<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w">        </span><span class="c1"># solo en el directorio actual, sin entrar en subdirectorios (d directorios, f ficheros)</span>
-find<span class="w"> </span>.<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.jpg&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.png&quot;</span><span class="w">   </span><span class="c1"># -o: cumple una condición u otra</span>
-find<span class="w"> </span>.<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.jpg&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.png&quot;</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span>-size<span class="w"> </span>+100k<span class="w">   </span><span class="c1"># los paréntesis agrupan; van con \ para que no los interprete el shell</span>
-find<span class="w"> </span>~<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-executable<span class="w">        </span><span class="c1"># ficheros ejecutables</span>
-find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-empty<span class="w">             </span><span class="c1"># ficheros vacíos</span>
+find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-size<span class="w"> </span>+20M<span class="w">                                </span><span class="c1"># para buscar por tamaño</span>
+find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-size<span class="w"> </span>-1024k<span class="w">                              </span><span class="c1"># de menos de 1 MB (con -1M solo salen los vacíos, porque find redondea hacia arriba)</span>
+find<span class="w"> </span>.<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w">                               </span><span class="c1"># solo en el directorio actual, sin entrar en subdirectorios (d directorios, f ficheros)</span>
+find<span class="w"> </span>.<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.jpg&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.png&quot;</span><span class="w">                    </span><span class="c1"># -o: cumple una condición u otra</span>
+find<span class="w"> </span>.<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.jpg&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.png&quot;</span><span class="w"> </span><span class="se">\)</span><span class="w"> </span>-size<span class="w"> </span>+100k<span class="w">  </span><span class="c1"># los paréntesis agrupan; van con \ para que no los interprete el shell</span>
+find<span class="w"> </span>~<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-executable<span class="w">                               </span><span class="c1"># ficheros ejecutables</span>
+find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-empty<span class="w">                                    </span><span class="c1"># ficheros vacíos</span>
 </pre></div>
 </div>
 </li>
@@ -736,7 +820,7 @@ find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </spa
 <h2>Visualizadores de archivos<a class="headerlink" href="#visualizadores-de-archivos" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>cat</strong> visualizar el contenido del archivo, si queremos numerar las líneas <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">-n</span></code></p></li>
-<li><p><strong>more</strong> ver archivos página por página, si queremos abrir el archivo comenzando en la línea número n <code class="docutils literal notranslate"><span class="pre">more</span> <span class="pre">+n</span></code>, more +50 acceso.log</p></li>
+<li><p><strong>more</strong> ver archivos página por página, si queremos abrir el archivo comenzando en la línea número n <code class="docutils literal notranslate"><span class="pre">more</span> <span class="pre">+n</span></code>, more +50 acceso.log. Con <strong>espacio</strong> se avanza una página, con <strong>b</strong> se retrocede y con <strong>q</strong> se sale</p></li>
 <li><p><strong>less</strong> visor avanzado con navegación completa</p></li>
 </ul>
 </section>
@@ -744,26 +828,44 @@ find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </spa
 <h2>Editor vi<a class="headerlink" href="#editor-vi" title="Link to this heading">#</a></h2>
 <ul>
 <li><p><strong>vi hola.dat</strong> abrir y editar el archivo hola.dat</p>
-<ul class="simple">
-<li><p>i -&gt; modo insertar</p></li>
-<li><p>&lt;esc&gt; -&gt; modo comandos</p></li>
-<li><p>:w -&gt; guardar</p></li>
-<li><p>:q -&gt; salir</p></li>
-<li><p>:wq -&gt; guardar y salir</p></li>
-<li><p>:q! -&gt; salir sin guardar</p></li>
-<li><p>:n  -&gt; ir a la linea n</p></li>
-<li><p>shift + R -&gt; REEMPLAZAR</p></li>
-<li><p>/cadena -&gt; buscar cadena (n, shift+n)</p></li>
-<li><p>N yy -&gt; copiar N lineas</p></li>
-<li><p>N dd -&gt; borrar N lineas</p></li>
-<li><p>p -&gt; pegar</p></li>
-<li><p>u -&gt; undo</p></li>
-<li><p>:redo -&gt; rehacer</p></li>
-<li><p>:%s/cadena1/cadena2/g -&gt; sustituir una cadena</p></li>
-<li><p>G -&gt; ir al final del archivo</p></li>
-<li><p>:set number -&gt; ver los números de línea (:set nu ; :set nonu)</p></li>
-<li><p>ctrl + V, bajar N líneas, shift + I, #, &lt;esc&gt; -&gt; comentar N líneas (añade # al principio de cada línea)</p></li>
-<li><p>ctrl + V, bajar N líneas, x -&gt; descomentar N líneas (borra el # del principio)</p></li>
+<ul>
+<li><p>Cambiar de modo</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>i<span class="w">                      </span><span class="c1"># modo insertar, para escribir</span>
+Esc<span class="w">                    </span><span class="c1"># vuelve al modo comandos: todo lo demás se usa en este modo</span>
+Shift<span class="w"> </span>+<span class="w"> </span>R<span class="w">              </span><span class="c1"># reemplazar: escribe encima de lo que hay</span>
+</pre></div>
+</div>
+</li>
+<li><p>Guardar y salir</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>:w<span class="w">                     </span><span class="c1"># guardar</span>
+:q<span class="w">                     </span><span class="c1"># salir</span>
+:wq<span class="w">                    </span><span class="c1"># guardar y salir</span>
+:q!<span class="w">                    </span><span class="c1"># salir sin guardar</span>
+:e<span class="w"> </span>otro.dat<span class="w">            </span><span class="c1"># abrir otro archivo sin salir de vi</span>
+</pre></div>
+</div>
+</li>
+<li><p>Moverse y buscar</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>:25<span class="w">                    </span><span class="c1"># ir a la línea 25</span>
+G<span class="w">                      </span><span class="c1"># ir al final del archivo</span>
+/cadena<span class="w">                </span><span class="c1"># buscar una cadena (n siguiente, Shift + N anterior)</span>
+:set<span class="w"> </span>nu<span class="w">                </span><span class="c1"># ver los números de línea (:set nonu los quita)</span>
+</pre></div>
+</div>
+</li>
+<li><p>Editar</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>x<span class="w">                      </span><span class="c1"># borrar el carácter que hay bajo el cursor</span>
+dd<span class="w">                     </span><span class="c1"># borrar la línea (5dd borra 5 líneas)</span>
+yy<span class="w">                     </span><span class="c1"># copiar la línea (5yy copia 5 líneas)</span>
+p<span class="w">                      </span><span class="c1"># pegar lo copiado o lo borrado</span>
+u<span class="w">                      </span><span class="c1"># deshacer (también :undo)</span>
+Ctrl<span class="w"> </span>+<span class="w"> </span>r<span class="w">               </span><span class="c1"># rehacer lo deshecho (también :redo)</span>
+:%s/cadena1/cadena2/g<span class="w">  </span><span class="c1"># sustituir una cadena por otra en todo el archivo</span>
+</pre></div>
+</div>
+</li>
+<li><p>Comentar varias líneas: <code class="docutils literal notranslate"><span class="pre">Ctrl</span> <span class="pre">+</span> <span class="pre">v</span></code>, bajar las líneas, <code class="docutils literal notranslate"><span class="pre">Shift</span> <span class="pre">+</span> <span class="pre">I</span></code>, <code class="docutils literal notranslate"><span class="pre">#</span></code> y <code class="docutils literal notranslate"><span class="pre">Esc</span></code></p></li>
+<li><p>Descomentarlas: <code class="docutils literal notranslate"><span class="pre">Ctrl</span> <span class="pre">+</span> <span class="pre">v</span></code>, bajar las líneas y <code class="docutils literal notranslate"><span class="pre">x</span></code></p></li>
 </ul>
 <p>Para establecer la configuración por defecto usamos el archivo .vimrc, por ejemplo:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>~/.vimrc
@@ -810,11 +912,41 @@ hola.sh
 </section>
 <section id="compresion">
 <h2>Compresión<a class="headerlink" href="#compresion" title="Link to this heading">#</a></h2>
-<ul>
-<li><p><strong>tar, gzip, gunzip, zip</strong> combina una colección de archivos y carpetas en un solo archivo (conocido como &quot;tarball&quot;). Luego, puedes usar gzip (u otras herramientas como bzip2 o xz) para comprimir ese archivo .tar.</p>
-<img alt="../../_images/tar.png" src="../../_images/tar.png" />
-</li>
+<ul class="simple">
+<li><p><strong>tar</strong> junta una carpeta en un solo archivo, pero no lo comprime</p></li>
+<li><p><strong>gzip</strong> comprime un archivo y <strong>gunzip</strong> lo descomprime; con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-z</span></code> se hace todo de una vez (también hay otros compresores, como bzip2 o xz)</p></li>
+<li><p><strong>zip</strong> junta y comprime a la vez; se extrae con <strong>unzip</strong></p></li>
 </ul>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: gzip no comprime carpetas" src="../../_images/tar_paso1.png" />
+<p><strong>Paso 1:</strong> tenemos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code>, con un archivo dentro. <code class="docutils literal notranslate"><span class="pre">gzip</span></code> solo comprime archivos sueltos: con una carpeta responde <em>A is a directory -- ignored</em>, es un directorio y lo ignora. Primero hay que juntarla en un solo archivo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: tar junta la carpeta" src="../../_images/tar_paso2.png" />
+<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-cvf</span> <span class="pre">A.tar</span> <span class="pre">A</span></code> junta la carpeta en un archivo: <strong>c</strong> crear, <strong>v</strong> mostrar lo que va metiendo y <strong>f</strong> el nombre del archivo, que va justo detrás. No comprime: <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> ocupa 1,3 MB, como el original.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: gzip comprime el .tar" src="../../_images/tar_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">gzip</span> <span class="pre">A.tar</span></code> lo comprime: pasa de 1,3 MB a 419 KB. El archivo <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> desaparece y en su lugar queda <code class="docutils literal notranslate"><span class="pre">A.tar.gz</span></code>. Para deshacerlo está <code class="docutils literal notranslate"><span class="pre">gunzip</span> <span class="pre">A.tar.gz</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: las dos cosas de una vez" src="../../_images/tar_paso4.png" />
+<p><strong>Paso 4:</strong> con la <strong>z</strong> de gzip, <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-czvf</span> <span class="pre">A.tar.gz</span> <span class="pre">A</span></code> junta y comprime a la vez. Es lo que se usa normalmente, y el resultado ocupa lo mismo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: ver lo que hay dentro" src="../../_images/tar_paso5.png" />
+<p><strong>Paso 5:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-tvzf</span> <span class="pre">A.tar.gz</span></code> lista el contenido sin extraerlo: <strong>t</strong> en lugar de <strong>c</strong>. Viene bien para comprobar una copia.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: extraer" src="../../_images/tar_paso6.png" />
+<p><strong>Paso 6:</strong> borramos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code> y la recuperamos con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-xzvf</span> <span class="pre">A.tar.gz</span></code>: <strong>x</strong> de extraer. Se extrae en la carpeta en la que estás, y el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> no se borra.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: zip" src="../../_images/tar_paso7.png" />
+<p><strong>Paso 7:</strong> <code class="docutils literal notranslate"><span class="pre">zip</span> <span class="pre">-r</span> <span class="pre">A.zip</span> <span class="pre">A</span></code> junta y comprime él solo; la <strong>r</strong> es para que incluya lo que hay dentro de la carpeta. Con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">-l</span> <span class="pre">A.zip</span></code> se ve el contenido y con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">A.zip</span></code> se extrae. Ocupa lo mismo que el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> y es cómodo para compartir con Windows.</p>
+</div>
+</div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-czvf<span class="w"> </span>A.tar.gz<span class="w"> </span>carpeta/<span class="w">   </span><span class="c1"># crear el tarball comprimido con gzip</span>
 tar<span class="w"> </span>-xzvf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># extraerlo</span>
 tar<span class="w"> </span>-tvzf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># listar los archivos sin descomprimir</span>
@@ -878,7 +1010,7 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 </pre></div>
 </div>
 </li>
-<li><p><strong>NetPlan</strong> es la nueva utilidad para configurar la red, el antiguo /etc/network/interfaces ya no funciona. Debemos configurar <code class="docutils literal notranslate"><span class="pre">/etc/netplan/01-*.yaml</span></code>, por ejemplo:</p>
+<li><p><strong>NetPlan</strong> es la nueva utilidad para configurar la red, el antiguo /etc/network/interfaces ya no funciona. Se configura en un archivo <code class="docutils literal notranslate"><span class="pre">.yaml</span></code> de <code class="docutils literal notranslate"><span class="pre">/etc/netplan</span></code> (el nombre cambia según la instalación), por ejemplo:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">network</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">ethernets</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enp0s3</span><span class="p">:</span>
@@ -893,8 +1025,8 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 </pre></div>
 </div>
 </li>
-<li><p><strong>Probar NetPlan</strong></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>netplan<span class="w"> </span>--debug<span class="w"> </span>apply
+<li><p><strong>Probar NetPlan</strong>: aplica los cambios y, si no los confirmas con Intro en 120 segundos, vuelve a la configuración anterior</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>netplan<span class="w"> </span>try
 </pre></div>
 </div>
 </li>
@@ -919,22 +1051,99 @@ VBoxManage<span class="w"> </span>controlvm<span class="w"> </span><span class="
 <ul>
 <li><p><strong>gparted</strong> editor de particiones para el entorno de escritorio GNOME</p></li>
 <li><p><strong>fdisk</strong> utilidad de línea de comandos que se utiliza para manejar particiones de discos duros en sistemas operativos (<a class="reference external" href="https://mediateca.educa.madrid.org/video/3ehvjqglgqchzd3j">vídeo</a>).</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>fdisk<span class="w"> </span>-l<span class="w"> </span><span class="c1"># muestra discos y particiones que hay en el sistema</span>
-fdisk<span class="w"> </span>/dev/sdX<span class="w"> </span><span class="c1">#para hacer el particionado del disco /dev/sdX</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>fdisk<span class="w"> </span>-l<span class="w">         </span><span class="c1"># muestra discos y particiones que hay en el sistema</span>
+fdisk<span class="w"> </span>/dev/sdX<span class="w">   </span><span class="c1"># para hacer el particionado del disco /dev/sdX</span>
 <span class="w">  </span><span class="c1"># o crear nueva tabla de particiones (MSDOS)</span>
 <span class="w">  </span><span class="c1"># n crear nueva particion (para poner tamaño +25G)</span>
+<span class="w">  </span><span class="c1"># p ver la tabla de particiones</span>
 <span class="w">  </span><span class="c1"># w escribir los cambios</span>
 </pre></div>
 </div>
+<p>Por ejemplo, para crear una partición de 1 GB en un disco nuevo, darle formato y montarla:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: localizar el disco" src="../../_images/fdisk_paso1.png" />
+<p><strong>Paso 1:</strong> con <code class="docutils literal notranslate"><span class="pre">lsblk</span></code> miramos qué disco es el nuevo: <code class="docutils literal notranslate"><span class="pre">sdb</span></code>, de 5 GB y sin particiones. En <code class="docutils literal notranslate"><span class="pre">sda</span></code> está el sistema, ese no se toca. La opción <code class="docutils literal notranslate"><span class="pre">-e7</span></code> oculta los discos <code class="docutils literal notranslate"><span class="pre">loop</span></code> de los paquetes Snap.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: abrir el disco con fdisk" src="../../_images/fdisk_paso2.png" />
+<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">fdisk</span> <span class="pre">/dev/sdb</span></code> abre el disco entero, sin número de partición. Como está vacío, le crea una tabla de particiones MBR (<code class="docutils literal notranslate"><span class="pre">dos</span></code>); para que sea GPT, pulsa <strong>g</strong>. Hasta que no escribas los cambios, el disco no se toca.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: n, partición nueva" src="../../_images/fdisk_paso3.png" />
+<p><strong>Paso 3:</strong> pulsa <strong>n</strong> para crear una partición: <strong>p</strong> (primaria), número <strong>1</strong>, Intro para aceptar el primer sector y <strong>+1G</strong> en el último para que ocupe 1 GB. Si en el último pulsas Intro, ocupa todo el espacio libre.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: p, ver cómo queda" src="../../_images/fdisk_paso4.png" />
+<p><strong>Paso 4:</strong> pulsa <strong>p</strong> para ver la tabla antes de guardarla: aparece <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>, de 1 GB. Si te has equivocado, con <strong>d</strong> borras la partición y con <strong>q</strong> sales sin guardar nada.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: w, escribir los cambios" src="../../_images/fdisk_paso5.png" />
+<p><strong>Paso 5:</strong> pulsa <strong>w</strong> para escribir los cambios en el disco y salir. Ahora sí que no hay vuelta atrás.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: dar formato" src="../../_images/fdisk_paso6.png" />
+<p><strong>Paso 6:</strong> la partición ya sale en <code class="docutils literal notranslate"><span class="pre">lsblk</span></code>, pero todavía no se pueden guardar archivos. Con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">mkfs.ext4</span> <span class="pre">/dev/sdb1</span></code> le damos formato <strong>ext4</strong>; aquí sí se pone el número.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: montar la partición" src="../../_images/fdisk_paso7.png" />
+<p><strong>Paso 7:</strong> creamos la carpeta <code class="docutils literal notranslate"><span class="pre">/media/datos</span></code> y montamos en ella la partición. Con <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> y <code class="docutils literal notranslate"><span class="pre">lsblk</span></code> se ve que está montada. Al reiniciar se desmonta; para que se monte siempre hay que añadirla a <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>.</p>
+</div>
+</div>
 </li>
-<li><p><strong>cfdisk</strong> similar a fdisk, pero con una interfaz diferente</p></li>
+<li><p><strong>cfdisk</strong> hace lo mismo que fdisk, pero con menús: se maneja con las flechas e Intro, sin aprenderse las teclas. La misma partición de antes, en el mismo disco vacío:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: el comando" src="../../_images/cfdisk_paso1.png" />
+<p><strong>Paso 1:</strong> partimos del mismo disco vacío, <code class="docutils literal notranslate"><span class="pre">sdb</span></code>. Se abre igual que con <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>: <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">cfdisk</span> <span class="pre">/dev/sdb</span></code>, con el disco entero y sin número de partición.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: la pantalla de entrada" src="../../_images/cfdisk_paso2.png" />
+<p><strong>Paso 2:</strong> aquí está la diferencia: <code class="docutils literal notranslate"><span class="pre">fdisk</span></code> espera a que escribas una letra, y <code class="docutils literal notranslate"><span class="pre">cfdisk</span></code> abre una pantalla con menús. Como el disco está vacío, lo primero que pregunta es el tipo de tabla de particiones: <strong>gpt</strong> o <strong>dos</strong> (MBR) son las que se usan.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: elegir el tipo de tabla" src="../../_images/cfdisk_paso3.png" />
+<p><strong>Paso 3:</strong> con la flecha abajo elegimos <strong>dos</strong> (MBR), la misma que creó <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>, y pulsamos Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: Nueva" src="../../_images/cfdisk_paso4.png" />
+<p><strong>Paso 4:</strong> aquí se ve siempre cómo está el disco, sin tener que pulsar <strong>p</strong> como en <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>. Con las flechas arriba y abajo se elige la línea, y con izquierda y derecha, la acción del menú. Sobre <strong>Espacio libre</strong>, pulsa Intro en <strong>Nueva</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: el tamaño" src="../../_images/cfdisk_paso5.png" />
+<p><strong>Paso 5:</strong> borra el tamaño que propone (todo el espacio libre), escribe <strong>1G</strong> e Intro. No pregunta por los sectores.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: primaria o extendida" src="../../_images/cfdisk_paso6.png" />
+<p><strong>Paso 6:</strong> elige <strong>primaria</strong> e Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: la partición creada" src="../../_images/cfdisk_paso7.png" />
+<p><strong>Paso 7:</strong> ya aparece <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>, de 1 GB, y debajo los 4 GB que quedan libres. Todavía no se ha guardado nada: si te has equivocado, <strong>Suprimir</strong> la borra. Para guardarla, ve con las flechas a <strong>Escribir</strong> e Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: confirmar" src="../../_images/cfdisk_paso8.png" />
+<p><strong>Paso 8:</strong> a diferencia de <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>, antes de escribir pide confirmación: escribe <strong>si</strong>, sin tilde, e Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: salir" src="../../_images/cfdisk_paso9.png" />
+<p><strong>Paso 9:</strong> avisa de que se ha modificado la tabla de particiones. Elige <strong>Salir</strong> e Intro.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: el resultado" src="../../_images/cfdisk_paso10.png" />
+<p><strong>Paso 10:</strong> <code class="docutils literal notranslate"><span class="pre">sdb1</span></code> queda igual que con <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>. Ahora faltaría darle formato y montarla, como en los pasos 6 y 7 de <code class="docutils literal notranslate"><span class="pre">fdisk</span></code>.</p>
+</div>
+</div>
+</li>
 <li><p><strong>mkfs.ext4 /dev/sdX1</strong> dar formato ext4 a la partición sdX1</p></li>
 <li><p><strong>fsck</strong> Utilidad para detectar, verificar y corregir los errores del sistema de archivo</p></li>
 <li><p><strong>mkswap /dev/sdX1</strong> para convertir la partición /dev/sdX1 al formato SWAP</p></li>
 <li><p><strong>swapon</strong> activa particiones de swap</p></li>
 <li><p><strong>swapoff</strong> desactiva particiones de swap</p></li>
+<li><p><strong>swapon --show</strong> muestra las swap activas</p></li>
+<li><p><strong>blkid</strong> muestra el UUID y el sistema de archivos de cada partición</p></li>
 <li><p><strong>df -h</strong> muestra el estado actual de las particiones montadas</p></li>
-<li><p><strong>du -sh</strong> tamaño de archivos y directorios</p></li>
+<li><p><strong>du -skh</strong> tamaño de archivos y directorios, por ejemplo <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-skh</span> <span class="pre">/home</span></code></p></li>
 <li><p><strong>mount</strong> se utiliza para conectar (montar) un sistema de archivos (disco, USB, partición, recurso de red) en un directorio (punto de montaje) para poder acceder a sus archivos. Para montar utilizamos <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">[opciones]</span> <span class="pre">&lt;dispositivo&gt;</span> <span class="pre">&lt;punto_montaje&gt;</span></code> y para desmontar <code class="docutils literal notranslate"><span class="pre">umount</span> <span class="pre">&lt;punto_montaje&gt;</span></code></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mount<span class="w"> </span>/dev/sda1<span class="w"> </span>/media/carpeta1
 umount<span class="w"> </span>/media/carpeta1
@@ -946,48 +1155,78 @@ mount<span class="w"> </span>-t<span class="w"> </span>ext3<span class="w"> </sp
 <li><p><strong>lsblk -a</strong> nos muestra información de todos los dispositivos de bloque</p></li>
 <li><p><strong>file</strong> sirve para determinar el tipo archivo</p></li>
 <li><p><strong>dd</strong> copia y clona datos, discos y particiones.
-Podemos usarlo para limpiar nuestro MBR y la tabla de particiones</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sda<span class="w"> </span><span class="nv">bs</span><span class="o">=</span><span class="m">512</span><span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
+Podemos usarlo para borrar el MBR de un disco, con su tabla de particiones:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">bs</span><span class="o">=</span><span class="m">512</span><span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1</span>
 </pre></div>
 </div>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p><code class="docutils literal notranslate"><span class="pre">dd</span></code> no pide confirmación. Comprueba antes con <code class="docutils literal notranslate"><span class="pre">lsblk</span></code> qué disco es: si te equivocas y pones el del sistema, te quedas sin sus particiones y no volverá a arrancar.</p>
+</div>
 </li>
-<li><p><strong>/etc/fstab</strong> contiene información sobre los sistemas de archivos del sistema, sus puntos de montaje y opciones; en las distribuciones recientes se implementa además un sistema de automontaje.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>cat<span class="w"> </span>/etc/fstab
-<span class="c1"># /etc/fstab: static file system information.</span>
-<span class="c1">#</span>
-<span class="c1"># Use &#39;blkid&#39; to print the universally unique identifier for a</span>
-<span class="c1"># device; this may be used with UUID= as a more robust way to name devices</span>
-<span class="c1"># that works even if disks are added and removed. See fstab(5).</span>
-<span class="c1">#</span>
-<span class="c1"># &lt;file system&gt; &lt;mount point&gt;   &lt;type&gt;  &lt;options&gt;       &lt;dump&gt;  &lt;pass&gt;</span>
-<span class="c1"># / was on /dev/sda2 during curtin installation</span>
-/dev/disk/by-uuid/4609be84-f57c-4ee0-b876-3839f95d628c<span class="w"> </span>/<span class="w"> </span>ext4<span class="w"> </span>defaults<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span>
-/dev/disk/by-uuid/f7832f7d-90b0-4c39-9145-4d5dfaaf5d47<span class="w"> </span>none<span class="w"> </span>swap<span class="w"> </span>sw<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-<span class="c1"># /home was on /dev/sdb during curtin installation</span>
-/dev/disk/by-uuid/093e58be-28c0-4620-87cc-c77e3cb03b8c<span class="w"> </span>/home<span class="w"> </span>ext4<span class="w"> </span>defaults<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span>
-/swap.img<span class="w">    </span>none<span class="w">    </span>swap<span class="w">    </span>sw<span class="w">      </span><span class="m">0</span><span class="w">       </span><span class="m">0</span>
+<li><p><strong>/etc/fstab</strong> es la lista de lo que se monta solo al arrancar. Cada línea es una partición y tiene 6 datos, separados por espacios o tabuladores:</p>
+<img alt="Los seis datos de una línea de /etc/fstab: qué, dónde, formato, cómo, copia y revisar" src="../../_images/fstab_linea.png" />
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Dato</p></th>
+<th class="head"><p>Qué se pone</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>1. Qué</strong> se monta</p></td>
+<td><p>el UUID de la partición, que da <code class="docutils literal notranslate"><span class="pre">blkid</span></code>. También vale <code class="docutils literal notranslate"><span class="pre">/dev/sdb1</span></code>, pero ese nombre puede cambiar al añadir o quitar discos</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>2. Dónde</strong></p></td>
+<td><p>la carpeta, que tiene que existir; en la swap, <code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>3. Formato</strong></p></td>
+<td><p>el sistema de archivos: <code class="docutils literal notranslate"><span class="pre">ext4</span></code>, <code class="docutils literal notranslate"><span class="pre">vfat</span></code>, <code class="docutils literal notranslate"><span class="pre">ntfs</span></code>, <code class="docutils literal notranslate"><span class="pre">swap</span></code>...</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>4. Cómo</strong></p></td>
+<td><p>las opciones, separadas por comas; casi siempre <code class="docutils literal notranslate"><span class="pre">defaults</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>5. Copia</strong></p></td>
+<td><p>si el programa dump hace copia de seguridad; ya no se usa, se pone <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>6. Revisar</strong></p></td>
+<td><p>el orden en que fsck la revisa al arrancar: <code class="docutils literal notranslate"><span class="pre">1</span></code> para <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">2</span></code> para las demás y <code class="docutils literal notranslate"><span class="pre">0</span></code> para no revisarla</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="mas" id="fstab-ejemplo"><summary>Ver un ejemplo de /etc/fstab</summary><p>Un equipo con el sistema y <code class="docutils literal notranslate"><span class="pre">/home</span></code> en particiones distintas, la swap en un archivo y un segundo disco para datos:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># &lt;qué&gt;                                    &lt;dónde&gt;       &lt;formato&gt;  &lt;cómo&gt;           &lt;copia&gt;  &lt;revisar&gt;</span>
 
-$<span class="w"> </span>sudo<span class="w"> </span>file<span class="w"> </span>-Ls<span class="w"> </span>/dev/sdb
-/dev/sdb:<span class="w"> </span>Linux<span class="w"> </span>rev<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span>ext4<span class="w"> </span>filesystem<span class="w"> </span>data,<span class="w"> </span><span class="nv">UUID</span><span class="o">=</span>093e58be-28c0-4620-87cc-c77e3cb03b8c
-<span class="o">(</span>needs<span class="w"> </span>journal<span class="w">    </span>recovery<span class="o">)</span><span class="w"> </span><span class="o">(</span>extents<span class="o">)</span><span class="w"> </span><span class="o">(</span>64bit<span class="o">)</span><span class="w"> </span><span class="o">(</span>large<span class="w"> </span>files<span class="o">)</span><span class="w"> </span><span class="o">(</span>huge<span class="w"> </span>files<span class="o">)</span>
+<span class="c1"># el sistema, en la primera partición de sda</span>
+<span class="nv">UUID</span><span class="o">=</span>7d7a0ade-74b2-440c-8f59-ca329e605333<span class="w">  </span>/<span class="w">             </span>ext4<span class="w">       </span>defaults<span class="w">         </span><span class="m">0</span><span class="w">        </span><span class="m">1</span>
+
+<span class="c1"># las carpetas de los usuarios, en otra partición</span>
+<span class="nv">UUID</span><span class="o">=</span>67e5efb5-ee9f-4b2d-ae1f-c816a6223863<span class="w">  </span>/home<span class="w">         </span>ext4<span class="w">       </span>defaults<span class="w">         </span><span class="m">0</span><span class="w">        </span><span class="m">2</span>
+
+<span class="c1"># la swap, en un archivo: no se monta en ninguna carpeta</span>
+/swap.img<span class="w">                                  </span>none<span class="w">          </span>swap<span class="w">       </span>sw<span class="w">               </span><span class="m">0</span><span class="w">        </span><span class="m">0</span>
+
+<span class="c1"># un segundo disco con datos: si falta, el equipo arranca igual</span>
+<span class="nv">UUID</span><span class="o">=</span>7c1f4e52-3a9b-4d06-8e21-5b90c7da1f34<span class="w">  </span>/media/datos<span class="w">  </span>ext4<span class="w">       </span>defaults,nofail<span class="w">  </span><span class="m">0</span><span class="w">        </span><span class="m">2</span>
 </pre></div>
 </div>
-<p>La estructura de las instrucciones es de 6 columnas separadas por espacios o tabuladores</p>
-<ul>
-<li><p><strong>&lt;pass-num&gt;</strong> indica el orden en que la aplicación fsck revisará la partición en busca de errores durante el inicio, si es cero el dispositivo no se revisa.</p></li>
-<li><p><strong>&lt;dispositivo&gt;</strong> es el directorio lógico que hace referencia a una partición o recurso. Nombre del dispositivo o etiqueta, podríamos sustituir la línea de /home por:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>/dev/sdb1<span class="w">        </span>/HOME<span class="w">           </span>ext4<span class="w">    </span>defaults<span class="w">        </span><span class="m">0</span><span class="w">       </span><span class="m">2</span>
-</pre></div>
-</div>
-</li>
-<li><p><strong>&lt;punto_de_montaje&gt;</strong> es la carpeta en que se proyectarán los datos del sistema de archivos, en la línea anterior /HOME</p></li>
-<li><p><strong>&lt;sistema de archivos&gt;</strong> es el algoritmo que se utilizará para interpretarlo.</p></li>
-<li><p><strong>&lt;opciones&gt;</strong> es el lugar donde se especifican los parámetros que mount utilizará para montar el dispositivo, deben estar separadas por comas. Las opciones de montaje son numerosas. Las más usadas se listan a continuación:</p>
+<p>Las líneas que empiezan por <code class="docutils literal notranslate"><span class="pre">#</span></code> son comentarios. El instalador de Ubuntu escribe <code class="docutils literal notranslate"><span class="pre">/dev/disk/by-uuid/7d7a...</span></code> en lugar de <code class="docutils literal notranslate"><span class="pre">UUID=7d7a...</span></code>: es lo mismo.</p>
+</details><p>Las opciones más usadas:</p>
 <ul class="simple">
+<li><p><strong>defaults</strong>: lo normal, lectura y escritura y se monta al arrancar</p></li>
+<li><p><strong>ro</strong>: solo lectura</p></li>
+<li><p><strong>noexec</strong>: no deja ejecutar los programas que haya dentro</p></li>
+<li><p><strong>noauto</strong>: no se monta al arrancar</p></li>
+<li><p><strong>nofail</strong>: si falta el disco, el equipo arranca igual</p></li>
+</ul>
+<details class="mas" id="fstab-mas-opciones"><summary>Más opciones de montaje</summary><ul class="simple">
 <li><p><strong>auto</strong> : indica que el dispositivo se monta siempre que se inicie el sistema. La opuesta es noauto.</p></li>
 <li><p><strong>rw</strong>: indica que el dispositivo se monta con permisos de lectura y escritura.</p></li>
-<li><p><strong>ro</strong>: indica que el dispositivo se monta con permisos de lectura solamente.</p></li>
-<li><p><strong>owner</strong>: indica que el usuario conectado al sistema localmente en primer lugar tiene derechos a montar y desmontar el dispositivo (se adueña de este).</p></li>
+<li><p><strong>owner</strong>: indica que un usuario normal puede montarlo si es el dueño del dispositivo.</p></li>
 <li><p><strong>user</strong> : indica que cualquier usuario puede montar y solo el mismo usuario podrá desmontar el dispositivo. La opción opuesta es nouser.</p></li>
 <li><p><strong>users</strong> : indica que cualquier usuario puede montar y cualquiera también puede desmontar el dispositivo.</p></li>
 <li><p><strong>suid</strong> : indica que el bit &quot;s&quot; (SUID/SGID) tenga efecto para los ejecutables presentes en el dispositivo: se ejecutan con los permisos del dueño del archivo (normalmente root) en vez de con los del usuario que los invoca. La opción opuesta es nosuid.</p></li>
@@ -996,10 +1235,29 @@ $<span class="w"> </span>sudo<span class="w"> </span>file<span class="w"> </span
 <li><p><strong>dev</strong> : indica que se interprete como tal a los dispositivos especiales de bloques y de caracteres presentes en el dispositivo. La opción opuesta es nodev.</p></li>
 <li><p><strong>defaults</strong> : es una opción equivalente a la unión de rw, suid, dev, exec, auto, nouser y async.</p></li>
 </ul>
-</li>
-<li><p><strong>&lt;dump-freq&gt;</strong> es el comando que utiliza dump para hacer respaldos del sistema de archivos, si es cero no se toma en cuenta ese dispositivo.</p></li>
-<li><p><strong>&lt;pass-num&gt;</strong> indica el orden en que la aplicación fsck revisará la partición en busca de errores durante el inicio, si es cero el dispositivo no se revisa.</p></li>
-</ul>
+</details><p>Por ejemplo, para que la partición que hemos creado con fdisk se monte siempre:</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: blkid, el UUID de la partición" src="../../_images/fstab_paso1.png" />
+<p><strong>Paso 1:</strong> seguimos con la partición <code class="docutils literal notranslate"><span class="pre">sdb1</span></code> de antes, ya con formato ext4 y con la carpeta <code class="docutils literal notranslate"><span class="pre">/media/datos</span></code> creada. <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">blkid</span> <span class="pre">/dev/sdb1</span></code> da su <strong>UUID</strong>, el identificador que no cambia aunque el disco pase a llamarse <code class="docutils literal notranslate"><span class="pre">sdc</span></code>. Cópialo, sin las comillas.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: añadir la línea" src="../../_images/fstab_paso2.png" />
+<p><strong>Paso 2:</strong> abre el archivo con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">vi</span> <span class="pre">/etc/fstab</span></code> y añade la línea al final, con sus 6 datos: <code class="docutils literal notranslate"><span class="pre">UUID=...</span> <span class="pre">/media/datos</span> <span class="pre">ext4</span> <span class="pre">defaults</span> <span class="pre">0</span> <span class="pre">2</span></code>. No toques las demás: son las del sistema.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: comprobar" src="../../_images/fstab_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">systemctl</span> <span class="pre">daemon-reload</span></code> avisa a systemd del cambio y <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">findmnt</span> <span class="pre">--verify</span></code> comprueba el archivo. Tiene que dar <strong>0 errores</strong>; el aviso de <code class="docutils literal notranslate"><span class="pre">/swap.img</span></code> ya estaba y es normal. No te saltes este paso: con un error, el equipo puede no arrancar.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: mount -a" src="../../_images/fstab_paso4.png" />
+<p><strong>Paso 4:</strong> <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">mount</span> <span class="pre">-a</span></code> monta todo lo que está en el archivo y todavía no está montado, sin reiniciar. En <code class="docutils literal notranslate"><span class="pre">lsblk</span></code> ya sale en <code class="docutils literal notranslate"><span class="pre">/media/datos</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: después de reiniciar" src="../../_images/fstab_paso5.png" />
+<p><strong>Paso 5:</strong> reiniciamos y se ha montado sola: <code class="docutils literal notranslate"><span class="pre">uptime</span></code> muestra que el equipo lleva encendido 1 minuto, y la partición ya está en su sitio.</p>
+</div>
+</div>
 </li>
 </ul>
 </section>
@@ -1040,7 +1298,41 @@ rsync<span class="w"> </span>-av<span class="w"> </span>--delete<span class="w">
 </ul>
 <div class="toctree-wrapper compound">
 </div>
-</section>
+<style>
+details.mas { margin: 0 0 1em; }
+details.mas > summary { cursor: pointer; font-weight: bold; padding: .2em 0; }
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script></section>
 </section>
 
 

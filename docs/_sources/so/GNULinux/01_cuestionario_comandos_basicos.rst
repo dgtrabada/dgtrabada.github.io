@@ -239,6 +239,11 @@ Cuestionario comandos básicos
         ( ) Guardar los cambios realizados en el archivo
         ( ) Cambiar al modo de inserción
         (x) Abrir un nuevo archivo para edición
+      - 12. Hemos deshecho un cambio con u y queremos rehacerlo, ¿qué pulsamos?
+        (x) Ctrl + r
+        ( ) Shift + R
+        ( ) Ctrl + z
+        ( ) r
 
    8. Enlaces e inodos:
       - 1. ¿Qué comando crea un enlace simbólico de A.dat llamado B.dat?
@@ -253,7 +258,9 @@ Cuestionario comandos básicos
         (x) Sí
         ( ) No
       - 4. ¿Qué comando muestra la información del inodo de un archivo?
-        [stat]
+        (x) stat
+        ( ) file
+        ( ) cat -i
       - 5. ¿Con qué comando vemos los inodos al listar?
         (x) ls -ai
         ( ) ls -al
@@ -262,6 +269,10 @@ Cuestionario comandos básicos
         (x) B.dat sigue mostrando el contenido; C.dat queda roto
         ( ) B.dat queda roto; C.dat sigue mostrando el contenido
         ( ) Se borran también B.dat y C.dat
+      - 7. ¿Se puede hacer un enlace duro a una carpeta?
+        (x) No, a una carpeta solo se le puede hacer un enlace simbólico
+        ( ) Sí, igual que a un archivo
+        ( ) Sí, pero solo si la carpeta está vacía
 
    9. Buscar, alias y otros:
       - 1. ¿Por qué locate es mucho más rápido que find?
@@ -269,7 +280,9 @@ Cuestionario comandos básicos
         ( ) Porque busca solo en el home
         ( ) Porque no busca en los subdirectorios
       - 2. ¿Qué comando actualiza la base de datos de locate?
-        = sudo updatedb | updatedb
+        (x) sudo updatedb
+        ( ) sudo locate --update
+        ( ) sudo apt-get update
       - 3. ¿find busca en tiempo real recorriendo el sistema de archivos?
         (x) Sí
         ( ) No
@@ -278,15 +291,21 @@ Cuestionario comandos básicos
         ( ) alias 'ls -l'=ll
         ( ) ll = alias ls -l
       - 5. ¿En qué archivo lo guardamos para que esté disponible cada vez que abrimos una terminal?
-        [~/.bashrc|.bashrc|bashrc]
-      - 6. ¿Qué visor permite navegar hacia delante y hacia atrás por el archivo?
+        (x) ~/.bashrc
+        ( ) /etc/passwd
+        ( ) ~/.alias
+      - 6. ¿Qué visor permite moverse con las flechas, hacia delante y hacia atrás, por el archivo?
         ( ) cat
         ( ) more
         (x) less
       - 7. ¿Qué comando crea un archivo vacío o actualiza su fecha de modificación?
-        [touch]
+        (x) touch
+        ( ) mkdir
+        ( ) cat
       - 8. ¿Cómo volvemos al directorio anterior?
-        = cd -
+        (x) cd -
+        ( ) cd ..
+        ( ) cd ~
       - 9. ¿Qué contiene la variable PATH?
         (x) Las carpetas donde bash busca los comandos
         ( ) La carpeta en la que estamos
@@ -300,7 +319,9 @@ Cuestionario comandos básicos
         ( ) export PATH=~/bin
         ( ) export ~/bin=PATH
       - 12. ¿Qué comando nos dice en qué carpeta está el comando ls?
-        = which ls | whereis ls | type ls | command -v ls
+        (x) which ls
+        ( ) pwd ls
+        ( ) find ls
 
    10. Compresión:
       - 1. ¿Cómo creamos casas.tar.gz, comprimido con gzip, a partir del directorio casas?
@@ -327,6 +348,10 @@ Cuestionario comandos básicos
         (x) tar -xzvf copia.tar.gz datos/a.txt
         ( ) tar -czvf copia.tar.gz datos/a.txt
         ( ) tar -xzvf datos/a.txt copia.tar.gz
+      - 7. ¿Qué hace tar -cvf A.tar A?
+        (x) Junta la carpeta A en un solo archivo, sin comprimirla
+        ( ) Junta la carpeta A en un solo archivo y la comprime
+        ( ) Extrae la carpeta A del archivo A.tar
 
    11. Instalar software:
       - 1. ¿Qué hace apt-get update?
@@ -360,13 +385,17 @@ Cuestionario comandos básicos
         ( ) ipconfig
         ( ) ifshow
       - 2. En un Ubuntu moderno, ¿dónde se configura la red con NetPlan?
-        (x) En /etc/netplan/01-*.yaml
+        (x) En un archivo .yaml de /etc/netplan
         ( ) En /etc/network/interfaces
         ( ) En /etc/ip.conf
       - 3. ¿Cómo aplicamos la configuración de NetPlan?
-        = sudo netplan apply | netplan apply
+        (x) sudo netplan apply
+        ( ) sudo netplan start
+        ( ) sudo systemctl reload netplan
       - 4. ¿Qué opción de rsync elimina en el destino los archivos que no existen en el origen?
-        [--delete|delete]
+        (x) --delete
+        ( ) --exclude
+        ( ) --remove
       - 5. ¿Qué opción de rsync simula la sincronización sin realizar cambios?
         (x) -n (dry-run)
         ( ) -s
@@ -375,3 +404,7 @@ Cuestionario comandos básicos
         (x) VBoxManage startvm 'ubuntu-server' --type headless
         ( ) VBoxManage list runningvms
         ( ) VBoxManage controlvm 'ubuntu-server' savestate
+      - 7. ¿Qué hace sudo netplan try?
+        (x) Aplica los cambios y, si no los confirmamos, vuelve a la configuración anterior
+        ( ) Comprueba que el archivo está bien escrito, sin aplicar los cambios
+        ( ) Borra la configuración de la red

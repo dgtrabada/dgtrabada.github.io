@@ -8,7 +8,7 @@ Cuestionario gestión de procesos
       - 1. ¿Puede haber varios procesos con el mismo número de identificador de proceso (PID)?
         ( ) Sí
         (x) No
-      - 2. ¿Cuál es el ID de proceso (PID) del proceso principal en Linux? (fíjate en el primer proceso que aparece en ps -aux)
+      - 2. ¿Qué PID tiene el primer proceso que arranca el sistema? (fíjate en el primero que aparece en ps aux)
         (x) 1
         ( ) 100
         ( ) Depende del sistema
@@ -22,6 +22,11 @@ Cuestionario gestión de procesos
         ( ) listprocs
         (x) top
         ( ) ps
+      - 5. ¿Qué significa el estado Z de un proceso?
+        ( ) Está durmiendo, esperando por algo
+        (x) Es un zombie: ha terminado, pero no se ha eliminado
+        ( ) Está detenido o en pausa
+        ( ) Se está ejecutando
 
    2. El comando top:
       - 1. Ejecutamos el comando top, para ver los procesos del usuario alumno...
@@ -36,21 +41,30 @@ Cuestionario gestión de procesos
         (x) Presionamos n y luego 5
         ( ) No se puede
         ( ) Nos salimos y ejecutamos top -5
+      - 4. Sin salirte de top, ordena los procesos por el uso que hacen de la CPU:
+        ( ) Presionamos C
+        ( ) Presionamos u
+        (x) Presionamos P
 
    3. Trabajos en segundo plano y señales:
       - 1. ¿Cómo evitamos que un comando se cancele automáticamente cuando se cierra la sesión o se sale de la shell?
         (x) nohup
         ( ) background
         ( ) send2
-      - 2. ¿Cómo se puede poner un proceso en primer plano después de haberlo suspendido en segundo plano?
+      - 2. ¿Qué comando trae al primer plano un trabajo que está detenido o en segundo plano?
         ( ) kill
         (x) fg
         ( ) bg
         ( ) resume
       - 3. Inicia sleep 1000 y envíalo a segundo plano; realiza esta operación 5 veces. ¿Cuántos trabajos tienes ahora?
-        [5|cinco]
-      - 4. ¿Cómo pasas el 2º sleep al primer plano? (escribe el comando)
-        = fg %2 | fg 2
+        (x) 5
+        ( ) 1
+        ( ) 1000
+      - 4. ¿Cómo pasas el 2º sleep al primer plano?
+        (x) fg %2
+        ( ) bg %2
+        ( ) fg 2000
+        ( ) jobs %2
       - 5. ¿Cómo lo paras sin eliminarlo?
         (x) Ctrl+Z
         ( ) Ctrl+C
@@ -68,6 +82,11 @@ Cuestionario gestión de procesos
         (x) Terminar abruptamente un proceso
         ( ) Reanudar un proceso
         ( ) Enviar una señal de advertencia a un proceso
+      - 9. ¿Qué diferencia hay entre kill PID y kill -9 PID?
+        ( ) Ninguna, hacen lo mismo
+        (x) kill PID le pide al proceso que termine y kill -9 PID lo mata a la fuerza
+        ( ) kill PID lo detiene y kill -9 PID lo continúa
+        ( ) kill -9 PID mata 9 procesos a la vez
 
    4. Prioridades, límites y /proc:
       - 1. ¿Cuál es el comando utilizado para cambiar la prioridad de ejecución de un proceso que ya está en ejecución?
@@ -75,7 +94,7 @@ Cuestionario gestión de procesos
         (x) renice
         ( ) priority
         ( ) setpriority
-      - 2. ¿Dónde está definido el número máximo de procesos que un usuario puede ejecutar simultáneamente?
+      - 2. ¿En qué archivo se limita el número máximo de procesos de un usuario?
         ( ) /etc/limit
         (x) /etc/security/limits.conf
         ( ) No hay un límite predefinido
@@ -94,3 +113,12 @@ Cuestionario gestión de procesos
         ( ) Finalizar abruptamente un proceso en segundo plano
         (x) Terminar un proceso gráfico al hacer clic en su ventana
         ( ) Cambiar la prioridad de un proceso en ejecución
+      - 6. En /etc/security/limits.conf, ¿qué tipo de límite es el máximo que el usuario no puede pasar?
+        ( ) soft
+        (x) hard
+        ( ) nproc
+      - 7. ¿Con qué comando ves tu límite de procesos?
+        (x) ulimit -u
+        ( ) ulimit -n
+        ( ) ps -u
+        ( ) top -n

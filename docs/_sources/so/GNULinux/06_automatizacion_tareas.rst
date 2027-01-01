@@ -473,8 +473,6 @@ Casi siempre se repite el mismo esquema:
 Ejercicios de automatización de tareas
 ======================================
 
-Vídeo de ayuda: `automatización de tareas <https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1>`__.
-
 En los ejercicios 1 a 4 usamos el mismo script, que añade la fecha y la hora a un fichero de registro cada vez que se ejecuta. Créalo como root y dale permisos de ejecución (sin ellos, ni cron ni systemd pueden ejecutarlo):
 
 .. code-block:: bash

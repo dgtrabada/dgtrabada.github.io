@@ -143,11 +143,9 @@ Haz un **pantallazo** de la salida.
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-8-copias-incrementales-con-tar"><summary>Ejercicio 8: copias incrementales con tar</summary>
+   <details class="ejercicio" id="ejercicio-8-copia-total-y-recuperar-un-archivo"><summary>Ejercicio 8: copia total y recuperar un archivo</summary>
 
-Una copia **total** guarda todos los archivos. Una copia **incremental** guarda solo los que han cambiado o son nuevos desde la copia anterior, por eso ocupa menos y tarda menos.
-
-``tar`` hace copias incrementales con la opción ``-g`` (``--listed-incremental``). Esta opción apunta a un archivo, que suele llevar la extensión ``.snar``, donde ``tar`` apunta qué archivos ha copiado y cuándo. Si el ``.snar`` no existe, la copia es total; si existe, la copia solo lleva lo que ha cambiado desde entonces.
+Una copia **total** guarda todos los archivos de una carpeta. Si se pierde uno, se puede recuperar solo ese, sin tocar los demás.
 
 Crea una carpeta **datos** con dos archivos (en ``a.txt`` pon tu nombre) y la carpeta **copias** para guardar las copias:
 
@@ -157,7 +155,44 @@ Crea una carpeta **datos** con dos archivos (en ``a.txt`` pon tu nombre) y la ca
    echo "hola tunombre" > datos/a.txt
    echo "dos" > datos/b.txt
 
-Haz la **copia total**. Como ``copias/datos.snar`` todavía no existe, ``tar`` guarda todo:
+Haz la **copia total**:
+
+.. code-block:: bash
+
+   tar -czvf copias/datos.tar.gz datos
+
+Ahora borra ``a.txt`` «sin querer» y **recupéralo** de la copia. Al extraer, si después del archivo ``.tar.gz`` ponemos una ruta, solo se extrae ese archivo:
+
+.. code-block:: bash
+
+   rm datos/a.txt
+   ls datos
+   tar -xzvf copias/datos.tar.gz datos/a.txt
+   cat datos/a.txt
+
+Sube un **pantallazo** con todos los comandos, como este:
+
+.. image:: imagenes/cb_ej08_total.png
+
+Tiene que verse:
+
+* La copia total con ``a.txt`` y ``b.txt``.
+* Que ``a.txt`` ya no está después de borrarlo.
+* ``a.txt`` recuperado, con tu nombre.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-9-copias-incrementales-con-tar"><summary>Ejercicio 9: copias incrementales con tar</summary>
+
+Una copia **incremental** guarda solo los archivos que han cambiado o son nuevos desde la copia anterior, por eso ocupa menos y tarda menos que una total.
+
+``tar`` hace copias incrementales con la opción ``-g`` (``--listed-incremental``). Esta opción señala un archivo, que suele llevar la extensión ``.snar``, donde ``tar`` apunta qué archivos ha copiado y cuándo. Si el ``.snar`` no existe, la copia es total; si existe, la copia solo lleva lo que ha cambiado desde entonces.
+
+Sigue con las carpetas **datos** y **copias** del ejercicio anterior. Haz la **copia total**. Como ``copias/datos.snar`` todavía no existe, ``tar`` guarda todo:
 
 .. code-block:: bash
 
@@ -173,23 +208,34 @@ Haz cambios: crea un archivo nuevo y modifica otro. Luego haz la **copia increme
 
 La copia incremental solo lleva ``b.txt`` (modificado) y ``c.txt`` (nuevo): ``a.txt`` no ha cambiado y no se vuelve a copiar.
 
-Ahora borra ``a.txt`` «sin querer» y **recupéralo** de la copia total. Al extraer, si después del archivo ``.tar.gz`` ponemos una ruta, solo se extrae ese archivo:
+Ahora borra la carpeta **datos** entera y **restáurala**. Primero se extrae la copia total, que deja los archivos como estaban al principio:
 
 .. code-block:: bash
 
-   rm datos/a.txt
-   tar -xzvf copias/total.tar.gz datos/a.txt
-   cat datos/a.txt
+   rm -r datos
+   tar -xzvf copias/total.tar.gz
+   cat datos/b.txt
+
+Y después la incremental, que pone encima los cambios:
+
+.. code-block:: bash
+
+   tar -xzvf copias/incremental1.tar.gz
+   ls datos
+   cat datos/a.txt datos/b.txt datos/c.txt
+
+Hacen falta **las dos copias y en ese orden**: la incremental sola no tiene ``a.txt``, y si se extrae antes que la total, la total vuelve a dejar el ``b.txt`` antiguo.
 
 Sube un **pantallazo** con los comandos desde la copia total, como este:
 
-.. image:: imagenes/cb_ej08_tar.png
+.. image:: imagenes/cb_ej09_incremental.png
 
 Tiene que verse:
 
 * La copia total con ``a.txt`` y ``b.txt``.
 * La copia incremental solo con ``b.txt`` y ``c.txt``.
-* ``a.txt`` recuperado, con tu nombre.
+* ``b.txt`` sin el cambio después de extraer la total.
+* Los tres archivos al final, con tu nombre en ``a.txt`` y el cambio en ``b.txt``.
 
 .. raw:: html
 
@@ -197,7 +243,7 @@ Tiene que verse:
 
 .. raw:: html
 
-   <details class="ejercicio" id="ejercicio-9-mas-opciones-de-find"><summary>Ejercicio 9: más opciones de find</summary>
+   <details class="ejercicio" id="ejercicio-10-mas-opciones-de-find"><summary>Ejercicio 10: más opciones de find</summary>
 
 Crea esta carpeta con ficheros de prueba (``truncate -s`` crea un fichero del tamaño indicado):
 

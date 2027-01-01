@@ -612,15 +612,35 @@ a2/
 </pre></div>
 </div>
 <p>Haz un <strong>pantallazo</strong> de la salida.</p>
-</details><details class="ejercicio" id="ejercicio-8-copias-incrementales-con-tar"><summary>Ejercicio 8: copias incrementales con tar</summary><p>Una copia <strong>total</strong> guarda todos los archivos. Una copia <strong>incremental</strong> guarda solo los que han cambiado o son nuevos desde la copia anterior, por eso ocupa menos y tarda menos.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tar</span></code> hace copias incrementales con la opción <code class="docutils literal notranslate"><span class="pre">-g</span></code> (<code class="docutils literal notranslate"><span class="pre">--listed-incremental</span></code>). Esta opción apunta a un archivo, que suele llevar la extensión <code class="docutils literal notranslate"><span class="pre">.snar</span></code>, donde <code class="docutils literal notranslate"><span class="pre">tar</span></code> apunta qué archivos ha copiado y cuándo. Si el <code class="docutils literal notranslate"><span class="pre">.snar</span></code> no existe, la copia es total; si existe, la copia solo lleva lo que ha cambiado desde entonces.</p>
+</details><details class="ejercicio" id="ejercicio-8-copia-total-y-recuperar-un-archivo"><summary>Ejercicio 8: copia total y recuperar un archivo</summary><p>Una copia <strong>total</strong> guarda todos los archivos de una carpeta. Si se pierde uno, se puede recuperar solo ese, sin tocar los demás.</p>
 <p>Crea una carpeta <strong>datos</strong> con dos archivos (en <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> pon tu nombre) y la carpeta <strong>copias</strong> para guardar las copias:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>datos<span class="w"> </span>copias
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;hola tunombre&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>datos/a.txt
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;dos&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>datos/b.txt
 </pre></div>
 </div>
-<p>Haz la <strong>copia total</strong>. Como <code class="docutils literal notranslate"><span class="pre">copias/datos.snar</span></code> todavía no existe, <code class="docutils literal notranslate"><span class="pre">tar</span></code> guarda todo:</p>
+<p>Haz la <strong>copia total</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-czvf<span class="w"> </span>copias/datos.tar.gz<span class="w"> </span>datos
+</pre></div>
+</div>
+<p>Ahora borra <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> «sin querer» y <strong>recupéralo</strong> de la copia. Al extraer, si después del archivo <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> ponemos una ruta, solo se extrae ese archivo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>datos/a.txt
+ls<span class="w"> </span>datos
+tar<span class="w"> </span>-xzvf<span class="w"> </span>copias/datos.tar.gz<span class="w"> </span>datos/a.txt
+cat<span class="w"> </span>datos/a.txt
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong> con todos los comandos, como este:</p>
+<img alt="../../_images/cb_ej08_total.png" src="../../_images/cb_ej08_total.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La copia total con <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> y <code class="docutils literal notranslate"><span class="pre">b.txt</span></code>.</p></li>
+<li><p>Que <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> ya no está después de borrarlo.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">a.txt</span></code> recuperado, con tu nombre.</p></li>
+</ul>
+</details><details class="ejercicio" id="ejercicio-9-copias-incrementales-con-tar"><summary>Ejercicio 9: copias incrementales con tar</summary><p>Una copia <strong>incremental</strong> guarda solo los archivos que han cambiado o son nuevos desde la copia anterior, por eso ocupa menos y tarda menos que una total.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tar</span></code> hace copias incrementales con la opción <code class="docutils literal notranslate"><span class="pre">-g</span></code> (<code class="docutils literal notranslate"><span class="pre">--listed-incremental</span></code>). Esta opción señala un archivo, que suele llevar la extensión <code class="docutils literal notranslate"><span class="pre">.snar</span></code>, donde <code class="docutils literal notranslate"><span class="pre">tar</span></code> apunta qué archivos ha copiado y cuándo. Si el <code class="docutils literal notranslate"><span class="pre">.snar</span></code> no existe, la copia es total; si existe, la copia solo lleva lo que ha cambiado desde entonces.</p>
+<p>Sigue con las carpetas <strong>datos</strong> y <strong>copias</strong> del ejercicio anterior. Haz la <strong>copia total</strong>. Como <code class="docutils literal notranslate"><span class="pre">copias/datos.snar</span></code> todavía no existe, <code class="docutils literal notranslate"><span class="pre">tar</span></code> guarda todo:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-czvf<span class="w"> </span>copias/total.tar.gz<span class="w"> </span>-g<span class="w"> </span>copias/datos.snar<span class="w"> </span>datos
 </pre></div>
 </div>
@@ -631,21 +651,29 @@ tar<span class="w"> </span>-czvf<span class="w"> </span>copias/incremental1.tar.
 </pre></div>
 </div>
 <p>La copia incremental solo lleva <code class="docutils literal notranslate"><span class="pre">b.txt</span></code> (modificado) y <code class="docutils literal notranslate"><span class="pre">c.txt</span></code> (nuevo): <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> no ha cambiado y no se vuelve a copiar.</p>
-<p>Ahora borra <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> «sin querer» y <strong>recupéralo</strong> de la copia total. Al extraer, si después del archivo <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> ponemos una ruta, solo se extrae ese archivo:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>datos/a.txt
-tar<span class="w"> </span>-xzvf<span class="w"> </span>copias/total.tar.gz<span class="w"> </span>datos/a.txt
-cat<span class="w"> </span>datos/a.txt
+<p>Ahora borra la carpeta <strong>datos</strong> entera y <strong>restáurala</strong>. Primero se extrae la copia total, que deja los archivos como estaban al principio:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>-r<span class="w"> </span>datos
+tar<span class="w"> </span>-xzvf<span class="w"> </span>copias/total.tar.gz
+cat<span class="w"> </span>datos/b.txt
 </pre></div>
 </div>
+<p>Y después la incremental, que pone encima los cambios:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-xzvf<span class="w"> </span>copias/incremental1.tar.gz
+ls<span class="w"> </span>datos
+cat<span class="w"> </span>datos/a.txt<span class="w"> </span>datos/b.txt<span class="w"> </span>datos/c.txt
+</pre></div>
+</div>
+<p>Hacen falta <strong>las dos copias y en ese orden</strong>: la incremental sola no tiene <code class="docutils literal notranslate"><span class="pre">a.txt</span></code>, y si se extrae antes que la total, la total vuelve a dejar el <code class="docutils literal notranslate"><span class="pre">b.txt</span></code> antiguo.</p>
 <p>Sube un <strong>pantallazo</strong> con los comandos desde la copia total, como este:</p>
-<img alt="../../_images/cb_ej08_tar.png" src="../../_images/cb_ej08_tar.png" />
+<img alt="../../_images/cb_ej09_incremental.png" src="../../_images/cb_ej09_incremental.png" />
 <p>Tiene que verse:</p>
 <ul class="simple">
 <li><p>La copia total con <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> y <code class="docutils literal notranslate"><span class="pre">b.txt</span></code>.</p></li>
 <li><p>La copia incremental solo con <code class="docutils literal notranslate"><span class="pre">b.txt</span></code> y <code class="docutils literal notranslate"><span class="pre">c.txt</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">a.txt</span></code> recuperado, con tu nombre.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">b.txt</span></code> sin el cambio después de extraer la total.</p></li>
+<li><p>Los tres archivos al final, con tu nombre en <code class="docutils literal notranslate"><span class="pre">a.txt</span></code> y el cambio en <code class="docutils literal notranslate"><span class="pre">b.txt</span></code>.</p></li>
 </ul>
-</details><details class="ejercicio" id="ejercicio-9-mas-opciones-de-find"><summary>Ejercicio 9: más opciones de find</summary><p>Crea esta carpeta con ficheros de prueba (<code class="docutils literal notranslate"><span class="pre">truncate</span> <span class="pre">-s</span></code> crea un fichero del tamaño indicado):</p>
+</details><details class="ejercicio" id="ejercicio-10-mas-opciones-de-find"><summary>Ejercicio 10: más opciones de find</summary><p>Crea esta carpeta con ficheros de prueba (<code class="docutils literal notranslate"><span class="pre">truncate</span> <span class="pre">-s</span></code> crea un fichero del tamaño indicado):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>buscar/documentos/viejos<span class="w"> </span>buscar/fotos<span class="w"> </span>buscar/videos<span class="w"> </span>buscar/scripts
 <span class="nb">cd</span><span class="w"> </span>buscar
 touch<span class="w"> </span><span class="s2">&quot;documentos/examen final.txt&quot;</span><span class="w"> </span>documentos/apuntes.txt<span class="w"> </span>documentos/viejos/ejercicio1.txt<span class="w"> </span>documentos/.notas.txt<span class="w"> </span>.oculto

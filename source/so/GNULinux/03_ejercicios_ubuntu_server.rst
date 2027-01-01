@@ -1068,7 +1068,7 @@ Cuando termines y lo haya corregido el profesor, borra la máquina **Ubuntu Serv
 
    <details class="ejercicio" id="ejercicio-7-recuperar-la-contrasena-del-administrador"><summary>Ejercicio 7: Recuperar la contraseña del administrador</summary>
 
-
+Vídeo de ayuda: `recuperar la contraseña <https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1>`__.
 
 Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
 

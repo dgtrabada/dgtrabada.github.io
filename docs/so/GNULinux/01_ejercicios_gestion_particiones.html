@@ -554,33 +554,210 @@
   <section id="ejercicios-gestion-de-particiones">
 <h1>Ejercicios gestión de particiones<a class="headerlink" href="#ejercicios-gestion-de-particiones" title="Link to this heading">#</a></h1>
 <p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/3ehvjqglgqchzd3j">particiones</a>.</p>
-<p>Utilizando una máquina virtual con un live CD (ver <a class="reference internal" href="../virtualizacion/virtualbox.html#iniciar-un-live-cd-drbl-live"><span class="std std-ref">Iniciar un live CD (drbl-live)</span></a>), crea cuatro particiones primarias con formato ext4 que ocupen cada una el 25% del disco duro. Para montar las particiones primero tenemos que crear los puntos de montaje: crearemos cuatro carpetas dentro de <code class="docutils literal notranslate"><span class="pre">/media</span></code> llamadas <strong>carpeta1</strong>, <strong>carpeta2</strong>, <strong>carpeta3</strong> y <strong>carpeta4</strong>.</p>
-<ol class="arabic">
-<li><p>Sube al curso un <strong>pantallazo</strong><sup>0</sup> de cómo se ven las particiones en gparted.</p></li>
-<li><p>Monta las cuatro primeras particiones del primer disco duro en las carpetas. Busca un comando para comprobar que las cuatro particiones han sido montadas y sube al curso un <strong>pantallazo</strong><sup>1</sup> del comando:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>/media<span class="w"> </span><span class="p">;</span><span class="w"> </span>tree
-</pre></div>
+<p>Vamos a crear cuatro particiones, montarlas y ver qué pasa cuando se monta una encima de otra. Haz los tres ejercicios seguidos, <strong>sin apagar la máquina</strong>: las particiones se guardan en el disco, pero las carpetas de <code class="docutils literal notranslate"><span class="pre">/media</span></code> y el teclado en español se pierden al apagar, porque es un live CD.</p>
+<details class="ejercicio" id="ejercicio-1-crear-las-particiones-con-gparted"><summary>Ejercicio 1: crear las particiones con GParted</summary><p>Crea cuatro particiones primarias con formato ext4 que ocupen cada una el 25% del disco duro.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: abrir GParted" src="../../_images/part_crear_paso1.png" />
+<p><strong>Paso 1:</strong> arranca una máquina virtual con un disco duro vacío (aquí, de 20 GB) y la ISO de drbl-live. Si no sabes cómo, está paso a paso en <a class="reference internal" href="../virtualizacion/virtualbox.html#iniciar-un-live-cd-drbl-live"><span class="std std-ref">Iniciar un live CD (drbl-live)</span></a>. En el escritorio, abre <strong>GParted</strong> con doble clic.</p>
 </div>
-</li>
-<li><p>Sin desmontar las particiones:</p>
+<div class="paso docutils container">
+<img alt="Paso 2: el disco vacío" src="../../_images/part_crear_paso2.png" />
+<p><strong>Paso 2:</strong> arriba a la derecha se ve en qué disco estamos: <code class="docutils literal notranslate"><span class="pre">/dev/sda</span></code>, el primer disco. Está todo sin asignar (<em>unallocated</em>). El triángulo avisa de que al disco le falta hasta la tabla de particiones.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: crear la tabla de particiones" src="../../_images/part_crear_paso3.png" />
+<p><strong>Paso 3:</strong> antes de hacer particiones hay que crear la tabla donde se apuntan: menú <strong>Device / Create Partition Table...</strong></p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: tipo msdos" src="../../_images/part_crear_paso4.png" />
+<p><strong>Paso 4:</strong> deja <strong>msdos</strong> (MBR), que admite como máximo 4 particiones primarias, justo las que necesitamos. Avisa de que se borra todo el disco: en este no hay nada. Pulsa <strong>Apply</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: partición nueva" src="../../_images/part_crear_paso5.png" />
+<p><strong>Paso 5:</strong> el triángulo ya no está. Selecciona la línea del espacio sin asignar y pulsa el primer icono, <strong>New</strong> (partición nueva).</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: tamaño, tipo y formato" src="../../_images/part_crear_paso6.png" />
+<p><strong>Paso 6:</strong> en <strong>New size</strong> pon la cuarta parte del disco: 20 GB son 20480 MB, y entre 4 salen <strong>5120</strong>. Comprueba que pone <strong>Primary Partition</strong> y <strong>ext4</strong>, y pulsa <strong>Add</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: la primera, pendiente" src="../../_images/part_crear_paso7.png" />
+<p><strong>Paso 7:</strong> ya se ve la primera, pero abajo aparece como operación <strong>pendiente</strong>: todavía no se ha escrito nada en el disco. Repite los pasos 5 y 6 con las demás.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: las cuatro, pendientes" src="../../_images/part_crear_paso8.png" />
+<p><strong>Paso 8:</strong> en la última deja el tamaño que propone, que es lo que queda. Con las cuatro en la lista, pulsa el icono verde, <strong>Apply</strong>, para hacer los cambios de verdad.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 9: confirmar" src="../../_images/part_crear_paso9.png" />
+<p><strong>Paso 9:</strong> pide confirmación, porque a partir de aquí no hay vuelta atrás. Pulsa <strong>Apply</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 10: operaciones terminadas" src="../../_images/part_crear_paso10.png" />
+<p><strong>Paso 10:</strong> GParted crea cada partición y le da formato. Cuando ponga <em>All operations successfully completed</em>, pulsa <strong>Close</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 11: las cuatro particiones" src="../../_images/part_crear_paso11.png" />
+<p><strong>Paso 11:</strong> las particiones ya tienen nombre: <code class="docutils literal notranslate"><span class="pre">sda1</span></code>, <code class="docutils literal notranslate"><span class="pre">sda2</span></code>, <code class="docutils literal notranslate"><span class="pre">sda3</span></code> y <code class="docutils literal notranslate"><span class="pre">sda4</span></code>. <code class="docutils literal notranslate"><span class="pre">sda</span></code> es el disco y el número, la partición. Este es el <strong>pantallazo 0</strong>.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-particiones-1"><summary>Entrega: Ejercicio 1: crear las particiones con GParted</summary><p>Sube el <strong>pantallazo</strong><sup>0</sup> de cómo se ven las particiones en GParted, como este:</p>
+<a class="reference internal image-reference" href="../../_images/part_crear_paso11.png"><img alt="../../_images/part_crear_paso11.png" height="300" src="../../_images/part_crear_paso11.png" width="400" />
+</a>
+<p>Tiene que verse:</p>
 <ul class="simple">
-<li><p>Crea una carpeta llamada <strong>1PAR</strong> dentro de <strong>carpeta1</strong>.</p></li>
-<li><p>Crea una carpeta llamada <strong>2PAR</strong> dentro de <strong>carpeta2</strong>.</p></li>
-<li><p>Crea una carpeta llamada <strong>3PAR</strong> dentro de <strong>carpeta3</strong>.</p></li>
-<li><p>Crea una carpeta llamada <strong>4PAR</strong> dentro de <strong>carpeta4</strong>.</p></li>
-<li><p>Sube al curso un <strong>pantallazo</strong><sup>2</sup> del comando <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code>.</p></li>
-<li><p>Desmonta las cuatro particiones.</p></li>
-<li><p>Crea una carpeta con tu nombre dentro de <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>.</p></li>
-<li><p>Monta la primera partición del primer disco duro en <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>.</p></li>
-<li><p>Sube al curso un <strong>pantallazo</strong><sup>3</sup> del comando <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/media/carpeta1</span></code>.</p></li>
+<li><p>Las cuatro particiones, de <code class="docutils literal notranslate"><span class="pre">sda1</span></code> a <code class="docutils literal notranslate"><span class="pre">sda4</span></code>, en <code class="docutils literal notranslate"><span class="pre">ext4</span></code> y del mismo tamaño.</p></li>
 </ul>
-</li>
-<li><p>Monta la 2ª partición en <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>. Sube al curso un <strong>pantallazo</strong><sup>4</sup> del comando <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/media/carpeta1</span></code>.</p></li>
-<li><p>Monta la 3ª partición en <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>. Sube al curso un <strong>pantallazo</strong><sup>5</sup> del comando <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/media/carpeta1</span></code>.</p></li>
-<li><p>Monta la 4ª partición en <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>. Sube al curso un <strong>pantallazo</strong><sup>6</sup> del comando <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/media/carpeta1</span></code>.</p></li>
-<li><p>Desmonta todas las particiones. Sube al curso un <strong>pantallazo</strong><sup>7</sup> del comando <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">/media/carpeta1</span></code>.</p></li>
-</ol>
-</section>
+</details></details><details class="ejercicio" id="ejercicio-2-montar-las-particiones"><summary>Ejercicio 2: montar las particiones</summary><p>Monta las cuatro particiones en cuatro carpetas de <code class="docutils literal notranslate"><span class="pre">/media</span></code>, llamadas <strong>carpeta1</strong>, <strong>carpeta2</strong>, <strong>carpeta3</strong> y <strong>carpeta4</strong>, y crea una carpeta dentro de cada partición.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: hacerse root" src="../../_images/part_montar_paso1.png" />
+<p><strong>Paso 1:</strong> cierra GParted, abre una terminal y pon el teclado en español con <code class="docutils literal notranslate"><span class="pre">setxkbmap</span> <span class="pre">-layout</span> <span class="pre">es</span></code>. Para montar hay que ser administrador, así que entramos como root con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">su</span></code>. <code class="docutils literal notranslate"><span class="pre">lsblk</span> <span class="pre">/dev/sda</span></code> muestra las cuatro particiones; la columna <em>MOUNTPOINT</em> está vacía: ninguna está montada.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: crear los puntos de montaje" src="../../_images/part_montar_paso2.png" />
+<p><strong>Paso 2:</strong> una partición no se puede usar hasta que se <strong>monta</strong>, es decir, hasta que se engancha a una carpeta. Esa carpeta es el punto de montaje y tiene que existir antes: creamos las cuatro con <code class="docutils literal notranslate"><span class="pre">mkdir</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: montar las particiones" src="../../_images/part_montar_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">mount</span></code> necesita dos cosas: qué se monta (<code class="docutils literal notranslate"><span class="pre">/dev/sda1</span></code>) y dónde (<code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>). Si todo va bien, no dice nada. Con <code class="docutils literal notranslate"><span class="pre">lsblk</span></code> se comprueba: ahora cada partición tiene su carpeta.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: comprobarlo con tree" src="../../_images/part_montar_paso4.png" />
+<p><strong>Paso 4:</strong> <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">/media</span> <span class="pre">;</span> <span class="pre">tree</span></code> ejecuta los dos comandos seguidos. La carpeta <code class="docutils literal notranslate"><span class="pre">lost+found</span></code> no la hemos creado nosotros: la pone ext4 en cada partición para guardar lo que recupere después de un fallo. Si la ves, es que estás dentro de la partición. Este es el <strong>pantallazo 1</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: una carpeta en cada partición" src="../../_images/part_montar_paso5.png" />
+<p><strong>Paso 5:</strong> creamos <code class="docutils literal notranslate"><span class="pre">1PAR</span></code>, <code class="docutils literal notranslate"><span class="pre">2PAR</span></code>, <code class="docutils literal notranslate"><span class="pre">3PAR</span></code> y <code class="docutils literal notranslate"><span class="pre">4PAR</span></code>. Como las particiones están montadas, cada una se guarda <strong>dentro de su partición</strong>, no en el disco del sistema. Fíjate en esto, que es la clave del ejercicio siguiente.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: df -h" src="../../_images/part_montar_paso6.png" />
+<p><strong>Paso 6:</strong> <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> muestra lo que está montado y el espacio que queda. Al final salen nuestras cuatro particiones, de 4,9 GB; las demás líneas son del propio live CD. Este es el <strong>pantallazo 2</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: desmontar" src="../../_images/part_montar_paso7.png" />
+<p><strong>Paso 7:</strong> <code class="docutils literal notranslate"><span class="pre">umount</span></code> (sin la primera n) las suelta, y basta con decir la carpeta. Mira el <code class="docutils literal notranslate"><span class="pre">tree</span></code>: las carpetas han quedado vacías. <code class="docutils literal notranslate"><span class="pre">1PAR</span></code> y las demás <strong>no se han borrado</strong>, siguen dentro de sus particiones. Si dice <em>target is busy</em>, es que tienes una terminal dentro de la carpeta: sal con <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">/media</span></code>.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-particiones-2"><summary>Entrega: Ejercicio 2: montar las particiones</summary><ul class="simple">
+<li><p><strong>Pantallazo</strong><sup>1</sup>, como el paso 4. Tiene que verse el comando <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">/media</span> <span class="pre">;</span> <span class="pre">tree</span></code> y las cuatro carpetas, cada una con su <code class="docutils literal notranslate"><span class="pre">lost+found</span></code>.</p></li>
+<li><p><strong>Pantallazo</strong><sup>2</sup>, como el paso 6. Tiene que verse el comando <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> y las cuatro particiones montadas, cada una en su carpeta.</p></li>
+</ul>
+</details></details><details class="ejercicio" id="ejercicio-3-montar-una-particion-encima-de-otra"><summary>Ejercicio 3: montar una partición encima de otra</summary><p>Con todo desmontado, crea una carpeta con tu nombre dentro de <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code> y monta encima las cuatro particiones, una detrás de otra.</p>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: una carpeta con tu nombre" src="../../_images/part_encima_paso1.png" />
+<p><strong>Paso 1:</strong> ahora no hay nada montado en <code class="docutils literal notranslate"><span class="pre">carpeta1</span></code>. Crea dentro una carpeta con <strong>tu nombre</strong>: se guarda en la propia <code class="docutils literal notranslate"><span class="pre">carpeta1</span></code>, no en ninguna partición.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: montar sda1 encima" src="../../_images/part_encima_paso2.png" />
+<p><strong>Paso 2:</strong> montamos la primera partición en <code class="docutils literal notranslate"><span class="pre">carpeta1</span></code>. Al hacer <code class="docutils literal notranslate"><span class="pre">ls</span></code> sale <code class="docutils literal notranslate"><span class="pre">1PAR</span></code>, que estaba en <code class="docutils literal notranslate"><span class="pre">sda1</span></code>, y tu carpeta ya no se ve. <strong>No se ha borrado</strong>: está tapada por la partición que acabas de montar encima. Este es el <strong>pantallazo 3</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: montar sda2 encima" src="../../_images/part_encima_paso3.png" />
+<p><strong>Paso 3:</strong> montamos la segunda en el mismo sitio, sin desmontar la primera. Linux lo permite: <code class="docutils literal notranslate"><span class="pre">sda2</span></code> tapa a <code class="docutils literal notranslate"><span class="pre">sda1</span></code> y se ve <code class="docutils literal notranslate"><span class="pre">2PAR</span></code>. Este es el <strong>pantallazo 4</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: montar sda3 encima" src="../../_images/part_encima_paso4.png" />
+<p><strong>Paso 4:</strong> lo mismo con la tercera: se ve <code class="docutils literal notranslate"><span class="pre">3PAR</span></code>. Siempre se ve <strong>lo último que se ha montado</strong>. Este es el <strong>pantallazo 5</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: montar sda4 encima" src="../../_images/part_encima_paso5.png" />
+<p><strong>Paso 5:</strong> y con la cuarta, <code class="docutils literal notranslate"><span class="pre">4PAR</span></code>. Este es el <strong>pantallazo 6</strong>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: las cuatro en la misma carpeta" src="../../_images/part_encima_paso6.png" />
+<p><strong>Paso 6:</strong> <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">carpeta1</span></code> lo deja claro: las cuatro están montadas a la vez en <code class="docutils literal notranslate"><span class="pre">/media/carpeta1</span></code>, una encima de otra, como cuatro hojas apiladas de las que solo ves la de arriba.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: desmontar la de arriba" src="../../_images/part_encima_paso7.png" />
+<p><strong>Paso 7:</strong> cada <code class="docutils literal notranslate"><span class="pre">umount</span></code> quita solo la última. Al quitar <code class="docutils literal notranslate"><span class="pre">sda4</span></code>, vuelve a verse <code class="docutils literal notranslate"><span class="pre">3PAR</span></code>, que estaba debajo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 8: desmontar las demás" src="../../_images/part_encima_paso8.png" />
+<p><strong>Paso 8:</strong> faltan otras tres: en total hay que desmontar <code class="docutils literal notranslate"><span class="pre">carpeta1</span></code> <strong>cuatro veces</strong>. Al quitar la última, vuelve a aparecer la carpeta con tu nombre, que había estado ahí todo el tiempo. Este es el <strong>pantallazo 7</strong>.</p>
+</div>
+</div>
+<details class="entrega" id="entrega-particiones-3"><summary>Entrega: Ejercicio 3: montar una partición encima de otra</summary><p>Donde pone <strong>tunombre</strong> tiene que salir el tuyo.</p>
+<ul class="simple">
+<li><p><strong>Pantallazo</strong><sup>3</sup>, como el paso 2. Tiene que verse cómo creas la carpeta con <strong>tu nombre</strong> y que, al montar <code class="docutils literal notranslate"><span class="pre">sda1</span></code>, sale <code class="docutils literal notranslate"><span class="pre">1PAR</span></code> en su lugar.</p></li>
+<li><p><strong>Pantallazo</strong><sup>4</sup>, como el paso 3. Tiene que verse <code class="docutils literal notranslate"><span class="pre">2PAR</span></code>.</p></li>
+<li><p><strong>Pantallazo</strong><sup>5</sup>, como el paso 4. Tiene que verse <code class="docutils literal notranslate"><span class="pre">3PAR</span></code>.</p></li>
+<li><p><strong>Pantallazo</strong><sup>6</sup>, como el paso 5. Tiene que verse <code class="docutils literal notranslate"><span class="pre">4PAR</span></code>.</p></li>
+<li><p><strong>Pantallazo</strong><sup>7</sup>, como el paso 8. Tienen que verse los <code class="docutils literal notranslate"><span class="pre">umount</span></code> y, al final, la carpeta con <strong>tu nombre</strong>.</p></li>
+</ul>
+</details></details><style>
+.pasos-control { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .6em 0; }
+.pasos-control input[type=range] { flex: 1; min-width: 12em; }
+.pasos-control button { padding: 3px 12px; border-radius: 5px; border: 1px solid rgba(128,128,128,.6);
+                        background: transparent; color: inherit; cursor: pointer; }
+.pasos-control button:hover { background: rgba(128,128,128,.15); }
+.pasos-control span { font-weight: bold; min-width: 7em; }
+details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
+details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
+details.ejercicio>summary>a:hover,details.entrega>summary>a:hover{text-decoration:underline}
+details.ejercicio>summary{font-size:1.2em;font-weight:bold;cursor:pointer;padding:.3em 0}
+details.ejercicio[open]>summary{border-bottom:1px solid #ccc;margin-bottom:.8em}
+details.entrega{border:1px solid #ddd;border-left:4px solid #2a7ab0;border-radius:6px;margin:1em 0;padding:.3em 1em}
+details.entrega>summary>a{color:inherit;text-decoration:none}
+details.entrega>summary>a:hover{text-decoration:underline}
+details.entrega>summary{cursor:pointer;padding:.2em 0;font-weight:bold;color:#2a7ab0}
+details.entrega[open]>summary{border-bottom:1px solid #ddd;margin-bottom:.8em}
+</style>
+<script>
+// convierte cada bloque .visor-pasos en un visor con barra deslizante (sin JavaScript se ven todos los pasos)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.visor-pasos').forEach(function (cont) {
+    var pasos = cont.querySelectorAll(':scope > .paso'), n = pasos.length;
+    var ctrl = document.createElement('div');
+    ctrl.className = 'pasos-control';
+    ctrl.innerHTML = '<button type="button">&#9664; Anterior</button>' +
+      '<input type="range" min="1" max="' + n + '" value="1">' +
+      '<button type="button">Siguiente &#9654;</button><span></span>';
+    cont.insertBefore(ctrl, cont.firstChild);
+    var barra = ctrl.querySelector('input'), botones = ctrl.querySelectorAll('button'), etiqueta = ctrl.querySelector('span');
+    function muestra(i) {
+      i = Math.max(1, Math.min(n, i));
+      barra.value = i;
+      pasos.forEach(function (p, k) { p.style.display = k === i - 1 ? '' : 'none'; });
+      etiqueta.textContent = 'Paso ' + i + ' de ' + n;
+    }
+    barra.addEventListener('input', function () { muestra(+barra.value); });
+    botones[0].addEventListener('click', function () { muestra(+barra.value - 1); });
+    botones[1].addEventListener('click', function () { muestra(+barra.value + 1); });
+    muestra(1);
+  });
+});
+</script><script>
+// al llegar por un enlace a un ejercicio, abre su desplegable
+(function () {
+  function abrir() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var destino = id && document.getElementById(id);
+    var d = destino && destino.closest('details');
+    if (!d) { return; }
+    while (d) { d.open = true; d = d.parentElement.closest('details'); }
+    destino.scrollIntoView();
+  }
+  window.addEventListener('load', abrir);
+  window.addEventListener('hashchange', abrir);
+})();
+// el título de cada ejercicio y entrega es su propio enlace: al abrirlo, la dirección del navegador apunta a él
+document.querySelectorAll('details.ejercicio[id] > summary, details.entrega[id] > summary').forEach(function (s) {
+  var d = s.parentElement, a = document.createElement('a');
+  a.href = '#' + d.id;
+  while (s.firstChild) { a.appendChild(s.firstChild); }
+  s.appendChild(a);
+  s.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+    e.preventDefault();
+    d.open = !d.open;
+    if (d.open) { history.replaceState(null, '', '#' + d.id); }
+    else if (location.hash === '#' + d.id) { history.replaceState(null, '', location.pathname + location.search); }
+  });
+});
+</script></section>
 
 
                 </article>
