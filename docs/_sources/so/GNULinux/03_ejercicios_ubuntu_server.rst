@@ -1078,7 +1078,7 @@ Vídeo de ayuda: `recuperar la contraseña <https://mediateca.educa.madrid.org/v
 
 Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).
 
-Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en **Advanced options for Ubuntu**:
+Vamos a resetear la contraseña del administrador. Hazlo en un **clon enlazado** de **MV Ubuntu Server 26.04**. Arranca la máquina y mantén pulsada la tecla **Mayúsculas** hasta que salga el menú de GRUB, que normalmente está oculto. Entramos en **Advanced options for Ubuntu**:
 
 .. image:: imagenes/arranque_ej04_1.png
 
@@ -1090,26 +1090,52 @@ Y en el menú de recuperación entramos en **root** (consola de superusuario):
 
 .. image:: imagenes/arranque_ej04_3.png
 
-Ejecutamos el comando ``passwd alumno`` (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``. Haz un **pantallazo**\ :sup:`1` de este paso y súbelo al curso.
+Debajo del menú aparece ``Press Enter for system maintenance``: pulsa **Intro** y ya eres root. Si pide la contraseña de root es porque en esa máquina root tiene una: en Ubuntu, por defecto, no la tiene.
+
+Ponemos una contraseña nueva a **tunombre**, que es el usuario administrador, y reiniciamos. Si ``passwd`` da error porque el sistema de archivos está en modo solo lectura, ejecuta antes ``mount -o remount,rw /``.
 
 .. code-block:: bash
 
-   passwd alumno
-   init 6  # reiniciamos el ordenador
+   passwd tunombre
+   reboot
 
-* Comprueba que la contraseña es la nueva.
-* Cambia la contraseña por la anterior. Si te da problemas, hazte root (``sudo su``) y luego ejecuta el mismo comando ``passwd alumno``.
+Entra como **tunombre** con la contraseña nueva y comprueba cuándo se cambió:
+
+.. code-block:: bash
+
+   date
+   sudo passwd -S tunombre
+
+La fecha que sale detrás de la ``P`` es la del último cambio de contraseña: tiene que ser la de hoy. Después puedes volver a poner la contraseña anterior con ``sudo passwd tunombre``.
 
 .. note::
 
-   Si no puedes acceder al modo de recuperación porque no aparece el menú de GRUB, cambia lo siguiente en el archivo ``/etc/default/grub``:
+   Si no consigues que salga el menú de GRUB con la tecla Mayúsculas y todavía puedes entrar en el sistema, haz que salga siempre. Cambia estas líneas en el archivo ``/etc/default/grub``:
 
    .. code-block:: bash
 
+      GRUB_TIMEOUT_STYLE=menu
       GRUB_TIMEOUT=10
-      GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 
-   Guarda los cambios, ejecuta ``sudo update-grub`` en la terminal y reinicia con ``init 6``.
+   Guarda los cambios, ejecuta ``sudo update-grub`` y reinicia con ``sudo reboot``.
+
+Sube el **pantallazo**\ :sup:`1`, antes de reiniciar, como este:
+
+.. image:: imagenes/us_ej7_passwd.png
+
+Tiene que verse:
+
+* Que eres **root** en la consola de recuperación.
+* El comando ``passwd tunombre`` y el mensaje de que la contraseña se ha actualizado.
+
+Sube el **pantallazo**\ :sup:`2`, después de entrar con la contraseña nueva, como este:
+
+.. image:: imagenes/us_ej7_comprobar.png
+
+Tiene que verse:
+
+* Que has entrado como **tunombre**.
+* La fecha de hoy en ``date`` y la misma en ``passwd -S tunombre``.
 
 .. raw:: html
 

@@ -1297,30 +1297,47 @@ cat<span class="w"> </span>/proc/mdstat<span class="w">                         
 <p>Cuando termines y lo haya corregido el profesor, borra la máquina <strong>Ubuntu Server RAID</strong>.</p>
 </details><details class="ejercicio" id="ejercicio-7-recuperar-la-contrasena-del-administrador"><summary>Ejercicio 7: Recuperar la contraseña del administrador</summary><p>Vídeo de ayuda: <a class="reference external" href="https://mediateca.educa.madrid.org/video/df391snkbvi1zqz1">recuperar la contraseña</a>.</p>
 <p>Si se olvida la contraseña del administrador, se puede poner una nueva desde el modo de recuperación, sin conocer la anterior. Por eso es importante proteger el acceso físico a los equipos (y, si hace falta, poner contraseña a GRUB).</p>
-<p>Vamos a resetear la contraseña del administrador. Para ello entramos en el modo de recuperación desde GRUB, en <strong>Advanced options for Ubuntu</strong>:</p>
+<p>Vamos a resetear la contraseña del administrador. Hazlo en un <strong>clon enlazado</strong> de <strong>MV Ubuntu Server 26.04</strong>. Arranca la máquina y mantén pulsada la tecla <strong>Mayúsculas</strong> hasta que salga el menú de GRUB, que normalmente está oculto. Entramos en <strong>Advanced options for Ubuntu</strong>:</p>
 <img alt="../../_images/arranque_ej04_1.png" src="../../_images/arranque_ej04_1.png" />
 <p>Elegimos la entrada <strong>(recovery mode)</strong>:</p>
 <img alt="../../_images/arranque_ej04_2.png" src="../../_images/arranque_ej04_2.png" />
 <p>Y en el menú de recuperación entramos en <strong>root</strong> (consola de superusuario):</p>
 <img alt="../../_images/arranque_ej04_3.png" src="../../_images/arranque_ej04_3.png" />
-<p>Ejecutamos el comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code> (en nuestro caso este es el usuario administrador). Si da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>. Haz un <strong>pantallazo</strong><sup>1</sup> de este paso y súbelo al curso.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>alumno
-init<span class="w"> </span><span class="m">6</span><span class="w">  </span><span class="c1"># reiniciamos el ordenador</span>
+<p>Debajo del menú aparece <code class="docutils literal notranslate"><span class="pre">Press</span> <span class="pre">Enter</span> <span class="pre">for</span> <span class="pre">system</span> <span class="pre">maintenance</span></code>: pulsa <strong>Intro</strong> y ya eres root. Si pide la contraseña de root es porque en esa máquina root tiene una: en Ubuntu, por defecto, no la tiene.</p>
+<p>Ponemos una contraseña nueva a <strong>tunombre</strong>, que es el usuario administrador, y reiniciamos. Si <code class="docutils literal notranslate"><span class="pre">passwd</span></code> da error porque el sistema de archivos está en modo solo lectura, ejecuta antes <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-o</span> <span class="pre">remount,rw</span> <span class="pre">/</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>passwd<span class="w"> </span>tunombre
+reboot
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>Comprueba que la contraseña es la nueva.</p></li>
-<li><p>Cambia la contraseña por la anterior. Si te da problemas, hazte root (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">su</span></code>) y luego ejecuta el mismo comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">alumno</span></code>.</p></li>
-</ul>
+<p>Entra como <strong>tunombre</strong> con la contraseña nueva y comprueba cuándo se cambió:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>date
+sudo<span class="w"> </span>passwd<span class="w"> </span>-S<span class="w"> </span>tunombre
+</pre></div>
+</div>
+<p>La fecha que sale detrás de la <code class="docutils literal notranslate"><span class="pre">P</span></code> es la del último cambio de contraseña: tiene que ser la de hoy. Después puedes volver a poner la contraseña anterior con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">passwd</span> <span class="pre">tunombre</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>Si no puedes acceder al modo de recuperación porque no aparece el menú de GRUB, cambia lo siguiente en el archivo <code class="docutils literal notranslate"><span class="pre">/etc/default/grub</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">GRUB_TIMEOUT</span><span class="o">=</span><span class="m">10</span>
-<span class="nv">GRUB_CMDLINE_LINUX_DEFAULT</span><span class="o">=</span><span class="s2">&quot;quiet splash&quot;</span>
+<p>Si no consigues que salga el menú de GRUB con la tecla Mayúsculas y todavía puedes entrar en el sistema, haz que salga siempre. Cambia estas líneas en el archivo <code class="docutils literal notranslate"><span class="pre">/etc/default/grub</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">GRUB_TIMEOUT_STYLE</span><span class="o">=</span>menu
+<span class="nv">GRUB_TIMEOUT</span><span class="o">=</span><span class="m">10</span>
 </pre></div>
 </div>
-<p>Guarda los cambios, ejecuta <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">update-grub</span></code> en la terminal y reinicia con <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">6</span></code>.</p>
+<p>Guarda los cambios, ejecuta <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">update-grub</span></code> y reinicia con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">reboot</span></code>.</p>
 </div>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, antes de reiniciar, como este:</p>
+<img alt="../../_images/us_ej7_passwd.png" src="../../_images/us_ej7_passwd.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que eres <strong>root</strong> en la consola de recuperación.</p></li>
+<li><p>El comando <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">tunombre</span></code> y el mensaje de que la contraseña se ha actualizado.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, después de entrar con la contraseña nueva, como este:</p>
+<img alt="../../_images/us_ej7_comprobar.png" src="../../_images/us_ej7_comprobar.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Que has entrado como <strong>tunombre</strong>.</p></li>
+<li><p>La fecha de hoy en <code class="docutils literal notranslate"><span class="pre">date</span></code> y la misma en <code class="docutils literal notranslate"><span class="pre">passwd</span> <span class="pre">-S</span> <span class="pre">tunombre</span></code>.</p></li>
+</ul>
 </details><details class="ejercicio" id="ejercicio-8-instalacion-desatendida"><summary>Ejercicio 8: Instalación desatendida</summary><p>Cuando hay que instalar muchos servidores iguales, no se contestan a mano las preguntas del instalador: se escriben las respuestas en un archivo y el instalador lo hace todo solo. Es una <strong>instalación desatendida</strong>.</p>
 <p>El instalador de Ubuntu Server lee las respuestas de un archivo YAML llamado <code class="docutils literal notranslate"><span class="pre">user-data</span></code>: idioma, teclado, usuario, discos, paquetes, órdenes que ejecutar al final… El archivo va dentro de un <strong>CD de datos</strong> (una ISO pequeña con la etiqueta <code class="docutils literal notranslate"><span class="pre">CIDATA</span></code>) que se pone en una segunda unidad óptica. Al arrancar, el instalador encuentra el archivo, pide una sola confirmación y hace el resto.</p>
 <p><strong>Preparar el archivo user-data</strong></p>
