@@ -131,7 +131,7 @@ Cuestionario instalaciones
       - 4. Un usuario estándar (sin permisos de administrador) intenta instalar un programa con sudo. ¿Qué pasa?
         ( ) Se instala igual que con un administrador
         ( ) Se instala solo para ese usuario
-        (x) El sistema le dice que no está en el archivo sudoers y no se instala
+        (x) sudo no le deja usarlo y el programa no se instala
         ( ) Se le pide la contraseña del administrador y se instala
       - 5. ¿Qué comando muestra los grupos a los que pertenece el usuario?
         (x) groups

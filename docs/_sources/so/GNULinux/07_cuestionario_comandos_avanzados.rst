@@ -132,7 +132,7 @@ Cuestionario comandos avanzados
       - 3. ¿Cómo podríamos saber el número de líneas del archivo phone.dat que contienen 100?
         (x) grep -c 100 phone.dat
         ( ) grep '100' phone.dat
-        ( ) grep 100" phone.dat | wc
+        ( ) grep 100 phone.dat | wc -c
       - 4. Utiliza el comando grep para ver solo los teléfonos que terminan en 3 y escribirlos en un archivo llamado t3fono.dat:
         (x) grep '3 ' phone.dat > t3fono.dat
         ( ) grep 3 phone.dat < t3fono.dat
@@ -155,9 +155,10 @@ Cuestionario comandos avanzados
         (x) 7
         ( ) 3+4
         ( ) a+b
-      - 5. Tenemos a=foto.jpg y queremos que b valga foto.png (imagina que tienes fotos jpg y las quieres cambiar a png). ¿Cómo asignamos b?
+      - 5. Tenemos a=paisaje.jpg y queremos que b valga paisaje.png (imagina que tienes fotos jpg y las quieres cambiar a png). ¿Cómo asignamos b?
         (x) b=$(echo $a | sed 's/jpg/png/g')
         ( ) b=$(echo $a | tr 'jpg' 'png')
+        ( ) b=$(mv $a png)
       - 6. ¿Cómo podemos ejecutar periódicamente el comando free -m para monitorizar el uso de la memoria?
         (x) watch free -m
         ( ) for free -m

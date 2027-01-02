@@ -4,7 +4,71 @@ Cuestionario comandos básicos
 
 .. cuestionario::
 
-   1. Copiar, mover y crear carpetas:
+   1. Listar y comodines:
+      - 1. ¿Cómo listarías todos los archivos que empiecen por t?
+        (x) ls t*
+        ( ) ls all t
+        ( ) ls t
+      - 2. ¿Cómo listarías todos los archivos que terminan en odt y odg?
+        (x) ls *odt *odg
+        ( ) ls odf odg
+        ( ) ls od*
+      - 3. ¿Qué comando ejecutarías para hacer la carpeta dir1 oculta?
+        (x) mv dir1 .dir1
+        ( ) hide dir1
+        ( ) cover dir1
+      - 4. ¿Cómo listarías las carpetas y archivos ocultos de la carpeta actual?
+        (x) ls -la
+        ( ) ls
+        ( ) ls -hide
+      - 5. ¿Cuál es el propósito del comando ls -l?
+        ( ) Mostrar solo los nombres de los archivos en un directorio
+        (x) Mostrar una lista detallada de archivos y directorios
+        ( ) Mostrar los archivos ocultos en un directorio
+        ( ) Mostrar el tamaño en bytes de los archivos en un directorio
+      - 6. ¿Qué comando nos muestra la hora actual?
+        (x) date
+        ( ) clock
+        ( ) hour
+      - 7. ¿Qué comando nos muestra el calendario sin utilizar el entorno gráfico?
+        (x) cal
+        ( ) calendar
+        ( ) day
+      - 8. ¿Qué comando crea un archivo vacío o actualiza su fecha de modificación?
+        (x) touch
+        ( ) mkdir
+        ( ) cat
+
+   2. Enlaces e inodos:
+      - 1. ¿Qué comando crea un enlace simbólico de A.dat llamado B.dat?
+        (x) ln -s A.dat B.dat
+        ( ) ln A.dat B.dat
+        ( ) link -s B.dat A.dat
+      - 2. Sin la opción -s, ln crea...
+        (x) un enlace duro
+        ( ) un enlace simbólico
+        ( ) una copia del archivo
+      - 3. ¿Comparten el mismo inodo un archivo y su enlace duro?
+        (x) Sí
+        ( ) No
+      - 4. ¿Qué comando muestra la información del inodo de un archivo?
+        (x) stat
+        ( ) file
+        ( ) cat -i
+      - 5. ¿Con qué comando vemos los inodos al listar?
+        (x) ls -ai
+        ( ) ls -al
+        ( ) ls -as
+      - 6. Tenemos A.dat, su enlace duro B.dat y su enlace simbólico C.dat. Si borramos A.dat, ¿qué pasa?
+        (x) B.dat sigue mostrando el contenido; C.dat queda roto
+        ( ) B.dat queda roto; C.dat sigue mostrando el contenido
+        ( ) Se borran también B.dat y C.dat
+      - 7. ¿Se puede hacer un enlace duro a una carpeta?
+        (x) No, a una carpeta solo se le puede hacer un enlace simbólico
+        ( ) Sí, igual que a un archivo
+        ( ) Sí, pero solo si la carpeta está vacía
+
+   3. Copiar, mover, crear y borrar:
       - 1. Queremos copiar la carpeta B a una nueva carpeta llamada C, ¿qué comando ejecutamos?
         (x) cp -r B C
         ( ) cp B C
@@ -48,47 +112,20 @@ Cuestionario comandos básicos
         ( ) -m
         ( ) -d
         ( ) -r
-
-   2. Listar y comodines:
-      - 1. ¿Cómo listarías todos los archivos que empiecen por t?
-        (x) ls t*
-        ( ) ls all t
-        ( ) ls t
-      - 2. ¿Cómo listarías todos los archivos que terminan en odt y odg?
-        (x) ls *odt *odg
-        ( ) ls odf odg
-        ( ) ls od*
-      - 3. ¿Qué comando ejecutarías para hacer la carpeta dir1 oculta?
-        (x) mv dir1 .dir1
-        ( ) hide dir1
-        ( ) cover dir1
-      - 4. ¿Cómo listarías las carpetas y archivos ocultos de la carpeta actual?
-        (x) ls -la
-        ( ) ls
-        ( ) ls -hide
-      - 5. ¿Cuál es el propósito del comando ls -l?
-        ( ) Mostrar solo los nombres de los archivos en un directorio
-        (x) Mostrar una lista detallada de archivos y directorios
-        ( ) Mostrar los archivos ocultos en un directorio
-        ( ) Mostrar el tamaño en bytes de los archivos en un directorio
-      - 6. ¿Qué comando nos muestra la hora actual?
-        (x) date
-        ( ) clock
-        ( ) hour
-      - 7. ¿Qué comando nos muestra el calendario sin utilizar el entorno gráfico?
-        (x) cal
-        ( ) calendar
-        ( ) day
-
-   3. Empaquetar con tar:
-      - 1. Tenemos el directorio casas, ¿cómo hacemos casas.tar?
-        (x) tar -cf casas.tar casas
-        ( ) tar -xvf casas.tar casas
-        ( ) tar -cf casas casas.tar
-      - 2. Tenemos casas.tar, ¿cómo obtenemos el directorio casas?
-        (x) tar -xvf casas.tar
-        ( ) tar -cf casas.tar
-        ( ) tar -xvf casas
+      - 7. ¿Cuál es el comando para mover el archivo "archivo.txt" al directorio "destino" y cambiar su nombre a "nuevo_archivo.txt"?
+        (x) mv archivo.txt destino/nuevo_archivo.txt
+        ( ) rename archivo.txt nuevo_archivo.txt destino
+        ( ) cp archivo.txt destino/nuevo_archivo.txt
+        ( ) move archivo.txt destino/nuevo_archivo.txt
+      - 8. ¿Cuál es el propósito del comando cp -r?
+        ( ) Cambiar la ubicación actual en el sistema de archivos
+        (x) Copiar un directorio completo con todos sus contenidos
+        ( ) Renombrar un archivo o directorio
+        ( ) Mostrar una lista detallada de archivos y directorios
+      - 9. ¿Qué opción se utiliza con el comando rm para eliminar un directorio y su contenido de forma recursiva?
+        ( ) -f
+        (x) -r
+        ( ) -d
 
    4. Rutas y navegación:
       - 1. El comando pwd se utiliza para:
@@ -121,44 +158,83 @@ Cuestionario comandos básicos
         ( ) change
         ( ) dir
         ( ) chdir
+      - 8. ¿Cómo volvemos al directorio anterior?
+        (x) cd -
+        ( ) cd ..
+        ( ) cd ~
 
-   5. Manejo de archivos y búsquedas:
-      - 1. ¿Cuál es el comando para mover el archivo "archivo.txt" al directorio "destino" y cambiar su nombre a "nuevo_archivo.txt"?
-        (x) mv archivo.txt destino/nuevo_archivo.txt
-        ( ) rename archivo.txt nuevo_archivo.txt destino
-        ( ) cp archivo.txt destino/nuevo_archivo.txt
-        ( ) move archivo.txt destino/nuevo_archivo.txt
-      - 2. ¿Cuál es el propósito del comando cp -r?
-        ( ) Cambiar la ubicación actual en el sistema de archivos
-        (x) Copiar un directorio completo con todos sus contenidos
-        ( ) Renombrar un archivo o directorio
-        ( ) Mostrar una lista detallada de archivos y directorios
-      - 3. ¿Qué opción se utiliza con el comando rm para eliminar un directorio y su contenido de forma recursiva?
-        ( ) -f
-        (x) -r
-        ( ) -d
-      - 4. ¿Cuál es el propósito del comando find?
+   5. Buscar archivos:
+      - 1. ¿Cuál es el propósito del comando find?
         ( ) Mostrar una lista detallada de archivos en un directorio
         (x) Buscar archivos y directorios en el sistema de archivos
         ( ) Cambiar el directorio actual
         ( ) Mostrar la ubicación actual en el sistema de archivos
-      - 5. ¿Qué opción se utiliza con el comando find para buscar archivos con un nombre específico?
+      - 2. ¿Qué opción se utiliza con el comando find para buscar archivos con un nombre específico?
         ( ) -n
         (x) -name
         ( ) -f
         ( ) -file
-      - 6. ¿Qué opción se utiliza con el comando find para buscar archivos según su tamaño?
+      - 3. ¿Qué opción se utiliza con el comando find para buscar archivos según su tamaño?
         ( ) -s
         (x) -size
         ( ) -b
         ( ) -blocks
-      - 7. ¿Qué comando se utiliza para encontrar la ubicación de un archivo binario y sus fuentes?
+      - 4. ¿Qué comando se utiliza para encontrar la ubicación de un archivo binario y sus fuentes?
         ( ) find
         ( ) locate
         (x) whereis
         ( ) search
+      - 5. ¿Por qué locate es mucho más rápido que find?
+        (x) Porque busca en una base de datos preconstruida
+        ( ) Porque busca solo en el home
+        ( ) Porque no busca en los subdirectorios
+      - 6. ¿Qué comando actualiza la base de datos de locate?
+        (x) sudo updatedb
+        ( ) sudo locate --update
+        ( ) sudo apt update
+      - 7. ¿find busca en tiempo real recorriendo el sistema de archivos?
+        (x) Sí
+        ( ) No
 
-   6. Visualizadores de archivos:
+   6. Compresión:
+      - 1. Tenemos el directorio casas, ¿cómo hacemos casas.tar?
+        (x) tar -cf casas.tar casas
+        ( ) tar -xvf casas.tar casas
+        ( ) tar -cf casas casas.tar
+      - 2. Tenemos casas.tar, ¿cómo obtenemos el directorio casas?
+        (x) tar -xvf casas.tar
+        ( ) tar -cf casas.tar
+        ( ) tar -xvf casas
+      - 3. ¿Cómo creamos casas.tar.gz, comprimido con gzip, a partir del directorio casas?
+        (x) tar -czvf casas.tar.gz casas
+        ( ) tar -xzvf casas.tar.gz casas
+        ( ) gzip -r casas casas.tar.gz
+      - 4. ¿Cómo lo extraemos?
+        (x) tar -xzvf casas.tar.gz
+        ( ) tar -czvf casas.tar.gz
+        ( ) unzip casas.tar.gz
+      - 5. ¿Cómo listamos su contenido sin descomprimirlo?
+        (x) tar -tvzf casas.tar.gz
+        ( ) tar -lvzf casas.tar.gz
+        ( ) cat casas.tar.gz
+      - 6. ¿Qué guarda una copia incremental?
+        (x) Solo los archivos nuevos o modificados desde la copia anterior
+        ( ) Todos los archivos, comprimidos
+        ( ) Solo los archivos borrados desde la copia anterior
+      - 7. ¿Qué opción de tar hace copias incrementales usando un archivo .snar?
+        (x) -g
+        ( ) -i
+        ( ) -u
+      - 8. ¿Cómo extraemos solo el archivo datos/a.txt de copia.tar.gz?
+        (x) tar -xzvf copia.tar.gz datos/a.txt
+        ( ) tar -czvf copia.tar.gz datos/a.txt
+        ( ) tar -xzvf datos/a.txt copia.tar.gz
+      - 9. ¿Qué hace tar -cvf A.tar A?
+        (x) Junta la carpeta A en un solo archivo, sin comprimirla
+        ( ) Junta la carpeta A en un solo archivo y la comprime
+        ( ) Extrae la carpeta A del archivo A.tar
+
+   7. Visualizadores de archivos:
       - 1. ¿Cuál es el propósito principal del comando cat?
         ( ) Mostrar una lista de archivos en un directorio
         (x) Mostrar el contenido de un archivo
@@ -184,8 +260,12 @@ Cuestionario comandos básicos
         (x) Mostrar el contenido de un archivo a partir de la línea n
         ( ) Mostrar el contenido de un archivo con números de línea
         ( ) Editar el contenido de un archivo
+      - 6. ¿Qué visor permite moverse con las flechas, hacia delante y hacia atrás, por el archivo?
+        ( ) cat
+        ( ) more
+        (x) less
 
-   7. Editor vi:
+   8. Editor vi:
       - 1. ¿Cuál es el propósito del comando vi?
         ( ) Mostrar el contenido de un archivo
         ( ) Copiar archivos y directorios
@@ -218,7 +298,7 @@ Cuestionario comandos básicos
       - 7. ¿Qué tecla se utiliza en el modo de comandos para eliminar el carácter bajo el cursor?
         ( ) d
         (x) x
-        ( ) del
+        ( ) dd
       - 8. ¿Qué tecla se utiliza en el modo de comandos para deshacer el último cambio realizado?
         (x) u
         ( ) x
@@ -239,121 +319,44 @@ Cuestionario comandos básicos
         ( ) Guardar los cambios realizados en el archivo
         ( ) Cambiar al modo de inserción
         (x) Abrir un nuevo archivo para edición
-      - 12. Hemos deshecho un cambio con u y queremos rehacerlo, ¿qué pulsamos?
+      - 12. Con vim instalado, hemos deshecho un cambio con u y queremos rehacerlo, ¿qué pulsamos?
         (x) Ctrl + r
         ( ) Shift + R
         ( ) Ctrl + z
         ( ) r
+      - 13. ¿Para qué sirve la variable EDITOR?
+        (x) Indica el editor que abren por defecto otros programas, como crontab -e
+        ( ) Guarda la lista de archivos que hemos editado
+        ( ) Cambia los colores del editor vi
+        ( ) Instala el editor que le indiquemos
 
-   8. Enlaces e inodos:
-      - 1. ¿Qué comando crea un enlace simbólico de A.dat llamado B.dat?
-        (x) ln -s A.dat B.dat
-        ( ) ln A.dat B.dat
-        ( ) link -s B.dat A.dat
-      - 2. Sin la opción -s, ln crea...
-        (x) un enlace duro
-        ( ) un enlace simbólico
-        ( ) una copia del archivo
-      - 3. ¿Comparten el mismo inodo un archivo y su enlace duro?
-        (x) Sí
-        ( ) No
-      - 4. ¿Qué comando muestra la información del inodo de un archivo?
-        (x) stat
-        ( ) file
-        ( ) cat -i
-      - 5. ¿Con qué comando vemos los inodos al listar?
-        (x) ls -ai
-        ( ) ls -al
-        ( ) ls -as
-      - 6. Tenemos A.dat, su enlace duro B.dat y su enlace simbólico C.dat. Si borramos A.dat, ¿qué pasa?
-        (x) B.dat sigue mostrando el contenido; C.dat queda roto
-        ( ) B.dat queda roto; C.dat sigue mostrando el contenido
-        ( ) Se borran también B.dat y C.dat
-      - 7. ¿Se puede hacer un enlace duro a una carpeta?
-        (x) No, a una carpeta solo se le puede hacer un enlace simbólico
-        ( ) Sí, igual que a un archivo
-        ( ) Sí, pero solo si la carpeta está vacía
-
-   9. Buscar, alias y otros:
-      - 1. ¿Por qué locate es mucho más rápido que find?
-        (x) Porque busca en una base de datos preconstruida
-        ( ) Porque busca solo en el home
-        ( ) Porque no busca en los subdirectorios
-      - 2. ¿Qué comando actualiza la base de datos de locate?
-        (x) sudo updatedb
-        ( ) sudo locate --update
-        ( ) sudo apt update
-      - 3. ¿find busca en tiempo real recorriendo el sistema de archivos?
-        (x) Sí
-        ( ) No
-      - 4. ¿Cómo creamos el alias ll para ls -l?
+   9. Alias y la variable PATH:
+      - 1. ¿Cómo creamos el alias ll para ls -l?
         (x) alias ll='ls -l'
         ( ) alias 'ls -l'=ll
         ( ) ll = alias ls -l
-      - 5. ¿En qué archivo lo guardamos para que esté disponible cada vez que abrimos una terminal?
+      - 2. ¿En qué archivo lo guardamos para que esté disponible cada vez que abrimos una terminal?
         (x) ~/.bashrc
         ( ) /etc/passwd
         ( ) ~/.alias
-      - 6. ¿Qué visor permite moverse con las flechas, hacia delante y hacia atrás, por el archivo?
-        ( ) cat
-        ( ) more
-        (x) less
-      - 7. ¿Qué comando crea un archivo vacío o actualiza su fecha de modificación?
-        (x) touch
-        ( ) mkdir
-        ( ) cat
-      - 8. ¿Cómo volvemos al directorio anterior?
-        (x) cd -
-        ( ) cd ..
-        ( ) cd ~
-      - 9. ¿Qué contiene la variable PATH?
+      - 3. ¿Qué contiene la variable PATH?
         (x) Las carpetas donde bash busca los comandos
         ( ) La carpeta en la que estamos
         ( ) La lista de comandos instalados
-      - 10. El script hola.sh está en la carpeta actual y tiene permiso de ejecución. Al escribir hola.sh sale "command not found", ¿por qué?
+      - 4. El script hola.sh está en la carpeta actual y tiene permiso de ejecución. Al escribir hola.sh sale "command not found", ¿por qué?
         (x) Porque la carpeta actual no está en el PATH, hay que escribir ./hola.sh
         ( ) Porque los scripts solo los puede ejecutar root
         ( ) Porque el nombre no puede llevar .sh
-      - 11. ¿Cómo añadimos la carpeta ~/bin al PATH sin perder las que ya tiene?
+      - 5. ¿Cómo añadimos la carpeta ~/bin al PATH sin perder las que ya tiene?
         (x) export PATH=$PATH:~/bin
         ( ) export PATH=~/bin
         ( ) export ~/bin=PATH
-      - 12. ¿Qué comando nos dice en qué carpeta está el comando ls?
+      - 6. ¿Qué comando nos dice en qué carpeta está el comando ls?
         (x) which ls
         ( ) pwd ls
         ( ) find ls
 
-   10. Compresión:
-      - 1. ¿Cómo creamos casas.tar.gz, comprimido con gzip, a partir del directorio casas?
-        (x) tar -czvf casas.tar.gz casas
-        ( ) tar -xzvf casas.tar.gz casas
-        ( ) gzip -r casas casas.tar.gz
-      - 2. ¿Cómo lo extraemos?
-        (x) tar -xzvf casas.tar.gz
-        ( ) tar -czvf casas.tar.gz
-        ( ) unzip casas.tar.gz
-      - 3. ¿Cómo listamos su contenido sin descomprimirlo?
-        (x) tar -tvzf casas.tar.gz
-        ( ) tar -lvzf casas.tar.gz
-        ( ) cat casas.tar.gz
-      - 4. ¿Qué guarda una copia incremental?
-        (x) Solo los archivos nuevos o modificados desde la copia anterior
-        ( ) Todos los archivos, comprimidos
-        ( ) Solo los archivos borrados desde la copia anterior
-      - 5. ¿Qué opción de tar hace copias incrementales usando un archivo .snar?
-        (x) -g
-        ( ) -i
-        ( ) -u
-      - 6. ¿Cómo extraemos solo el archivo datos/a.txt de copia.tar.gz?
-        (x) tar -xzvf copia.tar.gz datos/a.txt
-        ( ) tar -czvf copia.tar.gz datos/a.txt
-        ( ) tar -xzvf datos/a.txt copia.tar.gz
-      - 7. ¿Qué hace tar -cvf A.tar A?
-        (x) Junta la carpeta A en un solo archivo, sin comprimirla
-        ( ) Junta la carpeta A en un solo archivo y la comprime
-        ( ) Extrae la carpeta A del archivo A.tar
-
-   11. Instalar software:
+   10. Instalar software:
       - 1. ¿Qué hace apt update?
         (x) Actualiza la lista de paquetes disponibles
         ( ) Actualiza todos los paquetes instalados
@@ -378,8 +381,13 @@ Cuestionario comandos básicos
         (x) dpkg -L openssh-client
         ( ) dpkg -S openssh-client
         ( ) apt install openssh-client
+      - 7. ¿Qué comando se usa en Fedora en lugar de apt?
+        ( ) pacman
+        (x) dnf
+        ( ) zypper
+        ( ) dpkg
 
-   12. Red y copias de seguridad:
+   11. Red y copias de seguridad:
       - 1. ¿Qué comando muestra la IP local?
         (x) ip a
         ( ) ipconfig
