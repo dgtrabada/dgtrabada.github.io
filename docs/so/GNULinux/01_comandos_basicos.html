@@ -244,12 +244,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -551,14 +551,14 @@
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control-de-procesos">Control de procesos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ficheros-y-directorios">Ficheros y directorios</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#buscar-archivos">Buscar archivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizadores-de-archivos">Visualizadores de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#editor-vi">Editor vi</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#la-variable-path">La variable PATH</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-software">Instalar software</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-la-red">Configuración de la red</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#virtualbox">virtualBox</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestion-de-particiones">Gestión de particiones</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rsync">rsync</a></li>
 </ul>
@@ -726,11 +726,24 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 </pre></div>
 </div>
 </li>
+<li><p><strong>touch</strong> crea un archivo vacío o actualiza su fecha de modificación</p></li>
+<li><p><strong>echo</strong> escribe un texto en la pantalla; con <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> o <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code> lo guarda en un archivo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>touch<span class="w"> </span>a.dat<span class="w">           </span><span class="c1">#crea a.dat vacío</span>
+<span class="nb">echo</span><span class="w"> </span>hola<span class="w">             </span><span class="c1">#escribe hola en la pantalla</span>
+<span class="nb">echo</span><span class="w"> </span>hola<span class="w"> </span>&gt;<span class="w"> </span>a.dat<span class="w">     </span><span class="c1">#lo guarda en a.dat; si tenía algo, lo borra</span>
+<span class="nb">echo</span><span class="w"> </span>adios<span class="w"> </span>&gt;&gt;<span class="w"> </span>a.dat<span class="w">   </span><span class="c1">#lo añade al final, sin borrar nada</span>
+cat<span class="w"> </span>a.dat<span class="w">             </span><span class="c1">#muestra lo que contiene a.dat</span>
+</pre></div>
+</div>
+<p>Lo veremos con más detalle en <a class="reference internal" href="07_comandos_avanzados.html"><span class="doc">Comandos avanzados</span></a>.</p>
+</li>
+<li><p><strong>date</strong> muestra la fecha y la hora</p></li>
+<li><p><strong>cal</strong> muestra el calendario del mes; <code class="docutils literal notranslate"><span class="pre">cal</span> <span class="pre">2027</span></code> muestra el año entero. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">ncal</span></code></p></li>
 <li><p><strong>ln -s</strong> crea enlaces simbólicos; sin la opción <code class="docutils literal notranslate"><span class="pre">-s</span></code>, <strong>ln</strong> crea enlaces duros:</p>
 <div class="visor-pasos docutils container">
 <div class="paso docutils container">
 <img alt="Paso 1: un archivo y su inodo" src="../../_images/enlaces_paso1.png" />
-<p><strong>Paso 1:</strong> creamos <code class="docutils literal notranslate"><span class="pre">a.dat</span></code> y lo listamos con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-li</span></code>. El primer número es su <strong>inodo</strong>, que identifica al archivo en el disco. El <strong>1</strong> que hay después de los permisos es el número de nombres (enlaces duros) que tiene.</p>
+<p><strong>Paso 1:</strong> creamos <code class="docutils literal notranslate"><span class="pre">a.dat</span></code> con la palabra <em>hola</em> dentro, vemos su contenido con <code class="docutils literal notranslate"><span class="pre">cat</span></code> y lo listamos con <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-li</span></code>. El primer número es su <strong>inodo</strong>, que identifica al archivo en el disco. El <strong>1</strong> que hay después de los permisos es el número de nombres (enlaces duros) que tiene.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 2: enlace duro" src="../../_images/enlaces_paso2.png" />
@@ -742,7 +755,7 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 </div>
 <div class="paso docutils container">
 <img alt="Paso 4: se escribe en uno y cambia en todos" src="../../_images/enlaces_paso4.png" />
-<p><strong>Paso 4:</strong> añadimos una línea a <code class="docutils literal notranslate"><span class="pre">linkH.dat</span></code> y aparece en los tres, porque todos llevan al mismo contenido.</p>
+<p><strong>Paso 4:</strong> añadimos una línea a <code class="docutils literal notranslate"><span class="pre">linkH.dat</span></code> con <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code> y aparece en los tres, porque todos llevan al mismo contenido.</p>
 </div>
 <div class="paso docutils container">
 <img alt="Paso 5: borramos el original" src="../../_images/enlaces_paso5.png" />
@@ -759,7 +772,6 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 <li><p><strong>cp -r</strong> copiar</p></li>
 <li><p><strong>mv</strong> mover, renombrar</p></li>
 <li><p><strong>rm -fr</strong> borrar</p></li>
-<li><p><strong>touch</strong> crea un archivo vacío o actualiza su fecha de modificación</p></li>
 <li><p><strong>mkdir</strong> crear directorio</p></li>
 <li><p><strong>tree</strong> muestra las carpetas y los archivos en forma de árbol: <code class="docutils literal notranslate"><span class="pre">tree</span> <span class="pre">H</span></code>. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">tree</span></code></p></li>
 <li><p><strong>cd</strong> cambiar directorio</p>
@@ -770,9 +782,6 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 <li><p>Volver al directorio anterior : <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">-</span></code></p></li>
 </ul>
 </li>
-<li><p><strong>date</strong> muestra la fecha y la hora</p></li>
-<li><p><strong>cal</strong> muestra el calendario del mes; <code class="docutils literal notranslate"><span class="pre">cal</span> <span class="pre">2027</span></code> muestra el año entero. Se instala con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">ncal</span></code></p></li>
-<li><p><strong>whereis</strong> localiza los archivos binarios (ejecutables), páginas de manual (man) y archivos fuente de un comando o programa</p></li>
 <li><p><strong>pwd</strong> muestra la carpeta en la que estás</p></li>
 <li><p><strong>Rutas</strong>: si estás en <code class="docutils literal notranslate"><span class="pre">/home/tunombre</span></code> y quieres entrar en <code class="docutils literal notranslate"><span class="pre">docs</span></code>:</p>
 <ul class="simple">
@@ -780,6 +789,12 @@ ls<span class="w"> </span>-ai<span class="w">     </span><span class="c1">#ver i
 <li><p>con la <strong>ruta relativa</strong>, que depende de la carpeta en la que estás: <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">docs</span></code></p></li>
 </ul>
 </li>
+</ul>
+</section>
+<section id="buscar-archivos">
+<h2>Buscar archivos<a class="headerlink" href="#buscar-archivos" title="Link to this heading">#</a></h2>
+<ul>
+<li><p><strong>whereis</strong> localiza los archivos binarios (ejecutables), páginas de manual (man) y archivos fuente de un comando o programa</p></li>
 <li><p><strong>locate</strong> es muy rápido porque busca en una base de datos preconstruida</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>locate<span class="w"> </span>sshd_config
 locate<span class="w"> </span><span class="s2">&quot;*.ssh&quot;</span>
@@ -807,14 +822,50 @@ find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </spa
 </li>
 </ul>
 </section>
-<section id="alias">
-<h2>Alias<a class="headerlink" href="#alias" title="Link to this heading">#</a></h2>
-<p>Un alias es una forma de crear atajos o abreviaturas para comandos largos o frecuentemente utilizados.</p>
-<p>Puedes definir alias en Bash utilizando el comando alias. Por ejemplo, si deseas crear un alias para un comando largo como ls -l, puedes hacerlo de la siguiente manera:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">alias</span><span class="w"> </span><span class="nv">ll</span><span class="o">=</span><span class="s1">&#39;ls -l&#39;</span>
+<section id="compresion">
+<h2>Compresión<a class="headerlink" href="#compresion" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>tar</strong> junta una carpeta en un solo archivo, pero no lo comprime</p></li>
+<li><p><strong>gzip</strong> comprime un archivo y <strong>gunzip</strong> lo descomprime; con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-z</span></code> se hace todo de una vez (también hay otros compresores, como bzip2 o xz)</p></li>
+<li><p><strong>zip</strong> junta y comprime a la vez; se extrae con <strong>unzip</strong></p></li>
+</ul>
+<div class="visor-pasos docutils container">
+<div class="paso docutils container">
+<img alt="Paso 1: gzip no comprime carpetas" src="../../_images/tar_paso1.png" />
+<p><strong>Paso 1:</strong> tenemos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code>, con un archivo dentro. <code class="docutils literal notranslate"><span class="pre">gzip</span></code> solo comprime archivos sueltos: con una carpeta responde <em>A is a directory -- ignored</em>, es un directorio y lo ignora. Primero hay que juntarla en un solo archivo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 2: tar junta la carpeta" src="../../_images/tar_paso2.png" />
+<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-cvf</span> <span class="pre">A.tar</span> <span class="pre">A</span></code> junta la carpeta en un archivo: <strong>c</strong> crear, <strong>v</strong> mostrar lo que va metiendo y <strong>f</strong> el nombre del archivo, que va justo detrás. No comprime: <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> ocupa 1,3 MB, como el original.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 3: gzip comprime el .tar" src="../../_images/tar_paso3.png" />
+<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">gzip</span> <span class="pre">A.tar</span></code> lo comprime: pasa de 1,3 MB a 419 KB. El archivo <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> desaparece y en su lugar queda <code class="docutils literal notranslate"><span class="pre">A.tar.gz</span></code>. Para deshacerlo está <code class="docutils literal notranslate"><span class="pre">gunzip</span> <span class="pre">A.tar.gz</span></code>.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 4: las dos cosas de una vez" src="../../_images/tar_paso4.png" />
+<p><strong>Paso 4:</strong> con la <strong>z</strong> de gzip, <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-czvf</span> <span class="pre">A.tar.gz</span> <span class="pre">A</span></code> junta y comprime a la vez. Es lo que se usa normalmente, y el resultado ocupa lo mismo.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 5: ver lo que hay dentro" src="../../_images/tar_paso5.png" />
+<p><strong>Paso 5:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-tvzf</span> <span class="pre">A.tar.gz</span></code> lista el contenido sin extraerlo: <strong>t</strong> en lugar de <strong>c</strong>. Viene bien para comprobar una copia.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 6: extraer" src="../../_images/tar_paso6.png" />
+<p><strong>Paso 6:</strong> borramos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code> y la recuperamos con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-xzvf</span> <span class="pre">A.tar.gz</span></code>: <strong>x</strong> de extraer. Se extrae en la carpeta en la que estás, y el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> no se borra.</p>
+</div>
+<div class="paso docutils container">
+<img alt="Paso 7: zip" src="../../_images/tar_paso7.png" />
+<p><strong>Paso 7:</strong> <code class="docutils literal notranslate"><span class="pre">zip</span> <span class="pre">-r</span> <span class="pre">A.zip</span> <span class="pre">A</span></code> junta y comprime él solo; la <strong>r</strong> es para que incluya lo que hay dentro de la carpeta. Con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">-l</span> <span class="pre">A.zip</span></code> se ve el contenido y con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">A.zip</span></code> se extrae. Ocupa lo mismo que el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> y es cómodo para compartir con Windows.</p>
+</div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-czvf<span class="w"> </span>A.tar.gz<span class="w"> </span>carpeta/<span class="w">   </span><span class="c1"># crear el tarball comprimido con gzip</span>
+tar<span class="w"> </span>-xzvf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># extraerlo</span>
+tar<span class="w"> </span>-tvzf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># listar los archivos sin descomprimir</span>
+zip<span class="w"> </span>-r<span class="w"> </span>A.zip<span class="w"> </span>carpeta/<span class="w">         </span><span class="c1"># comprimir en formato zip</span>
+unzip<span class="w"> </span>A.zip<span class="w">                   </span><span class="c1"># descomprimir el zip</span>
 </pre></div>
 </div>
-<p>Para hacer que los alias sean persistentes y estén disponibles cada vez que abras una terminal, puedes agregarlos al archivo de configuración donde se cargan los valores por defecto cada vez que abres una terminal ~/.bashrc</p>
 </section>
 <section id="visualizadores-de-archivos">
 <h2>Visualizadores de archivos<a class="headerlink" href="#visualizadores-de-archivos" title="Link to this heading">#</a></h2>
@@ -826,6 +877,7 @@ find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </spa
 </section>
 <section id="editor-vi">
 <h2>Editor vi<a class="headerlink" href="#editor-vi" title="Link to this heading">#</a></h2>
+<p>Ubuntu trae una versión reducida de <code class="docutils literal notranslate"><span class="pre">vi</span></code>; con <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">vim</span></code> se instala la completa.</p>
 <ul>
 <li><p><strong>vi hola.dat</strong> abrir y editar el archivo hola.dat</p>
 <ul>
@@ -884,6 +936,15 @@ filetype<span class="w"> </span>indent<span class="w"> </span>off
 </li>
 </ul>
 </section>
+<section id="alias">
+<h2>Alias<a class="headerlink" href="#alias" title="Link to this heading">#</a></h2>
+<p>Un alias es una forma de crear atajos o abreviaturas para comandos largos o frecuentemente utilizados.</p>
+<p>Puedes definir alias en Bash utilizando el comando alias. Por ejemplo, si deseas crear un alias para un comando largo como ls -l, puedes hacerlo de la siguiente manera:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">alias</span><span class="w"> </span><span class="nv">ll</span><span class="o">=</span><span class="s1">&#39;ls -l&#39;</span>
+</pre></div>
+</div>
+<p>Para hacer que los alias sean persistentes y estén disponibles cada vez que abras una terminal, puedes agregarlos al archivo de configuración donde se cargan los valores por defecto cada vez que abres una terminal ~/.bashrc</p>
+</section>
 <section id="la-variable-path">
 <h2>La variable PATH<a class="headerlink" href="#la-variable-path" title="Link to this heading">#</a></h2>
 <p>Cuando escribimos un comando, bash lo busca en las carpetas que hay en la variable <strong>PATH</strong>, separadas por <code class="docutils literal notranslate"><span class="pre">:</span></code>. La carpeta actual no está en la lista, por eso para ejecutar un script nuestro hay que poner <code class="docutils literal notranslate"><span class="pre">./</span></code> delante:</p>
@@ -910,86 +971,33 @@ hola.sh
 </div>
 <p>No olvides poner <code class="docutils literal notranslate"><span class="pre">$PATH:</span></code> delante: si escribes solo <code class="docutils literal notranslate"><span class="pre">PATH=~/bin</span></code>, la terminal deja de encontrar los demás comandos. Se arregla abriendo otra terminal, si no lo has guardado en <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code>.</p>
 </section>
-<section id="compresion">
-<h2>Compresión<a class="headerlink" href="#compresion" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>tar</strong> junta una carpeta en un solo archivo, pero no lo comprime</p></li>
-<li><p><strong>gzip</strong> comprime un archivo y <strong>gunzip</strong> lo descomprime; con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-z</span></code> se hace todo de una vez (también hay otros compresores, como bzip2 o xz)</p></li>
-<li><p><strong>zip</strong> junta y comprime a la vez; se extrae con <strong>unzip</strong></p></li>
-</ul>
-<div class="visor-pasos docutils container">
-<div class="paso docutils container">
-<img alt="Paso 1: gzip no comprime carpetas" src="../../_images/tar_paso1.png" />
-<p><strong>Paso 1:</strong> tenemos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code>, con un archivo dentro. <code class="docutils literal notranslate"><span class="pre">gzip</span></code> solo comprime archivos sueltos: con una carpeta responde <em>A is a directory -- ignored</em>, es un directorio y lo ignora. Primero hay que juntarla en un solo archivo.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 2: tar junta la carpeta" src="../../_images/tar_paso2.png" />
-<p><strong>Paso 2:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-cvf</span> <span class="pre">A.tar</span> <span class="pre">A</span></code> junta la carpeta en un archivo: <strong>c</strong> crear, <strong>v</strong> mostrar lo que va metiendo y <strong>f</strong> el nombre del archivo, que va justo detrás. No comprime: <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> ocupa 1,3 MB, como el original.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 3: gzip comprime el .tar" src="../../_images/tar_paso3.png" />
-<p><strong>Paso 3:</strong> <code class="docutils literal notranslate"><span class="pre">gzip</span> <span class="pre">A.tar</span></code> lo comprime: pasa de 1,3 MB a 419 KB. El archivo <code class="docutils literal notranslate"><span class="pre">A.tar</span></code> desaparece y en su lugar queda <code class="docutils literal notranslate"><span class="pre">A.tar.gz</span></code>. Para deshacerlo está <code class="docutils literal notranslate"><span class="pre">gunzip</span> <span class="pre">A.tar.gz</span></code>.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 4: las dos cosas de una vez" src="../../_images/tar_paso4.png" />
-<p><strong>Paso 4:</strong> con la <strong>z</strong> de gzip, <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-czvf</span> <span class="pre">A.tar.gz</span> <span class="pre">A</span></code> junta y comprime a la vez. Es lo que se usa normalmente, y el resultado ocupa lo mismo.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 5: ver lo que hay dentro" src="../../_images/tar_paso5.png" />
-<p><strong>Paso 5:</strong> <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-tvzf</span> <span class="pre">A.tar.gz</span></code> lista el contenido sin extraerlo: <strong>t</strong> en lugar de <strong>c</strong>. Viene bien para comprobar una copia.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 6: extraer" src="../../_images/tar_paso6.png" />
-<p><strong>Paso 6:</strong> borramos la carpeta <code class="docutils literal notranslate"><span class="pre">A</span></code> y la recuperamos con <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-xzvf</span> <span class="pre">A.tar.gz</span></code>: <strong>x</strong> de extraer. Se extrae en la carpeta en la que estás, y el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> no se borra.</p>
-</div>
-<div class="paso docutils container">
-<img alt="Paso 7: zip" src="../../_images/tar_paso7.png" />
-<p><strong>Paso 7:</strong> <code class="docutils literal notranslate"><span class="pre">zip</span> <span class="pre">-r</span> <span class="pre">A.zip</span> <span class="pre">A</span></code> junta y comprime él solo; la <strong>r</strong> es para que incluya lo que hay dentro de la carpeta. Con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">-l</span> <span class="pre">A.zip</span></code> se ve el contenido y con <code class="docutils literal notranslate"><span class="pre">unzip</span> <span class="pre">A.zip</span></code> se extrae. Ocupa lo mismo que el <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> y es cómodo para compartir con Windows.</p>
-</div>
-</div>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-czvf<span class="w"> </span>A.tar.gz<span class="w"> </span>carpeta/<span class="w">   </span><span class="c1"># crear el tarball comprimido con gzip</span>
-tar<span class="w"> </span>-xzvf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># extraerlo</span>
-tar<span class="w"> </span>-tvzf<span class="w"> </span>A.tar.gz<span class="w">            </span><span class="c1"># listar los archivos sin descomprimir</span>
-zip<span class="w"> </span>-r<span class="w"> </span>A.zip<span class="w"> </span>carpeta/<span class="w">         </span><span class="c1"># comprimir en formato zip</span>
-unzip<span class="w"> </span>A.zip<span class="w">                   </span><span class="c1"># descomprimir el zip</span>
-</pre></div>
-</div>
-</section>
 <section id="instalar-software">
 <h2>Instalar software<a class="headerlink" href="#instalar-software" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>apt-get update</strong> actualiza la lista de paquetes disponibles</p></li>
-<li><p><strong>apt-get upgrade</strong> actualiza todos los paquetes instalados a la última versión disponible en los repositorios.</p></li>
-<li><p><strong>apt-get install</strong> instala un paquete y sus dependencias (si ya está instalado, lo actualiza)</p>
-<ul>
-<li><p>con la opción --reinstall reinstala el paquete.</p></li>
-</ul>
-</li>
-<li><p><strong>apt-get remove</strong> desinstala un paquete instalado</p></li>
-<li><p><strong>apt-get purge</strong> desinstala eliminando ficheros de configuración.</p></li>
-<li><p><strong>apt-get install -f</strong> resuelve las dependencias de paquetes rotos instalando lo necesario.</p></li>
-<li><p><strong>dpkg --configure -a</strong> intenta reconfigurar todos los paquetes desplegados no configurados</p></li>
-<li><p><strong>dpkg -i</strong> instalación manual</p></li>
-<li><p><strong>dpkg -l</strong> lista los paquetes instalados</p></li>
-<li><p><strong>dpkg -L paquete</strong> muestra qué archivos ha instalado un paquete</p></li>
-<li><p><strong>dpkg -S archivo</strong> dice a qué paquete pertenece un archivo</p></li>
-</ul>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>openssh<span class="w">          </span><span class="c1"># ii = instalado correctamente</span>
-ii<span class="w">  </span>openssh-client<span class="w">        </span><span class="m">1</span>:9.6p1-3ubuntu13.20<span class="w">   </span>amd64<span class="w">   </span>secure<span class="w"> </span>shell<span class="w"> </span><span class="o">(</span>SSH<span class="o">)</span><span class="w"> </span>client,<span class="w"> </span>...
-ii<span class="w">  </span>openssh-server<span class="w">        </span><span class="m">1</span>:9.6p1-3ubuntu13.20<span class="w">   </span>amd64<span class="w">   </span>secure<span class="w"> </span>shell<span class="w"> </span><span class="o">(</span>SSH<span class="o">)</span><span class="w"> </span>server,<span class="w"> </span>...
-
-$<span class="w"> </span>dpkg<span class="w"> </span>-L<span class="w"> </span>openssh-client<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bin
-/usr/bin
-/usr/bin/scp
-/usr/bin/sftp
-/usr/bin/ssh
-...
-
-$<span class="w"> </span>dpkg<span class="w"> </span>-S<span class="w"> </span>/usr/bin/scp
-openssh-client:<span class="w"> </span>/usr/bin/scp
+<p>Con <strong>apt</strong> se instalan programas desde los repositorios de la distribución. Él solo descarga el paquete y todo lo que necesita para funcionar (sus <strong>dependencias</strong>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w">             </span><span class="c1"># actualiza la lista de paquetes disponibles, no instala nada</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>upgrade<span class="w">            </span><span class="c1"># actualiza los programas instalados</span>
+apt<span class="w"> </span>search<span class="w"> </span>editor<span class="w">           </span><span class="c1"># busca paquetes</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>tree<span class="w">       </span><span class="c1"># instala un programa</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>remove<span class="w"> </span>tree<span class="w">        </span><span class="c1"># lo desinstala</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>purge<span class="w"> </span>tree<span class="w">         </span><span class="c1"># lo desinstala y borra también su configuración</span>
 </pre></div>
 </div>
-<p>En las versiones recientes puede usarse el comando <strong>apt</strong> (<code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">update</span></code>, <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">upgrade</span></code>, <code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span></code>...), que unifica las funciones de apt-get y apt-cache con una salida más amigable.</p>
+<p><strong>apt-get</strong> es el comando antiguo: hace lo mismo y lo verás en muchos manuales.</p>
+<p>Con <strong>dpkg</strong> se instala un archivo <code class="docutils literal notranslate"><span class="pre">.deb</span></code> que hemos descargado y se consulta lo que hay instalado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>dpkg<span class="w"> </span>-i<span class="w"> </span>paquete.deb<span class="w">    </span><span class="c1"># instala un .deb</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-f<span class="w">         </span><span class="c1"># instala las dependencias que le falten</span>
+dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>openssh<span class="w">      </span><span class="c1"># ¿está instalado? (ii = sí)</span>
+dpkg<span class="w"> </span>-L<span class="w"> </span>openssh-client<span class="w">      </span><span class="c1"># qué archivos ha instalado un paquete</span>
+dpkg<span class="w"> </span>-S<span class="w"> </span>/usr/bin/scp<span class="w">        </span><span class="c1"># de qué paquete es un archivo</span>
+</pre></div>
+</div>
+<p>Si una instalación se ha quedado a medias, <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">dpkg</span> <span class="pre">--configure</span> <span class="pre">-a</span></code> la termina.</p>
+<p>Cada familia de distribuciones tiene sus comandos. <code class="docutils literal notranslate"><span class="pre">apt</span></code> y <code class="docutils literal notranslate"><span class="pre">dpkg</span></code> son los de <strong>Debian</strong> (Ubuntu, Linux Mint...); en las demás:</p>
+<ul class="simple">
+<li><p><strong>Red Hat</strong> (Fedora, Rocky Linux...): <code class="docutils literal notranslate"><span class="pre">dnf</span></code> (antes <code class="docutils literal notranslate"><span class="pre">yum</span></code>) y <code class="docutils literal notranslate"><span class="pre">rpm</span></code></p></li>
+<li><p><strong>SUSE</strong> (openSUSE...): <code class="docutils literal notranslate"><span class="pre">zypper</span></code> y <code class="docutils literal notranslate"><span class="pre">rpm</span></code></p></li>
+<li><p><strong>Arch</strong> (Arch Linux, Manjaro...): <code class="docutils literal notranslate"><span class="pre">pacman</span></code>, que hace las dos cosas</p></li>
+</ul>
 </section>
 <section id="configuracion-de-la-red">
 <h2>Configuración de la red<a class="headerlink" href="#configuracion-de-la-red" title="Link to this heading">#</a></h2>
@@ -1036,15 +1044,6 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 </div>
 </li>
 </ul>
-</section>
-<section id="virtualbox">
-<h2>virtualBox<a class="headerlink" href="#virtualbox" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>VBoxManage<span class="w"> </span>list<span class="w"> </span>vms
-VBoxManage<span class="w"> </span>list<span class="w"> </span>runningvms
-VBoxManage<span class="w"> </span>startvm<span class="w"> </span><span class="s1">&#39;ubuntu-server&#39;</span><span class="w"> </span>--type<span class="w"> </span>headless
-VBoxManage<span class="w"> </span>controlvm<span class="w"> </span><span class="s1">&#39;ubuntu-server&#39;</span><span class="w"> </span>savestate
-</pre></div>
-</div>
 </section>
 <section id="gestion-de-particiones">
 <h2>Gestión de particiones<a class="headerlink" href="#gestion-de-particiones" title="Link to this heading">#</a></h2>
@@ -1384,14 +1383,14 @@ document.addEventListener('DOMContentLoaded', function () {
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control-de-procesos">Control de procesos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ficheros-y-directorios">Ficheros y directorios</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#buscar-archivos">Buscar archivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizadores-de-archivos">Visualizadores de archivos</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#editor-vi">Editor vi</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alias">Alias</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#la-variable-path">La variable PATH</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compresion">Compresión</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#instalar-software">Instalar software</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-de-la-red">Configuración de la red</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#virtualbox">virtualBox</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gestion-de-particiones">Gestión de particiones</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rsync">rsync</a></li>
 </ul>

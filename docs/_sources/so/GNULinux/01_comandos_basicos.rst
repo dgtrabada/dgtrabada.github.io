@@ -213,6 +213,22 @@ Ficheros y directorios
    ls ???.dat #ver archivos que tienen 3 caracteres y terminan en .dat
    ls -ai     #ver inodos
   
+* **touch** crea un archivo vacío o actualiza su fecha de modificación
+* **echo** escribe un texto en la pantalla; con ``>`` o ``>>`` lo guarda en un archivo:
+
+  .. code-block:: bash
+
+   touch a.dat           #crea a.dat vacío
+   echo hola             #escribe hola en la pantalla
+   echo hola > a.dat     #lo guarda en a.dat; si tenía algo, lo borra
+   echo adios >> a.dat   #lo añade al final, sin borrar nada
+   cat a.dat             #muestra lo que contiene a.dat
+
+  Lo veremos con más detalle en :doc:`07_comandos_avanzados`.
+
+* **date** muestra la fecha y la hora
+* **cal** muestra el calendario del mes; ``cal 2027`` muestra el año entero. Se instala con ``sudo apt install ncal``
+
 * **ln -s** crea enlaces simbólicos; sin la opción ``-s``, **ln** crea enlaces duros:
 
   .. container:: visor-pasos
@@ -222,7 +238,7 @@ Ficheros y directorios
         .. image:: imagenes/enlaces_paso1.png
            :alt: Paso 1: un archivo y su inodo
 
-        **Paso 1:** creamos ``a.dat`` y lo listamos con ``ls -li``. El primer número es su **inodo**, que identifica al archivo en el disco. El **1** que hay después de los permisos es el número de nombres (enlaces duros) que tiene.
+        **Paso 1:** creamos ``a.dat`` con la palabra *hola* dentro, vemos su contenido con ``cat`` y lo listamos con ``ls -li``. El primer número es su **inodo**, que identifica al archivo en el disco. El **1** que hay después de los permisos es el número de nombres (enlaces duros) que tiene.
 
      .. container:: paso
 
@@ -243,7 +259,7 @@ Ficheros y directorios
         .. image:: imagenes/enlaces_paso4.png
            :alt: Paso 4: se escribe en uno y cambia en todos
 
-        **Paso 4:** añadimos una línea a ``linkH.dat`` y aparece en los tres, porque todos llevan al mismo contenido.
+        **Paso 4:** añadimos una línea a ``linkH.dat`` con ``>>`` y aparece en los tres, porque todos llevan al mismo contenido.
 
      .. container:: paso
 
@@ -266,7 +282,6 @@ Ficheros y directorios
 * **cp -r** copiar
 * **mv** mover, renombrar
 * **rm -fr** borrar
-* **touch** crea un archivo vacío o actualiza su fecha de modificación
 * **mkdir** crear directorio
 * **tree** muestra las carpetas y los archivos en forma de árbol: ``tree H``. Se instala con ``sudo apt install tree``
 * **cd** cambiar directorio
@@ -276,15 +291,16 @@ Ficheros y directorios
   * Ir al home (ruta al directorio personal del usuario actual): ``cd <enter>`` o ``cd $HOME``
   * Volver al directorio anterior : ``cd -``
 
-* **date** muestra la fecha y la hora
-* **cal** muestra el calendario del mes; ``cal 2027`` muestra el año entero. Se instala con ``sudo apt install ncal``
-* **whereis** localiza los archivos binarios (ejecutables), páginas de manual (man) y archivos fuente de un comando o programa
 * **pwd** muestra la carpeta en la que estás
 * **Rutas**: si estás en ``/home/tunombre`` y quieres entrar en ``docs``:
 
   * con la **ruta absoluta**, que empieza por ``/`` y vale desde cualquier sitio: ``cd /home/tunombre/docs``
   * con la **ruta relativa**, que depende de la carpeta en la que estás: ``cd docs``
 
+Buscar archivos
+===============
+
+* **whereis** localiza los archivos binarios (ejecutables), páginas de manual (man) y archivos fuente de un comando o programa
 * **locate** es muy rápido porque busca en una base de datos preconstruida
 
   .. code-block:: bash
@@ -312,124 +328,6 @@ Ficheros y directorios
     find ~ -type f -executable                               # ficheros ejecutables
     find . -type f -empty                                    # ficheros vacíos
   
-
-Alias
-=====
-
-Un alias es una forma de crear atajos o abreviaturas para comandos largos o frecuentemente utilizados.
-
-Puedes definir alias en Bash utilizando el comando alias. Por ejemplo, si deseas crear un alias para un comando largo como ls -l, puedes hacerlo de la siguiente manera:
-
-.. code-block:: bash
-
-  alias ll='ls -l'
-
-Para hacer que los alias sean persistentes y estén disponibles cada vez que abras una terminal, puedes agregarlos al archivo de configuración donde se cargan los valores por defecto cada vez que abres una terminal ~/.bashrc
-
-Visualizadores de archivos
-==========================
-    
-* **cat** visualizar el contenido del archivo, si queremos numerar las líneas ``cat -n``
-* **more** ver archivos página por página, si queremos abrir el archivo comenzando en la línea número n ``more +n``, more +50 acceso.log. Con **espacio** se avanza una página, con **b** se retrocede y con **q** se sale
-* **less** visor avanzado con navegación completa
-
-Editor vi
-=========
-
-* **vi hola.dat** abrir y editar el archivo hola.dat
-
-  * Cambiar de modo
-
-    .. code-block:: bash
-
-      i                      # modo insertar, para escribir
-      Esc                    # vuelve al modo comandos: todo lo demás se usa en este modo
-      Shift + R              # reemplazar: escribe encima de lo que hay
-
-  * Guardar y salir
-
-    .. code-block:: bash
-
-      :w                     # guardar
-      :q                     # salir
-      :wq                    # guardar y salir
-      :q!                    # salir sin guardar
-      :e otro.dat            # abrir otro archivo sin salir de vi
-
-  * Moverse y buscar
-
-    .. code-block:: bash
-
-      :25                    # ir a la línea 25
-      G                      # ir al final del archivo
-      /cadena                # buscar una cadena (n siguiente, Shift + N anterior)
-      :set nu                # ver los números de línea (:set nonu los quita)
-
-  * Editar
-
-    .. code-block:: bash
-
-      x                      # borrar el carácter que hay bajo el cursor
-      dd                     # borrar la línea (5dd borra 5 líneas)
-      yy                     # copiar la línea (5yy copia 5 líneas)
-      p                      # pegar lo copiado o lo borrado
-      u                      # deshacer (también :undo)
-      Ctrl + r               # rehacer lo deshecho (también :redo)
-      :%s/cadena1/cadena2/g  # sustituir una cadena por otra en todo el archivo
-
-  * Comentar varias líneas: ``Ctrl + v``, bajar las líneas, ``Shift + I``, ``#`` y ``Esc``
-  * Descomentarlas: ``Ctrl + v``, bajar las líneas y ``x``
-
-  Para establecer la configuración por defecto usamos el archivo .vimrc, por ejemplo:
-  
-  .. code-block:: bash 
- 
-    $ cat ~/.vimrc
-    filetype indent off
-  
-  Para configurar que el editor vi sea nuestro editor de forma predeterminada:
-   
-  .. code-block:: bash
-     
-     export EDITOR=/usr/bin/vim
-
-  Esta configuración se aplica solo para la sesión actual, para que sea permanente agrega esta línea al archivo .bashrc
-
-  .. code-block:: bash
-
-    echo 'export EDITOR=/usr/bin/vim' >> ~/.bashrc
-    source ~/.bashrc     # recarga la configuración en la sesión actual
-   
-La variable PATH
-================
-
-Cuando escribimos un comando, bash lo busca en las carpetas que hay en la variable **PATH**, separadas por ``:``. La carpeta actual no está en la lista, por eso para ejecutar un script nuestro hay que poner ``./`` delante:
-
-.. code-block:: bash
-
-  $ echo $PATH
-  /usr/local/bin:/usr/bin:/bin
-
-  $ which ls            # en qué carpeta está un comando
-  /usr/bin/ls
-
-  $ hola.sh
-  hola.sh: command not found
-
-  $ ./hola.sh
-  Hola
-
-Para ejecutar nuestros scripts desde cualquier carpeta, los guardamos en ``~/bin`` y la añadimos al PATH:
-
-.. code-block:: bash
-
-  mkdir -p ~/bin
-  mv hola.sh ~/bin
-  echo 'export PATH=$PATH:~/bin' >> ~/.bashrc
-  source ~/.bashrc
-  hola.sh
-
-No olvides poner ``$PATH:`` delante: si escribes solo ``PATH=~/bin``, la terminal deja de encontrar los demás comandos. Se arregla abriendo otra terminal, si no lo has guardado en ``.bashrc``.
 
 Compresión
 ==========
@@ -497,41 +395,159 @@ Compresión
   zip -r A.zip carpeta/         # comprimir en formato zip
   unzip A.zip                   # descomprimir el zip
 
-Instalar software
-=================
+Visualizadores de archivos
+==========================
+    
+* **cat** visualizar el contenido del archivo, si queremos numerar las líneas ``cat -n``
+* **more** ver archivos página por página, si queremos abrir el archivo comenzando en la línea número n ``more +n``, more +50 acceso.log. Con **espacio** se avanza una página, con **b** se retrocede y con **q** se sale
+* **less** visor avanzado con navegación completa
 
-* **apt-get update** actualiza la lista de paquetes disponibles
-* **apt-get upgrade** actualiza todos los paquetes instalados a la última versión disponible en los repositorios.
-* **apt-get install** instala un paquete y sus dependencias (si ya está instalado, lo actualiza)
+Editor vi
+=========
 
-  * con la opción --reinstall reinstala el paquete.
+Ubuntu trae una versión reducida de ``vi``; con ``sudo apt install vim`` se instala la completa.
 
-* **apt-get remove** desinstala un paquete instalado
-* **apt-get purge** desinstala eliminando ficheros de configuración.
-* **apt-get install -f** resuelve las dependencias de paquetes rotos instalando lo necesario.
-* **dpkg --configure -a** intenta reconfigurar todos los paquetes desplegados no configurados
-* **dpkg -i** instalación manual
-* **dpkg -l** lista los paquetes instalados
-* **dpkg -L paquete** muestra qué archivos ha instalado un paquete
-* **dpkg -S archivo** dice a qué paquete pertenece un archivo
+* **vi hola.dat** abrir y editar el archivo hola.dat
+
+  * Cambiar de modo
+
+    .. code-block:: bash
+
+      i                      # modo insertar, para escribir
+      Esc                    # vuelve al modo comandos: todo lo demás se usa en este modo
+      Shift + R              # reemplazar: escribe encima de lo que hay
+
+  * Guardar y salir
+
+    .. code-block:: bash
+
+      :w                     # guardar
+      :q                     # salir
+      :wq                    # guardar y salir
+      :q!                    # salir sin guardar
+      :e otro.dat            # abrir otro archivo sin salir de vi
+
+  * Moverse y buscar
+
+    .. code-block:: bash
+
+      :25                    # ir a la línea 25
+      G                      # ir al final del archivo
+      /cadena                # buscar una cadena (n siguiente, Shift + N anterior)
+      :set nu                # ver los números de línea (:set nonu los quita)
+
+  * Editar
+
+    .. code-block:: bash
+
+      x                      # borrar el carácter que hay bajo el cursor
+      dd                     # borrar la línea (5dd borra 5 líneas)
+      yy                     # copiar la línea (5yy copia 5 líneas)
+      p                      # pegar lo copiado o lo borrado
+      u                      # deshacer (también :undo)
+      Ctrl + r               # rehacer lo deshecho (también :redo)
+      :%s/cadena1/cadena2/g  # sustituir una cadena por otra en todo el archivo
+
+  * Comentar varias líneas: ``Ctrl + v``, bajar las líneas, ``Shift + I``, ``#`` y ``Esc``
+  * Descomentarlas: ``Ctrl + v``, bajar las líneas y ``x``
+
+  Para establecer la configuración por defecto usamos el archivo .vimrc, por ejemplo:
+  
+  .. code-block:: bash 
+ 
+    $ cat ~/.vimrc
+    filetype indent off
+  
+  Para configurar que el editor vi sea nuestro editor de forma predeterminada:
+   
+  .. code-block:: bash
+     
+     export EDITOR=/usr/bin/vim
+
+  Esta configuración se aplica solo para la sesión actual, para que sea permanente agrega esta línea al archivo .bashrc
+
+  .. code-block:: bash
+
+    echo 'export EDITOR=/usr/bin/vim' >> ~/.bashrc
+    source ~/.bashrc     # recarga la configuración en la sesión actual
+   
+Alias
+=====
+
+Un alias es una forma de crear atajos o abreviaturas para comandos largos o frecuentemente utilizados.
+
+Puedes definir alias en Bash utilizando el comando alias. Por ejemplo, si deseas crear un alias para un comando largo como ls -l, puedes hacerlo de la siguiente manera:
 
 .. code-block:: bash
 
-  $ dpkg -l | grep openssh          # ii = instalado correctamente
-  ii  openssh-client        1:9.6p1-3ubuntu13.20   amd64   secure shell (SSH) client, ...
-  ii  openssh-server        1:9.6p1-3ubuntu13.20   amd64   secure shell (SSH) server, ...
+  alias ll='ls -l'
 
-  $ dpkg -L openssh-client | grep bin
-  /usr/bin
-  /usr/bin/scp
-  /usr/bin/sftp
-  /usr/bin/ssh
-  ...
+Para hacer que los alias sean persistentes y estén disponibles cada vez que abras una terminal, puedes agregarlos al archivo de configuración donde se cargan los valores por defecto cada vez que abres una terminal ~/.bashrc
 
-  $ dpkg -S /usr/bin/scp
-  openssh-client: /usr/bin/scp
+La variable PATH
+================
 
-En las versiones recientes puede usarse el comando **apt** (``apt update``, ``apt upgrade``, ``apt install``...), que unifica las funciones de apt-get y apt-cache con una salida más amigable.
+Cuando escribimos un comando, bash lo busca en las carpetas que hay en la variable **PATH**, separadas por ``:``. La carpeta actual no está en la lista, por eso para ejecutar un script nuestro hay que poner ``./`` delante:
+
+.. code-block:: bash
+
+  $ echo $PATH
+  /usr/local/bin:/usr/bin:/bin
+
+  $ which ls            # en qué carpeta está un comando
+  /usr/bin/ls
+
+  $ hola.sh
+  hola.sh: command not found
+
+  $ ./hola.sh
+  Hola
+
+Para ejecutar nuestros scripts desde cualquier carpeta, los guardamos en ``~/bin`` y la añadimos al PATH:
+
+.. code-block:: bash
+
+  mkdir -p ~/bin
+  mv hola.sh ~/bin
+  echo 'export PATH=$PATH:~/bin' >> ~/.bashrc
+  source ~/.bashrc
+  hola.sh
+
+No olvides poner ``$PATH:`` delante: si escribes solo ``PATH=~/bin``, la terminal deja de encontrar los demás comandos. Se arregla abriendo otra terminal, si no lo has guardado en ``.bashrc``.
+
+Instalar software
+=================
+
+Con **apt** se instalan programas desde los repositorios de la distribución. Él solo descarga el paquete y todo lo que necesita para funcionar (sus **dependencias**):
+
+.. code-block:: bash
+
+  sudo apt update             # actualiza la lista de paquetes disponibles, no instala nada
+  sudo apt upgrade            # actualiza los programas instalados
+  apt search editor           # busca paquetes
+  sudo apt install tree       # instala un programa
+  sudo apt remove tree        # lo desinstala
+  sudo apt purge tree         # lo desinstala y borra también su configuración
+
+**apt-get** es el comando antiguo: hace lo mismo y lo verás en muchos manuales.
+
+Con **dpkg** se instala un archivo ``.deb`` que hemos descargado y se consulta lo que hay instalado:
+
+.. code-block:: bash
+
+  sudo dpkg -i paquete.deb    # instala un .deb
+  sudo apt install -f         # instala las dependencias que le falten
+  dpkg -l | grep openssh      # ¿está instalado? (ii = sí)
+  dpkg -L openssh-client      # qué archivos ha instalado un paquete
+  dpkg -S /usr/bin/scp        # de qué paquete es un archivo
+
+Si una instalación se ha quedado a medias, ``sudo dpkg --configure -a`` la termina.
+
+Cada familia de distribuciones tiene sus comandos. ``apt`` y ``dpkg`` son los de **Debian** (Ubuntu, Linux Mint...); en las demás:
+
+* **Red Hat** (Fedora, Rocky Linux...): ``dnf`` (antes ``yum``) y ``rpm``
+* **SUSE** (openSUSE...): ``zypper`` y ``rpm``
+* **Arch** (Arch Linux, Manjaro...): ``pacman``, que hace las dos cosas
 
 Configuración de la red
 =======================
@@ -582,16 +598,6 @@ Configuración de la red
   .. code-block:: bash
     
    sudo netplan apply
-
-virtualBox
-==========
-
-.. code-block:: bash
-
- VBoxManage list vms
- VBoxManage list runningvms
- VBoxManage startvm 'ubuntu-server' --type headless
- VBoxManage controlvm 'ubuntu-server' savestate
 
 Gestión de particiones
 ======================

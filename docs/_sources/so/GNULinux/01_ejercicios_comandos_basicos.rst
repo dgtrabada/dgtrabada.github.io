@@ -282,6 +282,204 @@ Tiene que verse:
 
 .. raw:: html
 
+   <details class="ejercicio" id="ejercicio-11-ver-archivos-largos-con-more-y-less"><summary>Ejercicio 11: ver archivos largos con more y less</summary>
+
+El archivo ``/etc/services`` tiene la lista de los servicios de red y el puerto que usa cada uno. Es largo y con ``cat`` no se ve entero:
+
+#. Muéstralo con ``cat -n``. ¡Solo se ve el final! Fíjate en cuántas líneas tiene.
+#. Ábrelo con ``more`` empezando por la línea 50. Avanza dos páginas, retrocede una y sal.
+#. Ábrelo con ``less``, escribe ``/https`` y pulsa **Intro** para buscar esa palabra. Pulsa **n** para ir a la siguiente, hasta llegar a la línea del puerto **443**.
+
+Sube un **pantallazo** con ``less`` abierto, como este:
+
+.. image:: imagenes/cb_ej11_less.png
+
+Tiene que verse:
+
+* En el título de la ventana, tu usuario (**tunombre**) y ``less /etc/services``.
+* La palabra **https** marcada y su puerto, el **443**.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-12-corregir-un-archivo-con-vi"><summary>Ejercicio 12: corregir un archivo con vi</summary>
+
+El ``vi`` que trae Ubuntu es una versión reducida, en la que ``Ctrl + r`` no rehace. Instala la completa:
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt install vim
+
+Crea con ``vi`` el archivo **original.conf** con este contenido (pulsa **i** antes de pegarlo) y cópialo con el nombre **servidor.conf**:
+
+.. code-block:: text
+
+   # Servidor de tunombre
+   usuario=tunombre
+   puerto=80
+   puerto=80
+   carpeta=/home/tunombre/web
+   copia=/home/tunombre/copia
+   registro=si
+   depurar=si
+   pruebas=si
+   avisos=si
+
+Abre **servidor.conf** con ``vi`` y haz estos cambios **sin salir de él** (los comandos están en :ref:`Editor vi`):
+
+#. Muestra los números de línea.
+#. La línea ``puerto=80`` está repetida: borra una de las dos.
+#. Cambia **tunombre** por **tuapellido** en todo el archivo, con un solo comando.
+#. Comenta las tres últimas líneas de una vez, sin escribir la ``#`` tres veces.
+#. Copia la primera línea y pégala al final del archivo.
+#. Deshaz lo último que has hecho y vuelve a rehacerlo.
+#. Guarda y sal.
+
+Comprueba el resultado:
+
+.. code-block:: bash
+
+   cat -n original.conf
+   cat -n servidor.conf
+
+Sube un **pantallazo**, como este:
+
+.. image:: imagenes/cb_ej12_vi.png
+
+Tiene que verse:
+
+* **original.conf** sin cambios.
+* **servidor.conf** con *tuapellido* en lugar de *tunombre*, un solo ``puerto=80``, las tres líneas comentadas y la primera línea repetida al final.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-13-mi-propio-comando-con-path"><summary>Ejercicio 13: mi propio comando con PATH</summary>
+
+Vas a crear un comando que funcione desde cualquier carpeta.
+
+En tu carpeta personal, crea con ``vi`` el script **hola_tunombre.sh**. La variable ``$PWD`` contiene la carpeta en la que estás:
+
+.. code-block:: bash
+
+   #!/bin/bash
+   echo "Hola, soy tunombre y estoy en $PWD"
+
+Dale permiso de ejecución y pruébalo de las dos formas. La primera falla, porque tu carpeta no está en el PATH:
+
+.. code-block:: bash
+
+   chmod +x hola_tunombre.sh
+   hola_tunombre.sh
+   ./hola_tunombre.sh
+
+Muévelo a ``~/bin``:
+
+.. code-block:: bash
+
+   mkdir -p ~/bin
+   mv hola_tunombre.sh ~/bin
+
+Abre ``~/.bashrc`` con ``vi``, ve al final y añade esta línea:
+
+.. code-block:: bash
+
+   export PATH=$PATH:~/bin
+
+Carga los cambios y ejecútalo desde otra carpeta, ahora sin ``./``:
+
+.. code-block:: bash
+
+   source ~/.bashrc
+   cd /tmp
+   which hola_tunombre.sh
+   hola_tunombre.sh
+
+Sube un **pantallazo**, como este:
+
+.. image:: imagenes/cb_ej13_path.png
+
+Tiene que verse:
+
+* El error al ejecutarlo la primera vez, sin ``./``.
+* Que ``which`` lo encuentra en ``/home/tunombre/bin``.
+* El script funcionando desde ``/tmp``.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-14-personalizar-la-terminal"><summary>Ejercicio 14: personalizar la terminal</summary>
+
+Lo que se escribe en ``~/.bashrc`` se carga cada vez que abres una terminal. Necesitas haber hecho el ejercicio 13.
+
+Haz antes una copia, por si te equivocas:
+
+.. code-block:: bash
+
+   cp ~/.bashrc ~/bashrc_copia
+
+Abre ``~/.bashrc`` con ``vi`` y añade al final:
+
+.. code-block:: bash
+
+   alias ..='cd ..'
+   alias disco='df -h /'
+   alias puertos='ss -tln'
+   export EDITOR=vi
+   PS1='[\t] \u:\w\$ '
+
+* Los **alias** son atajos: ``disco`` ejecutará ``df -h /``.
+* **EDITOR** es el editor por defecto: el que abren otros programas cuando hay que editar algo.
+* **PS1** es el *prompt*, el texto que sale delante de cada comando: ``\t`` es la hora, ``\u`` el usuario, ``\w`` la carpeta en la que estás y ``\$`` un ``$`` (o ``#`` si eres root).
+
+**Cierra la terminal y abre otra**. El prompt tiene que haber cambiado. Comprueba los alias y el editor; ``crontab -e`` tiene que abrirse con ``vi`` (sal con ``:q!``):
+
+.. code-block:: bash
+
+   alias disco
+   disco
+   echo $EDITOR
+   crontab -e
+   cd /tmp
+   ..
+
+Ahora estropea el PATH a propósito, dejando solo ``~/bin``. ``ls`` deja de funcionar, pero tu script sí, porque está en esa carpeta:
+
+.. code-block:: bash
+
+   PATH=~/bin
+   ls
+   hola_tunombre.sh
+
+Sube un **pantallazo**, como este:
+
+.. image:: imagenes/cb_ej14_terminal.png
+
+Tiene que verse:
+
+* El prompt nuevo, con la hora y **tunombre**.
+* El alias ``disco`` y lo que muestra.
+* **vi** como editor.
+* El error de ``ls`` con el PATH estropeado y tu script funcionando.
+
+Para arreglar el PATH, cierra la terminal y abre otra: el cambio no estaba en ``~/.bashrc``. Si quieres volver a dejar la terminal como estaba, ``cp ~/bashrc_copia ~/.bashrc``.
+
+.. raw:: html
+
+   </details>
+
+.. raw:: html
+
    <style>
    details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
    details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}

@@ -282,7 +282,7 @@ Cuestionario comandos básicos
       - 2. ¿Qué comando actualiza la base de datos de locate?
         (x) sudo updatedb
         ( ) sudo locate --update
-        ( ) sudo apt-get update
+        ( ) sudo apt update
       - 3. ¿find busca en tiempo real recorriendo el sistema de archivos?
         (x) Sí
         ( ) No
@@ -354,21 +354,21 @@ Cuestionario comandos básicos
         ( ) Extrae la carpeta A del archivo A.tar
 
    11. Instalar software:
-      - 1. ¿Qué hace apt-get update?
+      - 1. ¿Qué hace apt update?
         (x) Actualiza la lista de paquetes disponibles
         ( ) Actualiza todos los paquetes instalados
         ( ) Instala un paquete
-      - 2. ¿Qué hace apt-get upgrade?
+      - 2. ¿Qué hace apt upgrade?
         ( ) Actualiza la lista de paquetes disponibles
         (x) Actualiza todos los paquetes instalados
         ( ) Reinstala el sistema
       - 3. ¿Qué comando desinstala un paquete eliminando también sus ficheros de configuración?
-        (x) apt-get purge
-        ( ) apt-get remove
-        ( ) apt-get clean
+        (x) apt purge
+        ( ) apt remove
+        ( ) apt clean
       - 4. ¿Cómo instalamos manualmente un paquete .deb ya descargado?
         (x) dpkg -i paquete.deb
-        ( ) apt-get update paquete.deb
+        ( ) apt update paquete.deb
         ( ) install paquete.deb
       - 5. ¿Qué comando nos dice a qué paquete pertenece el archivo /usr/bin/scp?
         (x) dpkg -S /usr/bin/scp
@@ -377,9 +377,9 @@ Cuestionario comandos básicos
       - 6. ¿Qué comando muestra los archivos que ha instalado el paquete openssh-client?
         (x) dpkg -L openssh-client
         ( ) dpkg -S openssh-client
-        ( ) apt-get install openssh-client
+        ( ) apt install openssh-client
 
-   12. Red, copias de seguridad y máquinas virtuales:
+   12. Red y copias de seguridad:
       - 1. ¿Qué comando muestra la IP local?
         (x) ip a
         ( ) ipconfig
@@ -400,11 +400,7 @@ Cuestionario comandos básicos
         (x) -n (dry-run)
         ( ) -s
         ( ) -x
-      - 6. ¿Cómo arrancamos la máquina 'ubuntu-server' de VirtualBox sin interfaz gráfica?
-        (x) VBoxManage startvm 'ubuntu-server' --type headless
-        ( ) VBoxManage list runningvms
-        ( ) VBoxManage controlvm 'ubuntu-server' savestate
-      - 7. ¿Qué hace sudo netplan try?
+      - 6. ¿Qué hace sudo netplan try?
         (x) Aplica los cambios y, si no los confirmamos, vuelve a la configuración anterior
         ( ) Comprueba que el archivo está bien escrito, sin aplicar los cambios
         ( ) Borra la configuración de la red

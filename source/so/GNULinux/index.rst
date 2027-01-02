@@ -31,9 +31,9 @@ GNU/Linux
 
 * :doc:`01_comandos_basicos`
 
+  * :doc:`01_cuestionario_procesos`
   * :doc:`01_ejercicios_comandos_basicos`
   * :doc:`01_cuestionario_comandos_basicos`
-  * :doc:`01_cuestionario_procesos`
   * :doc:`01_ejercicios_gestion_particiones`
   * :doc:`01_cuestionario_gestion_particiones`
   * :doc:`01_ejercicios_raid_lvm`

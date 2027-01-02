@@ -244,12 +244,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_samba.html">Samba</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_apache.html">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -700,6 +700,138 @@ truncate<span class="w"> </span>-s<span class="w"> </span>3M<span class="w"> </s
 <li><p>Tu usuario en el prompt (<strong>tunombre</strong>).</p></li>
 <li><p>Los ocho comandos, cada uno con la misma salida que en la imagen.</p></li>
 </ul>
+</details><details class="ejercicio" id="ejercicio-11-ver-archivos-largos-con-more-y-less"><summary>Ejercicio 11: ver archivos largos con more y less</summary><p>El archivo <code class="docutils literal notranslate"><span class="pre">/etc/services</span></code> tiene la lista de los servicios de red y el puerto que usa cada uno. Es largo y con <code class="docutils literal notranslate"><span class="pre">cat</span></code> no se ve entero:</p>
+<ol class="arabic simple">
+<li><p>Muéstralo con <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">-n</span></code>. ¡Solo se ve el final! Fíjate en cuántas líneas tiene.</p></li>
+<li><p>Ábrelo con <code class="docutils literal notranslate"><span class="pre">more</span></code> empezando por la línea 50. Avanza dos páginas, retrocede una y sal.</p></li>
+<li><p>Ábrelo con <code class="docutils literal notranslate"><span class="pre">less</span></code>, escribe <code class="docutils literal notranslate"><span class="pre">/https</span></code> y pulsa <strong>Intro</strong> para buscar esa palabra. Pulsa <strong>n</strong> para ir a la siguiente, hasta llegar a la línea del puerto <strong>443</strong>.</p></li>
+</ol>
+<p>Sube un <strong>pantallazo</strong> con <code class="docutils literal notranslate"><span class="pre">less</span></code> abierto, como este:</p>
+<img alt="../../_images/cb_ej11_less.png" src="../../_images/cb_ej11_less.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>En el título de la ventana, tu usuario (<strong>tunombre</strong>) y <code class="docutils literal notranslate"><span class="pre">less</span> <span class="pre">/etc/services</span></code>.</p></li>
+<li><p>La palabra <strong>https</strong> marcada y su puerto, el <strong>443</strong>.</p></li>
+</ul>
+</details><details class="ejercicio" id="ejercicio-12-corregir-un-archivo-con-vi"><summary>Ejercicio 12: corregir un archivo con vi</summary><p>El <code class="docutils literal notranslate"><span class="pre">vi</span></code> que trae Ubuntu es una versión reducida, en la que <code class="docutils literal notranslate"><span class="pre">Ctrl</span> <span class="pre">+</span> <span class="pre">r</span></code> no rehace. Instala la completa:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>vim
+</pre></div>
+</div>
+<p>Crea con <code class="docutils literal notranslate"><span class="pre">vi</span></code> el archivo <strong>original.conf</strong> con este contenido (pulsa <strong>i</strong> antes de pegarlo) y cópialo con el nombre <strong>servidor.conf</strong>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Servidor de tunombre
+usuario=tunombre
+puerto=80
+puerto=80
+carpeta=/home/tunombre/web
+copia=/home/tunombre/copia
+registro=si
+depurar=si
+pruebas=si
+avisos=si
+</pre></div>
+</div>
+<p>Abre <strong>servidor.conf</strong> con <code class="docutils literal notranslate"><span class="pre">vi</span></code> y haz estos cambios <strong>sin salir de él</strong> (los comandos están en <a class="reference internal" href="01_comandos_basicos.html#editor-vi"><span class="std std-ref">Editor vi</span></a>):</p>
+<ol class="arabic simple">
+<li><p>Muestra los números de línea.</p></li>
+<li><p>La línea <code class="docutils literal notranslate"><span class="pre">puerto=80</span></code> está repetida: borra una de las dos.</p></li>
+<li><p>Cambia <strong>tunombre</strong> por <strong>tuapellido</strong> en todo el archivo, con un solo comando.</p></li>
+<li><p>Comenta las tres últimas líneas de una vez, sin escribir la <code class="docutils literal notranslate"><span class="pre">#</span></code> tres veces.</p></li>
+<li><p>Copia la primera línea y pégala al final del archivo.</p></li>
+<li><p>Deshaz lo último que has hecho y vuelve a rehacerlo.</p></li>
+<li><p>Guarda y sal.</p></li>
+</ol>
+<p>Comprueba el resultado:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>-n<span class="w"> </span>original.conf
+cat<span class="w"> </span>-n<span class="w"> </span>servidor.conf
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong>, como este:</p>
+<img alt="../../_images/cb_ej12_vi.png" src="../../_images/cb_ej12_vi.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p><strong>original.conf</strong> sin cambios.</p></li>
+<li><p><strong>servidor.conf</strong> con <em>tuapellido</em> en lugar de <em>tunombre</em>, un solo <code class="docutils literal notranslate"><span class="pre">puerto=80</span></code>, las tres líneas comentadas y la primera línea repetida al final.</p></li>
+</ul>
+</details><details class="ejercicio" id="ejercicio-13-mi-propio-comando-con-path"><summary>Ejercicio 13: mi propio comando con PATH</summary><p>Vas a crear un comando que funcione desde cualquier carpeta.</p>
+<p>En tu carpeta personal, crea con <code class="docutils literal notranslate"><span class="pre">vi</span></code> el script <strong>hola_tunombre.sh</strong>. La variable <code class="docutils literal notranslate"><span class="pre">$PWD</span></code> contiene la carpeta en la que estás:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Hola, soy tunombre y estoy en </span><span class="nv">$PWD</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+<p>Dale permiso de ejecución y pruébalo de las dos formas. La primera falla, porque tu carpeta no está en el PATH:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>+x<span class="w"> </span>hola_tunombre.sh
+hola_tunombre.sh
+./hola_tunombre.sh
+</pre></div>
+</div>
+<p>Muévelo a <code class="docutils literal notranslate"><span class="pre">~/bin</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/bin
+mv<span class="w"> </span>hola_tunombre.sh<span class="w"> </span>~/bin
+</pre></div>
+</div>
+<p>Abre <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code> con <code class="docutils literal notranslate"><span class="pre">vi</span></code>, ve al final y añade esta línea:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:~/bin
+</pre></div>
+</div>
+<p>Carga los cambios y ejecútalo desde otra carpeta, ahora sin <code class="docutils literal notranslate"><span class="pre">./</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>~/.bashrc
+<span class="nb">cd</span><span class="w"> </span>/tmp
+which<span class="w"> </span>hola_tunombre.sh
+hola_tunombre.sh
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong>, como este:</p>
+<img alt="../../_images/cb_ej13_path.png" src="../../_images/cb_ej13_path.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El error al ejecutarlo la primera vez, sin <code class="docutils literal notranslate"><span class="pre">./</span></code>.</p></li>
+<li><p>Que <code class="docutils literal notranslate"><span class="pre">which</span></code> lo encuentra en <code class="docutils literal notranslate"><span class="pre">/home/tunombre/bin</span></code>.</p></li>
+<li><p>El script funcionando desde <code class="docutils literal notranslate"><span class="pre">/tmp</span></code>.</p></li>
+</ul>
+</details><details class="ejercicio" id="ejercicio-14-personalizar-la-terminal"><summary>Ejercicio 14: personalizar la terminal</summary><p>Lo que se escribe en <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code> se carga cada vez que abres una terminal. Necesitas haber hecho el ejercicio 13.</p>
+<p>Haz antes una copia, por si te equivocas:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>~/.bashrc<span class="w"> </span>~/bashrc_copia
+</pre></div>
+</div>
+<p>Abre <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code> con <code class="docutils literal notranslate"><span class="pre">vi</span></code> y añade al final:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">alias</span><span class="w"> </span>..<span class="o">=</span><span class="s1">&#39;cd ..&#39;</span>
+<span class="nb">alias</span><span class="w"> </span><span class="nv">disco</span><span class="o">=</span><span class="s1">&#39;df -h /&#39;</span>
+<span class="nb">alias</span><span class="w"> </span><span class="nv">puertos</span><span class="o">=</span><span class="s1">&#39;ss -tln&#39;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">EDITOR</span><span class="o">=</span>vi
+<span class="nv">PS1</span><span class="o">=</span><span class="s1">&#39;[\t] \u:\w\$ &#39;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Los <strong>alias</strong> son atajos: <code class="docutils literal notranslate"><span class="pre">disco</span></code> ejecutará <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span> <span class="pre">/</span></code>.</p></li>
+<li><p><strong>EDITOR</strong> es el editor por defecto: el que abren otros programas cuando hay que editar algo.</p></li>
+<li><p><strong>PS1</strong> es el <em>prompt</em>, el texto que sale delante de cada comando: <code class="docutils literal notranslate"><span class="pre">\t</span></code> es la hora, <code class="docutils literal notranslate"><span class="pre">\u</span></code> el usuario, <code class="docutils literal notranslate"><span class="pre">\w</span></code> la carpeta en la que estás y <code class="docutils literal notranslate"><span class="pre">\$</span></code> un <code class="docutils literal notranslate"><span class="pre">$</span></code> (o <code class="docutils literal notranslate"><span class="pre">#</span></code> si eres root).</p></li>
+</ul>
+<p><strong>Cierra la terminal y abre otra</strong>. El prompt tiene que haber cambiado. Comprueba los alias y el editor; <code class="docutils literal notranslate"><span class="pre">crontab</span> <span class="pre">-e</span></code> tiene que abrirse con <code class="docutils literal notranslate"><span class="pre">vi</span></code> (sal con <code class="docutils literal notranslate"><span class="pre">:q!</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">alias</span><span class="w"> </span>disco
+disco
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$EDITOR</span>
+crontab<span class="w"> </span>-e
+<span class="nb">cd</span><span class="w"> </span>/tmp
+..
+</pre></div>
+</div>
+<p>Ahora estropea el PATH a propósito, dejando solo <code class="docutils literal notranslate"><span class="pre">~/bin</span></code>. <code class="docutils literal notranslate"><span class="pre">ls</span></code> deja de funcionar, pero tu script sí, porque está en esa carpeta:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">PATH</span><span class="o">=</span>~/bin
+ls
+hola_tunombre.sh
+</pre></div>
+</div>
+<p>Sube un <strong>pantallazo</strong>, como este:</p>
+<img alt="../../_images/cb_ej14_terminal.png" src="../../_images/cb_ej14_terminal.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>El prompt nuevo, con la hora y <strong>tunombre</strong>.</p></li>
+<li><p>El alias <code class="docutils literal notranslate"><span class="pre">disco</span></code> y lo que muestra.</p></li>
+<li><p><strong>vi</strong> como editor.</p></li>
+<li><p>El error de <code class="docutils literal notranslate"><span class="pre">ls</span></code> con el PATH estropeado y tu script funcionando.</p></li>
+</ul>
+<p>Para arreglar el PATH, cierra la terminal y abre otra: el cambio no estaba en <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code>. Si quieres volver a dejar la terminal como estaba, <code class="docutils literal notranslate"><span class="pre">cp</span> <span class="pre">~/bashrc_copia</span> <span class="pre">~/.bashrc</span></code>.</p>
 </details><style>
 details.ejercicio{border:1px solid #ccc;border-radius:6px;margin:0 0 1em;padding:.4em 1em}
 details.ejercicio>summary>a,details.entrega>summary>a{color:inherit;text-decoration:none}
