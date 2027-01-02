@@ -244,12 +244,12 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../GNULinux/04_servicios.html">Servicios en GNU/Linux</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/04_ssh.html">SSH</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_samba.html">Samba</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_apache.html">Apache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_dhcp_dns.html">DHCP y DNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/05_cups.html">CUPS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_automatizacion_tareas.html">Automatización de tareas y servicios</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../GNULinux/06_cuestionario_servicios.html">Cuestionario de servicios</a></li>
 </ul>
 </details></li>
@@ -557,6 +557,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#carpetas-compartidas">Carpetas compartidas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-permisos-ntfs-y-carpetas-compartidas">Ejercicio de permisos NTFS y carpetas compartidas</a></li>
 </ul>
             </nav>
         </div>
@@ -609,11 +610,12 @@
 <h3>Desde la línea de comandos: icacls<a class="headerlink" href="#desde-la-linea-de-comandos-icacls" title="Link to this heading">#</a></h3>
 <p>Las ACL se administran con <strong>icacls</strong>:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">icacls</span> <span class="n">C</span><span class="p">:\</span><span class="n">datos</span>                            <span class="c"># ver los permisos</span>
-<span class="n">icacls</span> <span class="n">C</span><span class="p">:\</span><span class="n">datos</span> <span class="p">/</span><span class="n">grant</span> <span class="n">maria</span><span class="p">:(</span><span class="n">OI</span><span class="p">)(</span><span class="n">CI</span><span class="p">)</span><span class="n">M</span>     <span class="c"># concede Modificar, heredable a archivos (OI) y carpetas (CI)</span>
+<span class="n">icacls</span> <span class="n">C</span><span class="p">:\</span><span class="n">datos</span> <span class="p">/</span><span class="n">grant</span> <span class="s2">&quot;maria:(OI)(CI)M&quot;</span>   <span class="c"># concede Modificar, heredable a archivos (OI) y carpetas (CI)</span>
 <span class="n">icacls</span> <span class="n">C</span><span class="p">:\</span><span class="n">datos</span> <span class="p">/</span><span class="n">remove</span> <span class="n">maria</span>              <span class="c"># quita sus entradas</span>
 <span class="n">icacls</span> <span class="n">C</span><span class="p">:\</span><span class="n">datos</span> <span class="p">/</span><span class="n">setowner</span> <span class="n">maria</span>            <span class="c"># cambia el propietario</span>
 </pre></div>
 </div>
+<p>En PowerShell las comillas son necesarias, porque si no intenta ejecutar lo que va entre paréntesis. En el Símbolo del sistema se pueden quitar.</p>
 <p>Las letras de permiso más usadas en icacls son <strong>F</strong> (control total), <strong>M</strong> (modificar), <strong>RX</strong> (lectura y ejecución), <strong>R</strong> (lectura) y <strong>W</strong> (escritura).</p>
 </section>
 </section>
@@ -636,6 +638,67 @@
 </pre></div>
 </div>
 </section>
+<section id="ejercicio-de-permisos-ntfs-y-carpetas-compartidas">
+<h2>Ejercicio de permisos NTFS y carpetas compartidas<a class="headerlink" href="#ejercicio-de-permisos-ntfs-y-carpetas-compartidas" title="Link to this heading">#</a></h2>
+<details class="ejercicio" id="ejercicio-1-herencia-icacls-recurso-oculto"><summary>Ejercicio 1: Herencia, icacls y recurso oculto</summary><p>Vamos a crear una carpeta en la que solo pueda entrar el grupo <strong>GA</strong> y a compartirla con un nombre oculto. Usamos la máquina de Windows 11 con los grupos <strong>GA</strong> y <strong>GB</strong> y los usuarios <strong>tunombre_A01</strong> (de GA) y <strong>tunombre_B01</strong> (de GB) del <a class="reference internal" href="03_ejercicios_usuarios_grupos.html"><span class="doc">ejercicio de usuarios y grupos</span></a>.</p>
+<p>Abre el <strong>Símbolo del sistema como administrador</strong>: <strong>Win + R</strong>, escribe <code class="docutils literal notranslate"><span class="pre">cmd</span></code> y pulsa <strong>Ctrl + Mayús + Intro</strong>.</p>
+<p><strong>Quitar la herencia</strong></p>
+<p>Crea la carpeta y mira sus permisos:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="k">cd</span> C:\
+<span class="k">cls</span>
+<span class="k">mkdir</span> C:\privada_tunombre
+icacls C:\privada_tunombre
+</pre></div>
+</div>
+<p>No le hemos dado ningún permiso, pero ya tiene varios: son los de <code class="docutils literal notranslate"><span class="pre">C:\</span></code>. La <strong>(I)</strong> indica que el permiso es <strong>heredado</strong>. Por culpa de ellos, cualquier usuario del equipo puede entrar y modificar lo que hay dentro.</p>
+<p>Quita los heredados y da permiso solo a los administradores (control total) y a GA (modificar):</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>icacls C:\privada_tunombre /inheritance:r /grant Administradores:(OI)(CI)F GA:(OI)(CI)M
+icacls C:\privada_tunombre
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/inheritance:r</span></code> deja de heredar y borra los permisos heredados. Es lo mismo que <strong>Seguridad / Opciones avanzadas / Deshabilitar herencia</strong> y quitar todos los permisos.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(OI)(CI)</span></code>: lo que se cree dentro de la carpeta, archivos y subcarpetas, tendrá estos permisos.</p></li>
+</ul>
+<p>Sube el <strong>pantallazo</strong><sup>1</sup>, como este:</p>
+<img alt="../../_images/ntfs_icacls.png" src="../../_images/ntfs_icacls.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>Los permisos del principio, todos con la <strong>(I)</strong> de heredados.</p></li>
+<li><p>Los permisos del final: solo <strong>GA</strong> con <code class="docutils literal notranslate"><span class="pre">(M)</span></code> y <strong>Administradores</strong> con <code class="docutils literal notranslate"><span class="pre">(F)</span></code>, sin ninguna <strong>(I)</strong>.</p></li>
+</ul>
+<p><strong>Compartirla con un nombre oculto</strong></p>
+<p>Comparte la carpeta como <code class="docutils literal notranslate"><span class="pre">tunombre$</span></code>, con control total para todos:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>net share tunombre$=C:\privada_tunombre /grant:Todos,full
+net view \\localhost
+net view \\localhost /all
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">net</span> <span class="pre">view</span></code> muestra lo que se ve desde la red: por acabar en <code class="docutils literal notranslate"><span class="pre">$</span></code>, el recurso no sale. Con <code class="docutils literal notranslate"><span class="pre">/all</span></code> sí aparece, junto a los que comparte Windows (<code class="docutils literal notranslate"><span class="pre">C$</span></code>, <code class="docutils literal notranslate"><span class="pre">ADMIN$</span></code>…). Oculto no quiere decir protegido: quien sepa el nombre puede conectarse.</p>
+<p>Ahora conéctalo como unidad <code class="docutils literal notranslate"><span class="pre">Z:</span></code>, primero con tunombre_A01 y después con tunombre_B01. <code class="docutils literal notranslate"><span class="pre">localhost</span></code> es el propio equipo, pero la conexión se hace igual que desde otro:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="k">cls</span>
+net use Z: \\localhost\tunombre$ /user:tunombre_A01 @lumn0
+<span class="k">echo</span> hola <span class="p">&gt;</span> Z:\tunombre_A01.txt
+<span class="k">dir</span> /b Z:
+net use Z: /delete
+net use Z: \\localhost\tunombre$ /user:tunombre_B01 @lumn0
+<span class="k">dir</span> /b Z:
+</pre></div>
+</div>
+<p>tunombre_B01 <strong>se conecta</strong>, porque el recurso está compartido para todos, pero no puede ver lo que hay dentro, porque los permisos <strong>NTFS</strong> solo dejan entrar a GA y a los administradores. Se aplica siempre el más restrictivo de los dos.</p>
+<p>Sube el <strong>pantallazo</strong><sup>2</sup>, como este:</p>
+<img alt="../../_images/ntfs_recurso_oculto.png" src="../../_images/ntfs_recurso_oculto.png" />
+<p>Tiene que verse:</p>
+<ul class="simple">
+<li><p>La conexión a <code class="docutils literal notranslate"><span class="pre">tunombre$</span></code> con tunombre_A01 y el archivo <code class="docutils literal notranslate"><span class="pre">tunombre_A01.txt</span></code> que ha creado.</p></li>
+<li><p>La conexión con tunombre_B01 y el <strong>Acceso denegado</strong> del <code class="docutils literal notranslate"><span class="pre">dir</span></code>.</p></li>
+</ul>
+<p>Cuando termines, desconecta la unidad y deja de compartir la carpeta:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>net use Z: /delete
+net share tunombre$ /delete
+</pre></div>
+</div>
+</details></section>
 </section>
 
 
@@ -693,6 +756,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#carpetas-compartidas">Carpetas compartidas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ejercicio-de-permisos-ntfs-y-carpetas-compartidas">Ejercicio de permisos NTFS y carpetas compartidas</a></li>
 </ul>
   </nav></div>
 

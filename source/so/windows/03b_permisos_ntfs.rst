@@ -45,9 +45,11 @@ Las ACL se administran con **icacls**:
 .. code-block:: powershell
 
  icacls C:\datos                            # ver los permisos
- icacls C:\datos /grant maria:(OI)(CI)M     # concede Modificar, heredable a archivos (OI) y carpetas (CI)
+ icacls C:\datos /grant "maria:(OI)(CI)M"   # concede Modificar, heredable a archivos (OI) y carpetas (CI)
  icacls C:\datos /remove maria              # quita sus entradas
  icacls C:\datos /setowner maria            # cambia el propietario
+
+En PowerShell las comillas son necesarias, porque si no intenta ejecutar lo que va entre paréntesis. En el Símbolo del sistema se pueden quitar.
 
 Las letras de permiso más usadas en icacls son **F** (control total), **M** (modificar), **RX** (lectura y ejecución), **R** (lectura) y **W** (escritura).
 
@@ -74,3 +76,92 @@ Desde la línea de comandos:
  net use                                    # lista las conexiones de red
  net use Z: \\servidor\datos                # conecta el recurso como unidad Z:
  net use Z: /delete                         # desconecta la unidad
+
+Ejercicio de permisos NTFS y carpetas compartidas
+=================================================
+
+.. raw:: html
+
+   <details class="ejercicio" id="ejercicio-1-herencia-icacls-recurso-oculto"><summary>Ejercicio 1: Herencia, icacls y recurso oculto</summary>
+
+Vamos a crear una carpeta en la que solo pueda entrar el grupo **GA** y a compartirla con un nombre oculto. Usamos la máquina de Windows 11 con los grupos **GA** y **GB** y los usuarios **tunombre_A01** (de GA) y **tunombre_B01** (de GB) del :doc:`ejercicio de usuarios y grupos <03_ejercicios_usuarios_grupos>`.
+
+Abre el **Símbolo del sistema como administrador**: **Win + R**, escribe ``cmd`` y pulsa **Ctrl + Mayús + Intro**.
+
+**Quitar la herencia**
+
+Crea la carpeta y mira sus permisos:
+
+.. code-block:: bat
+
+   cd C:\
+   cls
+   mkdir C:\privada_tunombre
+   icacls C:\privada_tunombre
+
+No le hemos dado ningún permiso, pero ya tiene varios: son los de ``C:\``. La **(I)** indica que el permiso es **heredado**. Por culpa de ellos, cualquier usuario del equipo puede entrar y modificar lo que hay dentro.
+
+Quita los heredados y da permiso solo a los administradores (control total) y a GA (modificar):
+
+.. code-block:: bat
+
+   icacls C:\privada_tunombre /inheritance:r /grant Administradores:(OI)(CI)F GA:(OI)(CI)M
+   icacls C:\privada_tunombre
+
+* ``/inheritance:r`` deja de heredar y borra los permisos heredados. Es lo mismo que **Seguridad / Opciones avanzadas / Deshabilitar herencia** y quitar todos los permisos.
+* ``(OI)(CI)``: lo que se cree dentro de la carpeta, archivos y subcarpetas, tendrá estos permisos.
+
+Sube el **pantallazo**\ :sup:`1`, como este:
+
+.. image:: imagenes/ntfs_icacls.png
+
+Tiene que verse:
+
+* Los permisos del principio, todos con la **(I)** de heredados.
+* Los permisos del final: solo **GA** con ``(M)`` y **Administradores** con ``(F)``, sin ninguna **(I)**.
+
+**Compartirla con un nombre oculto**
+
+Comparte la carpeta como ``tunombre$``, con control total para todos:
+
+.. code-block:: bat
+
+   net share tunombre$=C:\privada_tunombre /grant:Todos,full
+   net view \\localhost
+   net view \\localhost /all
+
+``net view`` muestra lo que se ve desde la red: por acabar en ``$``, el recurso no sale. Con ``/all`` sí aparece, junto a los que comparte Windows (``C$``, ``ADMIN$``…). Oculto no quiere decir protegido: quien sepa el nombre puede conectarse.
+
+Ahora conéctalo como unidad ``Z:``, primero con tunombre_A01 y después con tunombre_B01. ``localhost`` es el propio equipo, pero la conexión se hace igual que desde otro:
+
+.. code-block:: bat
+
+   cls
+   net use Z: \\localhost\tunombre$ /user:tunombre_A01 @lumn0
+   echo hola > Z:\tunombre_A01.txt
+   dir /b Z:
+   net use Z: /delete
+   net use Z: \\localhost\tunombre$ /user:tunombre_B01 @lumn0
+   dir /b Z:
+
+tunombre_B01 **se conecta**, porque el recurso está compartido para todos, pero no puede ver lo que hay dentro, porque los permisos **NTFS** solo dejan entrar a GA y a los administradores. Se aplica siempre el más restrictivo de los dos.
+
+Sube el **pantallazo**\ :sup:`2`, como este:
+
+.. image:: imagenes/ntfs_recurso_oculto.png
+
+Tiene que verse:
+
+* La conexión a ``tunombre$`` con tunombre_A01 y el archivo ``tunombre_A01.txt`` que ha creado.
+* La conexión con tunombre_B01 y el **Acceso denegado** del ``dir``.
+
+Cuando termines, desconecta la unidad y deja de compartir la carpeta:
+
+.. code-block:: bat
+
+   net use Z: /delete
+   net share tunombre$ /delete
+
+.. raw:: html
+
+   </details>
